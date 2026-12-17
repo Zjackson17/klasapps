@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staartdeling stap voor stap</title>
+<meta name="claude:search" content="Een interactieve uitleg van de staartdeling in de Vlaamse schrijfwijze. Je kiest een deeltal en een deler en klikt stap voor stap door delen, vermenigvuldigen, aftrekken en laten zakken. Het schema groeit op ruitjespapier, met de tafel van de deler ernaast en de proef op het einde. Ook bekend als cijferend delen of long division.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap">
+<style>
+:root {
+  /* Ruitjesschrift: blauwe inkt, één cijfer per ruitje. Gele fluostift = wat je nu schrijft, rode pen = waar je nu kijkt. In het donker wordt het een krijtbord. */
+  --blad: #e8ecf3;
+  --papier: #fdfdf9;
+  --ruit: #c9d6ea;
+  --inkt: #1c2e6b;
+  --grijs: #56628a;
+  --stift: #ffe35a;
+  --rood: #c9302c;
+  --kantlijn: #eaa7a3;
+  --f-hand: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+  --f-tekst: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --blad: #15201c; --papier: #24463a; --ruit: #34594a; --inkt: #f3f1e4;
+    --grijs: #a8bdb0; --stift: #7a6a14; --rood: #ff9b8f; --kantlijn: transparent;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --blad: #15201c; --papier: #24463a; --ruit: #34594a; --inkt: #f3f1e4;
+  --grijs: #a8bdb0; --stift: #7a6a14; --rood: #ff9b8f; --kantlijn: transparent;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--blad); color: var(--inkt); font: 1.0625rem/1.5 var(--f-tekst); }
+.pagina { max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 56px; display: grid; gap: 22px; }
+h1 { margin: 0; font: 400 clamp(2.2rem, 5.5vw, 3.4rem)/1 var(--f-hand); text-wrap: balance; }
+header p { margin: 8px 0 0; max-width: 60ch; color: var(--grijs); }
+:focus-visible { outline: 3px solid var(--rood); outline-offset: 2px; }
+
+/* De som bovenaan leest als de deling zelf: 936 : 4 */
+.som { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 14px; }
+.veld { display: grid; gap: 2px; }
+.veld label { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--grijs); }
+.veld input { width: 5.2em; padding: 0 6px; border: 0; border-bottom: 3px solid var(--inkt); background: var(--papier); color: var(--inkt); font: 400 2.1rem/1.4 var(--f-hand); }
+#deler { width: 3.4em; }
+.teken { font: 400 2.1rem/1.4 var(--f-hand); }
+.fout { margin: 0; font-weight: 700; color: var(--rood); }
+.voorbeelden { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--grijs); }
+.voorbeelden button { padding: 4px 12px; border: 2px solid var(--ruit); border-radius: 6px; background: var(--papier); color: var(--inkt); font: 400 1.25rem/1.3 var(--f-hand); cursor: pointer; }
+.voorbeelden small { margin-left: 6px; font: 400 .8rem var(--f-tekst); color: var(--grijs); }
+
+.knop { padding: 10px 16px; border: 2px solid var(--inkt); border-radius: 6px; background: transparent; color: var(--inkt); font: 700 1rem/1.2 var(--f-tekst); cursor: pointer; }
+.knop.vol { background: var(--inkt); color: var(--papier); }
+.knop:disabled { opacity: .35; cursor: default; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: start; }
+@media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+/* Het schrift */
+figure { margin: 0; container-type: inline-size; }
+.schrift {
+  --r: clamp(28px, calc(100cqi / var(--kol, 11)), 56px); /* één ruitje; krimpt tot de deling op het blad past */
+  padding: var(--r) var(--r) var(--r) calc(var(--r) * 2);
+  overflow-x: auto;
+  background:
+    linear-gradient(90deg, transparent calc(var(--r) - 1px), var(--kantlijn) 0, var(--kantlijn) calc(var(--r) + 1px), transparent 0) local,
+    linear-gradient(var(--ruit) 1px, transparent 1px) local 0 0 / var(--r) var(--r),
+    linear-gradient(90deg, var(--ruit) 1px, transparent 1px) local 0 0 / var(--r) var(--r),
+    var(--papier);
+  box-shadow: 0 1px 0 var(--ruit), 0 10px 24px -18px var(--inkt);
+}
+#schema { display: grid; width: max-content; font: 400 calc(var(--r) * .8)/1 var(--f-hand); }
+.c { position: relative; display: grid; place-items: center; padding: 3px; background-clip: content-box; border-radius: 6px; }
+.lab { align-items: end; padding-bottom: calc(var(--r) * .12); font: 700 calc(var(--r) * .3)/1 var(--f-tekst); color: var(--grijs); }
+.lab.onder { align-items: start; padding-top: calc(var(--r) * .12); }
+.c.nu { background-color: color-mix(in srgb, var(--rood) 15%, transparent); box-shadow: inset 0 -3px 0 var(--rood); border-radius: 0; }
+.c.nieuw { background-color: var(--stift); animation: pop .3s ease-out; }
+.zak.nieuw { animation: zak .7s cubic-bezier(.3, .1, .3, 1); }
+.zak.nieuw::before { content: ""; position: absolute; left: calc(50% - 1px); bottom: 100%; height: calc((var(--val) - 1) * var(--r)); border-left: 2px dashed var(--rood); animation: pop .2s .7s both; }
+.streep { position: relative; z-index: 1; align-self: end; margin-bottom: -1px; border-bottom: 2px solid var(--inkt); }
+.haak { margin-left: -1px; border-left: 2px solid var(--inkt); background: linear-gradient(var(--inkt), var(--inkt)) no-repeat 0 50% / 100% 2px; }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes zak { from { transform: translateY(calc(var(--val) * var(--r) * -1)); } }
+@media (prefers-reduced-motion: reduce) { .c.nieuw, .zak.nieuw, .zak.nieuw::before { animation: none; } }
+figcaption { margin-top: 10px; font-size: .95rem; color: var(--grijs); }
+
+/* De uitleg */
+.uitleg { display: grid; gap: 16px; }
+@media (min-width: 821px) and (min-height: 780px) { .uitleg { position: sticky; top: 16px; } }
+.knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.teller { margin: 0; font-size: .9rem; color: var(--grijs); font-variant-numeric: tabular-nums; }
+.tekst { margin: 0; min-height: 6.4em; font-size: 1.3rem; line-height: 1.4; }
+h2 { margin: 0 0 8px; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--grijs); }
+.fasen { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: f; }
+.fasen li { counter-increment: f; display: flex; align-items: center; gap: 12px; padding: 6px 12px; border: 2px solid transparent; border-radius: 6px; color: var(--grijs); font-weight: 700; }
+.fasen li::before { content: counter(f); font: 400 1.5rem/1 var(--f-hand); }
+.fasen b { margin-left: auto; font: 400 1.6rem/1 var(--f-hand); }
+.fasen li[aria-current] { border-color: var(--inkt); background: var(--stift); color: var(--inkt); }
+.opnieuw { margin: 6px 0 0; font-size: .9rem; color: var(--grijs); }
+.tafel ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.2em, 1fr)); gap: 4px 10px; font-variant-numeric: tabular-nums; }
+.tafel li { padding: 2px 6px; border-radius: 4px; }
+.tafel .past { background: var(--stift); font-weight: 700; }
+.tafel .teveel { opacity: .4; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <h1>Staartdeling stap voor stap</h1>
+    <p>Kies een deling en klik op Volgende. Bij elke stap zie je wat je schrijft en waarom.</p>
+  </header>
+
+  <form id="som" class="som" novalidate>
+    <div class="veld"><label for="deeltal">Deeltal</label><input id="deeltal" inputmode="numeric" autocomplete="off" maxlength="7" value="936"></div>
+    <span class="teken" aria-hidden="true">:</span>
+    <div class="veld"><label for="deler">Deler</label><input id="deler" inputmode="numeric" autocomplete="off" maxlength="3" value="4"></div>
+    <button class="knop vol" type="submit">Toon deze deling</button>
+  </form>
+  <p id="fout" class="fout" role="alert" hidden></p>
+  <div class="voorbeelden" id="voorbeelden">
+    <span>Of kies een voorbeeld:</span>
+    <button type="button" data-a="936" data-b="4">936 : 4<small>zonder rest</small></button>
+    <button type="button" data-a="857" data-b="6">857 : 6<small>met rest</small></button>
+    <button type="button" data-a="1568" data-b="14">1 568 : 14<small>deler met twee cijfers</small></button>
+    <button type="button" data-a="6318" data-b="6">6 318 : 6<small>nul in het quotiënt</small></button>
+  </div>
+
+  <main>
+    <figure>
+      <div class="schrift" id="schrift"><div id="schema" role="img"></div></div>
+      <figcaption>Links staat het deeltal, rechts de deler. Onder de deler groeit het quotiënt. D, H, T en E tonen de waarde van elk cijfer.</figcaption>
+    </figure>
+
+    <section class="uitleg" aria-label="Uitleg bij deze stap">
+      <div class="knoppen">
+        <button id="vorige" class="knop" type="button">← Vorige</button>
+        <button id="volgende" class="knop vol" type="button">Volgende →</button>
+        <button id="speel" class="knop" type="button" aria-pressed="false">Speel af</button>
+        <button id="opnieuw" class="knop" type="button">Opnieuw</button>
+      </div>
+      <p id="teller" class="teller"></p>
+      <p id="tekst" class="tekst" aria-live="polite"></p>
+      <div>
+        <h2>De vier stappen</h2>
+        <ol class="fasen" id="fasen">
+          <li data-fase="delen">Delen <b aria-hidden="true">:</b></li>
+          <li data-fase="maal">Vermenigvuldigen <b aria-hidden="true">×</b></li>
+          <li data-fase="min">Aftrekken <b aria-hidden="true">−</b></li>
+          <li data-fase="zakken">Laten zakken <b aria-hidden="true">↓</b></li>
+        </ol>
+        <p class="opnieuw">Na stap 4 begin je opnieuw bij stap 1, tot alle cijfers gezakt zijn.</p>
+      </div>
+      <div class="tafel">
+        <h2 id="tafelkop"></h2>
+        <ul id="tafel"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const PLAATS = ['E', 'T', 'H', 'D', 'TD', 'HD'];
+const fmt = x => String(x).replace(/\B(?=(\d{3})+$)/g, ' '); // 1 568, zoals in de klas
+
+// Rekent de hele staartdeling uit als een lijst stappen. Elke stap zegt wat erbij komt in het schema
+// (cellen, strepen), waar je naar kijkt (nu) en de uitleg. Rij 2 = deeltal, kolom 1 = mintekens.
+function staartdeling(a, b) {
+  const d = String(a), n = d.length, bs = String(b), stappen = [], q = [];
+  const kol = i => i + 2, qkol = j => n + 3 + j;
+  const stap = (fase, tekst, x) => stappen.push({ fase, tekst, cellen: [], strepen: [], nu: [], ...x });
+  const reeks = (r, eind, s) => [...s].map((t, j) => ({ r, c: eind - s.length + 1 + j, t })); // getal, rechts uitgelijnd
+  const plek = (r, eind, len) => Array.from({ length: len }, (_, j) => [r, eind - j]);
+  const delerPlek = plek(2, n + 2 + bs.length, bs.length);
+
+  stap('start', `We delen ${fmt(a)} door ${fmt(b)}. Begin links, bij het cijfer met de grootste waarde.`, { nu: [[2, kol(0)]] });
+  let cur = 0, rij = 2, begonnen = false;
+  for (let i = 0; i < n; i++) {
+    cur = cur * 10 + +d[i];
+    if (rij > 2) stap('zakken', `Laat het volgende cijfer zakken: de ${d[i]}. Nu staat er ${fmt(cur)}.`, { cellen: [{ r: rij, c: kol(i), t: d[i], kl: 'zak', val: rij - 2 }], nu: [[2, kol(i)]] });
+    const s = String(cur), hier = plek(rij, kol(i), s.length);
+    if (cur < b && !begonnen && i < n - 1) {
+      stap('delen', `Gaat ${fmt(b)} in ${fmt(cur)}? Nee, ${fmt(cur)} is kleiner dan ${fmt(b)}. Neem er het volgende cijfer bij: dat geeft ${fmt(cur * 10 + +d[i + 1])}.`, { nu: hier, veelvoud: 0 });
+      continue;
+    }
+    const m = Math.floor(cur / b), p = m * b, ps = String(p);
+    const qcel = { r: 3, c: qkol(q.length), t: String(m), lab: PLAATS[n - 1 - i] };
+    begonnen = true; q.push(m);
+    if (m === 0) {
+      stap('delen', `${fmt(b)} gaat 0 keer in ${fmt(cur)}, want ${fmt(cur)} is kleiner dan ${fmt(b)}. Schrijf 0 in het quotiënt.`, { cellen: [qcel], nu: hier, veelvoud: 0 });
+      continue;
+    }
+    stap('delen', `Hoeveel keer gaat ${fmt(b)} in ${fmt(cur)}? ${m} keer, want ${m} × ${fmt(b)} = ${fmt(p)}${m < 9 ? ` en ${m + 1} × ${fmt(b)} = ${fmt(p + b)} is te veel` : ''}. Schrijf ${m} in het quotiënt.`, { cellen: [qcel], nu: hier, veelvoud: m });
+    stap('maal', `${m} × ${fmt(b)} = ${fmt(p)}. Schrijf ${fmt(p)} onder ${fmt(cur)}.`, { cellen: reeks(rij + 1, kol(i), ps), nu: [[3, qcel.c], ...delerPlek], veelvoud: m });
+    const over = cur - p;
+    stap('min', `${fmt(cur)} − ${fmt(p)} = ${fmt(over)}. ${over ? `Er blijft ${fmt(over)} over. Dat is minder dan ${fmt(b)}, dus het klopt.` : 'Er blijft niets over.'}`, {
+      cellen: [{ r: rij + 1, c: kol(i) - s.length, t: '−' }, ...reeks(rij + 2, kol(i), String(over))],
+      strepen: [{ r: rij + 1, c1: kol(i) - s.length, c2: kol(i) }],
+      nu: [...hier, ...plek(rij + 1, kol(i), ps.length)],
+    });
+    cur = over; rij += 2;
+  }
+  const quotient = Number(q.join('')), rest = cur, qPlek = q.map((_, j) => [3, qkol(j)]);
+  stap('klaar', `Er zijn geen cijfers meer om te laten zakken, dus je bent klaar. ${rest ? `Wat overblijft is de rest: ${fmt(rest)}. ` : ''}${fmt(a)} : ${fmt(b)} = ${fmt(quotient)}${rest ? ` rest ${fmt(rest)}` : ''}.`,
+    { nu: rest ? [...qPlek, ...plek(rij, kol(n - 1), String(rest).length)] : qPlek });
+  stap('proef', `Maak de proef: ${fmt(quotient)} × ${fmt(b)}${rest ? ` + ${fmt(rest)}` : ''} = ${fmt(a)}. Het klopt!`, { nu: qPlek });
+  return { a, b, n, W: Math.max(bs.length, q.length), rijen: Math.max(4, rij), stappen, quotient, rest };
+}
+
+// zelftest: het schema moet hetzelfde geven als gewoon delen
+for (const [a, b] of [[936, 4], [857, 6], [1568, 14], [6318, 6], [5, 12], [0, 3], [1000, 8], [999999, 999]]) {
+  const u = staartdeling(a, b);
+  console.assert(u.quotient === Math.floor(a / b) && u.rest === a % b, 'staartdeling fout', a, b);
+}
+
+const $ = id => document.getElementById(id);
+let som, k = 0, timer = null;
+
+function teken() {
+  const { a, b, n, W, rijen, stappen } = som, s = stappen[k];
+  const nu = new Set(s.nu.map(p => p.join()));
+  const cel = (c, extra = '') => `<span class="c ${c.kl || ''}${extra}${nu.has(c.r + ',' + c.c) ? ' nu' : ''}" style="grid-area:${c.r}/${c.c}${c.val ? ';--val:' + c.val : ''}">${c.t}</span>`;
+  let h = `<i class="haak" style="grid-area:2/${n + 3}/span 2/span ${W}"></i>`;
+  [...String(a)].forEach((t, i) => h += cel({ r: 1, c: i + 2, t: PLAATS[n - 1 - i], kl: 'lab' }) + cel({ r: 2, c: i + 2, t }));
+  [...String(b)].forEach((t, j) => h += cel({ r: 2, c: n + 3 + j, t }));
+  stappen.slice(0, k + 1).forEach((st, j) => {
+    const nieuw = j === k ? ' nieuw' : '';
+    st.cellen.forEach(c => h += cel(c, nieuw) + (c.lab ? cel({ r: 4, c: c.c, t: c.lab, kl: 'lab onder' }) : ''));
+    st.strepen.forEach(l => h += `<i class="streep" style="grid-area:${l.r}/${l.c1}/auto/${l.c2 + 1}"></i>`);
+  });
+  $('schrift').style.setProperty('--kol', n + W + 5); // ruitjes in de breedte, marges inbegrepen
+  $('schema').style.gridTemplate = `repeat(${rijen}, var(--r)) / repeat(${n + 2 + W}, var(--r))`;
+  $('schema').setAttribute('aria-label', `Schema van de staartdeling ${fmt(a)} : ${fmt(b)}`);
+  $('schema').innerHTML = h;
+
+  $('tekst').textContent = s.tekst;
+  $('teller').textContent = `Stap ${k + 1} van ${stappen.length}`;
+  $('vorige').disabled = k === 0;
+  $('volgende').disabled = k === stappen.length - 1;
+  for (const li of $('fasen').children) li.dataset.fase === s.fase ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current');
+  $('tafelkop').textContent = `Tafel van ${fmt(b)}`;
+  $('tafel').innerHTML = Array.from({ length: 9 }, (_, j) => {
+    const m = j + 1, kl = s.veelvoud == null ? '' : m === s.veelvoud ? 'past' : m > s.veelvoud ? 'teveel' : '';
+    return `<li class="${kl}">${m} × ${fmt(b)} = ${fmt(m * b)}</li>`;
+  }).join('');
+}
+
+function speel(aan) {
+  clearInterval(timer);
+  const einde = som.stappen.length - 1;
+  if (aan && k === einde) k = 0;
+  timer = aan ? setInterval(() => { k++; teken(); if (k === einde) speel(false); }, 2800) : null;
+  $('speel').textContent = aan ? 'Pauze' : 'Speel af';
+  $('speel').setAttribute('aria-pressed', aan);
+  if (aan) teken();
+}
+function naar(x) { speel(false); k = Math.max(0, Math.min(som.stappen.length - 1, x)); teken(); }
+function laad(a, b, stap = 0) {
+  som = staartdeling(a, b);
+  $('deeltal').value = a; $('deler').value = b; $('fout').hidden = true;
+  naar(stap);
+}
+
+const lees = v => /^\d+$/.test(v = v.replace(/\s/g, '')) ? Number(v) : null;
+$('som').addEventListener('submit', e => {
+  e.preventDefault();
+  const a = lees($('deeltal').value), b = lees($('deler').value);
+  const fout = a == null || a > 999999 ? 'Vul bij het deeltal een geheel getal in van 0 tot 999 999.'
+    : b === 0 ? 'Delen door 0 kan niet. Kies een deler van 1 tot 999.'
+    : b == null || b > 999 ? 'Vul bij de deler een geheel getal in van 1 tot 999.' : '';
+  $('fout').textContent = fout; $('fout').hidden = !fout;
+  if (!fout) laad(a, b);
+});
+$('voorbeelden').addEventListener('click', e => { const t = e.target.closest('button'); if (t) laad(+t.dataset.a, +t.dataset.b); });
+$('vorige').onclick = () => naar(k - 1);
+$('volgende').onclick = () => naar(k + 1);
+$('opnieuw').onclick = () => naar(0);
+$('speel').onclick = () => speel(!timer);
+addEventListener('keydown', e => {
+  if (e.target.matches('input')) return;
+  if (e.key === 'ArrowRight') naar(k + 1);
+  if (e.key === 'ArrowLeft') naar(k - 1);
+});
+
+// Bij een nieuwe versie van de pagina blijven de deling en de stap staan.
+const hot = window.claude?.hot;
+const start = d => laad(d?.a ?? 936, d?.b ?? 4, d?.k ?? 0);
+hot?.snapshot(() => ({ a: som.a, b: som.b, k }));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+</script>
+</body>
+</html>
