@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Op avontuur met de klaspop</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#8fd3ff}
+body{font-family:"Comic Sans MS","Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:1.5vmin;left:2.5vmin;right:2.5vmin;display:flex;justify-content:space-between;align-items:flex-start;
+  font-size:clamp(1.5rem,4.5vmin,2.8rem);pointer-events:none}
+#hud>*{pointer-events:auto}
+#sterren{background:#fff;border-radius:999px;padding:.1em .5em}
+#knoppen{display:flex;gap:.3em}
+#thuis.zeker,#themas.zeker{background:#ffd21f;width:auto;border-radius:999px;padding:0 .5em;font-size:.6em;height:3em}
+/* in de menu's (pop of thema kiezen) kiest de juf: daar staat er tekst bij het boekje en zijn de lege sterren weg */
+.menu #sterren{visibility:hidden}
+.menu #themas{white-space:nowrap}
+.menu #themas:not(.zeker){width:auto;border-radius:999px;padding:0 .7em;font-size:.6em;height:3em}
+.menu #themas:not(.zeker)::after{content:" activiteiten"}
+#geluid,#thuis,#pop,#themas{font-size:inherit;background:#fff;border:0;border-radius:50%;width:1.8em;height:1.8em;cursor:pointer}
+#bel{position:fixed;top:11vmin;left:50%;transform:translateX(-50%);max-width:min(92vw,46rem);font:inherit;
+  font-size:clamp(1.1rem,3.4vmin,2.1rem);line-height:1.3;background:#fff;border:5px solid #1e88d6;border-radius:28px;
+  padding:.45em .9em;cursor:pointer;text-align:center;color:#123}
+#keuzes{position:fixed;left:2vw;right:2vw;margin:0 auto;width:fit-content;bottom:2vmin;display:flex;gap:2.5vmin;justify-content:center;
+  max-width:96vw;padding:1.5vmin;border-radius:36px;background:rgba(255,255,255,.55)}
+#keuzes:empty{display:none}
+#keuzes button{font:inherit;width:clamp(76px,17vmin,170px);aspect-ratio:1;border-radius:26px;border:5px solid #fff;
+  background:#fffbe6;box-shadow:0 8px 0 rgba(0,0,0,.2);cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.15em;color:#123;animation:pop .3s backwards}
+#keuzes button:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+button:focus-visible{outline:5px solid #d6453a;outline-offset:3px}
+.emo{font-size:clamp(2.2rem,8.5vmin,5.5rem);line-height:1}
+.lab{font-size:clamp(.75rem,2.1vmin,1.25rem)}
+#keuzes button.gezien{background:#d9f5c9;border-color:#5cb85c}
+#keuzes button.fout{opacity:.35}
+#keuzes{flex-wrap:wrap}
+#keuzes.los{left:0;right:0;width:auto;max-width:none;padding:0;background:none;height:0}
+#keuzes.los button{position:absolute;bottom:0;left:12vw;margin-left:calc(clamp(76px,17vmin,170px) / -2)}
+#keuzes.veel{gap:1.6vmin}
+#keuzes.veel button{width:clamp(64px,13vmin,130px);border-radius:20px}
+#keuzes.veel .emo{font-size:clamp(1.8rem,6.5vmin,4rem)}
+#keuzes.poppen button{width:clamp(64px,min(13vmin,calc((94vw - 3vmin) / var(--n) - 1.6vmin)),130px)} /* alle klaspoppen op één rij als het scherm breed genoeg is, hoeveel het er ook zijn */
+.lab{text-align:center;line-height:1.1}
+#beeld{display:block;font-size:2.4em;line-height:1.15}
+#beeld:empty{display:none}
+/* speelveld voor zoeken en bouwen: rechts naast Puk */
+#veld{position:fixed;top:30vh;bottom:32vh;left:36vw;right:3vw;pointer-events:none}
+#veld>button{position:absolute;transform:translate(-50%,-50%);font:inherit;font-size:clamp(2.6rem,12vmin,6.5rem);line-height:1;
+  background:none;border:0;padding:.05em;cursor:pointer;pointer-events:auto;animation:pop .3s backwards;border-radius:50%}
+#veld>button.weg{animation:weg .45s forwards}
+#veld>button.blijf{filter:drop-shadow(0 0 .15em #ffd21f)}
+#veld>button.nee{animation:nee .4s}
+.tip{animation:tip .9s ease-in-out infinite!important}
+#bouwsel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center}
+#bouwsel.brug{flex-direction:row;flex-wrap:wrap-reverse;justify-content:space-between;width:44vmin}
+#bouwsel span{width:13vmin;height:13vmin;border-radius:1.5vmin;border:.6vmin solid rgba(0,0,0,.18);animation:pop .3s backwards}
+#bouwsel.brug span:nth-child(3){width:100%;height:7vmin}
+.blok{display:inline-block;width:.9em;height:.9em;border-radius:.12em;border:.05em solid rgba(0,0,0,.18)}
+.blok.rond{border-radius:50%}
+.blok.driehoek{clip-path:polygon(50% 0,100% 100%,0 100%);border:0}
+.blok.klein{transform:scale(.5)}
+@keyframes weg{to{transform:translate(-50%,-50%) scale(0) rotate(90deg);opacity:0}}
+@keyframes nee{25%{margin-left:-10px}75%{margin-left:10px}}
+@keyframes tip{50%{transform:scale(1.18)}}
+#veld>button.tip{animation-name:tipveld!important}
+@keyframes tipveld{50%{transform:translate(-50%,-50%) scale(1.25)}}
+@media (orientation:portrait){#veld{left:4vw;top:34vh}}
+#ster{position:fixed;left:50%;top:50%;font-size:30vmin;pointer-events:none;opacity:0}
+#ster.vlieg{animation:vlieg 1.4s ease-in}
+#fout{position:fixed;inset:0;display:none;place-items:center;padding:2rem;text-align:center;font-size:1.5rem;background:#fff}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes vlieg{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}30%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(180deg)}
+  100%{opacity:0;transform:translate(-140%,-160%) scale(.15) rotate(540deg)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <span id="sterren" aria-label="Sterren in de rugzak van Puk"></span>
+  <span id="knoppen"><button id="themas" aria-label="Thema's en activiteiten voor de leerkracht">📖</button><button id="pop" aria-label="Een andere klaspop kiezen">🧸</button><button id="thuis" aria-label="Terug naar het hoofdmenu">🏠</button><button id="geluid" aria-label="Stem van Puk aan of uit">🔊</button></span>
+</div>
+<button id="bel" aria-label="Zeg het nog eens"><span id="beeld" aria-hidden="true"></span><span id="tekst" aria-live="polite"></span></button>
+<div id="veld"></div>
+<div id="keuzes"></div>
+<div id="ster" aria-hidden="true">⭐</div>
+<div id="fout">Het spel kan niet starten. Het bestand three.min.js moet in dezelfde map staan als het spel.</div>
+<script src="three.min.js"></script>
+<script src="stem/mond.js"></script>
+<script>
+if (!window.THREE) document.getElementById('fout').style.display = 'grid';
+const $ = s => document.querySelector(s);
+
+// ---------- inhoud ----------
+const TEKST = {
+  start: 'Dag! Ik ben Puk. Ga je mee op avontuur?',
+  weer: 'Kijk eens naar buiten. Welk weer is het vandaag?',
+  zon: 'De zon schijnt! Wat neemt Puk mee?',
+  regen: 'Het regent! Wat neemt Puk mee?',
+  sneeuw: 'Het sneeuwt! Brr, koud! Wat neemt Puk mee?',
+  bewolkt: 'Het is bewolkt. Wat neemt Puk mee?',
+  wind: 'Het waait! Wat neemt Puk mee?',
+  klaar: 'Ja, dat is goed! Nu kan Puk op stap.',
+  kaart: 'Waar gaan wij naartoe?',
+  boerderij: 'Wij zijn op de boerderij. Tik maar op de dieren!',
+  tuin: 'Wij zijn in de tuin. Tik maar op de dieren!',
+  dierentuin: 'Wij zijn in de dierentuin. Tik maar op de dieren!',
+  thuis: 'Wij zijn thuis. Tik maar op de dieren!',
+  luister: 'Luister goed! Wie hoor je?',
+  fout: 'Bijna! Kijk nog eens goed.',
+  goed: 'Ja, goed zo! Je krijgt een ster!',
+  feest: 'Hoera! De rugzak zit vol sterren. Het is feest! Wat eet Puk?',
+  dag: 'Mmm, lekker! Dag dag, tot de volgende keer!',
+  kermis: 'Wij zijn op de kermis. Tik maar op alles wat je ziet!',
+  halloween: 'Het is Halloween! Tik maar op alles wat je ziet!',
+  thema: 'Kies een thema.', deel: 'Kies een deelthema.', pop: 'Wie is jullie klaspop?', // voor de juf of meester: wordt niet voorgelezen
+};
+const DIER = { // [emoji, naam, ander geluid]; geluid in geluiden/<id>.mp3, stem in stem/<id>.mp3
+  koe: ['🐮', 'de koe'], varken: ['🐷', 'het varken'], kip: ['🐔', 'de kip'], schaap: ['🐑', 'het schaap'],
+  paard: ['🐴', 'het paard'], haan: ['🐓', 'de haan'],
+  vogel: ['🐦', 'de vogel'], kikker: ['🐸', 'de kikker'], bij: ['🐝', 'de bij'], eend: ['🦆', 'de eend'], duif: ['🕊️', 'de duif'],
+  leeuw: ['🦁', 'de leeuw'], olifant: ['🐘', 'de olifant'], aap: ['🐵', 'de aap'],
+  beer: ['🐻', 'de beer'], slang: ['🐍', 'de slang'], papegaai: ['🦜', 'de papegaai'],
+  hond: ['🐶', 'de hond'], kat: ['🐱', 'de kat'], konijn: ['🐰', 'het konijn'], hamster: ['🐹', 'de hamster'], muis: ['🐭', 'de muis'], vis: ['🐟', 'de vis'], schildpad: ['🐢', 'de schildpad'],
+  draaimolen: ['🎠', 'de draaimolen'], botsauto: ['🚗', 'de botsauto'], eendjes: ['🦆', 'de eendjes', 'eend'], eetkraam: ['🍿', 'het eetkraam'],
+  spook: ['👻', 'het spook'], uil: ['🦉', 'de uil'], wolf: ['🐺', 'de wolf'], zwartekat: ['🐈‍⬛', 'de zwarte kat', 'kat'],
+};
+for (const [k, [, naam]] of Object.entries(DIER)) TEKST[k] = naam[0].toUpperCase() + naam.slice(1) + '!';
+const STIL = new Set(['konijn', 'hamster', 'muis', 'vis', 'schildpad']); // huisdieren zonder herkenbaar geluid: Puk zegt alleen de naam
+const PER_BEZOEK = 4; // zoveel dingen per plek, telkens andere: zo blijft een ronde rond de vijf minuten
+const PLEKKEN = [
+  { k: 'boerderij', e: '🚜', label: 'de boerderij', pos: [-17, -4], dieren: ['koe', 'varken', 'kip', 'schaap', 'paard', 'haan'] },
+  { k: 'tuin', e: '🌳', label: 'de tuin', pos: [-9, -14], dieren: ['vogel', 'kikker', 'bij', 'eend', 'duif'] },
+  { k: 'dierentuin', e: '🦁', label: 'de dierentuin', pos: [9, -14], dieren: ['leeuw', 'olifant', 'aap', 'beer', 'slang', 'papegaai'] },
+  { k: 'thuis', e: '🏠', label: 'het huis', pos: [17, -4], dieren: ['hond', 'kat'] },
+  { k: 'kermis', thema: 'kermis', e: '🎡', label: 'de kermis', pos: [0, -19], dieren: ['draaimolen', 'botsauto', 'eendjes', 'eetkraam'] },
+  { k: 'halloween', thema: 'halloween', e: '🎃', label: 'het spookhuis', pos: [0, -19], dieren: ['spook', 'uil', 'wolf', 'zwartekat'] },
+];
+const THEMAS = [
+  { k: 'ik', e: '🧒', label: 'ik en mijn omgeving' }, { k: 'dieren', e: '🐾', label: 'dieren en natuur' },
+  { k: 'seizoenen', e: '🍂', label: 'seizoenen en weer' }, { k: 'onderweg', e: '🚌', label: 'verkeer en beroepen' },
+  { k: 'feesten', e: '🎉', label: 'feesten' }, { k: 'kermis', e: '🎡', label: 'kermis' }, { k: 'halloween', e: '🎃', label: 'Halloween' },
+];
+const PER_RONDE = 5; // hoogstens zoveel speelmomenten per ronde; elke stap geeft één ster
+
+// ---------- speelmomenten: één opdracht, herkenbare dingen ----------
+// K = kies het juiste (het eerste is juist) | Z = zoek alle doelen | B = bouw met blokken | P = wijs aan op Puk zelf
+// Een ding schrijf je als 'plaatje naam'. 'beeld' is het plaatje dat de opdracht toont.
+const MUTS = '<svg viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><circle cx="32" cy="10" r="8" fill="#fff"/><path d="M10 44a22 22 0 0 1 44 0z" fill="#e53935"/><rect x="6" y="42" width="52" height="14" rx="7" fill="#fff"/></svg>';
+const TRUI = '<svg viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><path d="M22 10h20l14 10 6 30-9 2-5-20v24H16V32l-5 20-9-2 6-30z" fill="#2e9e4f"/><path d="M16 30h32v6H16zM16 42h32v6H16z" fill="#8fd6a2"/><path d="M24 10q8 9 16 0l3 2q-11 12-22 0z" fill="#1f6b4a"/><path d="M16 52h32v4H16zM2.6 47l8.8 2-.9 3.6-8.6-1.9zM61.4 47l-8.8 2 .9 3.6 8.6-1.9z" fill="#1f6b4a"/></svg>';
+const EIKEL = '<svg viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true"><rect x="30" y="3" width="4" height="11" rx="2" fill="#5a3a1a"/><ellipse cx="32" cy="38" rx="17" ry="23" fill="#b5722f"/><path d="M11 31a21 17 0 0 1 42 0z" fill="#5a3a1a"/></svg>';
+const blok = (kleur, vorm = '') => `<span class="blok ${vorm}" style="background:${kleur}"></span>`;
+const ROOD = '#e53935', BLAUW = '#1e88d6', GEEL = '#ffd21f', ZAND = '#e8c98a';
+const ding = d => Array.isArray(d) ? d : [d.slice(0, d.indexOf(' ')), d.slice(d.indexOf(' ') + 1)];
+const K = (id, zin, goed, a, b, extra) => ({ id, t: 'kies', zin, keuzes: [goed, a, b].map(ding), ...extra });
+const stuks = s => [...new Intl.Segmenter().segment(s)].map(x => x.segment); // '🍎🍌' -> ['🍎', '🍌'], ook bij samengestelde emoji
+const Z = (id, zin, naam, doelen, afleiders, extra) => ({ id, t: 'zoek', zin, naam, doelen: stuks(doelen), afleiders: stuks(afleiders), ...extra });
+const B = (id, zin, blokken, extra) => ({ id, t: 'bouw', zin, blokken, ...extra });
+const P = (id, zin) => ({ id, t: 'puk', zin, deel: id });
+const hoor = (id, geluid, goed, a, b) => K('hoor_' + id, TEKST.luister, goed, a, b, { geluid });
+const voel = (id, beeld, zin, a, b) => K(id, zin, GEZICHT[id], GEZICHT[a], GEZICHT[b], { gevoel: id, beeld });
+const GEZICHT = { blij: '😀 blij', boos: '😠 boos', verdrietig: '😢 verdrietig', bang: '😨 bang' };
+const D = k => DIER[k].slice(0, 2);
+const babyZoek = K('baby', 'Waar is de baby?', '👶 de baby', '👵 oma', '👨 papa');
+
+// elk thema heeft deelthema's; 'plek' = Puk loopt ook naar die plek in de 3D-wereld
+const SUBS = {
+  ik: [
+    { k: 'ditbenik', e: '🙂', label: 'dit ben ik', m: [
+      P('neus', 'Waar is de neus van Puk?'), P('oor', 'Waar is het oor van Puk?'), P('hand', 'Waar is de hand van Puk?'), P('voet', 'Waar is de voet van Puk?'),
+      voel('blij', '🎁', 'Een cadeau! Puk is blij. Waar is blij?', 'verdrietig', 'boos'),
+      voel('boos', '🧱', 'De toren valt om. Puk is boos. Waar is boos?', 'blij', 'bang'),
+      voel('verdrietig', '🎈', 'De ballon is weg. Puk is verdrietig. Waar is verdrietig?', 'blij', 'boos'),
+      voel('bang', '⛈️', 'Het dondert. Puk is bang. Waar is bang?', 'blij', 'verdrietig')] },
+    { k: 'familie', e: '🏠', label: 'familie en huis', m: [
+      babyZoek, K('oma', 'Waar is oma?', '👵 oma', '👶 de baby', '👩 mama'),
+      K('papa', 'Waar is papa?', '👨 papa', '👩 mama', '👶 de baby'), K('mama', 'Waar is mama?', '👩 mama', '👨 papa', '👵 oma'),
+      K('bad', 'Waar hoort de tandenborstel?', '🛁 de badkamer', '🛏️ de slaapkamer', '🍽️ de keuken', { beeld: '🪥' }),
+      K('bed', 'De beer gaat slapen. Waar hoort de beer?', '🛏️ de slaapkamer', '🛁 de badkamer', '🍽️ de keuken', { beeld: '🧸' })] },
+    { k: 'kleding', e: '🧥', label: 'kleding', m: [
+      K('jas', 'Het regent. Waar is de jas?', '🧥 de jas', '🩳 de short', '🕶️ de zonnebril', { beeld: '🌧️', weer: 'regen' }),
+      K('pet', 'De zon schijnt. Waar is de pet?', '🧢 de pet', '🧣 de sjaal', '🧤 de handschoenen', { beeld: '☀️' }),
+      K('broek', 'Waar is de broek?', '👖 de broek', '🧦 de sokken', '🧢 de pet'),
+      K('sokken', 'Waar zijn de sokken?', '🧦 de sokken', [TRUI, 'de trui'], '🧤 de handschoenen'),
+      Z('knopen', 'Maak de jas dicht. Tik op de knopen.', 'een knoop', '⚪⚪⚪', '', { beeld: '🧥', na: '🔘' })] },
+    { k: 'eten', e: '🍎', label: 'eten en drinken', m: [
+      Z('fruit', 'Leg het fruit op tafel.', 'fruit', '🍎🍌🍐', '🧦🚗', { beeld: '🍽️' }),
+      Z('groenten', 'Leg de groenten op tafel.', 'groente', '🥕🥦🍅', '⚽🧢', { beeld: '🍽️' }),
+      K('beker', 'Puk heeft dorst. Waar is de beker?', '🥤 de beker', '🧦 de sok', '🚗 de auto'),
+      K('boterham', 'Puk heeft honger. Waar is de boterham?', '🥪 de boterham', '⚽ de bal', '👟 de schoen'),
+      K('banaan', 'Waar is de banaan?', '🍌 de banaan', '🍎 de appel', '🥕 de wortel')] },
+    { k: 'slapen', e: '🌙', label: 'naar bed', m: [
+      K('knuffel', 'Puk gaat slapen. Waar is de knuffel?', '🧸 de knuffel', '⚽ de bal', '🚗 de auto'),
+      K('maan', 'Het is nacht. Waar is de maan?', '🌙 de maan', '☀️ de zon', '☁️ de wolk'),
+      K('dag', 'Het is dag. Waar is de zon?', '☀️ de zon', '🌙 de maan', '⭐ de ster'),
+      K('moe', 'Puk is moe. Waar is het bed?', '🛏️ het bed', '🪑 de stoel', '🛁 het bad'),
+      Z('sterren', 'Het is nacht. Tik op de sterren.', 'een ster', '⭐⭐⭐', '☁️', { beeld: '🌙', na: '🌟' })] },
+    { k: 'zelf', e: '💪', label: 'ik kan het zelf', m: [
+      K('potje', 'Puk moet plassen. Waar is het potje?', '🚽 het potje', '🛏️ het bed', '🪑 de stoel'),
+      K('zeep', 'Handen wassen! Waar is de zeep?', '🧼 de zeep', '🧦 de sok', '🍌 de banaan'),
+      K('tanden', 'Tanden poetsen! Waar is de tandenborstel?', '🪥 de tandenborstel', '🥄 de lepel', '🔧 de sleutel'),
+      K('schoenen', 'Schoenen aan! Waar zijn de schoenen?', '👟 de schoenen', '🧤 de handschoenen', '🧢 de pet')] },
+  ],
+  dieren: [
+    { k: 'boerderij', e: '🚜', label: 'de boerderij', plek: 'boerderij', m: [
+      hoor('koe', 'koe', D('koe'), D('kip'), D('varken')), hoor('kip', 'kip', D('kip'), D('schaap'), D('koe')),
+      hoor('varken', 'varken', D('varken'), D('koe'), D('schaap')), hoor('schaap', 'schaap', D('schaap'), D('varken'), D('kip'))] },
+    { k: 'huisdieren', e: '🐶', label: 'huisdieren', plek: 'thuis', m: [
+      K('hond', 'De hond heeft honger. Waar is het bot?', '🦴 het bot', '🧦 de sok', '⚽ de bal', { beeld: '🐶' }),
+      K('kat', 'De kat heeft dorst. Waar is de melk?', '🥛 de melk', '👟 de schoen', '🚗 de auto', { beeld: '🐱' }),
+      K('konijn', 'Het konijn heeft honger. Waar is de wortel?', '🥕 de wortel', '🧢 de pet', '🔧 de sleutel', { beeld: '🐰' }),
+      K('vis', 'Waar is de vis?', '🐟 de vis', '🐦 de vogel', '🐭 de muis')] },
+    { k: 'wild', e: '🦁', label: 'wilde dieren', plek: 'dierentuin', m: [
+      K('leeuw', 'Kijk in het boek. Waar is de leeuw?', '🦁 de leeuw', '🐘 de olifant', '🐵 de aap', { beeld: '📖' }),
+      K('giraf', 'Waar is de giraf?', '🦒 de giraf', '🐘 de olifant', '🐵 de aap'),
+      K('olifant2', 'Waar is de olifant?', '🐘 de olifant', '🦒 de giraf', '🦁 de leeuw')] },
+    { k: 'kriebel', e: '🐞', label: 'kriebelbeestjes', m: [
+      Z('kever', 'Waar is het lieveheersbeestje?', 'het lieveheersbeestje', '🐞', '🍃🍃🍃🍃'),
+      Z('vlinders', 'Tik op alle vlinders.', 'een vlinder', '🦋🦋🦋', '🌼🌷'),
+      Z('kriebels', 'Zoek de kriebelbeestjes.', 'een kriebelbeestje', '🐛🐌🪱', '🍃🪨', { golf: '🐜🕷️🐞' }),
+      K('slak', 'Waar is de slak?', '🐌 de slak', '🦋 de vlinder', '🐞 het lieveheersbeestje'),
+      K('rups', 'Waar is de rups?', '🐛 de rups', '🐌 de slak', '🐝 de bij')] },
+    { k: 'bos', e: '🌳', label: 'het bos', m: [
+      Z('egel', 'Waar is de egel? Zoek bij de bladeren.', 'de egel', '🦔', '🍂🍁🍂🍁'),
+      K('eekhoorn', 'De eekhoorn heeft honger. Waar is de eikel?', [EIKEL, 'de eikel'], '🧦 de sok', '⚽ de bal', { beeld: '🐿️' }),
+      Z('paddenstoelen', 'Zoek de paddenstoelen.', 'een paddenstoel', '🍄🍄🍄', '🍂🪨'),
+      K('boom', 'Waar is de boom?', '🌳 de boom', '🌷 de bloem', '🍄 de paddenstoel')] },
+    { k: 'water', e: '💧', label: 'onder water', plek: 'tuin', m: [
+      Z('vissen', 'Vang de vissen.', 'een vis', '🐟🐠🐡', '🪨🌿'),
+      K('eendje', 'Waar is de eend?', '🦆 de eend', '🐟 de vis', '🐸 de kikker'),
+      K('kikker2', 'Waar is de kikker?', '🐸 de kikker', '🐟 de vis', '🦆 de eend')] },
+  ],
+  seizoenen: [
+    { k: 'lente', e: '🌷', label: 'lente', m: [
+      Z('lente', 'Het is lente. Zoek de bloemen.', 'een bloem', '🌷🌷🌷', '🪨🌿'),
+      K('kuiken', 'Waar is het kuiken?', '🐥 het kuiken', '🐶 de hond', '🐱 de kat'),
+      K('lam', 'Waar is het lammetje?', '🐑 het lammetje', '🐷 het varken', '🐮 de koe')] },
+    { k: 'zomer', e: '☀️', label: 'zomer', m: [
+      Z('zomer', 'Het is zomer. Spetter in het water!', 'water', '💧💧💧💧', '', { beeld: '☀️', na: '💦' }),
+      K('ijsje', 'Het is warm. Waar is het ijsje?', '🍦 het ijsje', '🧣 de sjaal', '🧤 de handschoenen', { beeld: '☀️' }),
+      B('zandkasteel', 'Bouw een zandkasteel. Tik op de blokken.', [ZAND, ZAND, ZAND]),
+      K('zwemmen', 'Wij gaan zwemmen. Waar is de zwembroek?', '🩳 de zwembroek', '🧥 de jas', '🧣 de sjaal')] },
+    { k: 'herfst', e: '🍂', label: 'herfst', m: [
+      Z('herfst', 'Het is herfst. Raap de bladeren.', 'een blad', '🍂🍁🍂🍁', '🪨', { beeld: '🧺' }),
+      Z('kastanjes', 'Zoek de kastanjes.', 'een kastanje', '🌰🌰🌰', '🍂🪨'),
+      K('laarzen', 'Het regent. Waar zijn de laarzen?', '🥾 de laarzen', '🩴 de slippers', '👟 de schoenen', { beeld: '🌧️', weer: 'regen' }),
+      K('paraplu', 'Het regent. Waar is de paraplu?', '☂️ de paraplu', '🕶️ de zonnebril', '🧢 de pet', { weer: 'regen' })] },
+    { k: 'winter', e: '❄️', label: 'winter', m: [
+      K('winter', 'Het is winter. Waar is de muts?', [MUTS, 'de muts'], '🩴 de slipper', '🕶️ de zonnebril', { beeld: '❄️', weer: 'sneeuw' }),
+      K('sjaal', 'Het is koud. Waar is de sjaal?', '🧣 de sjaal', '🩳 de short', '🕶️ de zonnebril', { weer: 'sneeuw' }),
+      Z('vogels', 'De vogels hebben honger. Tik op de vogels.', 'een vogel', '🐦🐦🐦', '', { beeld: '🌰', weer: 'sneeuw', na: '💛' }),
+      K('sneeuwman', 'Waar is de sneeuwman?', '⛄ de sneeuwman', '🌷 de bloem', '🍦 het ijsje', { weer: 'sneeuw' })] },
+    { k: 'weer', e: '🌈', label: 'het weer', m: [
+      K('regenboog', 'Waar is de regenboog?', '🌈 de regenboog', '☁️ de wolk', '🌙 de maan'),
+      K('weerzon', 'De zon schijnt. Waar is de zon?', '☀️ de zon', '🌧️ de regen', '❄️ de sneeuw'),
+      K('weerregen', 'Het regent. Waar is de regen?', '🌧️ de regen', '☀️ de zon', '🌈 de regenboog', { weer: 'regen' }),
+      K('weersneeuw', 'Het sneeuwt. Waar is de sneeuw?', '❄️ de sneeuw', '☀️ de zon', '🌧️ de regen', { weer: 'sneeuw' }),
+      K('wind', 'Het waait! Waar is de vlieger?', '🪁 de vlieger', '⚽ de bal', '🧸 de beer')] },
+  ],
+  onderweg: [
+    { k: 'verkeer', e: '🚗', label: 'verkeer', m: [
+      K('fiets', 'Waar is de fiets?', '🚲 de fiets', '🚌 de bus', '⛵ de boot'), K('bus', 'Waar is de bus?', '🚌 de bus', '🚂 de trein', '🚲 de fiets'),
+      K('trein', 'Waar is de trein?', '🚂 de trein', '✈️ het vliegtuig', '🚌 de bus'), K('boot', 'Waar is de boot?', '⛵ de boot', '🚲 de fiets', '✈️ het vliegtuig'),
+      K('vliegtuig', 'Waar is het vliegtuig?', '✈️ het vliegtuig', '⛵ de boot', '🚂 de trein'), K('auto', 'Waar is de auto?', '🚗 de auto', '🚲 de fiets', '🚌 de bus'),
+      hoor('trein', 'trein', '🚂 de trein', '🚲 de fiets', '⛵ de boot'), hoor('auto', 'botsauto', '🚗 de auto', '🚲 de fiets', '⛵ de boot')] },
+    { k: 'bouwen', e: '🔨', label: 'bouwen', m: [
+      B('toren', 'Bouw een toren. Tik op de blokken.', [ROOD, BLAUW, GEEL]), B('brug', 'Bouw een brug. Tik op de blokken.', [BLAUW, BLAUW, ROOD], { brug: true }),
+      K('hamer', 'Waar is de hamer?', '🔨 de hamer', '🥄 de lepel', '🧦 de sok'),
+      K('kleur', 'Waar is de rode blok?', [blok(ROOD), 'de rode blok'], [blok(BLAUW), 'de blauwe blok'], [blok(GEEL), 'de gele blok']),
+      K('vorm', 'Waar is de ronde blok?', [blok(BLAUW, 'rond'), 'de ronde blok'], [blok(BLAUW), 'de vierkante blok'], [blok(BLAUW, 'driehoek'), 'de driehoek']),
+      K('groot', 'Waar is de grote blok?', [blok(GEEL), 'de grote blok'], [blok(GEEL, 'klein'), 'een kleine blok'], [blok(ROOD, 'klein'), 'nog een kleine blok'])] },
+    { k: 'dokter', e: '🩺', label: 'de dokter', m: [
+      K('dokter', 'Puk heeft pijn. Waar is de pleister?', '🩹 de pleister', '🍦 het ijsje', '🧦 de sok', { beeld: '🩺' }),
+      K('ziek', 'De beer is ziek. Waar is de dokter?', '🧑‍⚕️ de dokter', '🧑‍🍳 de bakker', '🧑‍🚒 de brandweer', { beeld: '🧸' }),
+      K('tandarts', 'Bij de tandarts. Waar is de tand?', '🦷 de tand', '🩹 de pleister', '🌡️ de thermometer')] },
+    { k: 'beroepen', e: '🧑‍🚒', label: 'beroepen', m: [
+      K('brandweer', 'Brand! Waar is de brandweer?', '🚒 de brandweer', '🚲 de fiets', '🚜 de tractor', { beeld: '🔥' }),
+      K('bakker', 'Wij zijn bij de bakker. Waar is het brood?', '🍞 het brood', '🔧 de sleutel', '⚽ de bal', { beeld: '🧑‍🍳' }),
+      K('politie', 'Waar is de politie?', '🚓 de politie', '🚒 de brandweer', '🚜 de tractor'),
+      K('post', 'De postbode komt. Waar is de brief?', '✉️ de brief', '🧦 de sok', '🍌 de banaan')] },
+    { k: 'winkel', e: '🛒', label: 'de winkel', m: [
+      Z('winkel', 'Wij zijn in de winkel. Pak de appels.', 'een appel', '🍎🍎🍎', '🧦🚗', { beeld: '🛒' }),
+      K('mand', 'Wij gaan naar de winkel. Waar is de mand?', '🧺 de mand', '🧢 de pet', '⚽ de bal'),
+      K('geld', 'Betalen! Waar is het geld?', '💶 het geld', '🍂 het blad', '🧦 de sok'),
+      K('koopmelk', 'Wij kopen melk. Waar is de melk?', '🥛 de melk', '🔧 de sleutel', '🧸 de beer')] },
+  ],
+  feesten: [
+    { k: 'jarig', e: '🎂', label: 'verjaardag', m: [
+      Z('jarig', 'Puk is jarig. Blaas de kaarsjes uit!', 'een kaarsje', '🕯️🕯️🕯️', '', { beeld: '🎂', na: '💨' }),
+      Z('cadeaus', 'Pak de cadeautjes uit.', 'een cadeautje', '🎁🎁🎁', '', { na: '🧸' }),
+      K('taart', 'Waar is de taart?', '🎂 de taart', '🥦 de broccoli', '🧦 de sok'), K('ballon', 'Waar is de ballon?', '🎈 de ballon', '⚽ de bal', '🍎 de appel')] },
+    { k: 'sint', e: '👟', label: 'Sinterklaas', m: [
+      K('sint', 'De Sint komt! Waar is de schoen?', '👟 de schoen', '🧢 de pet', '🥄 de lepel', { beeld: '🥕' }),
+      K('stoomboot', 'Waar is de stoomboot?', '🚢 de stoomboot', '🚌 de bus', '🚲 de fiets'),
+      Z('pepernoten', 'Raap de pepernoten.', 'een pepernoot', '🍪🍪🍪🍪', ''),
+      K('sintwortel', 'Een wortel voor het paard! Waar is de wortel?', '🥕 de wortel', '🍦 het ijsje', '🧦 de sok', { beeld: '🐴' })] },
+    { k: 'kerst', e: '🎄', label: 'Kerstmis', m: [
+      Z('kerst', 'Het is Kerstmis. Tik op de lichtjes.', 'een lichtje', '💡💡💡💡', '', { beeld: '🎄', na: '🌟' }),
+      Z('kerstballen', 'Versier de kerstboom. Tik op de ballen.', 'een kerstbal', '🔴🟡🔵', '', { beeld: '🎄', na: '✨' }),
+      K('kerstster', 'Waar is de ster?', '⭐ de ster', '🌙 de maan', '☁️ de wolk'), K('kerstboom', 'Waar is de kerstboom?', '🎄 de kerstboom', '🌵 de cactus', '🌷 de bloem')] },
+    { k: 'pasen', e: '🐣', label: 'Pasen', m: [
+      Z('pasen', 'Het is Pasen. Zoek de eieren.', 'een ei', '🥚🥚🥚', '🌿🪨', { beeld: '🐰', na: '🐣' }),
+      K('paashaas', 'Waar is de paashaas?', '🐰 de paashaas', '🐶 de hond', '🐱 de kat'), K('ei', 'Waar is het ei?', '🥚 het ei', '⚽ de bal', '🍎 de appel')] },
+    { k: 'carnaval', e: '🎭', label: 'carnaval', m: [
+      K('carnaval', 'Het is carnaval. Kies een hoed!', '🎩 de hoge hoed', '👑 de kroon', '🤠 de cowboyhoed', { beeld: '🎉', vrij: true }),
+      K('clown', 'Waar is de clown?', '🤡 de clown', '🧑‍🍳 de bakker', '🧑‍⚕️ de dokter'),
+      Z('confetti', 'Vang de confetti!', 'confetti', '🎉🎉🎉', '')] },
+    { k: 'nieuwebaby', e: '👶', label: 'een nieuwe baby', m: [
+      babyZoek, K('fles', 'De baby huilt. Waar is de fles?', '🍼 de fles', '⚽ de bal', '🔧 de sleutel', { beeld: '👶' }),
+      K('babybed', 'De baby is moe. Waar is het bed?', '🛏️ het bed', '🚗 de auto', '🪑 de stoel', { beeld: '👶' }),
+      K('babybeer', 'Een knuffel voor de baby. Waar is de beer?', '🧸 de beer', '🔧 de sleutel', '🔨 de hamer', { beeld: '👶' })] },
+  ],
+};
+// woordenschat per deelthema: daaruit komen de wisselende "Waar is ...?"-vragen. Een * = meervoud ("Waar zijn ...?")
+const WOORDEN = {
+  ditbenik: '👃 de neus, 👂 het oor, 👁️ het oog, 👄 de mond, ✋ de hand, 🦶 de voet',
+  familie: '👶 de baby, 👵 oma, 👴 opa, 👨 papa, 👩 mama, 🏠 het huis, 🛏️ het bed, 🛁 het bad',
+  kleding: '🧥 de jas, 🧢 de pet, 👖 de broek, 🧦 de sokken*, 👕 de trui, 🧤 de handschoenen*, 🧣 de sjaal, 👟 de schoenen*',
+  eten: '🍎 de appel, 🍌 de banaan, 🍐 de peer, 🥕 de wortel, 🥪 de boterham, 🥤 de beker, 🥛 de melk, 🧀 de kaas',
+  slapen: '🛏️ het bed, 🧸 de knuffel, 🌙 de maan, ⭐ de ster, ☀️ de zon, 📖 het boek, 🪥 de tandenborstel',
+  zelf: '🚽 het potje, 🧼 de zeep, 🪥 de tandenborstel, 👟 de schoenen*, 🧥 de jas, 🥄 de lepel, 🥤 de beker',
+  boerderij: '🐮 de koe, 🐷 het varken, 🐔 de kip, 🐑 het schaap, 🐴 het paard, 🐓 de haan, 🚜 de tractor',
+  huisdieren: '🐶 de hond, 🐱 de kat, 🐰 het konijn, 🐟 de vis, 🐦 de vogel, 🐭 de muis, 🐹 de hamster',
+  wild: '🦁 de leeuw, 🐘 de olifant, 🐵 de aap, 🦒 de giraf, 🐻 de beer, 🐍 de slang, 🦜 de papegaai, 🦓 de zebra, 🐯 de tijger',
+  kriebel: '🐞 het lieveheersbeestje, 🦋 de vlinder, 🐛 de rups, 🐌 de slak, 🐝 de bij, 🪱 de worm, 🐜 de mier, 🕷️ de spin',
+  bos: '🦔 de egel, 🐿️ de eekhoorn, 🍄 de paddenstoel, 🌳 de boom, 🍂 het blad, 🌰 de eikel, 🦉 de uil, 🦊 de vos',
+  water: '🐟 de vis, 🦆 de eend, 🐸 de kikker, 🐢 de schildpad, 🦀 de krab, 🐳 de walvis, ⛵ de boot',
+  lente: '🌷 de bloem, 🐥 het kuiken, 🐑 het lammetje, 🦋 de vlinder, 🐝 de bij, 🌱 het plantje, 🐦 de vogel',
+  zomer: '🍦 het ijsje, ☀️ de zon, 🩳 de zwembroek, 🕶️ de zonnebril, ⛱️ de parasol, 🪣 de emmer, ⚽ de bal',
+  herfst: '🍂 het blad, 🌰 de kastanje, 🥾 de laarzen*, ☂️ de paraplu, 🍄 de paddenstoel, 🌧️ de regen, 🦔 de egel, 🎃 de pompoen',
+  winter: '⛄ de sneeuwman, 🧣 de sjaal, 🧤 de handschoenen*, ❄️ de sneeuw, 🛷 de slee, 🧥 de jas',
+  weer: '☀️ de zon, 🌧️ de regen, ❄️ de sneeuw, 🌈 de regenboog, ☁️ de wolk, 🪁 de vlieger, ⚡ de bliksem, ☂️ de paraplu',
+  verkeer: '🚲 de fiets, 🚌 de bus, 🚂 de trein, ⛵ de boot, ✈️ het vliegtuig, 🚗 de auto, 🚜 de tractor, 🚁 de helikopter, 🛴 de step',
+  bouwen: '🔨 de hamer, 🪚 de zaag, 🔧 de sleutel, 🪜 de ladder, 🏠 het huis, 🏗️ de kraan',
+  dokter: '🩹 de pleister, 🧑‍⚕️ de dokter, 🦷 de tand, 🌡️ de thermometer, 🚑 de ziekenwagen, 🛏️ het bed',
+  beroepen: '🚒 de brandweer, 🚓 de politie, 🍞 het brood, ✉️ de brief, 🧑‍🍳 de bakker, 👮 de agent, 🚑 de ziekenwagen',
+  winkel: '🧺 de mand, 💶 het geld, 🥛 de melk, 🍎 de appel, 🍞 het brood, 🛒 de winkelkar, 🍌 de banaan, 🧀 de kaas',
+  jarig: '🎂 de taart, 🎈 de ballon, 🎁 het cadeau, 🕯️ het kaarsje, 👑 de kroon, 🍭 de lolly',
+  sint: '👟 de schoen, 🚢 de stoomboot, 🥕 de wortel, 🍪 de pepernoot, 🐴 het paard, 🎁 het cadeau, 🍊 de mandarijn',
+  kerst: '⭐ de ster, 🎄 de kerstboom, 🎁 het cadeau, 🕯️ het kaarsje, 🔔 de bel, ⛄ de sneeuwman, 🦌 het rendier',
+  pasen: '🐰 de paashaas, 🥚 het ei, 🐥 het kuiken, 🧺 de mand, 🌷 de bloem, 🐑 het lammetje, 🍫 de chocolade',
+  carnaval: '🤡 de clown, 👑 de kroon, 🎩 de hoed, 🎭 het masker, 🎈 de ballon, 🥁 de trommel, 🎺 de trompet',
+  nieuwebaby: '👶 de baby, 🍼 de fles, 🧸 de knuffel, 🛏️ het bed, 👩 mama, 👨 papa, 🛁 het bad',
+};
+// wat Puk zegt wisselt: zo klinkt het niet elke keer hetzelfde
+Object.assign(TEKST, {
+  prijs1: 'Knap gedaan!', prijs2: 'Super!', prijs3: 'Dat is juist!', prijs4: 'Wauw, goed gevonden!', prijs5: 'Heel goed!', prijs6: 'Ja, goed zo!',
+  ster1: 'Je krijgt een ster!', ster2: 'Nog een ster voor in de rugzak!', ster3: 'Een ster erbij!', ster4: 'Kijk, weer een ster!',
+  fout2: 'Oeps, die niet. Zoek verder!', fout3: 'Hmm, kijk nog eens heel goed.',
+  nogeens: 'Nog een keer! Zoek ze allemaal.',
+  // waar het naartoe gaat: de pop zegt het, wandelt ernaartoe en pas dan begint de eerste opdracht
+  naar_ditbenik: 'Vandaag gaat het over jou en mij. Kom mee!', naar_familie: 'Wij gaan naar huis, bij mama en papa. Kom mee!',
+  naar_kleding: 'Wij gaan ons aankleden. Kom mee!', naar_eten: 'Wij gaan eten en drinken. Kom mee!',
+  naar_slapen: 'Het is bijna bedtijd. Kom mee!', naar_zelf: 'Wij doen het helemaal zelf. Kom mee!',
+  naar_boerderij: 'Wij gaan naar de boerderij. Kom mee!', naar_huisdieren: 'Wij gaan naar de huisdieren. Kom mee!',
+  naar_wild: 'Wij gaan naar de wilde dieren. Kom mee!', naar_kriebel: 'Wij gaan kriebelbeestjes zoeken. Kom mee!',
+  naar_bos: 'Wij gaan naar het bos. Kom mee!', naar_water: 'Wij gaan naar het water. Kom mee!',
+  naar_lente: 'Het is lente! Kom mee naar buiten!', naar_zomer: 'Het is zomer! Kom mee naar buiten!',
+  naar_herfst: 'Het is herfst! Kom mee naar buiten!', naar_winter: 'Het is winter! Kom mee naar buiten!',
+  naar_weer: 'Wij gaan naar het weer kijken. Kom mee!', naar_verkeer: 'Wij gaan naar de straat. Kom mee!',
+  naar_bouwen: 'Wij gaan bouwen. Kom mee!', naar_dokter: 'Wij gaan naar de dokter. Kom mee!',
+  naar_beroepen: 'Wij gaan kijken wie er werkt. Kom mee!', naar_winkel: 'Wij gaan naar de winkel. Kom mee!',
+  naar_jarig: 'Er is iemand jarig! Kom mee naar het feest!', naar_sint: 'Sinterklaas komt! Kom mee!',
+  naar_kerst: 'Het is bijna Kerstmis! Kom mee!', naar_pasen: 'Het is bijna Pasen! Kom mee!',
+  naar_carnaval: 'Het is carnaval! Kom mee!', naar_nieuwebaby: 'Er is een baby geboren! Kom mee!',
+  naar_kermis: 'Wij gaan naar de kermis. Kom mee!', naar_halloween: 'Het is Halloween! Kom mee naar het spookhuis!',
+  naar_alles: 'Vandaag doen wij van alles. Kom mee!', hier: 'Hier zijn wij! Kom, wij gaan spelen.',
+});
+console.assert([...Object.values(SUBS).flat(), ...THEMAS.filter(T => !SUBS[T.k]), { k: 'alles' }].every(s => TEKST['naar_' + s.k]), 'een thema zonder aankondiging');
+const PRIJS = ['prijs1', 'prijs2', 'prijs3', 'prijs4', 'prijs5', 'prijs6'], STER = ['ster1', 'ster2', 'ster3', 'ster4'], FOUT = ['fout', 'fout2', 'fout3'];
+const ETEN = ['🍎 een appel', '🍌 een banaan', '🍓 een aardbei', '🍐 een peer', '🍇 druiven', '🥕 een wortel', '🍉 meloen', '🥪 een boterham',
+  '🧀 kaas', '🍪 een koekje', '🎂 taart', '🥞 een pannenkoek', '🍦 een ijsje', '🥛 melk', '🍊 een mandarijn', '🥒 komkommer'].map(d => ({ e: ding(d)[0], label: ding(d)[1] }));
+function komkommer(c) { // getekend op een vlak van 160 bij 160
+  c.save(); c.translate(80, 74); c.rotate(-.5); c.lineCap = 'round';
+  c.strokeStyle = '#1f5f27'; c.lineWidth = 40; c.beginPath(); c.moveTo(-56, 0); c.lineTo(56, 0); c.stroke();
+  c.strokeStyle = '#3f9a45'; c.lineWidth = 9; c.beginPath(); c.moveTo(-52, -8); c.lineTo(52, -8); c.stroke(); c.restore();
+  for (const [x, y] of [[62, 118], [108, 110]]) {
+    c.fillStyle = '#d9f0b0'; c.strokeStyle = '#1f5f27'; c.lineWidth = 6; c.beginPath(); c.arc(x, y, 24, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#b5d98a'; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill();
+    c.fillStyle = '#f4f8d8'; for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(x + Math.cos(i * 1.05) * 9, y + Math.sin(i * 1.05) * 9, 3.5, 2, i * 1.05, 0, 7); c.fill(); }
+  }
+}
+{ const k = ETEN.find(f => f.label === 'komkommer'), c = Object.assign(document.createElement('canvas'), { width: 160, height: 160 });
+  komkommer(c.getContext('2d')); k.teken = komkommer; k.e = `<img src="${c.toDataURL()}" alt="" style="height:1em;display:block">`; }
+const ALLE_MOMENTEN = [...new Set(Object.values(SUBS).flat().flatMap(s => s.m))];
+for (const M of ALLE_MOMENTEN) { TEKST['m_' + M.id] = M.zin; console.assert(M.t !== 'zoek' || M.doelen.length + M.afleiders.length <= 8, 'te veel in het veld', M.id); }
+console.assert(new Set(ALLE_MOMENTEN.map(M => M.id)).size === ALLE_MOMENTEN.length, 'twee speelmomenten met dezelfde naam');
+// elk woord krijgt zijn eigen vraagzin; bestaat die zin al als speelmoment, dan delen ze het stembestand
+const WOORD = {};
+for (const s of Object.values(SUBS).flat()) {
+  s.w = WOORDEN[s.k].split(', ').map(d => {
+    const meervoud = d.endsWith('*'), [e, label] = ding(meervoud ? d.slice(0, -1) : d);
+    if (!WOORD[label]) {
+      const zin = (meervoud ? 'Waar zijn ' : 'Waar is ') + label + '?', bestaand = ALLE_MOMENTEN.find(M => M.zin === zin);
+      const key = bestaand ? 'm_' + bestaand.id : 'w_' + label.replace(/^(de|het) /, '').replace(/[^a-z]/g, '');
+      WOORD[label] = { e, label, key }; TEKST[key] = zin;
+    }
+    console.assert(WOORD[label].e === e, 'zelfde woord met een ander plaatje', label);
+    return WOORD[label];
+  });
+  console.assert(s.w.length >= 4, 'te weinig woorden', s.k);
+}
+WOORD['de trui'].e = TRUI; WOORD['de eikel'].e = EIKEL;
+SUBS.seizoenen.find(s => s.k === 'winter').w.push(WOORD['de muts'] = { e: MUTS, label: 'de muts', key: 'w_muts' }); TEKST.w_muts = 'Waar is de muts?';
+const WEER = [{ k: 'zon', e: '☀️', label: 'zon' }, { k: 'bewolkt', e: '☁️', label: 'bewolkt' }, { k: 'regen', e: '🌧️', label: 'regen' },
+  { k: 'wind', e: '🌬️', label: 'wind' }, { k: 'sneeuw', e: '❄️', label: 'sneeuw' }];
+const SPUL = [{ k: 'zon', e: '🕶️', label: 'de zonnebril' }, { k: 'bewolkt', e: '🧥', label: 'de jas' }, { k: 'regen', e: '☂️', label: 'de paraplu' },
+  { k: 'wind', e: '🪁', label: 'de vlieger' }, { k: 'sneeuw', e: '🧣', label: 'de sjaal' }];
+const FRUIT = [{ e: '🍎', label: 'een appel' }, { e: '🍌', label: 'een banaan' }, { e: '🍓', label: 'een aardbei' }];
+
+// ---------- 3D-basis ----------
+const canvas = $('#c');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // shortcut: begrensd voor trage digibord-pc's
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fd3ff); scene.fog = new THREE.Fog(0x8fd3ff, 45, 110);
+const cam = new THREE.PerspectiveCamera(45, 1, .1, 300);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x9fbf7a, 2.1); scene.add(hemi);
+const zonLicht = new THREE.DirectionalLight(0xfff4d6, 2.2); zonLicht.position.set(12, 26, 14); zonLicht.castShadow = true;
+zonLicht.shadow.mapSize.set(2048, 2048);
+Object.assign(zonLicht.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 80 });
+scene.add(zonLicht);
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .95, ...o });
+function m(geo, material, x = 0, y = 0, z = 0, ouder) {
+  const o = new THREE.Mesh(geo, material); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true;
+  if (ouder) ouder.add(o); return o;
+}
+const stof = c => typeof c === 'number' ? mat(c) : c;
+function bol(r, c, x, y, z, ouder, sx = 1, sy = 1, sz = 1) {
+  const o = m(new THREE.SphereGeometry(r, 24, 16), stof(c), x, y, z, ouder); o.scale.set(sx, sy, sz); return o;
+}
+const cil = (rb, ro, h, c, x, y, z, ouder, seg = 16) => m(new THREE.CylinderGeometry(rb, ro, h, seg), stof(c), x, y, z, ouder);
+const doos = (w, h, d, c, x, y, z, ouder) => m(new THREE.BoxGeometry(w, h, d), stof(c), x, y, z, ouder);
+const kegel = (r, h, c, x, y, z, ouder, seg = 16) => m(new THREE.ConeGeometry(r, h, seg), stof(c), x, y, z, ouder);
+function tex(w, h, teken) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; teken(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function plaatje(emoji, grootte, bord) { // emoji als zwevend plaatje in de 3D-wereld
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(160, 160, c => {
+    if (bord) { c.fillStyle = '#fff'; c.beginPath(); c.arc(80, 80, 76, 0, 7); c.fill(); c.lineWidth = 8; c.strokeStyle = '#1e88d6'; c.stroke(); }
+    c.font = '96px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    typeof emoji === 'function' ? emoji(c) : c.fillText(emoji, 80, 88);
+  }), depthTest: !bord }));
+  s.scale.setScalar(grootte); return s;
+}
+let zaad = 7; const rnd = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647; // vaste "toevals"reeks: wereld is elke keer dezelfde
+function ogen(ouder, x, y, z, r) {
+  for (const s of [-1, 1]) { bol(r * 1.7, 0xffffff, s * x, y, z, ouder); bol(r, 0x111111, s * x, y, z + r * 1.2, ouder); }
+}
+
+// ---------- Puk ----------
+function maakPuk() {
+  const g = new THREE.Group(), lijf = new THREE.Group(); g.add(lijf);
+  // de kleuren zijn eigen materialen: zetPop() kleurt ze om voor de andere poppen
+  const geel = mat(0xffe100), oranje = mat(0xf7941d), rood = mat(0xe8262b), neusM = mat(0xe8262b), beenM = mat(0xffe100), zak = mat(0x2f6fd0), klep = mat(0x2659ad), riem = mat(0xffc61a);
+  const eigen = { puk: [], jules: [], anna: [], rikki: [], nellie: [], cezar: [], beer: [], pompomoud: [], pompom: [], takkie: [] }, bij =(k, ...o) => (k.split(' ').forEach(n => eigen[n].push(...o)), o[0]), kind = (...o) => bij('jules anna', ...o), liggend = o => (o.rotation.x = Math.PI / 2, o);
+  const nietTak = Object.keys(eigen).filter(k => k !== 'takkie').join(' '); // alle poppen behalve Takkie
+  // een vorm "opblazen" uit een zijaanzicht, zodat het silhouet precies dat van de tekening is: op elke plek langs de lengte [z, bovenlijn, onderlijn] komt een ovaal; dik(h) geeft de halve breedte bij een halve hoogte h
+  const blaas = (rijen, dik, stof, ouder, n = 40, k = 20) => {
+    const lijn = i => new THREE.SplineCurve(rijen.map(r => new THREE.Vector2(r[0], r[i]))), B = lijn(1), O = lijn(2), p = [], ix = [], om = rijen.at(-1)[0] > rijen[0][0];
+    for (let i = 0; i <= n; i++) {
+      const b = B.getPoint(i / n), o = O.getPoint(i / n), h = Math.max(0, (b.y - o.y) / 2), w = dik(h);
+      for (let j = 0; j < k; j++) {
+        const a = j / k * Math.PI * 2, A = i * k + j, C = i * k + (j + 1) % k; p.push(Math.cos(a) * w, (b.y + o.y) / 2 + Math.sin(a) * h, b.x);
+        if (i < n) om ? ix.push(A, C, A + k, C, C + k, A + k) : ix.push(A, A + k, C, C, A + k, C + k); // de buitenkant naar buiten, welke kant de vorm ook op loopt
+      }
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setIndex(ix); geo.computeVertexNormals(); return m(geo, stof, 0, 0, 0, ouder);
+  };
+  const donker = mat(0x6a41a0), wit = mat(0xffffff), zool = mat(0xb3241f), mouw = mat(0xf7941d), roze = mat(0xf4a6b4), helft = mat(0xf29a1e); // helft: de oranje helft van de oude Pompom
+  const ruit = mat(0xffffff, { map: tex(128, 128, c => {
+    c.fillStyle = '#a9d68a'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#d6453a'; c.lineWidth = 6;
+    for (let i = 0; i <= 128; i += 64) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 128); c.moveTo(0, i); c.lineTo(128, i); c.stroke(); }
+  }) });
+  ruit.map.wrapS = ruit.map.wrapT = THREE.RepeatWrapping; ruit.map.repeat.set(7, 2);
+  bij('puk', m(new THREE.CylinderGeometry(.5, .57, .75, 24), ruit, 0, 1.22, 0, lijf), bol(.57, ruit, 0, .86, 0, lijf, 1, .4, 1));
+  bij('jules anna nellie cezar pompom pompomoud', cil(.5, .52, .46, oranje, 0, 1.36, 0, lijf, 24)); bij('jules anna rikki cezar pompom pompomoud', bol(.5, ruit, 0, 1.05, 0, lijf, 1, .5, .92));
+  // Rikki: gele tuinbroek met slab, bretels en knopen, en een wit staartje. Nellie: een jurkje met een rok en een muizenstaart
+  bij('rikki', cil(.5, .52, .46, ruit, 0, 1.36, 0, lijf, 24), bol(.17, wit, 0, .95, -.52, lijf)); bij('rikki', doos(.5, .42, .06, ruit, 0, 1.76, .44, lijf)).rotation.x = -.2;
+  for (const s of [-1, 1]) { bij('rikki', doos(.1, .46, .05, ruit, s * .2, 2.1, .33, lijf)).rotation.x = -.63; bij('rikki', bol(.045, wit, s * .2, 1.92, .48, lijf)); }
+  bij('nellie', cil(.52, .76, .56, oranje, 0, 1, 0, lijf, 24)); bij('nellie', m(new THREE.TorusGeometry(.4, .035, 6, 16, 2.6), neusM, 0, .6, -.75, lijf)).rotation.y = Math.PI / 2;
+  // de beer (naar het prentje van de klas): één glad, peervormig lijf, een staartje en de riemen van de oranje rugzak rond de schouders
+  bij('beer', m(new THREE.LatheGeometry(new THREE.SplineCurve([[0, .7], [.34, .74], [.55, .98], [.58, 1.3], [.5, 1.75], [.39, 2.1], [.2, 2.27], [0, 2.3]].map(p => new THREE.Vector2(...p))).getPoints(28).map(p => (p.x = Math.max(0, p.x), p)), 28), geel, 0, 0, 0, lijf), bol(.16, geel, 0, .98, -.5, lijf)).scale.z = .92;
+  for (const s of [-1, 1]) bij('beer', m(new THREE.TorusGeometry(.35, .065, 8, 24), riem, s * .31, 1.86, 0, lijf)).rotation.y = Math.PI / 2;
+  // Takkie (het zwarte hondje van Jip en Janneke) staat op vier poten: een lang, laag lijf met een band om de buik voor de rugzak, een nek met een rode halsband en een staart omhoog
+  // De maten zijn nagemeten op een tekening van Fiep Westendorp (zijaanzicht): het lijf is een worst met een rechte rug, de staart begint dik op de bil en loopt spits schuin omhoog, de halsband is een witte band die schuin om de hals ligt, met een ring bovenaan
+  bij('takkie', liggend(m(new THREE.CapsuleGeometry(.45, 1.35, 8, 20), geel, 0, 1.03, -.2, lijf)), m(new THREE.TorusGeometry(.46, .05, 8, 24), riem, 0, 1.03, -.25, lijf));
+  bij('takkie', blaas([[-.96, 1.72, 1.4], [-1.17, 1.89, 1.64], [-1.41, 2.09, 1.91], [-1.66, 2.27, 2.15], [-1.87, 2.44, 2.36], [-2.06, 2.6, 2.6]], h => h, geel, lijf, 24, 10));
+  bij('takkie', m(new THREE.TorusGeometry(.376, .07, 8, 28), wit, 0, 1.304, .864, lijf)).rotation.x = -.42; bij('takkie', m(new THREE.TorusGeometry(.075, .025, 6, 16), wit, 0, 1.744, .68, lijf)).rotation.y = Math.PI / 2; // de halsband past om de hals van het hoofd op 0,8 (zie kleed)
+  bij('jules', liggend(m(new THREE.TorusGeometry(.5, .06, 8, 28), oranje, 0, 1.15, 0, lijf)));
+  bij('puk jules anna rikki nellie cezar pompom pompomoud', cil(.4, .5, .5, oranje, 0, 1.84, 0, lijf, 24), bol(.4, oranje, 0, 2.08, 0, lijf, 1, .5, 1)); // de beer heeft geen trui maar één glad lijf
+  for (const s of [-1, 1]) bij('puk', doos(.11, .62, .06, 0xa9d68a, s * .24, 1.86, .43, lijf)).rotation.x = -.2;
+  const naam = m(new THREE.PlaneGeometry(.42, .24), new THREE.MeshBasicMaterial({ transparent: true, map: tex(128, 72, c => {
+    c.font = 'bold 60px "Comic Sans MS",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Puk', 64, 40);
+  }) }), 0, 1.86, .47, lijf); naam.rotation.x = -.2; naam.castShadow = false; bij('puk', naam);
+  const arm = s => {
+    const a = new THREE.Group(); a.position.set(s * .42, 2.05, 0); lijf.add(a);
+    m(new THREE.CapsuleGeometry(.14, .55, 4, 12), mouw, 0, -.4, 0, a); bol(.19, geel, 0, -.85, 0, a);
+    bij('pompom', m(new THREE.CapsuleGeometry(.16, .1, 4, 12), oranje, 0, -.17, 0, a)); // het korte mouwtje van het T-shirt van Pompom
+    if (s > 0) bij('pompomoud', bol(.195, helft, 0, -.85, 0, a)); // de oude Pompom heeft één oranje hand
+    bij('takkie', bol(.21, geel, 0, -.85, .06, a, 1, .85, 1.15), cil(.17, .17, .5, geel, 0, -.6, 0, a, 16)); // bij Takkie zijn de armen de voorpoten: kort en dik, met een rond pootje
+    bij('jules', liggend(m(new THREE.TorusGeometry(.14, .05, 8, 16), oranje, 0, -.7, 0, a))); return a; // boordje aan de mouw
+  };
+  const been = s => {
+    const b = new THREE.Group(); b.position.set(s * .26, .85, 0); lijf.add(b);
+    bij('puk nellie cezar pompom takkie', cil(.15, .15, .6, beenM, 0, -.35, 0, b)); bij(nietTak, bol(.3, rood, 0, -.68, .12, b, 1, .6, 1.5)); bij('takkie', bol(.21, rood, 0, -.67, .06, b, 1, .85, 1.15), cil(.17, .17, .5, rood, 0, -.42, 0, b, 16)); // een schoen; Takkie heeft een dikke korte poot met een rond pootje
+    bij('pompom', cil(.17, .17, .16, wit, 0, -.5, 0, b, 16)); bij('pompom pompomoud', bol(.31, wit, 0, -.81, .12, b, 1, .2, 1.5), bol(.1, wit, 0, -.56, .3, b, 1.3, .5, 1)); // witte sok, witte zool en veter
+    bij('pompomoud', cil(.15, .15, .6, s < 0 ? beenM : helft, 0, -.35, 0, b)); // één geel en één oranje been
+    bij('jules anna rikki beer', cil(.21, .225, .5, ruit, 0, -.22, 0, b, 20)); bij('cezar pompom pompomoud', cil(.22, .235, .24, ruit, 0, -.08, 0, b, 20)); bij('beer', bol(.31, rood, s * .04, -.64, .12, b, 1, .85, 1.5)); // broekspijp, kort voor Cezar; een dikke poot voor de beer
+    bij('jules', liggend(m(new THREE.TorusGeometry(.215, .05, 8, 20), ruit, 0, -.47, 0, b)), doos(.09, .2, .24, donker, s * .19, -.2, 0, b), doos(.1, .06, .26, donker, s * .19, -.11, 0, b), // omslag en zak op de broek
+      cil(.17, .2, .2, rood, 0, -.57, 0, b, 16), bol(.21, wit, 0, -.73, .36, b, 1.2, .6, 1), bol(.31, wit, 0, -.81, .12, b, 1, .2, 1.5)); // hoge schoen met witte neus en zool
+    bij('anna', cil(.225, .24, .12, ruit, 0, -.5, 0, b, 20), bol(.31, zool, 0, -.81, .12, b, 1, .2, 1.5), bol(.1, wit, 0, -.56, .3, b, 1.3, .5, 1)); // wijde pijp, donkerrode zool, veter
+
+    return b;
+  };
+  const armL = arm(-1), armR = arm(1), beenL = been(-1), beenR = been(1);
+  const stand = { vier: false, draai: 0, laag: 0, opzij: 0, ver: 1 }; // hoe de pop staat: op vier poten, schuin gedraaid als ze stilstaat, en voor de camera: hoeveel lager en meer opzij het hoofd dan zit, en hoe dichtbij de camera komt (Takkie is kleiner)
+  const kop = new THREE.Group(); kop.position.y = 2.85; lijf.add(kop);
+  bij(nietTak, bol(.8, geel, 0, 0, 0, kop)); // Takkie heeft geen bol als hoofd
+  const wenk = [], oren = [];
+  const oogjes = [-1, 1].map(s => {
+    oren.push(bol(.16, geel, s * .8, -.02, 0, kop));
+    const w = m(new THREE.TorusGeometry(.11, .022, 6, 12, Math.PI), mat(0x111111), s * .27, .2, .74, kop); w.castShadow = false; wenk.push(w);
+    return bol(.085, 0x111111, s * .27, .04, .75, kop);
+  });
+  const neus = bol(.13, neusM, 0, -.06, .8, kop);
+  // mond: één zachte lijn, even dik als de wenkbrauwen, met ronde uiteinden. De vorm wordt elk beeldje
+  // opnieuw berekend uit twee getallen (hoe open, hoe hoog de mondhoeken), zodat er nooit een sprong is.
+  const MN = 16, mondGeo = new THREE.BufferGeometry(), ix = [];
+  mondGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((MN + 1) * 6), 3));
+  for (let i = 0; i < MN; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  mondGeo.setIndex(ix);
+  const mond = new THREE.Mesh(mondGeo, new THREE.MeshBasicMaterial({ color: 0xc4202a, side: THREE.DoubleSide }));
+  mond.position.set(0, -.38, .735); mond.rotation.x = .42; mond.frustumCulled = false; kop.add(mond);
+  let breed = .25, krom = .9; // Cezar heeft een bredere mond; krom: hoe sterk de mond om het hoofd buigt (sterker om de smalle snuit van Takkie)
+  const vormMond = (open, hoek) => {
+    const p = mondGeo.attributes.position;
+    for (let i = 0; i <= MN; i++) {
+      const u = i / MN * 2 - 1, x = u * breed, rond = Math.sqrt(1 - u * u), lift = hoek * u * u, z = -x * x * krom; // z: buigt mee met het hoofd
+      p.setXYZ(i * 2, x, lift + .033 * rond, z); p.setXYZ(i * 2 + 1, x, lift - (.033 + open * .2) * rond, z);
+    }
+    p.needsUpdate = true;
+  };
+  // rugzak van Puk
+  const rug = new THREE.Group(); lijf.add(rug); // een eigen groep: bij Takkie ligt de rugzak op de rug
+  doos(.62, .72, .3, zak, 0, 1.68, -.58, rug); doos(.64, .26, .33, klep, 0, 1.95, -.58, rug);
+  doos(.3, .2, .05, 0xffd21f, 0, 1.52, -.75, rug); bol(.035, 0xffd21f, 0, 1.86, -.76, rug);
+  for (const s of [-1, 1]) bij(nietTak, doos(.08, .66, .5, riem, s * .36, 1.9, -.2, lijf)); // Takkie heeft een band om de buik in plaats van schouderriemen
+  const hoed = m(new THREE.LatheGeometry([[.83, 0], [.85, .15], [.76, .5], [.55, .9], [.32, 1.25], [.15, 1.55], [0, 1.8]].map(p => new THREE.Vector2(...p)), 28),
+    mat(0xffffff, { side: THREE.DoubleSide, map: tex(4, 128, c => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#35b5e5' : '#1e88d6'; c.fillRect(0, i * 16, 4, 16); } }) }), 0, .3, 0, kop);
+  hoed.rotation.x = -.1; bij('puk', hoed);
+  // Jules: een kaal hoofd met een krans van korte haartjes, een rolkraag en een zachte blos (geschilderd, geen bolletje)
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), VOOR = V(0, 0, 1);
+  const opHoofd = (o, az, el, r = .8) => { const d = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); o.position.copy(d).multiplyScalar(r); o.quaternion.setFromUnitVectors(VOOR, d); kop.add(o); o.castShadow = false; return o; };
+  for (let i = -3; i <= 3; i++) { const h = bij('jules', cil(.028, .036, .24, 0x2a2a2a, Math.sin(i * .3) * .9, Math.cos(i * .3) * .9, .06, kop, 6)); h.rotation.z = -i * .3; h.castShadow = false; }
+  const blosTex = tex(64, 64, c => { const v = c.createRadialGradient(32, 32, 2, 32, 32, 31); v.addColorStop(0, 'rgba(255,255,255,1)'); v.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = v; c.fillRect(0, 0, 64, 64); });
+  const blos = (k, kleur, sterk, maat) => { for (const s of [-1, 1]) bij(k, opHoofd(new THREE.Mesh(new THREE.CircleGeometry(maat, 24), new THREE.MeshBasicMaterial({ map: blosTex, color: kleur, transparent: true, opacity: sterk, depthWrite: false })), s * .68, -.3, .806)); };
+  blos('jules', 0xee5a5a, .75, .2); blos('anna', 0xe8805a, .45, .17);
+  bij('jules', liggend(m(new THREE.TorusGeometry(.33, .09, 8, 20), oranje, 0, 2.13, 0, lijf)));
+  // Anna: zwart bobkapsel rond het gezicht, met een puntige pony, puntjes opzij en een kuifje bovenop
+  const zwart = mat(0x1a1a1a, { roughness: .55 });
+  bij('anna', bol(.9, zwart, 0, .05, -.2, kop, 1.06, 1, 1));
+  const punt = (k, haar, az, el, l, b, d = 0) => { // een platte haarpunt op het hoofd, d = hoe schuin
+    const pt = new THREE.Mesh(new THREE.ConeGeometry(b, l, 3), haar); pt.rotation.z = Math.PI + d; pt.scale.z = .25; const g2 = new THREE.Group(); g2.add(pt); bij(k, opHoofd(g2, az, el, .815));
+  };
+  bij('anna', bol(.66, zwart, 0, .193, .052, kop)); // de pony begint lager op het voorhoofd
+  for (const p of [[-.6, .6, .26, .18, .25], [-.3, .58, .26, .18, .1], [0, .5, .36, .17, -.15], [.3, .58, .26, .18, -.1], [.6, .6, .26, .18, -.25]]) punt('anna', zwart, ...p); // de pony: tanden, met één lange lok in het midden
+  for (const s of [-1, 1]) { const pt = bij('anna', kegel(.17, .3, zwart, s * .8, -.52, -.12, kop, 10)); pt.rotation.z = s * (Math.PI + .35); pt.scale.z = .8; }
+  for (const [x, d] of [[-.16, .5], [.02, -.1], [.2, -.6]]) bij('anna', kegel(.1, .26, zwart, x, .98, -.2, kop, 6)).rotation.z = d;
+  // de dieren: lange oren voor Rikki (het linkse hangt slap), ronde oren en een snuit voor Nellie, bolle ogen bovenop en een trommelvlies als oor voor Cezar
+  const oor = (k, x, y, z, sx, sy, d, r = .22, binnen = true) => { const o = new THREE.Group(); o.position.set(x, y, z); o.rotation.z = d; kop.add(o); bol(r, geel, 0, 0, 0, o, sx, sy, .45); if (binnen) bol(r, binnen === true ? roze : binnen, 0, 0, r * .25, o, sx * .6, sy * .8, .3); return bij(k, o); };
+  oor('rikki', .32, 1.25, -.05, .8, 2.6, -.12); oor('rikki', -.32, .95, -.05, .8, 1.2, .1); oor('rikki', -.7, .98, -.02, .8, 2, -1.02, .22, false);
+  for (const s of [-1, 1]) { oor('nellie', s * .62, .68, -.05, 1, 1, 0, .36); bij('cezar', bol(.27, geel, s * .36, .66, .2, kop), bol(.2, wit, s * .36, .7, .36, kop), bol(.15, neusM, s * .78, -.02, 0, kop, .3, 1, 1)); }
+  bij('nellie', kegel(.19, .36, geel, 0, -.14, .9, kop)).rotation.x = Math.PI / 2;
+  // de beer: ronde oren, oogwit, een brede witte snuit met een streepje onder de neus, en een kuifje van drie plukjes
+  const snuit = mat(0xfff6ea), binnenoor = mat(0x8c5a3c);
+  for (const s of [-1, 1]) { oor('beer', s * .62, .6, -.05, 1, 1, 0, .3, binnenoor); bij('beer', bol(.17, wit, s * .25, .1, .7, kop, .85, 1.15, .47)); }
+  bij('beer', bol(.44, snuit, 0, -.27, .5, kop, 1.12, .78, .82), doos(.025, .13, .03, 0x5a3a26, 0, -.33, .86, kop));
+  for (const [x, d, h] of [[-.14, .7, .14], [.03, -.1, .22], [.19, -.75, .14]]) bij('beer', m(new THREE.CapsuleGeometry(.065, h, 4, 10), geel, x, .8 + h / 2, .05, kop)).rotation.z = d;
+  // Takkie, nagetekend van Fiep Westendorp: een groot hoofd met een vlakke bovenkant die schuin omhoog loopt naar de neus en een diepe ronde onderkant (hoofd en hals zijn één vorm), een smal, lang oor dat recht naar beneden hangt tot onder de kin, en een wit ovaal oog achteraan op het hoofd
+  bij('takkie', blaas([[-.45, -.05, -.95], [-.2, .22, -.92], [.074, .466, -.8], [.245, .53, -.6], [.466, .613, -.5], [.663, .685, -.564], [.957, .79, -.564], [1.227, .875, -.454], [1.35, .883, -.33], [1.472, .81, -.17], [1.558, .613, .06], [1.595, .344, .344]], h => .5 * Math.sqrt(h / .68), geel, kop));
+  const flap = mat(0x35353c); // het oor een tikje lichter, anders valt het weg tegen het zwarte hoofd
+  for (const s of [-1, 1]) {
+    const o = bij('takkie', blaas([[0, 0, 0], [.06, .12, -.12], [.3, .15, -.15], [.7, .1, -.1], [1, .05, -.05], [1.17, 0, 0]], h => Math.min(.045, h), flap, kop, 24, 10));
+    o.rotation.x = Math.PI / 2; o.position.set(s * .47, 0, .38); o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(VOOR, s * .12)); // hangt naar beneden en staat onderaan een beetje van het hoofd af
+    bij('takkie', bol(.12, wit, s * .42, .18, .53, kop, .5, 1.15, .85));
+  }
+  // Pompom: kort bruin haar met een schuine pony, bakkebaarden en plukjes bovenop, en grote ogen met oogwit en blauw
+  const bruin = mat(0x9c4c1d, { roughness: .6 }), oogblauw = mat(0x2a7fd6);
+  bij('pompom', bol(.85, bruin, 0, .16, -.14, kop));
+  for (const p of [[-.52, .68, .34, .22, .45], [-.1, .76, .4, .26, .3], [.3, .74, .32, .22, .15], [.62, .66, .26, .18, -.1], [-1.12, .2, .3, .15], [1.12, .2, .3, .15]]) punt('pompom', bruin, ...p);
+  for (const [x, d] of [[-.18, .5], [.05, -.15], [.26, -.6], [.44, -1]]) bij('pompom', kegel(.12, .3, bruin, x, 1.04 - Math.abs(x) * .25, -.1, kop, 6)).rotation.z = d;
+  for (const s of [-1, 1]) { const o = new THREE.Group(); bol(.19, wit, 0, 0, -.07, o, 1, 1.08, .5); bol(.11, oogblauw, 0, 0, -.005, o, 1, 1, .45); bij('pompom', opHoofd(o, s * .44, .03)); }
+  // de oude Pompom: het gezicht half geel en half oranje met een naad in het midden, lage oren en een blauwe puntmuts (de vorm van de muts van Puk)
+  bij('pompomoud', m(new THREE.SphereGeometry(.806, 32, 24, Math.PI / 2, Math.PI), helft, 0, 0, 0, kop));
+  bij('pompomoud', m(new THREE.TorusGeometry(.81, .013, 6, 48), mat(0x2a2a2a), 0, 0, 0, kop)).rotation.y = Math.PI / 2;
+  for (const s of [-1, 1]) bij('pompomoud', bol(.17, s < 0 ? geel : helft, s * .78, -.3, 0, kop));
+  { const muts = bij('pompomoud', m(hoed.geometry, mat(0x1f63b5, { side: THREE.DoubleSide }), 0, .34, 0, kop)); muts.rotation.x = -.3; muts.scale.y = .75; }
+  blos('rikki', 0xf08fa0, .6, .17);
+  const bloem = tex(64, 64, c => { // rood met witte bloemetjes, voor het jurkje van Nellie
+    c.fillStyle = '#d9302c'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#fff';
+    for (const [x, y] of [[16, 16], [48, 48]]) for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.257) * 7, y + Math.sin(i * 1.257) * 7, 5, 0, 7); c.fill(); }
+  }), strepen = tex(4, 32, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 4, 32); c.fillStyle = '#3f6fb0'; c.fillRect(0, 0, 4, 16); }); // blauw-wit, voor de trui van Cezar
+  bloem.wrapS = bloem.wrapT = strepen.wrapT = THREE.RepeatWrapping; bloem.repeat.set(5, 2); strepen.repeat.set(1, 4); strepen.magFilter = THREE.NearestFilter;
+  const streep = tex(4, 32, c => { c.fillStyle = '#2f6fd0'; c.fillRect(0, 0, 4, 16); c.fillStyle = '#ffd21f'; c.fillRect(0, 16, 4, 16); }); streep.magFilter = THREE.NearestFilter; // boven blauw, onder geel
+  const streepMouw = streep.clone(); streepMouw.wrapT = THREE.RepeatWrapping; streepMouw.repeat.set(1, 3); streepMouw.needsUpdate = true; // smallere strepen op de mouwen van Anna
+  const kleur = { geel, oranje, rood, neusM, beenM, zak, klep, riem, ruit }, ruitMap = ruit.map;
+  const LOOK = { // huid, trui, schoen, neus, been, rugzak, klep, riem, broek, grootte van de neus
+    puk: [0xffe100, 0xf7941d, 0xe8262b, 0xe8262b, 0xffe100, 0x2f6fd0, 0x2659ad, 0xffc61a, 0xffffff, 1],
+    jules: [0xf9d5b3, 0xf28c1e, 0xf28c1e, 0xeeb48c, 0x7b4fb3, 0x9cc23c, 0x7fa32b, 0x7fa32b, 0x7b4fb3, .8],
+    anna: [0xf2bf92, 0xffffff, 0xd9302c, 0xe5ad82, 0x2f5fb5, 0xd9302c, 0xb3241f, 0xb3241f, 0x2f5fb5, .45],
+    rikki: [0xf6eedc, 0xf6eedc, 0xf6eedc, 0xf08fa0, 0xf6eedc, 0x4fa3d9, 0x3a86bb, 0x3a86bb, 0xf7c81e, .6],
+    nellie: [0xf1eeea, 0xffffff, 0xf1eeea, 0xf2a0ad, 0xf1eeea, 0xf2b632, 0xd99a1c, 0xd99a1c, 0xd9302c, .6],
+    cezar: [0x78b833, 0xffffff, 0x78b833, 0x5c9a22, 0x78b833, 0xe2572b, 0xbf4520, 0xbf4520, 0x54779c, .35],
+    beer: [0xa5734a, 0xa5734a, 0xa5734a, 0x2f5fd0, 0xa5734a, 0xf28c1e, 0xd9730f, 0xf28c1e, 0xa5734a, 1.45],
+    pompomoud: [0xffe14a, 0xd4202a, 0x2463c4, 0x1c1c1c, 0xffe14a, 0x7ab83a, 0x5e9a28, 0x5e9a28, 0x7fc4ea, 1.1],
+    pompom: [0xffd52e, 0x2a62d8, 0xe9471f, 0x1c5cc4, 0xffd52e, 0x58b947, 0x45993a, 0x45993a, 0xe9471f, .95],
+    takkie: [0x2b2b30, 0x2b2b30, 0x2b2b30, 0xf4f4f4, 0x2b2b30, 0xd9302c, 0xb3241f, 0xb3241f, 0x2b2b30, .85], // bijna zwart: op echt zwart zie je de vorm niet; de neus is in de tekening een open (wit) bolletje
+  };
+  const kleed = k => { // dezelfde pop, andere kleren
+    Object.values(kleur).forEach((mm, i) => mm.color.set(LOOK[k][i])); neus.scale.setScalar(LOOK[k][9]);
+    ruit.map = k === 'puk' ? ruitMap : null; oranje.map = { anna: streep, nellie: bloem, cezar: strepen }[k] || null;
+    const muis = k === 'nellie', pom = k === 'pompom', oud = k === 'pompomoud', an = k === 'anna', bloot = muis || pom; mouw.map = bloot ? null : an ? streepMouw : oranje.map; mouw.color.set(LOOK[k][bloot ? 0 : 1]); ruit.needsUpdate = oranje.needsUpdate = mouw.needsUpdate = true; // Nellie en Pompom hebben blote armen
+    Object.values(eigen).flat().forEach(o => o.visible = false); eigen[k].forEach(o => o.visible = true); // eerst alles weg: sommige stukken zijn van Jules én Anna
+    const p = k === 'puk'; // kleinere oogjes en wenkbrauwen, grotere oren voor Jules, oren die door het haar piepen bij Anna
+    const kik = k === 'cezar', beer = k === 'beer', tak = k === 'takkie', dier = kik || muis || beer || tak || k === 'rikki', [ox, oy, oz] = kik ? [.36, .72, .56] : beer ? [.25, .05, .78] : tak ? [.475, .18, .56] : pom ? [.35, .025, .74] : oud ? [.2, .14, .76] : an ? [.31, .05, .735] : [.27, .04, .75]; // de ogen van Cezar staan bovenop, die van de beer en Pompom op het oogwit
+    oogjes.forEach((o, i) => { o.scale.x = o.scale.z = p || beer ? 1 : tak ? .55 : oud || an ? .62 : .8; o.position.set(i ? ox : -ox, oy, oz); });
+    wenk.forEach((w, i) => { w.visible = !tak; w.scale.setScalar(p ? 1 : oud ? .5 : .62); w.position.set(i ? ox : -ox, kik ? .8 : beer ? .38 : pom ? .33 : oud ? .29 : p ? .2 : .25, kik ? .5 : beer ? .68 : pom ? .66 : oud ? .72 : an ? .71 : .74); }); // Takkie heeft geen wenkbrauwen, zoals in de tekeningen
+    oren.forEach((o, i) => { o.visible = !dier && !oud; o.scale.setScalar(k === 'jules' ? 1.3 : pom ? 1.5 : 1); o.position.x = (i ? 1 : -1) * (k === 'anna' ? .9 : .8); });
+    neus.position.set(0, muis ? -.14 : beer ? -.1 : tak ? .97 : -.06, muis ? 1.06 : beer ? .85 : tak ? 1.29 : .8); if (beer || pom || oud) { neus.scale.x *= 1.3; neus.scale.y *= .85; } // een brede neus; bij Takkie een bolletje bovenop de punt van het hoofd
+    mond.position.set(0, beer ? -.45 : tak ? 0 : -.38, beer ? .83 : tak ? 1.57 : .735); breed = kik ? .4 : an ? .36 : tak ? .24 : .25; krom = tak ? 1.5 : .9; // bij de beer zit de mond op de snuit, bij Takkie vooraan op het hoofd
+    mond.material.color.set(p ? 0xc4202a : oud ? 0x2a1a16 : tak ? 0xff5a5f : 0x8f2a22);
+    // Takkie staat op vier poten: het hoofd vooraan, de armen zijn de voorpoten, de rugzak ligt op de rug en wat Takkie krijgt, zweeft voor de neus
+    g.scale.setScalar(tak ? .7 : .85); // Takkie is lang: iets kleiner, zodat het hele hondje in beeld past
+    kop.position.set(0, tak ? 1.6 : 2.85, tak ? 1 : 0); kop.scale.setScalar(tak ? .8 : 1); // het hoofd van Takkie is 0,6 keer zo lang als het lijf, nagemeten op de knuffel in de klas; ogen, oren, neus en tikzones krimpen mee
+    [armL, armR].forEach((a, i) => a.position.set((i ? 1 : -1) * (tak ? .27 : .42), tak ? 1.04 : 2.05, tak ? .67 : 0));
+    [beenL, beenR].forEach((b, i) => b.position.set((i ? 1 : -1) * (tak ? .27 : .26), .85, tak ? -.98 : 0));
+    rug.rotation.x = tak ? Math.PI / 2 : 0; rug.position.set(0, tak ? 1.05 : 0, tak ? -1.93 : 0);
+    (tak ? g : lijf).add(vast); vast.position.set(tak ? .95 : 0, tak ? .3 : 0, tak ? 1 : 0); // voor de neus; in g, zodat het niet meedraait met het schuine lijf
+    Object.assign(stand, tak ? { vier: true, draai: 1.05, laag: 1.12, opzij: .96, ver: .7 } : { vier: false, draai: 0, laag: 0, opzij: 0, ver: 1 });
+    lijf.rotation.y = stand.draai; kop.rotation.y = -stand.draai * .35; // meteen goed voor het fotootje op de knop; daarna regelt tikPuk het
+    return { // de tikzones voor "Waar is de neus?": x, y, z en grootte
+      neus: [[0, neus.position.y, neus.position.z, 1]], mond: [[0, mond.position.y, mond.position.z, 1]], oog: [[-ox, oy + .04, oz, 1], [ox, oy + .04, oz, tak ? .01 : 1]], // bij Takkie zit één oog aan de achterkant van het hoofd: die tikzone telt niet, anders is een tik midden op het hoofd ook "het oog"
+      oor: { rikki: [[-.6, 1, 0, 1.7], [.32, 1.25, 0, 1.8]], nellie: [[-.62, .68, 0, 1.5], [.62, .68, 0, 1.5]], beer: [[-.62, .6, 0, 1.3], [.62, .6, 0, 1.3]], pompomoud: [[-.78, -.3, 0, 1], [.78, -.3, 0, 1]], takkie: [[-.52, -.6, .38, 2], [.52, -.6, .38, 2]] }[k] || [[-.8, 0, 0, 1], [.8, 0, 0, 1]] };
+  };
+  const spul = new THREE.Group(), vast = new THREE.Group(); lijf.add(spul, vast);
+  g.scale.setScalar(.85);
+  return { g, lijf, kop, spul, vast, kleed, armL, armR, beenL, beenR, stand, schuin: 0, oogjes, mond,
+    vormMond, wenk, gevoel: null, mondNu: 0, hoekNu: .035, wenkNu: 0, lip: null, doel: null, klaar: null, hoek: 0, loop: 0, stap: 0, praat: false, spring: 0, zwaai: 0, dans: false };
+}
+const puk = maakPuk(); scene.add(puk.g);
+puk.bril = new THREE.Group(); puk.kop.add(puk.bril); puk.mouwen = [];
+puk.loopNaar = (x, z) => new Promise(r => { puk.klaar?.(); puk.doel = new THREE.Vector3(x, 0, z); puk.klaar = r; });
+puk.kijkNaar = (x, z) => { puk.hoek = Math.atan2(x - puk.g.position.x, z - puk.g.position.z); };
+function geefSpul(k) {
+  puk.spul.clear();
+  puk.bril.clear(); puk.mouwen.forEach(x => x.removeFromParent()); puk.mouwen = [];
+  if (k === 'bewolkt') { // een rode jas met rits en mouwen
+    const rood = 0xd6453a;
+    cil(.45, .57, .68, rood, 0, 1.8, 0, puk.spul, 24); bol(.45, rood, 0, 2.1, 0, puk.spul, 1, .5, 1); doos(.05, .62, .03, 0xffd21f, 0, 1.8, .52, puk.spul).rotation.x = -.18;
+    for (const a of [puk.armL, puk.armR]) puk.mouwen.push(m(new THREE.CapsuleGeometry(.17, .5, 4, 12), mat(rood), 0, -.38, 0, a));
+  }
+  if (k === 'wind') { // een vlieger aan een touw
+    const v = m(new THREE.OctahedronGeometry(.6), mat(0xe53935), 1.75, 4.6, .2, puk.spul); v.scale.set(1, 1.3, .08);
+    cil(.012, .012, 2.6, 0x555555, 1.35, 3.35, .2, puk.spul, 4).rotation.z = -.33;
+    for (let i = 0; i < 3; i++) bol(.09, [0xffd21f, 0x1e88d6, 0x4fb35e][i], 1.75 + Math.sin(i) * .12, 3.65 - i * .28, .2, puk.spul);
+  }
+  if (k === 'zon') {
+    const tak = pop === 'takkie', zwart = mat(tak ? 0x3f7fd9 : 0x1b1b1b, { roughness: .35 }); // een blauwe bril voor Takkie: een zwarte zie je niet op het zwarte hoofd
+    for (const s of [-1, 1]) tak ? bol(.2, zwart, s * .45, .18, .56, puk.bril, .3, .9, 1) : bol(.2, zwart, s * .27, .06, .74, puk.bril, 1, .85, .3); // bij Takkie zitten de ogen opzij
+    const montuur = m(new THREE.TorusGeometry(tak ? .47 : .805, .028, 6, 32, Math.PI), zwart, 0, tak ? .2 : .08, tak ? .56 : 0, puk.bril); if (!tak) montuur.rotation.x = Math.PI / 2; // van oor tot oor; bij Takkie over het hoofd
+    const kik = pop === 'cezar', pom = pop === 'pompom'; montuur.visible = !kik; puk.bril.position.set(0, kik ? .66 : pom ? -.04 : 0, kik ? -.16 : pop === 'beer' || pom ? .1 : 0); puk.bril.scale.set(kik ? 1.33 : pom ? 1.25 : 1, pom ? 1.2 : 1, 1); // bij Cezar staat de bril op de ogen bovenop, Pompom heeft grote ogen die verder uit elkaar staan
+  }
+  if (k === 'regen') { cil(.04, .04, 3.4, 0x6b4a2a, .95, 3.2, .1, puk.spul, 8); kegel(1.7, .7, 0xe8262b, .45, 5.1, .05, puk.spul, 12); }
+  if (k === 'sneeuw') { m(new THREE.TorusGeometry(.42, .15, 10, 24), mat(0xe8262b), 0, 2.22, 0, puk.spul).rotation.x = Math.PI / 2; doos(.26, .7, .12, 0xe8262b, .25, 1.9, .5, puk.spul); }
+  // Takkie staat op vier poten: de jas ligt om het lijf, de sjaal zit om de nek, de paraplu en het touw van de vlieger steken uit de rug (x, y, z en hoe ver gekanteld)
+  const T = pop === 'takkie' && { bewolkt: [0, 1.03, -1.6, Math.PI / 2], sneeuw: [0, .32, -1.19, 1.15], regen: [-.65, -.8, .5, 0], wind: [-.6, -.75, .4, 0] }[k] || [0, 0, 0, 0];
+  puk.spul.position.set(T[0], T[1], T[2]); puk.spul.rotation.x = T[3];
+}
+// uitdrukkingen: hoek = hoe hoog de mondhoeken staan, open = mond open, wenk = stand van de wenkbrauwen
+const GEVOEL = {
+  rust: { hoek: .035, open: 0, wenk: 0 }, blij: { hoek: .1, open: .22, wenk: 0 },
+  boos: { hoek: -.06, open: 0, wenk: .45 }, verdrietig: { hoek: -.1, open: 0, wenk: -.4 }, bang: { hoek: -.02, open: .6, wenk: -.3 },
+};
+function tikPuk(dt, t) {
+  const p = puk.g.position; let loopt = false;
+  if (puk.doel) {
+    const dx = puk.doel.x - p.x, dz = puk.doel.z - p.z, d = Math.hypot(dx, dz);
+    if (d < .1) { puk.doel = null; const k = puk.klaar; puk.klaar = null; k?.(); }
+    else { const s = Math.min(d, 7 * dt); p.x += dx / d * s; p.z += dz / d * s; puk.hoek = Math.atan2(dx, dz); loopt = true; }
+  }
+  puk.loop += ((loopt ? 1 : 0) - puk.loop) * Math.min(1, dt * 8);
+  if (loopt) puk.stap += dt * 11;
+  if (puk.dans) puk.hoek += dt * 5;
+  const dh = puk.hoek - puk.g.rotation.y; puk.g.rotation.y += Math.atan2(Math.sin(dh), Math.cos(dh)) * Math.min(1, dt * 10);
+  const w = puk.loop, s = Math.sin(puk.stap);
+  puk.beenL.rotation.x = s * .8 * w; puk.beenR.rotation.x = -s * .8 * w;
+  let y = Math.abs(Math.cos(puk.stap)) * .18 * w + Math.sin(t * 2) * .02;
+  if (puk.spring > 0) { puk.spring -= dt; y += Math.abs(Math.sin(puk.spring * Math.PI * 2.5)) * 1.1; }
+  if (puk.dans) y += Math.abs(Math.sin(t * 6)) * .6;
+  puk.lijf.position.y = y; puk.lijf.rotation.z = s * .07 * w;
+  const armenOp = puk.spring > 0 || puk.dans;
+  if (puk.zwaai > 0) puk.zwaai -= dt;
+  puk.armR.rotation.set(-s * .7 * w, 0, armenOp ? 2.6 : puk.zwaai > 0 ? 2.5 + Math.sin(t * 9) * .35 : .9 - .5 * w);
+  puk.armL.rotation.set(s * .7 * w, 0, armenOp ? -2.6 : -(.9 - .5 * w));
+  if (puk.stand.vier) { // voorpoten gaan naar voren in plaats van opzij: optillen bij springen en dansen, een pootje geven bij zwaaien
+    puk.armR.rotation.set(-s * .7 * w - (armenOp ? .9 : puk.zwaai > 0 ? 1.1 + Math.sin(t * 9) * .3 : 0), 0, 0); puk.armL.rotation.set(s * .7 * w - (armenOp ? .9 : 0), 0, 0);
+  }
+  puk.schuin += ((loopt || puk.dans ? 0 : puk.stand.draai) - puk.schuin) * Math.min(1, dt * 6); // Takkie staat schuin als het stilstaat, zodat je het lange lijf ziet; het hoofd blijft naar voren kijken
+  puk.lijf.rotation.y = puk.schuin; puk.kop.rotation.y = -puk.schuin * .35; // het hoofd draait een beetje terug naar de kijker: je ziet de lange snuit van opzij en toch het gezicht
+  puk.kop.rotation.z = Math.sin(t * 1.3) * .05;
+  puk.kop.rotation.x = Math.sin(t * .9) * .04 + (puk.praat ? Math.sin(t * 7) * .05 : 0);
+  const knip = (t % 3.7) < .13 ? .1 : 1; puk.oogjes.forEach(o => o.scale.y = knip * o.scale.x);
+  // lippen volgen het echte volume van de zin (stem/mond.js); zonder die gegevens een gewone klep-beweging
+  const G = GEVOEL[puk.gevoel] || (puk.spring > 0 || puk.zwaai > 0 || puk.dans ? GEVOEL.blij : GEVOEL.rust);
+  let open = G.open;
+  if (puk.praat) {
+    const l = puk.lip, volume = l?.env ? (l.env[Math.floor(l.a.currentTime * 20)] || 0) : Math.abs(Math.sin(t * 13)) * .8;
+    open = Math.max(open, Math.round(volume * 3) / 3 * .8); // praten gaat in drie kleine stappen open en dicht
+  }
+  puk.mondNu += (open - puk.mondNu) * Math.min(1, dt * 16); // de stappen vloeien in elkaar over
+  puk.hoekNu += (G.hoek - puk.hoekNu) * Math.min(1, dt * 5);
+  puk.wenkNu += (G.wenk - puk.wenkNu) * Math.min(1, dt * 5);
+  puk.vormMond(puk.mondNu, puk.hoekNu);
+  puk.wenk.forEach((w, i) => w.rotation.z = (i ? 1 : -1) * puk.wenkNu);
+}
+
+// ---------- dieren ----------
+function viervoeter(o) { // kijkt naar +z
+  const g = new THREE.Group(), by = o.ph + o.r * .85;
+  bol(1, o.k, 0, by, 0, g, o.r * .9, o.r * .9, o.l);
+  // elke poot is één vloeiende vorm: ronde voet, smalle enkel en een dij die in het lijf verdwijnt (vroeger een los stokje onder het lijf)
+  const r = o.r, h = o.ph, lijn = new THREE.SplineCurve([[0, 0], [.21 * r, .01], [.235 * r, .08 * h], [.17 * r, .3 * h], [.2 * r, .62 * h], [.34 * r, h + .3 * r], [.22 * r, h + .62 * r], [0, h + .8 * r]].map(p => new THREE.Vector2(...p))).getPoints(18);
+  lijn.forEach(p => p.set(Math.max(0, p.x), Math.max(0, p.y))); // de kromme mag niet door de as of onder de grond schieten
+  const poot = new THREE.LatheGeometry(lijn, 12), pootM = stof(o.pk ?? o.k);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) m(poot, pootM, sx * r * .5, 0, sz * o.l * .6, g);
+  const kop = new THREE.Group(); kop.position.set(0, by + o.r * .55, o.l * .95); g.add(kop);
+  bol(o.hr, o.hk ?? o.k, 0, 0, 0, kop); ogen(kop, o.hr * .42, o.hr * .25, o.hr * .82, o.hr * .12);
+  return { g, kop, by };
+}
+const MAAK = {
+  koe() {
+    const { g, kop, by } = viervoeter({ k: 0xffffff, r: .8, l: 1.15, ph: .7, hr: .5 });
+    [[.6, .2, .3], [-.62, .1, -.4], [.2, .62, -.5], [-.3, .6, .5]].forEach(([x, y, z]) => bol(.32, 0x2b2b2b, x, by + y, z, g, .6, .6, 1));
+    bol(.3, 0xf5b5c0, 0, -.2, .36, kop, 1.15, .75, .7);
+    for (const s of [-1, 1]) { kegel(.07, .28, 0xe8e2c8, s * .3, .5, 0, kop); bol(.14, 0x2b2b2b, s * .54, .2, 0, kop, 1.4, .6, .5); }
+    return g;
+  },
+  varken() {
+    const { g, kop, by } = viervoeter({ k: 0xf7a8b8, r: .7, l: .95, ph: .35, hr: .5 });
+    cil(.2, .2, .18, 0xe98fa5, 0, -.08, .48, kop).rotation.x = Math.PI / 2;
+    for (const s of [-1, 1]) { bol(.035, 0x7a3b4a, s * .08, -.08, .58, kop); kegel(.16, .3, 0xe98fa5, s * .3, .44, .05, kop); }
+    m(new THREE.TorusGeometry(.12, .04, 8, 14), mat(0xe98fa5), 0, by + .2, -.98, g);
+    return g;
+  },
+  schaap() {
+    const { g, kop, by } = viervoeter({ k: 0xf7f4ea, r: .7, l: .9, ph: .5, hr: .36, hk: 0x3a3a3a, pk: 0x3a3a3a });
+    for (let i = 0; i < 12; i++) { const a = i * 2.4, b = (i % 3 - 1) * .55; bol(.36, 0xf7f4ea, Math.cos(a) * .45, by + Math.sin(a) * .42, b, g); }
+    bol(.25, 0xf7f4ea, 0, .3, -.08, kop);
+    for (const s of [-1, 1]) bol(.12, 0x3a3a3a, s * .4, .05, -.05, kop, 1.4, .6, .6);
+    return g;
+  },
+  hond() {
+    const { g, kop, by } = viervoeter({ k: 0xb5793a, r: .5, l: .8, ph: .55, hr: .42 });
+    bol(.22, 0xe2b77e, 0, -.12, .34, kop, 1, .8, 1.1); bol(.07, 0x222222, 0, -.05, .58, kop); bol(.08, 0xff7a90, 0, -.3, .44, kop, 1, .5, 1.3);
+    for (const s of [-1, 1]) bol(.2, 0x7a4a1e, s * .4, -.05, 0, kop, .5, 1.3, .8);
+    bol(.085, 0xb5793a, 0, by + .42, -.86, g, 1, 4, 1).rotation.x = -.6;
+    return g;
+  },
+  kat(k = 0xf2994a, snuit = 0xfff3e0) {
+    const { g, kop, by } = viervoeter({ k, r: .42, l: .65, ph: .4, hr: .4 });
+    for (const s of [-1, 1]) kegel(.15, .28, k, s * .22, .38, 0, kop, 8);
+    bol(.14, snuit, 0, -.12, .33, kop, 1.3, .8, .8); bol(.04, 0xff7a90, 0, -.07, .45, kop);
+    bol(.075, k, 0, by + .5, -.7, g, 1, 6.5, 1).rotation.x = -.35;
+    return g;
+  },
+  zwartekat: () => MAAK.kat(0x2a2a30, 0x44444c),
+  paard() {
+    const k = 0xa8683a, donker = 0x4a2c14, { g, kop, by } = viervoeter({ k, r: .7, l: 1.2, ph: 1, hr: .4 });
+    kop.position.y += .75; kop.position.z += .1;
+    cil(.24, .34, 1.1, k, 0, by + .7, 1.0, g).rotation.x = .35; doos(.12, 1, .22, donker, 0, by + .8, .82, g).rotation.x = .35;
+    bol(.3, k, 0, -.2, .32, kop, .8, .8, 1.3); bol(.2, donker, 0, -.26, .62, kop, 1, .8, .6);
+    for (const s of [-1, 1]) kegel(.1, .26, k, s * .2, .42, -.05, kop, 8);
+    bol(.2, donker, 0, by - .2, -1.3, g, .7, 2.2, .7); bol(.16, donker, 0, .4, .05, kop, 1, .9, 1.3); bol(.1, 0xffffff, 0, .05, .4, kop, .8, 1.6, .5);
+    return g;
+  },
+  beer() {
+    const k = 0x7a4a24, { g, kop } = viervoeter({ k, r: .85, l: 1.05, ph: .5, hr: .55 });
+    bol(.26, 0xd9b48a, 0, -.12, .4, kop, 1.1, .8, .9); bol(.09, 0x222222, 0, -.04, .62, kop);
+    for (const s of [-1, 1]) bol(.17, k, s * .4, .44, 0, kop);
+    return g;
+  },
+  wolf() {
+    const k = 0x8d949c, { g, kop, by } = viervoeter({ k, r: .55, l: .95, ph: .65, hr: .42 });
+    bol(.2, 0xdfe3e6, 0, -.1, .36, kop, .9, .8, 1.4); bol(.07, 0x222222, 0, -.04, .64, kop);
+    for (const s of [-1, 1]) kegel(.13, .32, k, s * .24, .4, 0, kop, 8);
+    bol(.2, k, 0, by + .1, -1.2, g, .6, .6, 1.6); bol(.5, 0x6d747c, 0, by + .32, -.1, g, .7, .5, 1.7); kop.rotation.x = -.22; // snuit een beetje omhoog: de wolf huilt
+    return g;
+  },
+  slang() {
+    const g = new THREE.Group(), groen = 0x4caf50, pt = [];
+    for (let i = 0; i <= 26; i++) { const a = i * .42, r = .85 - i * .015; pt.push(new THREE.Vector3(Math.cos(a) * r, .16 + i * .012, Math.sin(a) * r)); }
+    pt.push(new THREE.Vector3(.1, .8, .15), new THREE.Vector3(0, 1.35, .3), new THREE.Vector3(0, 1.5, .6));
+    m(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pt), 90, .16, 10), mat(groen), 0, 0, 0, g);
+    bol(.25, groen, 0, 1.52, .72, g, 1, .7, 1.3); ogen(g, .13, 1.62, .82, .035);
+    doos(.05, .02, .35, 0xe8262b, 0, 1.46, 1.1, g);
+    return g;
+  },
+  uil() {
+    const g = new THREE.Group(), bruin = 0x8a6240, donker = 0x6b4a2c;
+    cil(.35, .4, .9, 0x8a5a3a, 0, .45, 0, g, 10);
+    bol(.5, bruin, 0, 1.45, 0, g, 1, 1.15, .9); bol(.38, 0xd9c3a0, 0, 1.36, .2, g, 1, 1.1, .6);
+    for (const s of [-1, 1]) {
+      bol(.2, 0xffd21f, s * .2, 1.75, .36, g, 1, 1, .3); bol(.09, 0x111111, s * .2, 1.75, .43, g);
+      kegel(.1, .25, donker, s * .3, 2.05, 0, g, 8); bol(.3, donker, s * .48, 1.4, -.05, g, .3, 1, .8);
+    }
+    kegel(.07, .16, 0xf5a623, 0, 1.6, .45, g, 8).rotation.x = Math.PI;
+    return g;
+  },
+  spook() {
+    const g = new THREE.Group(), wit = mat(0xffffff, { emissive: 0x555577 }), b = new THREE.Group(); g.add(b); g.userData.zweef = [b, .25];
+    bol(.6, wit, 0, 1.9, 0, b); cil(.6, .68, 1, wit, 0, 1.4, 0, b, 20);
+    for (let i = 0; i < 7; i++) bol(.2, wit, Math.cos(i * .9) * .52, .9, Math.sin(i * .9) * .52, b);
+    for (const s of [-1, 1]) { bol(.1, 0x111111, s * .22, 1.98, .52, b, 1, 1.4, .5); bol(.2, wit, s * .72, 1.6, .1, b, 1.3, .7, .7); }
+    bol(.12, 0x111111, 0, 1.68, .58, b, 1, 1.3, .5);
+    return g;
+  },
+  draaimolen() {
+    const g = new THREE.Group(), r = new THREE.Group(); g.add(r); g.userData.draai = r;
+    cil(1.3, 1.3, .2, 0xd6453a, 0, .1, 0, g, 24);
+    cil(.12, .12, 2.4, 0xffd21f, 0, 1.4, 0, r); kegel(1.5, .9, 0x1e88d6, 0, 3, 0, r, 12); bol(.14, 0xffd21f, 0, 3.5, 0, r);
+    [0xff5d8f, 0xffffff, 0x4fb35e, 0xffa63a].forEach((k, i) => {
+      const x = Math.cos(i * Math.PI / 2) * .9, z = Math.sin(i * Math.PI / 2) * .9;
+      cil(.035, .035, 2.2, 0xffffff, x, 1.5, z, r, 6); bol(.26, k, x, .9 + i % 2 * .25, z, r, .7, .8, 1.3); bol(.14, k, x, 1.15 + i % 2 * .25, z + .3, r);
+    });
+    return g;
+  },
+  botsauto() {
+    const g = new THREE.Group();
+    bol(.9, 0xe53935, 0, .5, 0, g, 1, .45, 1.3);
+    const rand = m(new THREE.TorusGeometry(1, .14, 8, 28), mat(0x333333), 0, .32, 0, g); rand.scale.set(1, 1.3, 1); rand.rotation.x = Math.PI / 2;
+    doos(.9, .55, .2, 0x1e88d6, 0, .95, -.5, g); cil(.03, .03, .45, 0x333333, 0, .9, .25, g, 6).rotation.x = -.6;
+    m(new THREE.TorusGeometry(.16, .035, 6, 16), mat(0x333333), 0, 1.08, .14, g).rotation.x = -.6;
+    cil(.03, .03, 2.2, 0x888888, 0, 1.7, -.95, g, 6); bol(.08, 0xffd21f, 0, 2.8, -.95, g);
+    for (const s of [-1, 1]) bol(.12, 0xfff3a0, s * .4, .55, 1.06, g);
+    return g;
+  },
+  eendjes() { // eendjes vissen: een bak water waarin gele eendjes ronddrijven
+    const g = new THREE.Group(), r = new THREE.Group(); g.add(r); g.userData.draai = r; g.userData.traag = true;
+    cil(1.3, 1.15, .75, 0xe53935, 0, .38, 0, g, 24); cil(1.2, 1.2, .06, 0x4aa3df, 0, .76, 0, g, 24);
+    for (let i = 0; i < 4; i++) {
+      const eend = new THREE.Group(); eend.position.set(Math.cos(i * Math.PI / 2) * .72, .84, Math.sin(i * Math.PI / 2) * .72); eend.rotation.y = -i * Math.PI / 2; r.add(eend);
+      bol(.2, 0xffd21f, 0, .08, 0, eend, 1, .8, 1.25); bol(.13, 0xffd21f, 0, .3, .16, eend); bol(.06, 0xf5a623, 0, .28, .3, eend, 1, .5, 1.2);
+      for (const s of [-1, 1]) bol(.025, 0x111111, s * .06, .34, .26, eend);
+    }
+    const hengel = cil(.03, .03, 1.9, 0x8a5a3a, 1.25, 1.55, 0, g, 6); hengel.rotation.z = .55; cil(.008, .008, .7, 0x333333, .75, 2.0, 0, g, 4);
+    return g;
+  },
+  eetkraam() { // kraam met luifel, een puntzak friet en een beker popcorn
+    const g = new THREE.Group();
+    const streep = mat(0xffffff, { map: tex(64, 8, c => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fff' : '#e53935'; c.fillRect(i * 8, 0, 8, 8); } }) });
+    doos(2.3, 1, 1.1, 0xffd21f, 0, .5, 0, g); doos(2.45, .08, 1.3, 0xffffff, 0, 1.04, 0, g); doos(2.3, 1.6, .08, 0xfff3e0, 0, 1.85, -.5, g);
+    for (const s of [-1, 1]) cil(.05, .05, 1.6, 0xffffff, s * 1.1, 1.85, .5, g, 6);
+    const luifel = m(new THREE.BoxGeometry(2.7, .12, 1.6), streep, 0, 2.72, .1, g); luifel.rotation.x = .22;
+    kegel(.24, .55, 0xe53935, -.6, 1.36, .2, g, 12).rotation.x = Math.PI;
+    for (let i = 0; i < 6; i++) doos(.06, .4, .06, 0xffd21f, -.6 + (i % 3 - 1) * .1, 1.72, .15 + (i > 2 ? .1 : 0), g).rotation.z = (i % 3 - 1) * -.15;
+    m(new THREE.CylinderGeometry(.24, .17, .45, 14), streep, .55, 1.31, .2, g);
+    for (let i = 0; i < 8; i++) bol(.1, 0xfff6d8, .55 + Math.cos(i * .8) * .12, 1.56 + (i % 3) * .07, .2 + Math.sin(i * .8) * .12, g);
+    return g;
+  },
+  leeuw() {
+    const { g, kop, by } = viervoeter({ k: 0xe5ad45, r: .65, l: 1.05, ph: .6, hr: .48 });
+    bol(.78, 0x9c5a1c, 0, 0, -.2, kop, 1, 1, .5);
+    for (const s of [-1, 1]) bol(.13, 0xe5ad45, s * .38, .44, -.02, kop);
+    bol(.24, 0xf6dfae, 0, -.14, .36, kop, 1.2, .8, .9); bol(.08, 0x5a2d0c, 0, -.04, .56, kop);
+    bol(.07, 0xe5ad45, 0, by + .3, -1.3, g, 1, 6.5, 1).rotation.x = -1; bol(.14, 0x9c5a1c, 0, by + .55, -1.68, g);
+    return g;
+  },
+  olifant() {
+    const { g, kop } = viervoeter({ k: 0x9aa4ad, r: 1, l: 1.15, ph: .8, hr: .68 });
+    for (const s of [-1, 1]) { bol(.62, 0x87919a, s * .85, .05, -.2, kop, .22, 1.15, 1); kegel(.07, .5, 0xfffbea, s * .3, -.5, .55, kop).rotation.x = 2.6; }
+    m(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, -.15, .55], [0, -.7, .85], [0, -1.2, .8], [0, -1.35, 1.1]].map(p => new THREE.Vector3(...p))), 12, .17, 10), mat(0x9aa4ad), 0, 0, 0, kop);
+    return g;
+  },
+  aap() {
+    const g = new THREE.Group(), k = 0x8a5a3a, huid = 0xe8c39e;
+    bol(.55, k, 0, .75, 0, g, 1, 1.15, .9); bol(.4, huid, 0, .72, .22, g, 1, 1.1, .6);
+    const kop = new THREE.Group(); kop.position.set(0, 1.62, .05); g.add(kop);
+    bol(.45, k, 0, 0, 0, kop); bol(.34, huid, 0, -.06, .2, kop, 1, 1, .6); ogen(kop, .15, .05, .38, .05);
+    for (const s of [-1, 1]) { bol(.16, huid, s * .46, .05, 0, kop, .5, 1, 1); m(new THREE.CapsuleGeometry(.12, .7, 4, 10), stof(k), s * .6, .8, .1, g).rotation.z = s * .3; bol(.14, huid, s * .74, .35, .1, g); bol(.2, k, s * .35, .2, .4, g, 1, .8, 1.6); }
+    m(new THREE.TorusGeometry(.3, .06, 8, 16, Math.PI * 1.3), mat(k), 0, .5, -.6, g).rotation.y = Math.PI / 2;
+    return g;
+  },
+  haan: () => MAAK.kip(0xb5551d, true),
+  papegaai: () => MAAK.vogel(0xe53935, 0x1e88d6, 0xffd21f, 0x333333, true),
+  duif: () => MAAK.vogel(0x9aa3ad, 0x7d8791, 0xc9b4c9, 0xd98a5a),
+  kip(wit = 0xffffff, haan) {
+    const g = new THREE.Group(), oranje = 0xf5a623, rood = 0xe8262b;
+    bol(.5, wit, 0, .65, 0, g, 1, .95, 1.2); bol(.25, wit, 0, .95, -.6, g, .6, 1, .6);
+    if (haan) for (const i of [-1, 0, 1]) bol(.32, 0x1f6b4a, i * .13, 1.2, -.72, g, .25, 1.4, .5).rotation.x = -.5;
+    const kop = new THREE.Group(); kop.position.set(0, 1.2, .4); g.add(kop);
+    bol(.27, wit, 0, 0, 0, kop); ogen(kop, .13, .06, .2, .035);
+    kegel(.09, .22, oranje, 0, -.02, .33, kop, 8).rotation.x = Math.PI / 2;
+    for (const z of [-.1, .02, .14]) bol(haan ? .13 : .09, rood, 0, haan ? .32 : .28, z, kop); bol(haan ? .1 : .07, rood, 0, -.2, .22, kop);
+    for (const s of [-1, 1]) { bol(.3, haan ? 0x8a3d12 : 0xeeeeee, s * .45, .68, -.05, g, .35, .8, 1.1); cil(.035, .035, .35, oranje, s * .15, .17, 0, g, 6); bol(.1, oranje, s * .15, .03, .07, g, 1, .3, 1.5); }
+    return g;
+  },
+  vogel(blauw = 0x3b8ed8, donker = 0x2a6fb5, buik = 0xffd9a0, snavel = 0xf5a623, langeStaart) {
+    const g = new THREE.Group();
+    cil(.35, .4, .9, 0x8a5a3a, 0, .45, 0, g, 10);
+    const b = new THREE.Group(); b.position.y = .9; b.scale.setScalar(1.25); g.add(b);
+    bol(.34, blauw, 0, .34, 0, b, 1, .95, 1.2); bol(.25, buik, 0, .3, .14, b, 1, .9, 1); bol(.22, blauw, 0, .72, .22, b);
+    ogen(b, .1, .76, .38, .03); kegel(langeStaart ? .1 : .07, .2, snavel, 0, .68, .48, b, 8).rotation.x = langeStaart ? 2.2 : Math.PI / 2;
+    for (const s of [-1, 1]) bol(.22, donker, s * .3, .36, -.05, b, .35, .8, 1.2);
+    doos(.2, .05, langeStaart ? .9 : .4, donker, 0, langeStaart ? .12 : .3, langeStaart ? -.6 : -.5, b).rotation.x = langeStaart ? .9 : .4;
+    return g;
+  },
+  eend() {
+    const g = new THREE.Group(), wit = 0xffffff;
+    cil(1.5, 1.5, .04, 0x4aa3df, 0, .03, 0, g, 32);
+    bol(.5, wit, 0, .38, 0, g, 1, .75, 1.3); cil(.14, .16, .4, wit, 0, .7, .38, g, 10); bol(.27, wit, 0, .98, .42, g);
+    bol(.15, 0xf5a623, 0, .93, .7, g, 1, .4, 1.3); ogen(g, .13, 1.05, .6, .035); bol(.2, wit, 0, .55, -.6, g, .7, .7, .8);
+    for (const s of [-1, 1]) bol(.3, 0xeeeeee, s * .42, .42, -.05, g, .3, .7, 1.1);
+    return g;
+  },
+  kikker() {
+    const g = new THREE.Group(), groen = 0x5cb85c;
+    cil(.9, .9, .05, 0x2e8b57, 0, .04, 0, g, 24);
+    bol(.45, groen, 0, .38, 0, g, 1.1, .75, 1.1); bol(.35, 0xd8f0a8, 0, .3, .18, g, 1, .7, 1);
+    for (const s of [-1, 1]) {
+      bol(.16, groen, s * .22, .72, .2, g); bol(.11, 0xffffff, s * .22, .74, .3, g); bol(.06, 0x111111, s * .22, .75, .39, g);
+      bol(.25, 0x4aa04a, s * .48, .2, -.1, g, .7, .6, 1.4); cil(.07, .07, .3, 0x4aa04a, s * .3, .15, .4, g, 8);
+    }
+    return g;
+  },
+  bij() {
+    const g = new THREE.Group();
+    cil(.05, .05, 1, 0x3c9a3c, 0, .5, 0, g, 6); bol(.16, 0xffd21f, 0, 1.05, 0, g);
+    for (let i = 0; i < 6; i++) bol(.16, 0xff8ac0, Math.cos(i * 1.05) * .26, 1.05, Math.sin(i * 1.05) * .26, g, 1, .5, 1);
+    const b = new THREE.Group(); b.scale.setScalar(1.6); g.add(b); g.userData.zweef = [b, 1.9];
+    bol(.3, 0xffd21f, 0, 0, 0, b, 1, 1, 1.4); bol(.2, 0x333333, 0, .02, .42, b); ogen(b, .09, .06, .55, .03);
+    for (const z of [-.14, .1]) m(new THREE.TorusGeometry(.285, .05, 8, 20), mat(0x222222), 0, 0, z, b);
+    const vleugel = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .7 });
+    g.userData.vleugels = [-1, 1].map(s => { const v = bol(.25, vleugel, s * .2, .3, -.05, b, .9, .12, .55); v.castShadow = false; return v; });
+    kegel(.05, .15, 0x333333, 0, 0, -.48, b, 8).rotation.x = -Math.PI / 2;
+    return g;
+  },
+};
+
+// ---------- wereld ----------
+const grasMat = mat(0x8ed16f);
+const grond = new THREE.Mesh(new THREE.CircleGeometry(140, 48), grasMat); grond.rotation.x = -Math.PI / 2; grond.receiveShadow = true; scene.add(grond);
+for (let i = 0; i < 7; i++) { const h = bol(1, grasMat, -75 + i * 25, -2, -70 - rnd() * 15, scene, 22, 9 + rnd() * 6, 12); h.castShadow = false; }
+function boom(x, z, ouder, s = 1) { cil(.3 * s, .4 * s, 2 * s, 0x8a5a3a, x, s, z, ouder, 8); bol(1.5 * s, 0x3f9e4d, x, 3 * s, z, ouder); bol(1.1 * s, 0x4fb35e, x + .8 * s, 3.7 * s, z + .3, ouder); }
+for (let i = 0; i < 26; i++) { const a = Math.PI * (1.05 + rnd() * .9), d = 30 + rnd() * 22; boom(Math.cos(a) * d, Math.sin(a) * d * .9 - 4, scene, .9 + rnd() * .8); }
+const zonBol = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffe26a, fog: false })); zonBol.position.set(-38, 34, -80); scene.add(zonBol);
+const wolkMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+const wolken = [...Array(7)].map((_, i) => {
+  const w = new THREE.Group(); for (let j = 0; j < 4; j++) bol(2 + rnd() * 1.5, wolkMat, j * 2.4 - 3.6, rnd(), rnd() * 2, w).castShadow = false;
+  w.position.set(-60 + i * 20, 20 + rnd() * 8, -50 - rnd() * 20); scene.add(w); return w;
+});
+const DECOR = {
+  boerderij(g) {
+    doos(5.5, 3, 3.5, 0xc0392b, 0, 1.5, -4.5, g);
+    const dak = kegel(3.6, 1.9, 0x6b3a2a, 0, 3.95, -4.5, g, 4); dak.rotation.y = Math.PI / 4; dak.scale.set(1.15, 1, .8);
+    doos(1.7, 2.1, .1, 0xfff3e0, 0, 1.05, -2.72, g); doos(1.4, 1.8, .14, 0x8a2b1f, 0, .95, -2.7, g);
+    for (const s of [-1, 1]) { for (const x of [4, 5.5, 7]) doos(.18, 1, .18, 0xffffff, s * x, .5, -2.5, g); for (const y of [.4, .78]) doos(3.4, .12, .08, 0xffffff, s * 5.5, y, -2.5, g); }
+    cil(.6, .6, 1.1, 0xe8c64a, -3.6, .6, -2, g).rotation.z = Math.PI / 2;
+  },
+  tuin(g) {
+    boom(-4.5, -4, g); boom(4.6, -4.6, g, 1.1); boom(0, -6.5, g, 1.3);
+    for (let i = 0; i < 14; i++) { const x = (rnd() - .5) * 13, z = -1 - rnd() * 3; cil(.04, .04, .5, 0x3c9a3c, x, .25, z, g, 5); bol(.17, [0xff5d8f, 0xffd21f, 0xffffff, 0xb07cff][i % 4], x, .55, z, g); }
+  },
+  dierentuin(g) {
+    for (const s of [-1, 1]) { cil(.32, .36, 3.6, 0xd9a05b, s * 3, 1.8, -4, g); cil(.25, .3, 3, 0x9a6b3c, s * 5.6, 1.5, -4.5, g, 8); for (let i = 0; i < 6; i++) { const b = bol(1, 0x3f9e4d, s * 5.6 + Math.cos(i) * .9, 3.1, -4.5 + Math.sin(i) * .9, g, 1, .15, .4); b.rotation.y = -i; } }
+    doos(6.8, .8, .4, 0x2e8b57, 0, 3.9, -4, g);
+    for (let i = 0; i < 5; i++) bol(.5 + rnd() * .5, 0x9a9a94, (rnd() - .5) * 12, .25, -2.5 - rnd() * 2, g, 1, .7, 1);
+  },
+  thuis(g) {
+    doos(4.8, 3, 3.5, 0xfff1c9, 0, 1.5, -4.5, g);
+    const dak = kegel(3.5, 1.9, 0xd6453a, 0, 3.95, -4.5, g, 4); dak.rotation.y = Math.PI / 4; dak.scale.set(1.1, 1, .85);
+    doos(.95, 1.8, .1, 0x1e88d6, 0, .9, -2.72, g); bol(.06, 0xffd21f, .3, .9, -2.64, g);
+    for (const s of [-1, 1]) { doos(1, .9, .1, 0xbfe6ff, s * 1.55, 1.9, -2.72, g); doos(1.15, .08, .14, 0xffffff, s * 1.55, 1.42, -2.7, g); }
+    doos(.5, 1.1, .5, 0xb5553a, 1.2, 4.3, -4.8, g); boom(4.6, -4.5, g, .9);
+  },
+  kermis(g) {
+    const streep = mat(0xffffff, { map: tex(64, 8, c => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fff' : '#e53935'; c.fillRect(i * 8, 0, 8, 8); } }) });
+    m(new THREE.CylinderGeometry(3, 3, 2.4, 24), streep, 0, 1.2, -5.5, g); m(new THREE.ConeGeometry(3.5, 2, 24), streep, 0, 3.4, -5.5, g);
+    cil(.04, .04, 1, 0x333333, 0, 4.8, -5.5, g, 6); doos(.6, .35, .04, 0xffd21f, .3, 5.1, -5.5, g);
+    for (const s of [-1, 1]) cil(.1, .1, 4, 0xffffff, s * 6.5, 2, -2.5, g, 8);
+    for (let i = 0; i < 13; i++) { const v = kegel(.22, .45, [0xe53935, 0xffd21f, 0x1e88d6, 0x4fb35e][i % 4], -6 + i, 3.7 - Math.sin(i / 12 * Math.PI) * .6, -2.5, g, 3); v.rotation.x = Math.PI; }
+    ballonnen(g, 6, 11, -3);
+  },
+  halloween(g) {
+    const paars = 0x4b3a6b, licht = new THREE.MeshBasicMaterial({ color: 0xffd95a });
+    doos(4.2, 3.6, 3.2, paars, 0, 1.8, -5, g);
+    const dak = kegel(3.3, 2.4, 0x2b2140, 0, 4.8, -5, g, 4); dak.rotation.y = Math.PI / 4; dak.scale.set(1, 1, .8);
+    cil(.8, .8, 5.2, paars, 2.6, 2.6, -4.8, g, 12); kegel(1.05, 1.6, 0x2b2140, 2.6, 6, -4.8, g, 12);
+    doos(.9, 1.7, .1, 0x2b2140, 0, .85, -3.38, g);
+    for (const [x, y] of [[-1.3, 2.3], [1.1, 2.3], [2.6, 3.8]]) doos(.6, .8, .1, licht, x, y, x > 2 ? -3.98 : -3.38, g).castShadow = false;
+    cil(.18, .28, 3, 0x3a2a20, -4.6, 1.5, -4, g, 7); for (const [z, a] of [[.6, .9], [-.5, -1], [.2, -.6]]) cil(.07, .1, 1.6, 0x3a2a20, -4.6 + Math.sin(a) * .7, 2.9 + z * .3, -4, g, 6).rotation.z = -a;
+    for (const [x, z, s] of [[-2.6, -2.4, 1], [3.6, -2.2, .8], [-5.5, -1.5, .7]]) pompoen(x, z, g, s);
+  },
+};
+function pompoen(x, z, ouder, s = 1) {
+  const geel = new THREE.MeshBasicMaterial({ color: 0xffe066 });
+  bol(.55 * s, 0xf28c1b, x, .42 * s, z, ouder, 1, .78, 1); cil(.05 * s, .07 * s, .22 * s, 0x3c7a2a, x, .9 * s, z, ouder, 6);
+  for (const e of [-1, 1]) bol(.08 * s, geel, x + e * .18 * s, .52 * s, z + .5 * s, ouder).castShadow = false;
+  bol(.14 * s, geel, x, .3 * s, z + .5 * s, ouder, 1.7, .45, .4).castShadow = false;
+}
+function ballonnen(ouder, n, breed, z) {
+  for (let i = 0; i < n; i++) {
+    const x = (rnd() - .5) * breed * 2, h = 2.4 + rnd() * 1.6, zz = z + (rnd() - .5) * 2;
+    bol(.4, [0xe53935, 0xffd21f, 0x1e88d6, 0x4fb35e, 0xff5d8f][i % 5], x, h, zz, ouder, 1, 1.2, 1); cil(.012, .012, h, 0x666666, x, h / 2, zz, ouder, 4).castShadow = false;
+  }
+}
+// versiering die bij een thema over de hele wereld staat
+const THEMADECOR = { kermis: new THREE.Group(), halloween: new THREE.Group() };
+ballonnen(THEMADECOR.kermis, 14, 13, -3);
+for (let i = 0; i < 12; i++) pompoen((rnd() - .5) * 30, 3 - rnd() * 12, THEMADECOR.halloween, .5 + rnd() * .6);
+Object.values(THEMADECOR).forEach(g => scene.add(g));
+const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd21f, transparent: true, opacity: .85, side: THREE.DoubleSide });
+const onzichtbaar = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+const tikbol = (r, y, ouder) => { const b = bol(r, onzichtbaar, 0, y, 0, ouder); b.castShadow = b.receiveShadow = false; return b; };
+const dieren = [];
+for (const P of PLEKKEN) {
+  const g = P.g = new THREE.Group(); g.position.set(P.pos[0], 0, P.pos[1]); g.rotation.y = P.hoek = Math.atan2(-P.pos[0], -P.pos[1] + 6);
+  scene.add(g); DECOR[P.k](g); tikbol(4.5, 2, g);
+  P.bord = plaatje(P.e, 3.2, true); P.bord.position.set(0, 7.6, -3); g.add(P.bord);
+  P.alle = P.dieren.map(P.dier = k => {
+    const d = { k, e: DIER[k][0], label: DIER[k][1], geluid: DIER[k][2] || k, g: MAAK[k](), hop: 0, schud: 0 };
+    d.g.scale.setScalar(1.15); g.add(d.g); tikbol(1.5, 1.1, d.g);
+    d.ring = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.5, 32), ringMat); d.ring.rotation.x = -Math.PI / 2; d.ring.position.y = .05; d.g.add(d.ring);
+    dieren.push(d); return d;
+  });
+  g.updateMatrixWorld(true);
+  P.cam = g.localToWorld(new THREE.Vector3(0, 6.5, 15.5)); P.kijk = g.localToWorld(new THREE.Vector3(0, .4, 0));
+}
+function kiesDieren(P) { // elke ronde staan er andere dieren op de plek
+  const luid = P.alle.filter(d => !STIL.has(d.k)), stil = P.alle.filter(d => STIL.has(d.k)); // altijd twee dieren met geluid erbij, voor het luisterspel
+  P.dieren = schud([...schud(luid).slice(0, stil.length ? 2 : PER_BEZOEK), ...schud(stil).slice(0, PER_BEZOEK - 2)]);
+  P.alle.forEach(d => { d.g.visible = P.dieren.includes(d); d.ring.visible = true; });
+  P.dieren.forEach((d, i, a) => {
+    const x = (i - (a.length - 1) / 2) * 3.3, z = 2.2 - Math.abs(x) * .25;
+    d.g.position.set(x, 0, z);
+    d.w = P.g.localToWorld(new THREE.Vector3(x, 0, z));
+    d.sta = P.g.localToWorld(new THREE.Vector3(x + (x >= 0 ? -1.7 : 1.7), 0, z + 1.1)); // waar Puk naast het dier gaat staan
+  });
+  P.sta = P.g.localToWorld(new THREE.Vector3(P.dieren.length % 2 ? 1.65 : 0, 0, 5.2)); // tussen twee dieren in, niet ervoor
+}
+const toonDieren = alleen => {
+  PLEKKEN.forEach(P => P.alle.forEach(d => d.g.visible = P.dieren.includes(d) && (!alleen || P === alleen)));
+  if (THEMADECOR[thema]) THEMADECOR[thema].visible = !alleen; // ballonnen en pompoenen staan anders voor de dieren
+};
+let thema = 'dieren';
+function zetThema(k) {
+  thema = k; PLEKKEN.forEach(P => P.g.visible = !P.thema || P.thema === k);
+  for (const [naam, g] of Object.entries(THEMADECOR)) g.visible = naam === k;
+}
+
+// weer: regen, sneeuw en confetti zijn dezelfde wolk van puntjes
+const N = 600, vlok = new THREE.BufferGeometry();
+vlok.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3).map((_, i) => i % 3 === 1 ? Math.random() * 24 : (Math.random() - .5) * 70), 3));
+vlok.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+const vlokken = new THREE.Points(vlok, new THREE.PointsMaterial({ size: .3, vertexColors: true, alphaTest: .5,
+  map: tex(32, 32, c => { c.fillStyle = '#fff'; c.beginPath(); c.arc(16, 16, 15, 0, 7); c.fill(); }) })); scene.add(vlokken);
+const WEERSOORT = {
+  zon: { lucht: 0x8fd3ff, gras: 0x8ed16f, wolk: 0xffffff, licht: 2.2, v: 0 },
+  bewolkt: { lucht: 0xb7c6d3, gras: 0x86c768, wolk: 0xd3dbe2, licht: 1.5, v: 0, wolkMaat: 2.4 },
+  wind: { lucht: 0x9fd6f7, gras: 0x8ed16f, wolk: 0xffffff, licht: 2, v: 3, wx: 14, wolkSnel: 7, maat: .32, kleur: 0xd98a2b }, // blaadjes waaien voorbij
+  regen: { lucht: 0x9fb1c0, gras: 0x7dbb63, wolk: 0x8b97a3, licht: 1.1, v: 24, maat: .16, kleur: 0xd6ecff },
+  sneeuw: { lucht: 0xd6e9f5, gras: 0xffffff, wolk: 0xeef3f7, licht: 1.7, v: 2.5, maat: .38, kleur: 0xffffff },
+  feest: { lucht: 0x8fd3ff, gras: 0x8ed16f, wolk: 0xffffff, licht: 2.2, v: 4, maat: .45 },
+};
+let weer = WEERSOORT.zon;
+function zetWeer(k) {
+  weer = WEERSOORT[k];
+  const avond = thema === 'halloween', lucht = avond ? { regen: 0x3a3350, bewolkt: 0x3a3350, sneeuw: 0x6a6590 }[k] || 0x4a3b78 : weer.lucht;
+  scene.background.set(lucht); scene.fog.color.set(lucht); grasMat.color.set(weer.gras);
+  wolkMat.color.set(avond ? 0x6f6690 : weer.wolk); zonLicht.intensity = weer.licht * (avond ? .7 : 1); hemi.intensity = avond ? 1.4 : 2.1;
+  zonBol.visible = avond || k === 'zon' || k === 'wind' || k === 'feest'; wolken.forEach(w => w.scale.setScalar(weer.wolkMaat || 1)); zonBol.material.color.set(avond ? 0xfff8dc : 0xffe26a); // 's avonds is het de maan
+  vlokken.visible = weer.v > 0; vlokken.material.size = weer.maat || .3;
+  const c = vlok.attributes.color, kleur = new THREE.Color();
+  for (let i = 0; i < N; i++) { weer.kleur ? kleur.set(weer.kleur) : kleur.setHSL(Math.random(), .9, .6); c.setXYZ(i, kleur.r, kleur.g, kleur.b); }
+  c.needsUpdate = true;
+}
+
+// ---------- camera ----------
+const camPos = new THREE.Vector3(0, 3, 9.5), camKijk = new THREE.Vector3(0, 2, 2), doelPos = camPos.clone(), doelKijk = camKijk.clone();
+let volg = false, verNu = 1;
+let dichtbij = true; // dichtbij: alleen Puk moet in beeld, dus op een smal scherm minder ver achteruit
+const camNaar = (pos, kijk, bij = false) => { volg = false; dichtbij = bij; doelPos.copy(pos); doelKijk.copy(kijk); };
+const camDichtbij = () => { const p = puk.g.position, l = puk.stand.laag * .85; camNaar(new THREE.Vector3(p.x, 3 - l, p.z + 7.5 * puk.stand.ver), new THREE.Vector3(p.x, 1.9 - l, p.z), true); }; // lager en dichterbij voor Takkie
+function tikCamera(dt) {
+  if (volg) { const p = puk.g.position; doelPos.set(p.x * .8, 8, p.z + 14); doelKijk.set(p.x, 2, p.z); }
+  const a = 1 - Math.exp(-dt * 2.5); camPos.lerp(doelPos, a); camKijk.lerp(doelKijk, a);
+  if (volg) dichtbij = false;
+  const doelVer = Math.max(1, (dichtbij ? .62 : 1.5) / cam.aspect); // smal scherm: verder weg zodat alles in beeld blijft
+  const ver = verNu += (doelVer - verNu) * a;
+  cam.position.copy(camPos).sub(camKijk).multiplyScalar(ver).add(camKijk); cam.lookAt(camKijk);
+}
+
+// ---------- geluid ----------
+let stemAan = true, ac, stopStem = () => {};
+function piep(...tonen) {
+  try {
+    ac ??= new AudioContext();
+    tonen.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .13;
+      o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .2);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .2);
+    });
+  } catch {}
+}
+function speel(src, maxMs = 7000) { // lost op als het geluid klaar is; false als het bestand ontbreekt
+  return new Promise(klaar => {
+    const a = new Audio(src); let af = false;
+    const stop = ok => { if (af) return; af = true; a.pause(); klaar(ok); };
+    a.onended = () => stop(true); setTimeout(() => stop(true), maxMs);
+    a.play().catch(() => stop(!a.error));
+    speel.stop = () => stop(true); speel.audio = a;
+  });
+}
+function computerStem(tekst) { // reserve als stem/<zin>.mp3 ontbreekt
+  return new Promise(klaar => {
+    if (!window.speechSynthesis) return klaar();
+    const u = new SpeechSynthesisUtterance(tekst), vs = speechSynthesis.getVoices();
+    u.voice = vs.find(v => v.lang === 'nl-BE') || vs.find(v => v.lang.startsWith('nl')) || null;
+    u.lang = u.voice ? u.voice.lang : 'nl-BE'; u.rate = .9; u.pitch = 1.3; u.onend = u.onerror = klaar;
+    setTimeout(klaar, 1500 + tekst.length * 90); speechSynthesis.speak(u);
+  });
+}
+let pop = 'puk', TEKST0; const POPPEN = { puk: 'Puk', jules: 'Jules', anna: 'Anna', rikki: 'Rikki', nellie: 'Nellie', cezar: 'Cezar', beer: 'Beer', pompomoud: 'Pompom', pompom: 'Pompom', takkie: 'Takkie' }; // twee keer Pompom: de oude met twee kleuren en de nieuwe
+const popMap = key => pop !== 'puk' && TEKST0[key].includes('Puk') ? pop.replace('oud', '') + '/' : ''; // de oude en de nieuwe Pompom delen de map stem/pompom/ // zinnen met de naam erin zijn per pop ingesproken
+function zetPop(k) {
+  TEKST0 ??= { ...TEKST }; pop = k; const plek = puk.kleed(k);
+  for (const d in plek) plek[d].forEach(([x, y, z, s], i) => { DELEN[d].obj[i].position.set(x, y, z); DELEN[d].obj[i].scale.setScalar(s); });
+  for (const key in TEKST0) TEKST[key] = TEKST0[key].replaceAll('Puk', POPPEN[k]);
+  document.title = 'Op avontuur met ' + POPPEN[k]; $('#sterren').setAttribute('aria-label', 'Sterren in de rugzak van ' + POPPEN[k]);
+}
+async function zeg(key) {
+  $('#tekst').textContent = TEKST[key];
+  stopStem(); window.speechSynthesis?.cancel();
+  if (!stemAan || key === 'thema' || key === 'deel' || key === 'pop') return;
+  let gestopt = false, stopDeze; stopStem = () => { gestopt = true; stopDeze?.(); };
+  const klaar = speel('stem/' + popMap(key) + key + '.mp3', 12000); stopDeze = speel.stop;
+  puk.lip = { a: speel.audio, env: window.MOND?.[popMap(key) + key] }; puk.praat = true;
+  if (!await klaar && !gestopt) { puk.lip = null; await computerStem(TEKST[key]); }
+  if (!gestopt) puk.praat = false;
+}
+const dierGeluid = d => speel('geluiden/' + d.geluid + '.mp3');
+
+// ---------- keuzes: knoppen onderaan én tikken in de 3D-wereld ----------
+let actief = [];
+function opties(lijst, opKies) {
+  const balk = $('#keuzes'); balk.innerHTML = ''; actief = lijst; balk.classList.toggle('veel', lijst.length > 7); balk.classList.remove('los');
+  for (const o of lijst) {
+    const b = o.knop = document.createElement('button'); o.uit = false;
+    b.innerHTML = `<span class="emo">${o.e}</span><span class="lab">${o.label}</span>`;
+    b.setAttribute('aria-label', o.label);
+    b.onclick = () => { piep(520); opKies(o); };
+    balk.append(b);
+  }
+}
+const kies = lijst => new Promise(r => opties(lijst, o => { opties([], () => {}); r(o); }));
+const straal = new THREE.Raycaster();
+canvas.addEventListener('pointerdown', e => {
+  const r = canvas.getBoundingClientRect();
+  straal.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
+  const kan = actief.filter(o => o.obj && !o.uit), raak = straal.intersectObjects(kan.flatMap(o => o.obj), true)[0];
+  if (!raak) return;
+  // het dichtst geraakte ding wint; een dier zit binnen zijn plek, dus eerst op dier zoeken
+  for (let n = raak.object; n; n = n.parent) { const o = kan.find(o => [].concat(o.obj).includes(n)); if (o) return o.knop.click(); }
+});
+const schud = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const kijkNaarKind = () => puk.kijkNaar(cam.position.x, cam.position.z);
+
+// ---------- dingen in 3D: de keuzes bij "Waar is ...?" staan echt in de wereld ----------
+const GLAS = 0xbfe6ff, HUID = 0xf2c79e, HOUT = 0xa9713d, GRIJS = 0x9aa3ad, ZWART = 0x2b2b2b, WIT = 0xffffff, GROEN = 0x3c9a3c, RD = 0xe53935, GL = 0xffd21f, BL = 0x1e88d6;
+const G = () => new THREE.Group();
+const plat = o => { o.rotation.x = Math.PI / 2; return o; }; // cilinder met de as naar de kijker
+const lig = o => { o.rotation.z = Math.PI / 2; return o; }; // cilinder met de as links-rechts
+const ring = (r, d, c, x, y, z, g, boog = Math.PI * 2) => m(new THREE.TorusGeometry(r, d, 8, 24, boog), mat(c), x, y, z, g);
+const kap = (r, c, g, y = 0, kantel = 0, x = 0, z = 0) => { // halve bol: haar, helm, paraplu, hoedje van een paddenstoel
+  const o = m(new THREE.SphereGeometry(r, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(c, { side: THREE.DoubleSide }), x, y, z, g); o.rotation.x = kantel; return o;
+};
+const opBol = (r, a, b) => [r * Math.sin(b) * Math.sin(a), r * Math.cos(b), r * Math.sin(b) * Math.cos(a)]; // punt op een bol: a rondom, b vanaf de top
+const vorm = (punten, d, c, g, y) => m(new THREE.ExtrudeGeometry(new THREE.Shape(punten.map(p => new THREE.Vector2(...p))), { depth: d, bevelEnabled: false }), stof(c), 0, y, -d / 2, g);
+const staaf = (g, x1, y1, x2, y2, c, d = .04, z = 0) => { const o = cil(d, d, Math.hypot(x2 - x1, y2 - y1), c, (x1 + x2) / 2, (y1 + y2) / 2, z, g, 8); o.rotation.z = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2; return o; };
+const blaadje = (g, x, y, z, s = 1, c = GROEN) => bol(.2 * s, c, x, y, z, g, 1.6, .35, .8);
+function wielen(g, xs, z = .55, r = .3) { for (const x of xs) for (const s of [-z, z]) { plat(cil(r, r, .2, ZWART, x, r, s, g, 14)); plat(cil(r * .45, r * .45, .22, 0xd8d8d8, x, r, s, g, 10)); } }
+function wagen(kleur, o = {}) { // rijdt naar rechts
+  const g = G();
+  doos(2.6, .55, 1.1, kleur, 0, .62, 0, g); doos(1.3, .5, 1, GLAS, -.15, 1.12, 0, g); doos(1.4, .1, 1.06, kleur, -.15, 1.42, 0, g);
+  for (const s of [-1, 1]) bol(.1, 0xffe26a, 1.3, .66, s * .36, g);
+  if (o.streep) doos(2.62, .16, 1.12, o.streep, 0, .66, 0, g);
+  if (o.licht) doos(.5, .16, .22, o.licht, -.15, 1.55, 0, g);
+  wielen(g, [-.8, .8]); return g;
+}
+function busje(kleur, o = {}) {
+  const g = G();
+  doos(3.2, 1.45, 1.15, kleur, 0, 1.1, 0, g); doos(2.9, .5, 1.19, GLAS, -.05, 1.42, 0, g); doos(.12, .6, 1, GLAS, 1.56, 1.35, 0, g);
+  if (o.kruis) for (const z of [-.6, .6]) { doos(.5, .16, .02, RD, -.6, .82, z, g); doos(.16, .5, .02, RD, -.6, .82, z, g); }
+  if (o.streep) doos(3.22, .12, 1.17, o.streep, 0, .52, 0, g);
+  if (o.licht) doos(.5, .16, .22, o.licht, .9, 1.9, 0, g);
+  wielen(g, [-1, 1], .58, .32); return g;
+}
+function mens(jas, o = {}) {
+  const g = G(), huid = o.huid ?? HUID;
+  for (const s of [-1, 1]) {
+    cil(.13, .13, .5, o.broek ?? 0x34495e, s * .18, .25, 0, g, 10); bol(.17, ZWART, s * .18, .08, .08, g, 1, .6, 1.5);
+    cil(.1, .1, .75, jas, s * .5, 1.05, 0, g, 10).rotation.z = s * .3; bol(.12, huid, s * .62, .7, 0, g);
+  }
+  cil(.3, .44, .9, jas, 0, .95, 0, g, 16);
+  const kop = G(); kop.position.y = 1.78; g.add(kop); g.userData.kop = kop;
+  bol(.42, huid, 0, 0, 0, kop); ogen(kop, .15, .05, .36, .045); ring(.13, .025, 0xb5524a, 0, -.12, .37, kop, Math.PI).rotation.z = Math.PI;
+  if (o.haar != null) kap(.45, o.haar, kop, 0, -.35);
+  return g;
+}
+const bril = kop => { for (const s of [-1, 1]) ring(.11, .02, 0x333333, s * .15, .05, .41, kop); };
+function slinger(c1, c2, kop) { // rups en worm
+  const g = G(); for (let i = 0; i < 5; i++) bol(.32, i % 2 ? c1 : c2, -1.1 + i * .5, .35 + (i % 2) * .14, 0, g);
+  const k = G(); k.position.set(1.45, .5, 0); g.add(k); bol(.38, c2, 0, 0, 0, k); ogen(k, .14, .08, .32, .04);
+  if (kop) for (const s of [-1, 1]) { cil(.02, .02, .3, ZWART, s * .12, .45, 0, k, 6); bol(.05, ZWART, s * .12, .6, 0, k); }
+  return g;
+}
+function broek(lang, c) { const g = G(); doos(1, .35, .5, c, 0, lang + .15, 0, g); for (const s of [-1, 1]) cil(.24, .22, lang, c, s * .26, lang / 2, 0, g, 12); return g; }
+function scherm(c1, c2, steel) { // paraplu en parasol
+  const g = G(); kap(1.1, c1, g, 1.3); for (let i = 0; i < 4; i++) { const o = kap(1.11, c2, g, 1.3); o.geometry = new THREE.SphereGeometry(1.11, 6, 10, i * Math.PI / 2, Math.PI / 4, 0, Math.PI / 2); }
+  cil(.04, .04, 2.2, steel, 0, 1.2, 0, g, 8); return g;
+}
+function schoen(c, hoog = .25) { const g = G(); bol(.45, c, .15, .25, 0, g, 1.5, .55, .7); cil(.3, .3, hoog, c, -.25, .3 + hoog / 2, 0, g, 12); doos(1.45, .1, .62, WIT, .15, .05, 0, g); return g; }
+function blokje(vormNaam, kleur) {
+  const g = G(), s = vormNaam === 'klein' ? .7 : 1.4;
+  if (vormNaam === 'rond') cil(.7, .7, 1.4, kleur, 0, .7, 0, g, 24);
+  else if (vormNaam === 'driehoek') { const o = cil(.9, .9, 1.2, kleur, 0, .68, 0, g, 3); o.rotation.set(Math.PI / 2, 0, 0); o.rotation.y = Math.PI; }
+  else doos(s, s, s, kleur, 0, s / 2, 0, g);
+  return g;
+}
+const DING = {
+  // ---- voertuigen ----
+  '🚗': () => wagen(RD),
+  '🚓': () => wagen(WIT, { streep: BL, licht: 0x1e5bd6 }),
+  '🚌': () => busje(0xffc21f, { streep: 0x555555 }),
+  '🚑': () => busje(WIT, { kruis: true, streep: RD, licht: 0x1e5bd6 }),
+  '🚒': () => {
+    const g = G(); doos(2.2, .95, 1.1, 0xd9261c, -.5, .9, 0, g); doos(1, 1.25, 1.12, 0xd9261c, 1.1, 1.05, 0, g); doos(.6, .45, 1.16, GLAS, 1.25, 1.35, 0, g);
+    const l = G(); l.position.set(-.4, 1.52, 0); l.rotation.z = .14; g.add(l);
+    for (const z of [-.22, .22]) doos(2.6, .07, .07, 0xd8d8d8, 0, 0, z, l); for (let i = -4; i <= 4; i++) doos(.06, .06, .44, 0xd8d8d8, i * .3, 0, 0, l);
+    doos(.4, .16, .22, 0x1e5bd6, 1.1, 1.76, 0, g); doos(2.22, .12, 1.12, GL, -.5, .6, 0, g); wielen(g, [-1, 1], .56, .34); return g;
+  },
+  '🚜': () => {
+    const g = G(), k = 0x3f9b3f; doos(1.3, .6, .8, k, .55, 1, 0, g); doos(1, .5, .9, k, -.5, 1, 0, g); doos(.95, .9, .9, GLAS, -.5, 1.65, 0, g); doos(1.1, .1, 1, k, -.5, 2.15, 0, g);
+    cil(.07, .07, .7, 0x555555, .9, 1.6, .2, g, 8); wielen(g, [-.55], .62, .65); wielen(g, [.9], .5, .35); return g;
+  },
+  '🚂': () => {
+    const g = G(); lig(cil(.5, .5, 1.7, 0x1e6fd6, .35, 1, 0, g)); doos(1, 1.5, 1.1, 0xd9261c, -.95, 1.15, 0, g); doos(.5, .4, 1.14, GLAS, -.95, 1.5, 0, g); doos(1.2, .1, 1.25, ZWART, -.95, 1.95, 0, g);
+    cil(.16, .12, .5, ZWART, .85, 1.7, 0, g); cil(.24, .16, .16, ZWART, .85, 2, 0, g); bol(.2, GL, .2, 1.55, 0, g, 1, .7, 1); doos(2.9, .16, 1, ZWART, -.1, .5, 0, g);
+    for (let i = 0; i < 2; i++) bol(.2 + i * .08, 0xf2f2f2, .8 - i * .3, 2.3 + i * .28, 0, g); wielen(g, [-1, -.2, .6], .52, .3); return g;
+  },
+  '⛵': () => {
+    const g = G(); cil(1.7, 1.7, .04, 0x4aa3df, 0, .02, 0, g, 28); doos(2, .4, .8, 0xd9261c, 0, .3, 0, g);
+    for (const s of [-1, 1]) { const p = kegel(.4, .5, 0xd9261c, s * 1.2, .3, 0, g, 4); p.rotation.z = -s * Math.PI / 2; p.scale.z = 1.4; }
+    cil(.05, .05, 2.2, HOUT, 0, 1.55, 0, g, 8); kegel(.9, 1.8, WIT, .5, 1.6, 0, g, 3).scale.set(1, 1, .06); return g;
+  },
+  '🚢': () => {
+    const g = G(); cil(2, 2, .04, 0x4aa3df, 0, .02, 0, g, 28); doos(2.8, .6, 1, 0x30343c, 0, .35, 0, g); doos(2.82, .12, 1.02, 0xd9261c, 0, .12, 0, g); doos(1.9, .5, .8, WIT, -.1, .9, 0, g);
+    for (let i = -2; i <= 2; i++) bol(.08, GLAS, -.1 + i * .38, .9, .41, g); cil(.25, .25, .8, 0xd9261c, 0, 1.5, 0, g); cil(.26, .26, .15, GL, 0, 1.75, 0, g);
+    for (let i = 0; i < 2; i++) bol(.2 + i * .07, 0xeeeeee, -.25 * i, 2.15 + i * .28, 0, g); return g;
+  },
+  '✈️': () => {
+    const g = G(); g.userData.hoog = .7; bol(1, WIT, 0, 0, 0, g, 1.5, .36, .36); doos(.7, .07, 2.8, BL, 0, -.05, 0, g); doos(.4, .06, 1.1, BL, -1.3, .1, 0, g);
+    doos(.5, .6, .07, 0xd9261c, -1.3, .35, 0, g).rotation.z = .4; for (let i = -1; i <= 3; i++) bol(.07, 0x5aa9e6, i * .28, .1, .33, g); bol(.2, 0x5aa9e6, 1.15, .1, 0, g, 1.2, .6, 1.1); return g;
+  },
+  '🚁': () => {
+    const g = G(); g.userData.hoog = .5; bol(.7, 0xf5a623, 0, .8, 0, g, 1.2, .9, .9); bol(.5, GLAS, .45, .85, 0, g, 1, .85, .95); doos(1.5, .16, .16, 0xf5a623, -1.3, .9, 0, g); doos(.12, .5, .1, 0xd9261c, -2, 1.05, 0, g);
+    cil(.05, .05, .35, 0x555555, 0, 1.55, 0, g, 8); const r = G(); r.position.y = 1.72; g.add(r); g.userData.draai = r; doos(3, .04, .18, 0x444444, 0, 0, 0, r); doos(.18, .04, 3, 0x444444, 0, 0, 0, r);
+    for (const z of [-.45, .45]) { doos(1.4, .06, .06, 0x555555, 0, .05, z, g); for (const x of [-.4, .4]) cil(.03, .03, .3, 0x555555, x, .2, z, g, 6); } return g;
+  },
+  '🚲': () => {
+    const g = G(); for (const x of [-.8, .8]) { ring(.5, .06, ZWART, x, .56, 0, g); ring(.06, .04, GRIJS, x, .56, 0, g); }
+    for (const [a, b, c, d] of [[-.8, .56, -.25, 1.15], [-.25, 1.15, .55, 1.15], [-.8, .56, 0, .56], [0, .56, -.25, 1.15], [0, .56, .55, 1.15], [.8, .56, .5, 1.45]]) staaf(g, a, b, c, d, BL);
+    doos(.4, .08, .2, ZWART, -.28, 1.25, 0, g); doos(.08, .08, .6, ZWART, .5, 1.45, 0, g); return g;
+  },
+  '🛴': () => {
+    const g = G(); doos(1.5, .08, .3, 0x4fb35e, 0, .3, 0, g); for (const x of [-.75, .75]) plat(cil(.2, .2, .1, ZWART, x, .2, 0, g, 14));
+    staaf(g, .75, .3, .6, 1.75, GRIJS); doos(.08, .08, .7, ZWART, .6, 1.75, 0, g); return g;
+  },
+  // ---- mensen ----
+  '🧑‍⚕️': () => { const g = mens(WIT, { haar: 0x6b4423, broek: 0x7fb7d9 }); ring(.17, .025, 0x444444, 0, 1.2, .36, g); bol(.07, 0x999999, 0, 1.0, .42, g); doos(.22, .07, .02, RD, .2, .85, .43, g); doos(.07, .22, .02, RD, .2, .85, .43, g); return g; },
+  '🧑‍🍳': () => { const g = mens(WIT, { broek: WIT }), k = g.userData.kop; cil(.3, .3, .3, WIT, 0, .45, 0, k); bol(.4, WIT, 0, .72, 0, k, 1, .6, 1); bol(.2, 0xc98a3c, 0, .95, .5, g, 1.7, .7, .8); return g; },
+  '🧑‍🚒': () => { const g = mens(0x2f3640, {}), k = g.userData.kop; kap(.47, RD, k, .02, -.3); bol(.07, GL, 0, .36, .34, k); cil(.36, .39, .09, GL, 0, .8, 0, g); cil(.31, .33, .09, GL, 0, 1.25, 0, g); return g; },
+  '👮': () => { const g = mens(0x1f3f8f, { broek: 0x1b2a55 }), k = g.userData.kop; kap(.44, 0x16254f, k, .05, -.3); cil(.36, .43, .14, 0x16254f, 0, .36, -.05, k); doos(.5, .04, .25, 0x111111, 0, .22, .38, k); bol(.06, GL, 0, .37, .36, k); bol(.06, GL, .15, 1.2, .34, g); return g; },
+  '🤡': () => { const g = mens(GL, { broek: BL, huid: 0xfff3e8 }), k = g.userData.kop; for (const s of [-1, 1]) bol(.24, 0xff6a00, s * .42, .15, -.05, k); bol(.11, RD, 0, -.02, .42, k); kegel(.2, .45, 0x4fb35e, 0, .58, 0, k); for (const y of [.75, 1.05]) bol(.07, RD, 0, y, y < 1 ? .41 : .36, g); return g; },
+  '👶': () => { const g = mens(0x9fd6f7, { broek: WIT }), k = g.userData.kop; k.scale.setScalar(1.3); bol(.08, 0x6b4423, 0, .43, .05, k); bol(.09, GL, 0, -.13, .41, k); g.userData.maat = .65; return g; },
+  '👵': () => { const g = mens(0x9b59b6, { haar: 0xdddddd, broek: 0x9b59b6 }), k = g.userData.kop; bol(.18, 0xdddddd, 0, .45, -.15, k); bril(k); return g; },
+  '👴': () => { const g = mens(0x4f7f5a, {}), k = g.userData.kop; for (const s of [-1, 1]) bol(.16, 0xdddddd, s * .36, .05, -.1, k); bol(.1, 0xeeeeee, 0, -.06, .4, k, 1.8, .45, .6); bril(k); return g; },
+  '👨': () => mens(BL, { haar: 0x4a2f1a }),
+  '👩': () => { const g = mens(0xe5567a, { haar: 0x8a4b1f, broek: 0xe5567a }); bol(.4, 0x8a4b1f, 0, -.22, -.2, g.userData.kop, 1.05, 1.3, .6); return g; },
+  // ---- lijf ----
+  '🦷': () => { const g = G(), wit = mat(WIT, { roughness: .35 }); bol(.6, wit, 0, 1.35, 0, g, 1, .85, .8); for (const s of [-1, 1]) { bol(.3, wit, s * .28, 1.72, 0, g, 1, .7, .8); kegel(.28, .8, wit, s * .28, .62, 0, g).rotation.x = Math.PI; } ogen(g, .2, 1.4, .46, .05); ring(.12, .025, 0x555555, 0, 1.18, .46, g, Math.PI).rotation.z = Math.PI; return g; },
+  // ---- dieren (de rest komt uit MAAK) ----
+  '🦒': () => {
+    const { g, kop, by } = viervoeter({ k: 0xf2c14e, r: .6, l: .9, ph: 1.1, hr: .34 }); kop.position.y += 1.5; kop.position.z += .25; g.userData.maat = 1.3;
+    cil(.2, .26, 1.7, 0xf2c14e, 0, by + 1, .95, g, 10).rotation.x = .15; for (const s of [-1, 1]) { cil(.04, .04, .25, 0x8a5a2b, s * .12, .4, 0, kop, 6); bol(.07, 0x8a5a2b, s * .12, .54, 0, kop); }
+    [[.45, .1, .3], [-.48, .2, -.3], [.1, .5, 0], [.15, 1, 1.05], [-.12, 1.6, 1.15]].forEach(([x, y, z]) => bol(.16, 0x8a5a2b, x, by + y, z, g, 1, 1, .6)); return g;
+  },
+  '🐰': () => {
+    const g = G(); bol(.5, WIT, 0, .5, 0, g, 1, 1, 1.1); bol(.38, WIT, 0, 1.15, .2, g); ogen(g, .15, 1.2, .5, .04); bol(.06, 0xf58fb0, 0, 1.08, .57, g);
+    for (const s of [-1, 1]) { bol(.13, WIT, s * .15, 1.75, .12, g, 1, 3, .6); bol(.07, 0xf5b5c0, s * .15, 1.75, .19, g, 1, 3.4, .4); bol(.16, WIT, s * .3, .12, .35, g, 1, .7, 1.6); } bol(.16, WIT, 0, .4, -.55, g); return g;
+  },
+  '🐥': () => {
+    const g = G(), geel = 0xffe14d; bol(.5, geel, 0, .55, 0, g); bol(.36, geel, 0, 1.2, .1, g); ogen(g, .14, 1.26, .4, .04); kegel(.1, .22, 0xf5a623, 0, 1.14, .5, g, 8).rotation.x = Math.PI / 2;
+    for (const s of [-1, 1]) { bol(.2, GL, s * .48, .6, 0, g, .4, .8, 1); cil(.03, .03, .2, 0xf5a623, s * .15, .08, 0, g, 6); bol(.09, 0xf5a623, s * .15, .03, .07, g, 1, .3, 1.5); } return g;
+  },
+  '🐭': () => {
+    const g = G(), k = 0xa9a9b3; bol(.5, k, 0, .45, 0, g, .9, .85, 1.3); bol(.3, k, 0, .6, .6, g, 1, 1, 1.2); for (const s of [-1, 1]) { bol(.075, ZWART, s * .15, .72, .86, g); bol(.025, WIT, s * .16, .75, .92, g); } bol(.06, 0xf58fb0, 0, .55, .95, g);
+    for (const s of [-1, 1]) bol(.2, 0xf5b5c0, s * .25, .95, .5, g, 1, 1, .3); plat(cil(.03, .03, .9, 0xf5b5c0, 0, .2, -1, g, 6)); return g;
+  },
+  '🐹': () => {
+    const g = G(), k = 0xe8a85c; bol(.6, k, 0, .55, 0, g, 1, .9, 1.1); bol(.45, 0xfff3e0, 0, .45, .3, g, 1, .8, .8); ogen(g, .2, .8, .5, .04); bol(.06, 0xf58fb0, 0, .65, .68, g);
+    for (const s of [-1, 1]) { bol(.14, k, s * .35, 1.05, .1, g, 1, 1, .4); bol(.12, 0xf5b5c0, s * .25, .08, .4, g, 1, .5, 1.4); } return g;
+  },
+  '🐟': () => {
+    const g = G(); g.userData.hoog = .5; bol(.6, 0xff8a3c, 0, 0, 0, g, 1.4, .9, .5); const s = kegel(.45, .6, 0xff6a00, -1, 0, 0, g, 4); s.rotation.z = -Math.PI / 2; s.scale.z = .3;
+    kegel(.22, .35, 0xff6a00, 0, .6, 0, g, 4).scale.z = .3; bol(.12, WIT, .5, .12, .24, g); bol(.06, ZWART, .53, .12, .34, g); return g;
+  },
+  '🐢': () => {
+    const g = G(), k = 0x8fce6a; bol(.7, k, 0, .3, 0, g, 1, .2, 1); kap(.7, 0x3f8f4f, g, .3); bol(.25, k, 0, .45, .85, g); ogen(g, .1, .52, 1.02, .03);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) bol(.2, k, sx * .6, .15, sz * .5, g); for (let i = 0; i < 5; i++) bol(.14, 0x2f6f3f, ...opBol(.68, i * 1.26, .7).map((v, j) => v + (j === 1 ? .3 : 0)), g, 1, .4, 1); return g;
+  },
+  '🐳': () => {
+    const g = G(), k = 0x3d7fd6; bol(.9, k, 0, .6, 0, g, 1.3, .8, .9); bol(.85, 0xe8f4ff, .05, .42, 0, g, 1.25, .6, .85);
+    bol(.3, k, -1.3, .95, 0, g, .6, 1, 1.6); bol(.07, ZWART, .75, .72, .6, g); cil(.03, .03, .5, GLAS, .2, 1.5, 0, g, 6); bol(.15, GLAS, .2, 1.8, 0, g, 1.6, .6, 1.6); return g;
+  },
+  '🐞': () => {
+    const g = G(); bol(.7, ZWART, 0, .15, 0, g, 1, .15, 1); kap(.7, RD, g, .15); bol(.3, ZWART, 0, .3, .65, g); ogen(g, .12, .4, .86, .03);
+    for (let i = 0; i < 6; i++) { const [x, y, z] = opBol(.7, i * 1.05 + .5, i % 2 ? .5 : 1); bol(.13, ZWART, x, y + .15, z, g, 1, .5, 1); } return g;
+  },
+  '🐛': () => slinger(0x7fd14f, 0x5cb85c, true),
+  '🪱': () => slinger(0xf5a3b5, 0xe98fa5),
+  '🐌': () => {
+    const g = G(), k = 0xf2d9a0; bol(.3, k, 0, .22, 0, g, 3.2, .7, 1); bol(.55, 0xc98a3c, -.2, .78, 0, g, 1, 1, .6); ring(.3, .06, 0x8a5a2b, -.2, .78, .32, g); ring(.12, .05, 0x8a5a2b, -.2, .78, .34, g);
+    cil(.14, .16, .6, k, .85, .5, 0, g, 10); for (const s of [-1, 1]) { cil(.025, .025, .35, k, .85, .95, s * .1, g, 6); bol(.06, ZWART, .85, 1.14, s * .1, g); } return g;
+  },
+  '🦋': () => {
+    const g = G(); g.userData.hoog = .8; bol(.12, ZWART, 0, 0, 0, g, 1, 3.5, 1);
+    for (const s of [-1, 1]) { bol(.55, 0x9b59b6, s * .55, .3, 0, g, 1, 1, .12); bol(.4, 0xf58fb0, s * .45, -.4, 0, g, 1, 1, .12); bol(.18, GL, s * .55, .3, .05, g, 1, 1, .12); staaf(g, 0, .4, s * .2, .75, ZWART, .015); } return g;
+  },
+  '🕷️': () => {
+    const g = G(), k = 0x30343c; bol(.5, k, 0, .6, -.2, g); bol(.32, k, 0, .55, .4, g); ogen(g, .12, .62, .65, .04);
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { staaf(g, s * .3, .6, s * .8, .95, ZWART, .035, -.35 + i * .25); staaf(g, s * .8, .95, s * 1.15, 0, ZWART, .035, -.35 + i * .25); } return g;
+  },
+  '🐜': () => {
+    const g = G(), k = 0x6b3f2a; [.32, .24, .3].forEach((r, i) => bol(r, k, -.6 + i * .6, .5, 0, g)); bol(.07, WIT, .72, .6, .22, g); bol(.035, ZWART, .74, .6, .28, g);
+    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) cil(.025, .025, .6, ZWART, -.2 + i * .25, .25, s * .25, g, 6).rotation.x = s * .6;
+    for (const s of [-1, 1]) staaf(g, .7, .75, .95, 1.1, ZWART, .02, s * .1); return g;
+  },
+  '🦔': () => {
+    const g = G(); bol(.7, 0x8a5a2b, 0, .55, 0, g, 1, .8, 1.2); bol(.3, 0xf2d9a0, 0, .4, .85, g, 1, .9, 1.2); bol(.07, ZWART, 0, .42, 1.2, g); ogen(g, .13, .55, 1, .035);
+    const op = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < 40; i++) { const r = new THREE.Vector3(...opBol(1, i * 2.4, .15 + (i % 8) * .17)); if (r.z > .75) continue; const s = kegel(.08, .35, 0x5a3a1a, r.x * .7, .55 + r.y * .56, r.z * .84, g, 6); s.quaternion.setFromUnitVectors(op, r); } return g;
+  },
+  // ---- eten en drinken ----
+  '🍎': () => { const g = G(); bol(.65, RD, 0, .65, 0, g, 1, .9, 1); cil(.03, .03, .3, 0x5a3a1a, 0, 1.3, 0, g, 6); blaadje(g, .2, 1.35, 0); return g; },
+  '🍊': () => { const g = G(); bol(.6, 0xff8a1f, 0, .6, 0, g, 1, .88, 1); bol(.06, GROEN, 0, 1.12, 0, g); blaadje(g, .18, 1.15, 0, .8); return g; },
+  '🍐': () => { const g = G(), k = 0xb8d43a; bol(.55, k, 0, .55, 0, g); bol(.36, k, 0, 1.1, 0, g); cil(.03, .03, .3, 0x5a3a1a, 0, 1.55, 0, g, 6); return g; },
+  '🍌': () => { const g = G(); const b = ring(.8, .2, GL, 0, 1.1, 0, g, Math.PI * .75); b.rotation.z = Math.PI * 1.12; bol(.1, 0x5a3a1a, -.74, .8, 0, g); bol(.1, 0x5a3a1a, .74, .8, 0, g); return g; },
+  '🥕': () => { const g = G(); const w = kegel(.3, 1.4, 0xff7f1f, 0, .75, 0, g); w.rotation.x = Math.PI; for (const s of [-1, 0, 1]) kegel(.1, .5, GROEN, s * .12, 1.65, 0, g, 6).rotation.z = -s * .4; return g; },
+  '🥦': () => { const g = G(); cil(.18, .22, .7, 0x8fce6a, 0, .35, 0, g); for (let i = 0; i < 6; i++) bol(.32, 0x2f8f3f, Math.cos(i) * .35, .9 + (i % 2) * .2, Math.sin(i) * .35, g); bol(.35, 0x2f8f3f, 0, 1.25, 0, g); return g; },
+  '🎂': () => { const g = G(); cil(1, 1, .06, WIT, 0, .03, 0, g, 28); cil(.8, .8, .55, 0xf7a8b8, 0, .34, 0, g, 28); cil(.82, .82, .12, WIT, 0, .62, 0, g, 28); for (let i = 0; i < 3; i++) { const x = (i - 1) * .4; cil(.05, .05, .4, [RD, GL, BL][i], x, .88, 0, g, 8); bol(.07, 0xffa41f, x, 1.15, 0, g, 1, 1.5, 1); } for (let i = 0; i < 8; i++) bol(.09, RD, Math.cos(i * .785) * .68, .72, Math.sin(i * .785) * .68, g); return g; },
+  '🍦': () => { const g = G(); kegel(.4, 1.1, 0xe0a85c, 0, .55, 0, g).rotation.x = Math.PI; bol(.45, 0xf7a8b8, 0, 1.3, 0, g); bol(.36, 0xfff3e0, 0, 1.85, 0, g); return g; },
+  '🍞': () => { const g = G(); bol(.6, 0xc98a3c, 0, .5, 0, g, 1.6, .8, .9); for (let i = -1; i <= 1; i++) doos(.08, .05, .7, 0xe8c98a, i * .45, .97 - Math.abs(i) * .08, 0, g).rotation.y = .4; return g; },
+  '🥪': () => { const g = G(); for (const [y, c, s] of [[.15, 0xe8c98a, 1], [.34, 0x5cb85c, 1.06], [.44, GL, 1.02], [.62, 0xe8c98a, 1]]) doos(1.3 * s, y === .34 || y === .44 ? .1 : .26, 1.1 * s, c, 0, y, 0, g); return g; },
+  '🧀': () => { // een punt kaas met gaten
+    const g = G(), gat = 0xe09a1a; vorm([[-1, 0], [1, 0], [1, .85], [-1, .3]], .9, 0xffc93c, g, 0);
+    for (const [x, y, r] of [[-.45, .2, .13], [.1, .32, .2], [.62, .52, .15], [.55, .16, .09]]) bol(r, gat, x, y, .45, g, 1, 1, .25);
+    for (const [x, z, r] of [[-.25, .05, .15], [.5, -.15, .12]]) bol(r, gat, x, .3 + (x + 1) * .275, z, g, 1, .25, 1); return g;
+  },
+  '🥛': () => { // een vol glas melk met het melkpak erbij: zo is het geen gewone beker
+    const g = G(), melk = mat(WIT, { roughness: .4 }); cil(.38, .3, .8, melk, .4, .4, .25, g, 20); cil(.4, .385, .28, mat(GLAS, { transparent: true, opacity: .5 }), .4, .94, .25, g, 20);
+    doos(.6, 1, .6, melk, -.4, .5, -.1, g); doos(.62, .3, .62, BL, -.4, .45, -.1, g); const dak = vorm([[-.31, 0], [.31, 0], [0, .32]], .6, BL, g, 1); dak.position.x = -.4; dak.position.z -= .1; return g;
+  },
+  '🥤': () => { const g = G(); cil(.45, .34, 1.1, BL, 0, .55, 0, g, 20); cil(.47, .47, .08, WIT, 0, 1.14, 0, g, 20); cil(.04, .04, .9, RD, .1, 1.5, 0, g, 8).rotation.z = -.2; return g; },
+  '🍼': () => { const g = G(); cil(.38, .38, 1, mat(WIT, { roughness: .3 }), 0, .5, 0, g, 20); cil(.4, .4, .16, BL, 0, 1.08, 0, g, 20); bol(.22, 0xe0b07a, 0, 1.25, 0, g, 1, .8, 1); bol(.1, 0xe0b07a, 0, 1.47, 0, g, 1, 1.4, 1); return g; },
+  '🍪': () => { const g = G(); plat(cil(.7, .7, .22, 0xc98a4c, 0, .75, 0, g, 24)); for (let i = 0; i < 6; i++) bol(.09, 0x5a3a1a, Math.cos(i * 1.1) * .4, .75 + Math.sin(i * 1.1) * .4, .12, g); return g; },
+  '🍫': () => { const g = G(); doos(1.3, 1.7, .2, 0x6b3f1f, 0, .9, 0, g); for (let i = 0; i < 6; i++) doos(.52, .46, .08, 0x7d4a26, (i % 2 - .5) * .6, .38 + Math.floor(i / 2) * .52, .12, g); return g; },
+  '🍭': () => { const g = G(); cil(.04, .04, 1.2, WIT, 0, .6, 0, g, 8); bol(.5, 0xff5d8f, 0, 1.5, 0, g, 1, 1, .5); ring(.28, .06, WIT, 0, 1.5, .22, g); return g; },
+  '🥚': () => { const g = G(); bol(.55, 0xfff3d6, 0, .7, 0, g, 1, 1.28, 1); return g; },
+  '🦴': () => { const g = G(); lig(cil(.14, .14, 1.4, WIT, 0, .6, 0, g, 10)); for (const x of [-.75, .75]) for (const y of [.45, .75]) bol(.22, WIT, x, y, 0, g); return g; },
+  '🌰': () => { // een glanzende kastanje met de lichte vlek, voor de open bolster
+    const g = G(); bol(.5, mat(0x7a3b16, { roughness: .3 }), .25, .42, .3, g, 1.1, .84, .95); bol(.3, 0xd9b890, .25, .2, .52, g, 1.25, .5, .6);
+    const b = kap(.62, 0x8fb53a, g, .5, -2.3, -.45, -.25);
+    for (let i = 0; i < 14; i++) { const [x, y, z] = opBol(.62, i * 2.4, .25 + i * .09), st = kegel(.07, .28, 0x7a9f2e, x, y, z, b, 6); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, y, z).normalize()); }
+    return g;
+  },
+  '🍽️': () => { const g = G(); cil(.9, .7, .1, WIT, 0, .06, 0, g, 28); cil(.6, .6, .04, 0xeef3f7, 0, .12, 0, g, 28); doos(.08, .04, 1.3, GRIJS, 1.15, .04, 0, g); doos(.08, .04, 1.3, GRIJS, -1.15, .04, 0, g); doos(.2, .04, .35, GRIJS, -1.15, .04, -.5, g); return g; },
+  // ---- kleren ----
+  '🧦': () => { const g = G(), k = 0x4fb35e; cil(.3, .28, 1, k, -.2, .9, 0, g, 14); bol(.3, k, .1, .32, 0, g, 1.9, 1, 1); cil(.32, .32, .2, WIT, -.2, 1.42, 0, g, 14); for (const y of [.7, 1]) cil(.305, .305, .1, GL, -.2, y, 0, g, 14); return g; },
+  '👟': () => { const g = schoen(RD); doos(.3, .06, .45, WIT, .15, .5, 0, g).rotation.z = -.3; return g; },
+  '🥾': () => { const g = schoen(GL, 1); return g; },
+  '🩴': () => { const g = G(); bol(.5, 0x1ea7d6, 0, .08, 0, g, 1.5, .14, .75); for (const s of [-1, 1]) staaf(g, .45, .12, -.1, .4, RD, .04, 0).rotation.x = s * .9; return g; },
+  '🧢': () => { const g = G(); kap(.6, BL, g, .1); doos(.75, .06, .7, BL, 0, .13, .75, g); bol(.07, WIT, 0, .72, 0, g); return g; },
+  '🎩': () => { const g = G(); cil(.5, .5, 1, ZWART, 0, .55, 0, g, 24); cil(.85, .85, .07, ZWART, 0, .05, 0, g, 28); cil(.51, .51, .16, RD, 0, .18, 0, g, 24); return g; },
+  '🤠': () => { const g = G(), k = 0xa9713d; bol(1, k, 0, .08, 0, g, 1, .08, .75); bol(.5, k, 0, .4, 0, g, 1, 1, .8); cil(.46, .46, .1, 0x5a3a1a, 0, .2, 0, g, 24).scale.z = .8; return g; },
+  '👑': () => { const g = G(); m(new THREE.CylinderGeometry(.6, .6, .5, 24, 1, true), mat(GL, { side: THREE.DoubleSide, roughness: .4 }), 0, .25, 0, g); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; kegel(.16, .4, GL, Math.cos(a) * .6, .68, Math.sin(a) * .6, g, 4); bol(.07, i % 2 ? RD : BL, Math.cos(a) * .62, .25, Math.sin(a) * .62, g); } return g; },
+  '👖': () => broek(1.3, 0x3565b0),
+  '🩳': () => broek(.5, 0xf5a623),
+  '🧥': () => { const g = G(); cil(.4, .55, 1.2, RD, 0, .7, 0, g, 20); kap(.4, RD, g, 1.3); for (const s of [-1, 1]) cil(.15, .17, 1, RD, s * .62, .85, 0, g, 12).rotation.z = s * .3; doos(.05, 1.15, .03, GL, 0, .7, .5, g).rotation.x = -.12; ring(.2, .07, RD, 0, 1.4, 0, g).rotation.x = Math.PI / 2; return g; },
+  '🧣': () => { const g = G(); ring(.45, .16, RD, 0, 1.2, 0, g).rotation.x = Math.PI / 2; doos(.32, 1, .14, RD, .3, .65, .4, g); for (const y of [.3, .55, .8]) doos(.33, .08, .15, WIT, .3, y, .4, g); return g; },
+  '🧤': () => { const g = G(), k = 0xe5567a; bol(.45, k, 0, .95, 0, g, 1, 1.15, .6); bol(.16, k, .5, .85, 0, g, 1, 1.7, .9).rotation.z = -.5; cil(.36, .36, .35, WIT, 0, .3, 0, g, 16).scale.z = .6; return g; },
+  '🕶️': () => { const g = G(); for (const s of [-1, 1]) { plat(cil(.42, .42, .08, 0x222222, s * .5, .6, 0, g, 20)); doos(.06, .06, .9, 0x222222, s * .9, .65, -.45, g); } doos(.3, .08, .08, 0x222222, 0, .7, 0, g); return g; },
+  // ---- thuis ----
+  '🏠': () => { const g = G(); doos(1.6, 1.2, 1.4, 0xfff0c9, 0, .6, 0, g); kegel(1.35, .9, RD, 0, 1.65, 0, g, 4).rotation.y = Math.PI / 4; doos(.4, .7, .05, HOUT, -.3, .35, .71, g); doos(.4, .4, .05, GLAS, .4, .7, .71, g); doos(.25, .5, .25, 0x8a5a4a, .5, 1.8, 0, g); return g; },
+  '🛏️': () => { const g = G(); doos(2.3, .25, 1.2, HOUT, 0, .4, 0, g); doos(2.2, .25, 1.1, WIT, 0, .65, 0, g); doos(1.5, .28, 1.14, BL, .36, .68, 0, g); bol(.3, WIT, -.75, .85, 0, g, 1, .5, 1.5); doos(.12, 1.1, 1.2, HOUT, -1.15, .7, 0, g); doos(.12, .6, 1.2, HOUT, 1.15, .5, 0, g); return g; },
+  '🪑': () => { const g = G(); doos(1, .12, 1, HOUT, 0, .9, 0, g); doos(1, 1, .12, HOUT, 0, 1.45, -.44, g); for (const x of [-.42, .42]) for (const z of [-.42, .42]) doos(.12, .9, .12, HOUT, x, .45, z, g); return g; },
+  '🛁': () => { const g = G(); doos(2.2, .8, 1.1, WIT, 0, .6, 0, g); doos(2, .06, .9, 0x7fc8f0, 0, 1, 0, g); for (const x of [-.9, .9]) for (const z of [-.4, .4]) bol(.12, GL, x, .12, z, g); cil(.05, .05, .5, GRIJS, -1, 1.2, 0, g, 8); doos(.3, .08, .08, GRIJS, -.88, 1.42, 0, g); for (let i = 0; i < 3; i++) bol(.16 + i * .04, mat(WIT, { transparent: true, opacity: .7 }), .2 + i * .3, 1.1, (i - 1) * .2, g); return g; },
+  '🚽': () => { // een potje: met een rugleuning en een opstaand randje vooraan
+    const g = G(), k = 0x4fb3e8; cil(.55, .4, .6, k, 0, .3, 0, g, 20); ring(.5, .09, k, 0, .62, 0, g).rotation.x = Math.PI / 2; cil(.44, .44, .04, 0x2f7fb0, 0, .6, 0, g, 20);
+    bol(.42, k, 0, .8, -.44, g, 1.15, 1, .32); bol(.17, k, 0, .7, .52, g, 1.1, .9, .7); return g;
+  },
+  '🧼': () => { const g = G(); bol(.6, 0xf7a8c8, 0, .3, 0, g, 1.3, .5, .9); for (const [x, y, r] of [[.3, .8, .2], [-.2, 1, .14], [.1, 1.3, .1]]) bol(r, mat(WIT, { transparent: true, opacity: .6, roughness: .2 }), x, y, 0, g); return g; },
+  '🪥': () => { const g = G(); const s = doos(.2, 1.9, .14, BL, 0, 1, 0, g); doos(.24, .5, .26, WIT, 0, 1.75, .14, g); g.rotation.z = -.3; const h = G(); h.add(g); return h; },
+  '🥄': () => { const g = G(); cil(.06, .06, 1.3, GRIJS, 0, .65, 0, g, 8); bol(.32, mat(0xd8d8d8, { roughness: .3 }), 0, 1.5, 0, g, .9, 1.2, .3); g.rotation.z = -.3; const h = G(); h.add(g); return h; },
+  '📖': () => { const g = G(); for (const s of [-1, 1]) { doos(.9, .12, 1.2, RD, s * .46, .1, 0, g).rotation.z = s * .12; doos(.84, .14, 1.12, WIT, s * .45, .2, 0, g).rotation.z = s * .12; } return g; },
+  '🧸': () => {
+    const g = G(), k = 0xb9793d; bol(.55, k, 0, .6, 0, g, 1, 1.05, .9); bol(.36, 0xe8c39e, 0, .6, .25, g, 1, 1, .6); bol(.45, k, 0, 1.4, 0, g); bol(.2, 0xe8c39e, 0, 1.3, .36, g); bol(.07, ZWART, 0, 1.36, .54, g); ogen(g, .16, 1.5, .38, .04);
+    for (const s of [-1, 1]) { bol(.17, k, s * .34, 1.8, 0, g); bol(.2, k, s * .62, .8, .1, g, 1, 1.6, 1).rotation.z = s * .6; bol(.24, k, s * .35, .2, .35, g, 1, .8, 1.5); } return g;
+  },
+  // ---- buiten ----
+  '🌳': () => { const g = G(); cil(.2, .28, 1.1, 0x8a5a3a, 0, .55, 0, g); bol(.8, 0x3f9b3f, 0, 1.7, 0, g); bol(.55, 0x4fb35e, -.55, 1.4, .1, g); bol(.55, 0x4fb35e, .55, 1.45, -.1, g); return g; },
+  '🎄': () => { const g = G(); cil(.15, .15, .4, 0x8a5a3a, 0, .2, 0, g); [[.9, .9, .7], [.7, .8, 1.25], [.5, .7, 1.75]].forEach(([r, h, y]) => kegel(r, h, 0x2f8f3f, 0, y, 0, g)); bol(.14, GL, 0, 2.2, 0, g); for (let i = 0; i < 7; i++) bol(.09, [RD, GL, BL][i % 3], Math.cos(i * 2.2) * (.75 - i * .08), .5 + i * .22, Math.sin(i * 2.2) * (.75 - i * .08), g); return g; },
+  '🌵': () => { const g = G(), k = 0x4f9b4f; cil(.3, .3, 1.5, k, 0, .75, 0, g); bol(.3, k, 0, 1.5, 0, g); for (const s of [-1, 1]) { lig(cil(.15, .15, .5, k, s * .45, .8 + s * .15, 0, g)); cil(.15, .15, .5, k, s * .65, 1.05 + s * .15, 0, g); bol(.15, k, s * .65, 1.3 + s * .15, 0, g); } return g; },
+  '🌷': () => { const g = G(); cil(.05, .05, 1.3, GROEN, 0, .65, 0, g, 8); blaadje(g, .25, .5, 0, 1.3).rotation.z = .6; blaadje(g, -.25, .7, 0, 1.3).rotation.z = -.6; bol(.35, 0xff4f7a, 0, 1.5, 0, g, 1, 1.2, 1); for (const s of [-1, 0, 1]) kegel(.14, .3, 0xff4f7a, s * .2, 1.9, 0, g, 6); return g; },
+  '🌱': () => { const g = G(); cil(.5, .38, .5, 0xb5651d, 0, .25, 0, g); cil(.46, .46, .04, 0x5a3a1a, 0, .5, 0, g); cil(.04, .04, .7, GROEN, 0, .85, 0, g, 8); blaadje(g, .25, 1.2, 0, 1.4, 0x5cb85c).rotation.z = .5; blaadje(g, -.25, 1.2, 0, 1.4, 0x5cb85c).rotation.z = -.5; return g; },
+  '🍄': () => { const g = G(); cil(.25, .32, .8, 0xfff3e0, 0, .4, 0, g); kap(.8, RD, g, .7); cil(.8, .8, .04, 0xfff3e0, 0, .7, 0, g, 24); for (let i = 0; i < 6; i++) { const [x, y, z] = opBol(.8, i * 1.05, i % 2 ? .45 : .95); bol(.12, WIT, x, y + .7, z, g, 1, .5, 1); } return g; },
+  '🍂': () => { const g = G(); g.userData.hoog = .5; bol(.6, 0xd9772b, 0, 0, 0, g, 1, 1.35, .08); bol(.35, 0xb5521d, -.4, -.2, 0, g, 1, 1.3, .08).rotation.z = .8; bol(.35, 0xb5521d, .4, -.2, 0, g, 1, 1.3, .08).rotation.z = -.8; cil(.03, .03, .5, 0x5a3a1a, 0, -.95, 0, g, 6); return g; },
+  '🎃': () => { const g = G(); pompoen(0, 0, g, 1.4); return g; },
+  '⛄': () => { const g = G(); bol(.65, WIT, 0, .6, 0, g); bol(.48, WIT, 0, 1.45, 0, g); bol(.34, WIT, 0, 2.1, 0, g); kegel(.07, .35, 0xff7f1f, 0, 2.08, .45, g, 8).rotation.x = Math.PI / 2; for (const s of [-1, 1]) bol(.05, ZWART, s * .13, 2.2, .3, g); cil(.3, .3, .35, ZWART, 0, 2.55, 0, g); cil(.45, .45, .05, ZWART, 0, 2.38, 0, g); ring(.33, .09, RD, 0, 1.85, 0, g).rotation.x = Math.PI / 2; for (const y of [1.3, 1.55]) bol(.06, ZWART, 0, y, .47, g); return g; },
+  '⭐': () => { const g = G(); vorm([...Array(10).keys()].map(i => [Math.sin(i * Math.PI / 5) * (i % 2 ? .42 : 1), Math.cos(i * Math.PI / 5) * (i % 2 ? .42 : 1)]), .3, mat(GL, { emissive: 0x665500 }), g, 1.2); return g; },
+  '🌙': () => { const g = G(), n = 14, a0 = 4.249, a1 = 2.034; vorm([...[...Array(n + 1).keys()].map(i => [Math.cos(Math.PI / 2 + i * Math.PI / n), Math.sin(Math.PI / 2 + i * Math.PI / n)]), ...[...Array(n - 1).keys()].map(i => { const a = a0 - (i + 1) * (a0 - a1) / n; return [.5 + 1.118 * Math.cos(a), 1.118 * Math.sin(a)]; })], .3, mat(0xffe680, { emissive: 0x554400 }), g, 1.2); return g; },
+  '☀️': () => { const g = G(); bol(.6, mat(GL, { emissive: 0x886600 }), 0, 1.3, 0, g); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, s = kegel(.13, .4, 0xffa41f, Math.cos(a) * .9, 1.3 + Math.sin(a) * .9, 0, g, 6); s.rotation.z = a - Math.PI / 2; } return g; },
+  '☁️': () => { const g = G(); g.userData.hoog = .6; [[0, 0, .6], [-.6, -.1, .45], [.6, -.1, .45], [.25, .3, .45]].forEach(([x, y, r]) => bol(r, WIT, x, y, 0, g)); return g; },
+  '🌧️': () => { const g = G(); g.userData.hoog = .1; [[0, 1.5, .6], [-.6, 1.4, .45], [.6, 1.4, .45]].forEach(([x, y, r]) => bol(r, 0x8b97a3, x, y, 0, g)); for (let i = 0; i < 5; i++) bol(.08, 0x4aa3df, -.7 + i * .35, .7 - (i % 2) * .3, 0, g, 1, 1.8, 1); return g; },
+  '❄️': () => { const g = G(); g.userData.hoog = .3; for (let i = 0; i < 3; i++) { const s = doos(.14, 2, .14, 0xd6f0ff, 0, 1, 0, g); s.rotation.z = i * Math.PI / 3; for (const e of [-1, 1]) for (const k of [-1, 1]) { const t = doos(.1, .4, .1, 0xd6f0ff, 0, 0, 0, s); t.position.set(k * .14, e * .7, 0); t.rotation.z = -k * e * .8; } } return g; },
+  '🌈': () => { const g = G(); [RD, 0xff8a1f, GL, 0x4fb35e, BL, 0x9b59b6].forEach((c, i) => ring(1.2 - i * .13, .07, c, 0, .1, 0, g, Math.PI)); for (const s of [-1, 1]) bol(.3, WIT, s * .9, .15, 0, g, 1.3, .7, 1); return g; },
+  '🪁': () => { const g = G(); g.userData.hoog = .2; const v = m(new THREE.OctahedronGeometry(.7), mat(RD), 0, 1.6, 0, g); v.scale.set(1, 1.3, .08); for (let i = 0; i < 3; i++) bol(.09, [GL, BL, 0x4fb35e][i], Math.sin(i) * .12, .55 - i * .25, 0, g); cil(.012, .012, .8, 0x555555, 0, .3, 0, g, 4); return g; },
+  '☂️': () => { const g = scherm(RD, 0xff8a8a, 0x555555); ring(.14, .04, 0x555555, .14, .1, 0, g, Math.PI).rotation.z = Math.PI; return g; },
+  '⛱️': () => { const g = scherm(GL, RD, WIT); cil(.5, .5, .08, 0xe8c98a, 0, .04, 0, g, 20); return g; },
+  '🪣': () => { const g = G(); m(new THREE.CylinderGeometry(.55, .4, .8, 20, 1, true), mat(RD, { side: THREE.DoubleSide }), 0, .4, 0, g); cil(.4, .4, .04, RD, 0, .02, 0, g, 20); ring(.55, .03, GRIJS, 0, .8, 0, g, Math.PI); return g; },
+  '🧺': () => { const g = G(); m(new THREE.CylinderGeometry(.7, .5, .65, 20, 1, true), mat(0xc99a5a, { side: THREE.DoubleSide }), 0, .33, 0, g); cil(.5, .5, .04, 0xc99a5a, 0, .02, 0, g, 20); for (const y of [.2, .45]) ring(.6 + (y - .2) * .35, .035, 0x8a5a2b, 0, y, 0, g).rotation.x = Math.PI / 2; ring(.68, .05, 0x8a5a2b, 0, .65, 0, g, Math.PI); return g; },
+  '🛷': () => { const g = G(); doos(1.8, .08, .8, HOUT, 0, .45, 0, g); for (const z of [-.35, .35]) { doos(2, .07, .07, RD, 0, .06, z, g); for (const x of [-.6, .6]) doos(.07, .4, .07, RD, x, .25, z, g); ring(.2, .035, RD, 1, .26, z, g, Math.PI).rotation.z = -Math.PI / 2; } return g; },
+  // ---- spelen en feest ----
+  '⚽': () => { const g = G(); bol(.6, RD, 0, .6, 0, g); ring(.6, .06, GL, 0, .6, 0, g).rotation.x = Math.PI / 2; for (const s of [-1, 1]) ring(.5, .05, WIT, 0, .6 + s * .33, 0, g).rotation.x = Math.PI / 2; return g; },
+  '🎈': () => { const g = G(); bol(.6, RD, 0, 1.9, 0, g, 1, 1.2, 1); kegel(.08, .12, RD, 0, 1.15, 0, g, 8); cil(.012, .012, 1.1, 0x666666, 0, .55, 0, g, 4); return g; },
+  '🎁': () => { const g = G(); doos(1.1, 1, 1.1, BL, 0, .5, 0, g); doos(1.12, 1.02, .2, GL, 0, .5, 0, g); doos(.2, 1.02, 1.12, GL, 0, .5, 0, g); for (const s of [-1, 1]) bol(.22, GL, s * .22, 1.12, 0, g, 1.3, .7, .7); return g; },
+  '🕯️': () => { const g = G(); cil(.2, .2, 1.1, 0xfff3e0, 0, .55, 0, g); cil(.02, .02, .12, ZWART, 0, 1.15, 0, g, 6); bol(.12, mat(0xffa41f, { emissive: 0xaa5500 }), 0, 1.35, 0, g, 1, 1.7, 1); cil(.4, .4, .06, GL, 0, .03, 0, g); return g; },
+  '🥁': () => { const g = G(); cil(.7, .7, .7, RD, 0, .55, 0, g, 24); for (const y of [.2, .9]) cil(.73, .73, .08, GL, 0, y, 0, g, 24); cil(.66, .66, .02, WIT, 0, .95, 0, g, 24); for (const s of [-1, 1]) { staaf(g, s * .2, 1, s * .8, 1.6, HOUT, .035, .2); bol(.07, HOUT, s * .2, 1, .2, g); } return g; },
+  '🎺': () => { const g = G(); g.userData.hoog = .5; lig(cil(.06, .06, 1.6, GL, 0, .5, 0, g, 10)); const k = kegel(.4, .6, mat(GL, { roughness: .3 }), 1, .5, 0, g); k.rotation.z = Math.PI / 2; for (let i = 0; i < 3; i++) cil(.06, .06, .35, GL, -.3 + i * .2, .65, 0, g, 8); ring(.22, .05, GL, -.1, .32, 0, g); return g; },
+  '🎭': () => { const g = G(); g.userData.hoog = .4; bol(.7, WIT, 0, .9, 0, g, 1, 1.2, .25); for (const s of [-1, 1]) bol(.14, ZWART, s * .28, 1.1, .15, g, 1.3, .8, .4); ring(.25, .04, RD, 0, .7, .17, g, Math.PI).rotation.z = Math.PI; return g; },
+  '🔔': () => { const g = G(); g.userData.hoog = .3; cil(.2, .6, .8, mat(GL, { roughness: .3 }), 0, .6, 0, g, 20); kap(.2, GL, g, 1); cil(.68, .68, .08, GL, 0, .2, 0, g, 20); bol(.12, 0xb58a00, 0, .1, 0, g); ring(.1, .03, GL, 0, 1.25, 0, g); return g; },
+  // ---- werken ----
+  '🔨': () => { const g = G(); cil(.07, .07, 1.5, HOUT, 0, .75, 0, g, 8); doos(.9, .35, .35, GRIJS, 0, 1.55, 0, g); g.rotation.z = -.35; const h = G(); h.add(g); return h; },
+  '🔧': () => { const g = G(); doos(.2, 1.3, .1, GRIJS, 0, .75, 0, g); ring(.25, .09, GRIJS, 0, 1.6, 0, g, Math.PI * 1.5).rotation.z = Math.PI * .75; ring(.14, .07, GRIJS, 0, .15, 0, g); g.rotation.z = -.35; const h = G(); h.add(g); return h; },
+  '🪜': () => { const g = G(); for (const x of [-.4, .4]) doos(.1, 2.4, .1, HOUT, x, 1.2, 0, g); for (let i = 0; i < 5; i++) doos(.8, .08, .08, HOUT, 0, .3 + i * .45, 0, g); g.rotation.x = -.2; const h = G(); h.add(g); return h; },
+  '🪚': () => { const g = G(); g.userData.hoog = .4; doos(1.6, .5, .04, 0xd8d8d8, .2, .5, 0, g); for (let i = 0; i < 8; i++) kegel(.08, .14, 0xd8d8d8, -.5 + i * .2, .2, 0, g, 4).rotation.x = Math.PI; doos(.5, .7, .12, HOUT, -.85, .5, 0, g); return g; },
+  '🩹': () => { const g = G(); g.userData.hoog = .5; const k = 0xe8b98a; doos(1.3, .5, .1, k, 0, 0, 0, g); for (const s of [-1, 1]) plat(cil(.25, .25, .1, k, s * .65, 0, 0, g, 16)); doos(.5, .42, .14, 0xfff0dc, 0, 0, 0, g); g.rotation.z = .4; const h = G(); h.add(g); return h; },
+  '🌡️': () => { const g = G(); cil(.12, .12, 1.6, WIT, 0, 1.1, 0, g, 12); bol(.25, RD, 0, .3, 0, g); cil(.05, .05, .9, RD, 0, .8, .1, g, 8); g.rotation.z = -.35; const h = G(); h.add(g); return h; },
+  '✉️': () => { const g = G(); g.userData.hoog = .4; doos(1.6, 1, .08, WIT, 0, .5, 0, g); staaf(g, -.8, 1, 0, .45, RD, .03, .06); staaf(g, .8, 1, 0, .45, RD, .03, .06); doos(.3, .3, .1, 0x4fb35e, .5, .2, .02, g); return g; },
+  '💶': () => { const g = G(); for (let i = 0; i < 3; i++) cil(.4, .4, .1, mat(GL, { roughness: .3 }), -.5 + i * .1, .06 + i * .11, .2, g, 20); doos(1.3, .04, .7, 0x6fbf73, .4, .03, -.2, g).rotation.y = .3; plat(cil(.4, .4, .1, mat(GL, { roughness: .3 }), .6, .42, .35, g, 20)); return g; },
+  '🛒': () => { const g = G(); for (const z of [-.4, .4]) { for (let i = 0; i < 4; i++) doos(1.4, .04, .04, GRIJS, 0, .7 + i * .2, z, g); for (const x of [-.7, .7]) doos(.04, .7, .04, GRIJS, x, 1, z, g); } for (const x of [-.7, .7]) for (let i = 0; i < 4; i++) doos(.04, .04, .8, GRIJS, x, .7 + i * .2, 0, g); doos(1.4, .04, .8, GRIJS, 0, .68, 0, g); staaf(g, -.7, 1.3, -1.1, 1.5, RD, .04); doos(.06, .06, .9, RD, -1.1, 1.5, 0, g); for (const x of [-.6, .6]) { doos(.05, .5, .05, GRIJS, x, .42, 0, g); for (const z of [-.3, .3]) plat(cil(.14, .14, .08, ZWART, x, .14, z, g, 12)); } return g; },
+};
+// dieren die al een 3D-model hebben; hun geluid klinkt als Puk erbij staat
+const GELUID = { '🚗': 'botsauto', '🚂': 'trein', '🔔': 'bel' };
+for (const [e, k] of Object.entries({ '🐮': 'koe', '🐷': 'varken', '🐔': 'kip', '🐑': 'schaap', '🐴': 'paard', '🐓': 'haan', '🐶': 'hond', '🐱': 'kat', '🐦': 'vogel', '🦁': 'leeuw',
+  '🐘': 'olifant', '🐵': 'aap', '🐻': 'beer', '🐍': 'slang', '🦜': 'papegaai', '🦆': 'eend', '🐸': 'kikker', '🐝': 'bij', '🦉': 'uil' })) { DING[e] = () => MAAK[k](); GELUID[e] = k; }
+Object.assign(DING, {
+  '🐿️': () => {
+    const g = G(), k = 0xc9652a, buik = 0xfbe3c0; bol(.5, k, 0, .6, 0, g, 1, 1.15, .95); bol(.33, buik, 0, .58, .28, g, 1, 1.1, .6); bol(.38, k, 0, 1.38, .15, g); bol(.2, buik, 0, 1.28, .43, g); bol(.06, ZWART, 0, 1.32, .62, g); ogen(g, .16, 1.48, .45, .045);
+    for (const s of [-1, 1]) { kegel(.11, .32, k, s * .22, 1.8, .1, g, 8); bol(.14, k, s * .34, .75, .4, g, 1, 1.5, 1).rotation.x = -.8; bol(.2, k, s * .3, .12, .3, g, 1, .6, 1.6); }
+    [[.35, -.55, .32], [.75, -.75, .4], [1.2, -.8, .45], [1.65, -.65, .45], [1.95, -.35, .38]].forEach(([y, z, r]) => bol(r, 0xd9772f, 0, y, z, g)); bol(.17, 0x8a4b1f, 0, .95, .5, g, 1, 1.2, 1); return g;
+  },
+  '🦊': () => {
+    const { g, kop, by } = viervoeter({ k: 0xe8742a, r: .5, l: .85, ph: .45, hr: .38, pk: 0x3a2a22 }); const s2 = kegel(.24, .5, WIT, 0, -.08, .42, kop, 12); s2.rotation.x = Math.PI / 2; bol(.07, ZWART, 0, -.08, .68, kop);
+    for (const s of [-1, 1]) { kegel(.15, .36, 0xe8742a, s * .22, .42, -.02, kop, 8); kegel(.07, .14, ZWART, s * .22, .56, -.02, kop, 8); bol(.2, WIT, s * .2, -.12, .2, kop, 1, .7, .8); }
+    bol(.32, WIT, 0, by - .12, .6, g, .9, .9, .7); const st = bol(.26, 0xe8742a, 0, by + .15, -1.25, g, 1, 1, 2.4); st.rotation.x = .5; bol(.2, WIT, 0, by + .42, -1.72, g); g.userData.maat = 1.5; return g;
+  },
+  '🦀': () => {
+    const g = G(), k = 0xe5492f; bol(.75, k, 0, .55, 0, g, 1.25, .6, .85);
+    for (const s of [-1, 1]) { cil(.04, .04, .35, k, s * .28, 1.05, .25, g, 6); bol(.12, WIT, s * .28, 1.28, .25, g); bol(.06, ZWART, s * .28, 1.28, .35, g);
+      staaf(g, s * .8, .65, s * 1.3, 1.05, k, .08, .3); bol(.3, k, s * 1.45, 1.3, .3, g, 1, 1.2, .7); bol(.2, k, s * 1.25, 1.55, .3, g, .6, 1.3, .6);
+      for (let i = 0; i < 3; i++) { staaf(g, s * .8, .5, s * 1.25, .65, k, .05, .1 - i * .3); staaf(g, s * 1.25, .65, s * 1.45, 0, k, .05, .1 - i * .3); } }
+    ring(.2, .03, 0x7a1f1f, 0, .55, .6, g, Math.PI).rotation.z = Math.PI; return g;
+  },
+  '⚡': () => { const g = G(); g.userData.hoog = .1; [[0, 2.5, .6], [-.6, 2.4, .45], [.6, 2.4, .45]].forEach(([x, y, r]) => bol(r, 0x6f7b88, x, y, 0, g)); vorm([[.2, 1.1], [-.5, 0], [-.05, 0], [-.3, -1.1], [.55, .3], [.1, .3], [.55, 1.1]], .22, mat(GL, { emissive: 0x886600 }), g, 1.2); return g; },
+  '🏗️': () => {
+    const g = G(); doos(1.1, .2, 1.1, GRIJS, 0, .1, 0, g); doos(.3, 3, .3, GL, 0, 1.7, 0, g); for (let i = 0; i < 6; i++) staaf(g, -.15, .4 + i * .5, .15, .8 + i * .5, 0xb58a00, .03, .16);
+    doos(.5, .45, .5, GL, .1, 3.1, 0, g); doos(.3, .25, .52, GLAS, .2, 3.15, 0, g); doos(3.2, .16, .2, GL, .7, 3.45, 0, g); doos(.5, .4, .4, GRIJS, -.7, 3.25, 0, g); staaf(g, 0, 3.9, 2.2, 3.5, 0x555555, .02); staaf(g, 0, 3.9, -.8, 3.5, 0x555555, .02); doos(.12, .5, .12, GL, 0, 3.7, 0, g);
+    cil(.015, .015, 1.4, 0x333333, 1.9, 2.7, 0, g, 4); ring(.12, .04, 0x333333, 1.9, 1.9, 0, g, Math.PI * 1.4); doos(.5, .4, .5, 0xc98a4c, 1.9, 1.55, 0, g); return g;
+  },
+  '🦌': () => {
+    const { g, kop, by } = viervoeter({ k: 0x9a6a3f, r: .55, l: .85, ph: .9, hr: .36 }); kop.position.y += .45; cil(.18, .22, .7, 0x9a6a3f, 0, by + .55, .72, g, 10).rotation.x = .35;
+    bol(.22, 0xb98a5f, 0, -.1, .3, kop, 1, .8, 1.2); bol(.11, RD, 0, -.06, .56, kop); bol(.16, WIT, 0, by + .2, -.85, g);
+    for (const s of [-1, 1]) { bol(.1, 0x9a6a3f, s * .36, .15, -.05, kop, 1.6, .6, .5); staaf(kop, s * .12, .3, s * .3, .95, 0x6b4a2a, .04); staaf(kop, s * .22, .6, s * .5, .8, 0x6b4a2a, .035); staaf(kop, s * .27, .8, s * .08, 1.1, 0x6b4a2a, .035); } return g;
+  },
+});
+// andere dieren blijven stil: liever geen geluid dan een geluid dat de kleuters niet herkennen
+GELUID['🐥'] = 'kuiken';
+// meer huisdieren: hun modellen staan hierboven, dus ze komen er hier pas bij (groter dan echt, anders zie je ze niet naast de hond)
+{ const kom = () => { const g = G(), v = DING['🐟'](); v.position.y = .75; g.add(v); cil(.5, .7, .12, 0x9aa3ad, 0, .06, 0, g, 20); bol(1, mat(GLAS, { transparent: true, opacity: .35 }), 0, .85, 0, g).castShadow = false; return g; };
+  const groot = (e, s) => () => { const g = G(), d = DING[e](); d.scale.setScalar(s); g.add(d); return g; };
+  Object.assign(MAAK, { konijn: groot('🐰', 1.15), hamster: groot('🐹', 1.5), muis: groot('🐭', 1.5), vis: kom, schildpad: groot('🐢', 1.3) });
+  const P = PLEKKEN.find(P => P.k === 'thuis'); for (const k of ['konijn', 'hamster', 'muis', 'vis', 'schildpad']) { P.alle.push(P.dier(k)); P.alle.at(-1).g.visible = false; } }
+console.assert(dieren.length === Object.keys(DIER).length && dieren.every(d => DIER[d.geluid]) && PLEKKEN.every(P => TEKST[P.k]), 'inhoud klopt niet');
+function strepen(g, wit) { // zebra = gestreept paard, tijger = gestreepte kat
+  const b = g.children[0];
+  if (wit) g.traverse(o => { const c = o.material?.color, h = {}; if (c && (c.getHSL(h), h.s > .15)) c.set(0xffffff); }); // alles wat bruin was wordt wit
+  for (const z of wit ? [-.6, -.3, 0, .3, .6] : [-.62, -.3, .02, .34, .64]) ring(b.scale.x * Math.sqrt(1 - z * z) + .02, wit ? .07 : .04, ZWART, 0, b.position.y, z * b.scale.z, g); // de tijger heeft smalle strepen, anders lijkt het een zwart vestje
+  return g;
+}
+DING['🦓'] = () => strepen(MAAK.paard(), true); DING['🐯'] = () => strepen(MAAK.kat(0xf28c1f));
+const kaal = e => e.replace(/️/g, ''); // een emoji kan met of zonder "kleurteken" geschreven zijn
+for (const e of Object.keys(DING)) { const k = kaal(e); if (k !== e) { DING[k] = DING[e]; delete DING[e]; } }
+DING[TRUI] = () => { const g = G(), k = 0x2e9e4f; cil(.5, .55, 1.1, k, 0, .6, 0, g, 20); for (const s of [-1, 1]) { const a = cil(.17, .2, 1.1, k, s * .72, .75, 0, g, 12); a.rotation.z = s * .45; } for (const y of [.45, .8]) cil(.54, .54, .12, 0x8fd6a2, 0, y, 0, g, 20); cil(.56, .56, .12, 0x1f6b4a, 0, .08, 0, g, 20); ring(.24, .08, 0x1f6b4a, 0, 1.17, 0, g).rotation.x = Math.PI / 2; return g; };
+DING[MUTS] = () => { const g = G(); kap(.6, RD, g, .2); cil(.63, .63, .25, WIT, 0, .2, 0, g, 24); bol(.2, WIT, 0, .88, 0, g); return g; };
+DING[EIKEL] = () => { const g = G(); bol(.5, 0x8a4b1f, 0, .55, 0, g, 1, 1.15, 1); kap(.53, 0x5a3a1a, g, .75); cil(.04, .04, .2, 0x5a3a1a, 0, 1.35, 0, g, 6); return g; };
+const dingKlaar = {}; // elk model wordt één keer gebouwd
+function ding3d(e) {
+  if (dingKlaar[e]) return dingKlaar[e];
+  const h = G(), b = /class="blok ?(\w*)" style="background:(#\w+)"/.exec(e), f = DING[kaal(e)];
+  if (b) h.add(blokje(b[1], new THREE.Color(b[2]).getHex())); // blokken houden hun echte maat: groot blijft groot
+  else if (f) {
+    const g = f(), doos3 = new THREE.Box3().setFromObject(g), s = doos3.getSize(new THREE.Vector3());
+    g.scale.multiplyScalar(2.4 * (g.userData.maat || 1) / Math.max(s.x, s.y, s.z * .8)); doos3.setFromObject(g);
+    g.position.y -= doos3.min.y - (g.userData.hoog || 0); g.position.x -= (doos3.min.x + doos3.max.x) / 2; h.add(g);
+  } else { const s = plaatje(e, 2.2); s.position.y = 1.3; h.add(s); } // nog geen model: het plaatje staat rechtop in de wereld
+  tikbol(1.45, 1.1, h); return dingKlaar[e] = h;
+}
+let keus = []; const keusGroep = G(); scene.add(keusGroep);
+const wisKeus = () => { keusGroep.clear(); keus = []; toonDieren(); };
+
+// ---------- het spel ----------
+let bezocht = new Set(), stappen = [1, 2, 3], stap = 0, basisWeer = 'zon'; // basisWeer: het weer dat de kleuters kozen
+const toonSterren = () => $('#sterren').textContent = '🎒 ' + '⭐'.repeat(stap) + '☆'.repeat(stappen.length - stap);
+
+// onzichtbare tikzones op Puk, voor "Waar is de neus?"
+const zone = (ouder, r, x, y, z) => { const b = tikbol(r, 0, ouder); b.position.set(x, y, z); return b; };
+const DELEN = {
+  neus: { e: '👃', label: 'de neus', obj: [zone(puk.kop, .2, 0, -.06, .8)] },
+  oog: { e: '👁️', label: 'het oog', obj: [-1, 1].map(s => zone(puk.kop, .15, s * .27, .08, .75)) },
+  oor: { e: '👂', label: 'het oor', obj: [-1, 1].map(s => zone(puk.kop, .26, s * .8, 0, 0)) },
+  hand: { e: '✋', label: 'de hand', obj: [puk.armL, puk.armR].map(a => zone(a, .32, 0, -.85, 0)) },
+  voet: { e: '🦶', label: 'de voet', obj: [puk.beenL, puk.beenR].map(b => zone(b, .4, 0, -.68, .12)) },
+  mond: { e: '👄', label: 'de mond', obj: [zone(puk.kop, .17, 0, -.38, .735)] },
+};
+const BIJ_DEEL = { neus: ['oog', 'oor'], oor: ['neus', 'oog'], oog: ['oor', 'neus'], mond: ['oor', 'oog'], hand: ['voet', 'neus'], voet: ['hand', 'oor'] }; // de twee andere keuzes
+const uit = lijst => lijst[Math.floor(Math.random() * lijst.length)];
+// één vraag stellen en wachten op het juiste antwoord
+async function beurt(M, extraAfleiders = []) {
+  const p = puk.g.position, veld = $('#veld'), v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const smal = innerWidth < innerHeight; // staand scherm: Puk in het midden, het speelveld eroverheen
+  const in3d = M.t === 'kies' && !M.gevoel; // de keuzes staan als echte dingen naast Puk
+  wisKeus(); if (p.x || p.z !== 2) { volg = true; await puk.loopNaar(0, 2); }
+  if (M.t === 'puk' && M.deel !== 'hand' && M.deel !== 'voet') { const { laag: l, opzij: o } = puk.stand; camNaar(v3(p.x + o, 2.7 - l, p.z + 4.6), v3(p.x + o, 2.25 - l, p.z), true); } // dicht bij het gezicht (bij Takkie zit dat lager en meer opzij)
+  else if (in3d) camNaar(v3(p.x + 4.3, 3.6, p.z + 12), v3(p.x + 4.3, 1.5, p.z));
+  else if (M.t !== 'zoek' && M.t !== 'bouw' || smal) camDichtbij();
+  else camNaar(v3(p.x + 2.6, 3, p.z + 9), v3(p.x + 2.6, 1.9, p.z), true); // Puk links, het speelveld rechts
+  puk.hoek = 0; zetWeer(M.weer || basisWeer); puk.gevoel = M.gevoel || null; puk.vast.clear();
+  $('#beeld').innerHTML = M.beeld || ''; veld.innerHTML = '';
+  // een hint komt pas als er een volle minuut niets goeds gebeurt: eerst zelf nadenken
+  let tipKlok;
+  const tip = (vind, ms = 60000) => { clearTimeout(tipKlok); tipKlok = setTimeout(() => vind()?.classList.add('tip'), ms); };
+  const uitleg = zeg(M.geluid ? 'luister' : M.key || 'm_' + M.id);
+  const gekozen = await new Promise(klaar => {
+    if (M.t === 'kies' || M.t === 'puk') {
+      const lijst = M.t === 'puk' ? [M.deel, ...BIJ_DEEL[M.deel]].map((k, i) => ({ ...DELEN[k], goed: !i }))
+        : M.keuzes.map(([e, label], i) => ({ e, label, goed: M.vrij || i === 0 }));
+      if (in3d) toonDieren({}); // de dieren op de achtergrond even weg: alleen de drie keuzes zijn te zien
+      const volgorde = schud(lijst); // de knoppen en de 3D-dingen staan in dezelfde volgorde
+      if (in3d) volgorde.forEach((o, i) => { o.d = { g: ding3d(o.e), hop: 0, schud: 0 }; o.obj = o.d.g; o.d.g.position.set(p.x + 2.9 + i * 2.9, 0, p.z - .4); keusGroep.add(o.d.g); keus.push(o.d); });
+      const hoor = () => speel('geluiden/' + M.geluid + '.mp3');
+      opties([...(M.geluid ? [{ e: '🔊', label: 'nog eens', hoor: true }] : []), ...volgorde], o => {
+        if (o.hoor) return hoor();
+        if (!o.goed) { if (o.d) o.d.schud = .6; o.uit = o.knop.disabled = true; o.knop.classList.add('fout'); tip(() => lijst.find(o => o.goed).knop); return zeg(uit(FOUT)); }
+        opties([], () => {}); klaar(o);
+      });
+      if (M.geluid) uitleg.then(hoor);
+      for (const o of lijst) if (o.d) o.d.knop = o.knop;
+      tip(() => lijst.find(o => o.goed).knop);
+    } else if (M.t === 'zoek') {
+      const cellen = schud([...Array(8).keys()]), knoppen = []; let over = M.doelen.length;
+      const afleiders = [...M.afleiders, ...extraAfleiders].slice(0, 8 - M.doelen.length);
+      [...M.doelen.map(e => [e, true]), ...afleiders.map(e => [e, false])].forEach(([e, goed], i) => {
+        const b = document.createElement('button'), c = cellen[i];
+        b.innerHTML = e; b.setAttribute('aria-label', goed ? M.naam : 'iets anders');
+        b.style.left = c % 4 * 25 + 12.5 + (Math.random() - .5) * 8 + '%'; b.style.top = Math.floor(c / 4) * 50 + 25 + (Math.random() - .5) * 14 + '%';
+        b.onclick = () => {
+          if (!goed) { b.classList.remove('nee'); void b.offsetWidth; b.classList.add('nee'); tip(() => knoppen.find(k => !k.disabled)); return piep(220); }
+          piep(660); b.disabled = true; b.classList.remove('tip');
+          if (M.na) { b.innerHTML = M.na; b.classList.add('blijf'); } else b.classList.add('weg');
+          --over ? tip(() => knoppen.find(k => !k.disabled)) : klaar();
+        };
+        if (goed) knoppen.push(b); veld.append(b);
+      });
+      tip(() => knoppen[0]);
+    } else { // bouw
+      veld.innerHTML = `<div id="bouwsel" class="${M.brug ? 'brug' : ''}"></div>`; let n = 0;
+      const lijst = M.blokken.map((kleur, i) => ({ e: blok(kleur), label: 'blok ' + (i + 1), kleur }));
+      opties(lijst, o => {
+        o.knop.disabled = true; o.knop.classList.add('fout'); o.knop.classList.remove('tip');
+        $('#bouwsel').insertAdjacentHTML('beforeend', `<span style="background:${o.kleur}"></span>`);
+        ++n === lijst.length ? setTimeout(() => { opties([], () => {}); klaar(); }, 600) : tip(() => lijst.find(x => !x.knop.disabled).knop);
+      });
+      tip(() => lijst[0].knop);
+    }
+  });
+  clearTimeout(tipKlok);
+  if (gekozen?.d) { // Puk loopt naar het gekozen ding; een dier of een auto laat zich horen
+    const g = gekozen.d.g.position, geluid = GELUID[kaal(gekozen.e)];
+    await puk.loopNaar(g.x - 1.7, g.z + 1); puk.kijkNaar(g.x, g.z); gekozen.d.hop = .8; piep(660, 784);
+    if (geluid) await speel('geluiden/' + geluid + '.mp3'); kijkNaarKind();
+  }
+  if (M.vrij) $('#beeld').innerHTML = gekozen.e;
+  if (gekozen && !gekozen.e.includes('<') && !gekozen.obj) { const f = plaatje(gekozen.e, .8); f.position.set(.95, 2.3, .5); puk.vast.add(f); } // Puk krijgt het in de hand
+  puk.gevoel = null;
+}
+// een woordvraag uit de woordenschat van het deelthema: telkens een ander woord en andere plaatjes ernaast
+// Een lichaamsdeel wijs je aan op de pop zelf: een los oor of een losse neus in 3D herkennen kleuters niet.
+const deelVan = w => Object.keys(DELEN).find(k => DELEN[k].label === w.label);
+function woordvraag(woorden, gehad) {
+  const vrij = woorden.filter(w => !gehad.has(w)), doel = uit(vrij.length ? vrij : woorden); gehad.add(doel);
+  if (deelVan(doel)) return { t: 'puk', deel: deelVan(doel), key: doel.key };
+  return { t: 'kies', key: doel.key, keuzes: [doel, ...schud(woorden.filter(w => w !== doel && !deelVan(w))).slice(0, 2)].map(w => [w.e, w.label]) };
+}
+// een speelmoment = de opdracht zelf plus een paar vervolgvragen in hetzelfde thema; pas daarna komt de ster
+async function speelmoment(M, sub, gehad) {
+  const tussen = async () => { puk.spring = .5; piep(660, 784); await zeg(uit(PRIJS)); };
+  const andere = t => schud(sub.m.filter(X => X !== M && X.t === t && (t !== 'kies' || X.geluid)))[0];
+  if (M) { await beurt(M); const w = sub.w.find(w => w.key === 'm_' + M.id); if (w) gehad.add(w); }
+  const vervolg = !M ? [0, 0, 0] : M.t === 'zoek' ? ['golf', 0] : M.geluid ? [andere('kies'), 0] : M.t === 'puk' ? [andere('puk'), 0] : M.t === 'bouw' ? [0] : [0, 0];
+  for (const [i, V] of vervolg.entries()) {
+    if (M || i) await tussen();
+    if (V === 'golf') { await beurt({ ...M, key: 'nogeens', doelen: M.golf ? stuks(M.golf) : M.doelen }, M.golf ? [] : schud(sub.w.map(w => w.e).filter(e => !e.includes('<') && !M.doelen.includes(e))).slice(0, 2)); }
+    else await beurt(V || woordvraag(sub.w, gehad));
+  }
+  hoera(); await zeg(uit(PRIJS)); await zeg(uit(STER));
+  $('#veld').innerHTML = ''; $('#beeld').innerHTML = ''; puk.vast.clear(); wisKeus(); zetWeer(basisWeer);
+}
+function hoera() { puk.spring = .8; piep(523, 659, 784); }
+function vliegSter() { const s = $('#ster'); s.classList.remove('vlieg'); void s.offsetWidth; s.classList.add('vlieg'); }
+
+async function bezoek(P) {
+  const naarDier = async d => { await puk.loopNaar(d.sta.x, d.sta.z); puk.kijkNaar(d.w.x, d.w.z); };
+  const lijst = P.dieren.map(d => ({ e: d.e, label: d.label, obj: d.g, d }));
+  if (!bezocht.has(P.k)) zeg(P.k);
+  if (!bezocht.has(P.k)) await new Promise(klaar => { // 1) ontdekken: tik op elk dier (alleen de eerste keer op deze plek)
+    const gezien = new Set(); let bezig = false;
+    opties(lijst, async o => {
+      if (bezig) return; bezig = true;
+      await naarDier(o.d); o.d.hop = .8; if (!STIL.has(o.d.k)) await dierGeluid(o.d); kijkNaarKind(); await zeg(o.d.k);
+      gezien.add(o); o.knop.classList.add('gezien'); o.d.ring.visible = false; bezig = false;
+      if (gezien.size === lijst.length) klaar();
+    });
+  });
+  opties([], () => {}); // 2) luisterspel: wie hoor je?
+  await puk.loopNaar(P.sta.x, P.sta.z); kijkNaarKind();
+  const luid = lijst.filter(o => !STIL.has(o.d.k)), doel = schud(luid.filter(o => !gehoord.has(o.d)))[0] || luid[0]; gehoord.add(doel.d); // elke keer iets anders raden
+  await zeg('luister');
+  await new Promise(klaar => {
+    let bezig = true;
+    const drie = schud([doel, ...schud(lijst.filter(o => o !== doel)).slice(0, 2)]); // hoogstens drie keuzes voor instappers
+    opties([{ e: '🔊', label: 'nog eens', hoor: true }, ...drie], async o => {
+      if (bezig) return; bezig = true;
+      if (o.hoor) await dierGeluid(doel.d);
+      else if (o !== doel) { o.d.schud = .6; o.uit = o.knop.disabled = true; o.knop.classList.add('fout'); await zeg(uit(FOUT)); await dierGeluid(doel.d); }
+      else { opties([], () => {}); await naarDier(doel.d); doel.d.hop = .8; hoera(); kijkNaarKind(); await zeg(uit(PRIJS)); await zeg(uit(STER)); return klaar(); }
+      bezig = false;
+    });
+    dierGeluid(doel.d).then(() => bezig = false);
+  });
+}
+
+const gehoord = new Set();
+function wegwijzer(e) { // een paaltje met het plaatje van het thema, naast de plek waar gespeeld wordt
+  const g = G(), b = plaatje(e, 2.8, true); cil(.09, .09, 2.5, HOUT, 0, 1.25, 0, g, 8); b.position.y = 3.5; g.add(b);
+  g.position.set(2.2, 0, .8); scene.add(g); piep(784, 988); return g;
+}
+async function spel() {
+  bezocht.clear(); gehoord.clear(); stap = 0; basisWeer = 'zon'; toonSterren(); zetThema('dieren'); zetWeer('zon'); geefSpul(''); puk.vast.clear(); puk.dans = false; puk.gevoel = null;
+  puk.g.position.set(-13, 0, 12); puk.hoek = 0; PLEKKEN.forEach(P => { kiesDieren(P); P.bord.visible = false; }); // de pop vertrekt een eindje van de speelplek
+  camDichtbij(); zeg('thema'); document.body.classList.add('menu');
+  // één menu: alle deelthema's naast elkaar, plus kermis en Halloween
+  const subs = Object.entries(SUBS).flatMap(([t, l]) => l.map(s => ({ ...s, t })));
+  const sub = await kies([...subs, ...THEMAS.filter(T => !SUBS[T.k]),
+    { k: 'alles', e: '🎲', label: 'alles door elkaar', t: schud(Object.keys(SUBS))[0], m: subs.flatMap(s => s.m), w: [...new Set(subs.flatMap(s => s.w))] }]);
+  document.body.classList.remove('menu'); zetThema(sub.t || sub.k); zetWeer('zon');
+  if (sub.t) { // het deelthema bepaalt de speelmomenten van deze ronde
+    const bron = sub, m = schud(bron.m).slice(0, PER_RONDE);
+    stappen = m.map(M => ({ M, sub: bron }));
+    while (stappen.length < PER_RONDE) stappen.splice(1 + Math.floor(Math.random() * stappen.length), 0, { sub: bron }); // woordrondje: drie woordvragen
+    if (sub.plek) stappen.splice(1, 0, { plek: PLEKKEN.find(P => P.k === sub.plek) }); // ook even naar die plek in de wereld
+  } else stappen = [1, 2, 3].map(() => ({ plek: PLEKKEN.find(P => P.thema === sub.k) })); // kermis en Halloween: meteen naar die plek, daar drie keer luisteren
+  toonSterren();
+  puk.zwaai = 3; await zeg('start');
+
+  if (sub.k === 'weer') { // alleen bij het deelthema het weer (keuze van de juf): welk weer, en wat hoort erbij?
+    zeg('weer'); const w = await kies(WEER); zetWeer(basisWeer = w.k);
+    zeg(w.k);
+    await new Promise(klaar => opties(schud([SPUL.find(o => o.k === w.k), ...schud(SPUL.filter(o => o.k !== w.k)).slice(0, 2)]), o => {
+      if (o.k !== w.k) { o.knop.disabled = true; o.knop.classList.add('fout'); return zeg(uit(FOUT)); }
+      opties([], () => {}); geefSpul(o.k); hoera(); klaar();
+    }));
+    await zeg('klaar');
+  }
+
+  // eerst zeggen waar het naartoe gaat en er dan echt naartoe wandelen: zo valt de eerste opdracht niet uit de lucht
+  const bord = sub.t && wegwijzer(sub.e); // kermis en Halloween hebben een eigen plek in de wereld: daar wandelt de pop verderop zelf heen
+  $('#beeld').innerHTML = sub.e; puk.zwaai = 2.5; await zeg('naar_' + sub.k); $('#beeld').innerHTML = ''; // van dichtbij, met het plaatje van het thema in de tekstballon
+  if (bord) { // van opzij bekeken: de pop wandelt van links naar de wegwijzer rechts
+    camNaar(new THREE.Vector3(6, 6.8, 23.2), new THREE.Vector3(-5.5, 2, 6.2)); await new Promise(r => setTimeout(r, 800)); // de camera is er eerst
+    await puk.loopNaar(0, 2); camDichtbij(); hoera(); kijkNaarKind(); await zeg('hier'); bord.removeFromParent();
+  }
+
+  const gehad = new Set(); // woorden die deze ronde al gevraagd zijn
+  for (const s of stappen) {
+    if (s.sub) {
+      if (puk.g.position.z !== 2) { volg = true; await puk.loopNaar(0, 2); }
+      await speelmoment(s.M, s.sub, gehad);
+      stap++; toonSterren(); vliegSter(); continue;
+    }
+    const P = s.plek;
+    volg = true; await puk.loopNaar(P.sta.x, P.sta.z);
+    camNaar(P.cam, P.kijk); kijkNaarKind();
+    toonDieren(P); // de buren even weg: alleen wat hier staat is te zien en aan te tikken
+    await bezoek(P);
+    toonDieren();
+    bezocht.add(P.k); stap++; toonSterren(); vliegSter();
+  }
+
+  volg = true; await puk.loopNaar(0, 2); camDichtbij(); // feest
+  zetWeer('feest'); puk.dans = true; zeg('feest');
+  const f = await kies(schud(ETEN)); // alles tegelijk, telkens in een andere volgorde
+  puk.dans = false; puk.hoek = 0; { const hap = plaatje(f.teken || f.e, .8); hap.position.set(.95, 2.3, .5); puk.vast.add(hap); } hoera(); puk.zwaai = 4; // de zonnebril, paraplu of sjaal blijft aan
+  await zeg('dag');
+  await kies([{ e: '🔁', label: 'nog een keer' }]);
+  spel();
+}
+
+// ---------- lus ----------
+function pasAan() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', pasAan); pasAan();
+function leef(u, t) { // zweven, fladderen en draaien
+  if (u.zweef) u.zweef[0].position.set(Math.sin(t * 1.7) * .25, u.zweef[1] + Math.sin(t * 3) * .15, 0);
+  u.vleugels?.forEach((w, j) => w.rotation.z = (j ? 1 : -1) * (.3 + Math.sin(t * 40) * .5));
+  if (u.draai) u.draai.rotation.y = t * (u.traag ? .5 : 1.2);
+}
+const u0 = d => d.g.userData.draai; // draaimolen en eendjesbak springen niet
+let vorige = performance.now();
+function lus(nu) {
+  const dt = Math.min(.05, (nu - vorige) / 1000), t = nu / 1000; vorige = nu;
+  tikPuk(dt, t); tikCamera(dt);
+  for (const [i, d] of dieren.entries()) {
+    d.hop = Math.max(0, d.hop - dt); d.schud = Math.max(0, d.schud - dt);
+    d.g.position.y = u0(d) ? 0 : Math.abs(Math.sin(d.hop * Math.PI * 2.5)) * .6;
+    d.g.rotation.y = Math.sin(t * .8 + i) * .12 + Math.sin(d.schud * 30) * .3 * (d.schud > 0);
+    d.ring.scale.setScalar(1 + Math.sin(t * 4 + i) * .08);
+    leef(d.g.userData, t);
+  }
+  if (keus[0]?.knop?.isConnected) { // elke knop schuift recht onder zijn ding; past dat niet op het scherm, dan blijft de gewone balk
+    const half = keus[0].knop.offsetWidth / 2 + 4, xs = keus.map(d => (d.g.position.clone().setY(0).project(cam).x + 1) / 2 * innerWidth);
+    const past = xs.every((x, i) => x > half && x < innerWidth - half && (!i || x - xs[i - 1] > half * 2));
+    $('#keuzes').classList.toggle('los', past); keus.forEach((d, i) => d.knop.style.left = past ? xs[i] + 'px' : '');
+  }
+  for (const [i, d] of keus.entries()) { // de dingen bij een kiesopdracht draaien zacht heen en weer: zo zie je dat ze echt 3D zijn
+    d.hop = Math.max(0, d.hop - dt); d.schud = Math.max(0, d.schud - dt);
+    d.g.position.y = Math.abs(Math.sin(d.hop * Math.PI * 2.5)) * .6;
+    d.g.rotation.y = Math.sin(t * .9 + i * 2) * .45 + Math.sin(d.schud * 30) * .3 * (d.schud > 0);
+    if (d.g.children[0]) leef(d.g.children[0].userData, t * (d.g.children[0].userData.draai ? 6 : 1));
+  }
+  for (const P of PLEKKEN) P.bord.position.y = 6.4 + Math.sin(t * 2.5 + P.pos[0]) * .3;
+  wolken.forEach(w => { w.position.x += dt * (weer.wolkSnel || .6); if (w.position.x > 75) w.position.x = -75; });
+  if (weer.v) {
+    const p = vlok.attributes.position;
+    for (let i = 0; i < N; i++) { let y = p.getY(i) - weer.v * dt * (.7 + (i % 5) * .15); if (y < 0) y += 24; p.setY(i, y); if (weer.wx) { const x = p.getX(i) + weer.wx * dt; p.setX(i, x > 35 ? x - 70 : x); } if (weer.v < 10) p.setX(i, p.getX(i) + Math.sin(t * 2 + i) * dt * .8); }
+    p.needsUpdate = true;
+  }
+  R.render(scene, cam);
+}
+R.setAnimationLoop(lus);
+
+$('#bel').onclick = () => { const k = Object.keys(TEKST).find(k => TEKST[k] === $('#tekst').textContent); if (k) zeg(k); };
+// eerste tik vraagt "zeker?", tweede tik voert uit: zo verlaat een kleuter het spel niet per ongeluk
+const zeker = (id, vraag, doe) => $(id).onclick = e => {
+  const b = e.currentTarget;
+  if (b.classList.contains('zeker')) return doe();
+  b.classList.add('zeker'); b.textContent = vraag;
+  setTimeout(() => { b.classList.remove('zeker'); b.textContent = vraag.split(' ')[0]; }, 3500);
+};
+zeker('#thuis', '🏠 naar het menu?', () => location.reload()); // herladen breekt de lopende ronde netjes af
+zeker('#themas', '📖 naar de activiteiten?', () => location.href = 'themas.html'); // de lespakketten voor de juf of meester
+$('#geluid').onclick = e => { stemAan = !stemAan; e.target.textContent = stemAan ? '🔊' : '🔇'; if (!stemAan) { stopStem(); window.speechSynthesis?.cancel(); puk.praat = false; } };
+$('#pop').onclick = () => { try { localStorage.removeItem('klaspop'); } catch {} location.reload(); };
+function fotoPop(k) { // een fotootje van de pop voor op de knop
+  const r2 = fotoPop.r ??= new THREE.WebGLRenderer({ antialias: true }), c2 = new THREE.PerspectiveCamera(30, 1, .1, 200);
+  r2.setSize(200, 200); zetPop(k); puk.vormMond(0, .1); const { laag: l, opzij: o } = puk.stand; c2.position.set(o * .25, 2.4 - l, 6.4 + o); c2.lookAt(o * .25, 1.9 - l, 0); r2.render(scene, c2); // lager en van iets verder voor Takkie, anders valt de snuit buiten het fotootje
+  return `<img src="${r2.domElement.toDataURL()}" alt="" style="height:1.25em;border-radius:50%;display:block">`;
+}
+(async () => { // helemaal aan het begin: welke klaspop? De keuze blijft bewaard tot je op 🧸 tikt
+  let k; try { k = localStorage.getItem('klaspop'); } catch {}
+  if (!POPPEN[k]) {
+    zetThema('dieren'); zetWeer('zon'); PLEKKEN.forEach(P => { kiesDieren(P); P.bord.visible = false; }); puk.g.position.set(0, 0, 0); puk.g.rotation.y = 0; const lijst = Object.keys(POPPEN).map(k => ({ k, e: fotoPop(k), label: POPPEN[k] })); fotoPop.r.dispose();
+    zetPop('puk'); camDichtbij(); zeg('pop'); document.body.classList.add('menu');
+    const keus = kies(lijst), balk = $('#keuzes'); balk.classList.add('poppen'); balk.style.setProperty('--n', lijst.length); k = (await keus).k; balk.classList.remove('poppen');
+    try { localStorage.setItem('klaspop', k); } catch {}
+  }
+  zetPop(k); spel();
+})();
+</script>
+</body>
+</html>

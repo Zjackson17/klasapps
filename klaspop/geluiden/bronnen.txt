@@ -1,0 +1,33 @@
+Dierengeluiden uit Wikimedia Commons (ingekort en omgezet naar mp3).
+
+koe.mp3: "Single Cow Moo.ogg" door MichaeltheFox8621, licentie CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Single_Cow_Moo.ogg
+varken.mp3: "Mudchute pig 1.ogg" door Secretlondon, licentie CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Mudchute_pig_1.ogg
+varken.mp3: "Mudchute pig 2.ogg" door Secretlondon, licentie CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Mudchute_pig_2.ogg
+varken.mp3: "Mudchute pig 3.ogg" door Secretlondon, licentie CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Mudchute_pig_3.ogg
+kip.mp3: "Hen announcing shes lain an egg.ogg" door alys, licentie Public domain, https://commons.wikimedia.org/wiki/File:Hen_announcing_shes_lain_an_egg.ogg
+schaap.mp3: "Sheep bleating.ogg" door earthcalling, licentie Public domain, https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg
+vogel.mp3: "Turdus merula male song at dawn(20s).ogg" (zingende merel) door FoeNyx, licentie CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Turdus_merula_male_song_at_dawn(20s).ogg
+kikker.mp3: "Single Frog Croak.oga" door MichaeltheFox8621, licentie CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Single_Frog_Croak.oga
+bij.mp3: "Bee buzzing sound (animal noises).opus" door Free Sounds Library User Spanac, licentie CC BY 3.0, https://commons.wikimedia.org/wiki/File:Bee_buzzing_sound_(animal_noises).opus
+eend.mp3: "Anas platyrhynchos - Mallard XC62258.mp3" door Jonathon Jongsma, licentie CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_XC62258.mp3
+leeuw.mp3: "Lion raring-sound1TamilNadu178.ogg" door த*உழவன், licentie Public domain, https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg
+olifant.mp3: "Elephant voice - trumpeting.ogg" door தகவலுழவன், licentie CC0, https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg
+aap.mp3: "Pant-hoot call made by a male chimpanzee.ogg" door Pawel Fedurek et al., licentie CC BY 4.0, https://commons.wikimedia.org/wiki/File:Pant-hoot_call_made_by_a_male_chimpanzee.ogg
+hond.mp3: "Barking of a dog.ogg" door Amada44, licentie CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg
+kat.mp3: "Meow of a Siamese cat - freemaster2.wav" door freemaster2, licentie CC0, https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav
+paard.mp3: "Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s3.oga" door Briefer E, Maigrot A, Mandel R, Freymond S, Bachmann I, Hillmann E, licentie CC BY 4.0, https://commons.wikimedia.org/wiki/File:Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s3.oga
+geit.mp3: "Herd of goats bleating.ogg" door stephan, licentie Public domain, https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg
+haan.mp3: "Rooster crowing.ogg" door Filo gèn', licentie CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Rooster_crowing.ogg
+beer.mp3: "Bear growl.ogg" door Shizhao, licentie CC BY 3.0, https://commons.wikimedia.org/wiki/File:Bear_growl.ogg
+papegaai.mp3: "Talking Parrot (Psittacula krameri).ogg" door Amada44, licentie CC BY 3.0, https://commons.wikimedia.org/wiki/File:Talking_Parrot_(Psittacula_krameri).ogg
+duif.mp3: "Wood pigeon call 128.ogg" door Crunchysaviour, licentie Public domain, https://commons.wikimedia.org/wiki/File:Wood_pigeon_call_128.ogg
+uil.mp3: "Strix aluco male.oga" (roepende bosuil) door Vianney Bajart, licentie CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Strix_aluco_male.oga
+wolf.mp3: "Wolf howls.ogg" door onbekend, licentie Public domain, https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
+draaimolen.mp3: "AF Street organ.ogg" door Original uploader was Peter Ellis at en.wikipedia, licentie CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:AF_Street_organ.ogg
+botsauto.mp3: "Car Horn.wav" door 15HPanska_Ruttner_Jan, licentie CC0, https://commons.wikimedia.org/wiki/File:Car_Horn.wav
+trein.mp3: "WWS SteamWhistle.ogg" door Work With Sounds / Konrad Gutkowski, licentie CC BY 4.0, https://commons.wikimedia.org/wiki/File:WWS_SteamWhistle.ogg
+bel.mp3: "Bell-ring.flac" door qubodup, licentie CC0, https://commons.wikimedia.org/wiki/File:Bell-ring.flac
+spook.mp3 en slang.mp3: zelf gemaakt met de computer (geen opname).
+eetkraam.mp3: popcorngeluid, gemaakt met een AI-geluidsgenerator (geen opname).
+
+kuiken.mp3: "Chicks and Cock Sound.ogg" door Ready Street, licentie CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Chicks_and_Cock_Sound.ogg (4 seconden met alleen de kuikens)
