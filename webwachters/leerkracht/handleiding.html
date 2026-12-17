@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handleiding · Webwachters</title>
+  <style>
+    /* Handleiding: licht en afdrukbaar. Los van de donkere app-stijl. */
+    :root {
+      --inkt: #1A2238;
+      --zacht: #4A5168;
+      --lijn: #CBD3E3;
+      --vlak: #F2F5FB;
+      --accent: #0E6E80;
+      --accent-licht: #E1F5F8;
+      --geel-licht: #FFF4D6;
+      --missie: #0E6E80;
+      font-size: 16px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; color: var(--inkt); background: #E9EDF5; }
+    a { color: var(--accent); font-weight: 600; }
+    h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
+    h2 { font-size: 1.6rem; margin-top: 0; }
+    h3 { font-size: 1.15rem; margin-top: 1.2rem; }
+    p { margin: 0 0 .7em; }
+    ul, ol { margin: 0 0 .8em; padding-left: 1.3rem; }
+    li { margin-bottom: .25em; }
+    :focus-visible { outline: 3px solid #1A2238; outline-offset: 2px; box-shadow: 0 0 0 6px #FFD24D; }
+
+    .werkbalk {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; gap: .8rem; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      padding: .6rem 1rem; background: #0A0F24; color: #F2F5FF;
+    }
+    .werkbalk a { color: #3EE6FF; display: inline-flex; align-items: center; min-height: 48px; }
+    .knop {
+      min-height: 48px; padding: .55rem 1.2rem; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #3EE6FF, #5CFFB0); color: #0B1026; font: inherit; font-weight: 800; cursor: pointer;
+    }
+
+    .blad { max-width: 960px; margin: 1.5rem auto; padding: 2.2rem 2.4rem; background: #FFFFFF; box-shadow: 0 8px 30px rgba(10, 15, 36, .12); border-radius: 10px; }
+    section { margin-bottom: 2rem; }
+
+    .titelblad { text-align: center; padding: 2rem 0 1rem; border-bottom: 3px solid var(--inkt); margin-bottom: 2rem; }
+    .titelblad svg { width: 110px; height: 110px; }
+    .titelblad h1 { font-size: 2.8rem; margin: .4rem 0 .2rem; }
+    .titelblad .ondertitel { font-size: 1.3rem; color: var(--zacht); }
+    .titelblad .merk { margin-top: 1rem; font-weight: 700; }
+
+    .inhoudstafel ol { columns: 2; column-gap: 2rem; }
+    .kader { padding: 1rem 1.2rem; border-radius: 10px; background: var(--vlak); border-left: 6px solid var(--accent); margin: 1rem 0; }
+    .kader-geel { background: var(--geel-licht); border-left-color: #B88A00; }
+    .kader h3 { margin-top: 0; }
+    .label { display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--zacht); }
+
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: .6rem 0 1rem; font-size: .92rem; }
+    th, td { border: 1px solid var(--lijn); padding: .45rem .5rem; text-align: left; vertical-align: top; overflow-wrap: break-word; hyphens: auto; }
+    thead th { background: var(--accent-licht); }
+    tbody th { background: var(--vlak); }
+    .fasen col.c-fase { width: 13%; }
+    .fasen col.c-doel { width: 21%; }
+    .fasen col.c-werkvorm { width: 28%; }
+    .fasen col.c-klas { width: 14%; }
+    .fasen col.c-media { width: 15%; }
+    .fasen col.c-tijd { width: 9%; }
+    .info col.c-kop { width: 24%; }
+
+    .lesfiche { border-top: 6px solid var(--missie); padding-top: 1.2rem; }
+    .lesfiche-kop { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .lesfiche-icoon { font-size: 2.6rem; width: 4rem; height: 4rem; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--vlak); border: 3px solid var(--missie); }
+    .lesfiche-kop h2 { margin: 0; }
+    .lesfiche-kop p { margin: .2rem 0 0; color: var(--zacht); }
+    .doel-lijst li { margin-bottom: .5em; }
+    .minimumdoel { display: block; font-size: .85rem; color: var(--zacht); }
+    .code { display: block; white-space: nowrap; }
+    .kernzin { font-size: 1.15rem; font-weight: 800; }
+    .twee-kol { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .opdrachten { font-size: .92rem; }
+    .voet { text-align: center; color: var(--zacht); font-size: .85rem; border-top: 1px solid var(--lijn); padding-top: 1rem; margin-top: 2rem; }
+
+    @media (max-width: 700px) {
+      .blad { padding: 1.2rem 1rem; margin: 0; border-radius: 0; }
+      .twee-kol { grid-template-columns: 1fr; }
+      .inhoudstafel ol { columns: 1; }
+      table { font-size: .8rem; }
+    }
+
+    /* ---------------- Afdrukken (A4) ---------------- */
+    @page { size: A4 portrait; margin: 14mm 12mm; }
+    @media print {
+      :root { font-size: 10.5pt; }
+      body { background: #FFFFFF; }
+      .werkbalk { display: none; }
+      .blad { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+      a { color: var(--inkt); text-decoration: none; }
+      .titelblad { padding-top: 30mm; break-after: page; border-bottom: 0; }
+      .lesfiche, #differentiatie, #melden { break-before: page; }
+      h2, h3 { break-after: avoid; }
+      table { font-size: 8.8pt; break-inside: auto; }
+      thead { display: table-header-group; }
+      tr, .kader, li { break-inside: avoid; }
+      thead th, tbody th, .kader, .lesfiche-icoon { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="werkbalk">
+    <a href="../index.html#/leerkracht">← Terug naar de leerkrachtenhoek</a>
+    <button class="knop" type="button" onclick="window.print()">Druk af of bewaar als PDF</button>
+  </div>
+
+  <main class="blad" id="handleiding">
+    <header class="titelblad">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="hv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3EE6FF"/><stop offset=".55" stop-color="#5CFFB0"/><stop offset="1" stop-color="#B79BFF"/></linearGradient></defs>
+        <path fill="url(#hv)" stroke="#0B1026" stroke-width="2" d="M32 3 56 11v19c0 15.5-10.3 26.6-24 31C18.3 56.6 8 45.5 8 30V11z"/>
+        <circle cx="29" cy="28" r="10.5" fill="none" stroke="#0B1026" stroke-width="4.5"/>
+        <path d="m36.5 35.5 9 9" stroke="#0B1026" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <h1 id="app-naam">Webwachters</h1>
+      <p class="ondertitel">Handleiding voor de leerkracht</p>
+      <p>Cyberpesten en cybercriminaliteit · 3de tot 6de leerjaar</p>
+      <p class="merk" id="merk"></p>
+    </header>
+
+    <nav class="inhoudstafel" aria-label="Inhoud">
+      <h2>Inhoud</h2>
+      <ol id="inhoud-lijst">
+        <li><a href="#over">Over Webwachters</a></li>
+        <li><a href="#gebruik">Zo gebruik je de app</a></li>
+        <li><a href="#minimumdoelen">Lesdoelen en minimumdoelen</a></li>
+      </ol>
+    </nav>
+
+    <section id="over">
+      <h2>Over Webwachters</h2>
+      <p>Webwachters is een speurdersacademie. Leerlingen worden agent en lossen acht missies op over cyberpesten en cybercriminaliteit. Ze leren door te doen: chats lezen, phishing ontmaskeren, wachtwoorden bouwen, hackers buitenhouden en privacylekken opsporen. De achtste missie is een slotmissie die alle thema’s herhaalt.</p>
+      <p>Ollie de uil, hoofd van de academie, leidt elke missie in. Elke missie eindigt met één kernzin en de hulplijnen Awel en Child Focus.</p>
+      <div class="kader">
+        <h3>Privacy en techniek</h3>
+        <ul>
+          <li>Geen login, geen server, geen cookies en geen analytics. De app werkt volledig offline.</li>
+          <li>Leerlingen kiezen een agentnaam uit een vaste lijst. De app bewaart nooit echte namen.</li>
+          <li>De voortgang staat enkel in de browser van het toestel. Je wist ze in de leerkrachtenhoek.</li>
+          <li>In de wachtwoordbouwer wordt niets bewaard van wat leerlingen typen.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="gebruik">
+      <h2>Zo gebruik je de app</h2>
+      <table class="info">
+        <colgroup><col class="c-kop"><col></colgroup>
+        <tbody>
+          <tr><th scope="row">Klasmodus (digibord)</th><td>Groot lettertype en één stap per scherm. Jij klikt door met de knop Volgende, de pijltjestoetsen of een presenter. In een chat verschijnt bij elke klik één bericht. Na elke opdracht volgt een stemronde: de klas kiest A, B of C met handen of kaartjes. Daarna toon je het antwoord en kies je een gespreksstarter. Er worden geen scores per leerling bijgehouden.</td></tr>
+          <tr><th scope="row">Leerlingmodus (tablet)</th><td>Leerlingen kiezen een agentnaam en spelen zelfstandig. De missies gaan open in volgorde. Bij een fout antwoord krijgen ze een tip en proberen ze opnieuw, zonder tijdsdruk. Na elke missie verdienen ze een badge. Na alle missies drukken ze een eindcertificaat af.</td></tr>
+          <tr><th scope="row">Sterren en rangen</th><td>In de leerlingmodus levert elke opdracht één tot drie sterren op: drie zonder fout, twee na één of twee fouten, anders één. Niemand krijgt nul sterren. Met de sterren klimt de agent van Rekruut tot Meesterwachter. Opnieuw spelen levert meer sterren op. In de klasmodus zijn er geen sterren.</td></tr>
+          <tr><th scope="row">Leerkrachtenhoek</th><td>Kies het niveau, zet geluid en automatisch voorlezen aan of uit, bekijk de lesfiches en wis de voortgang op het toestel.</td></tr>
+          <tr><th scope="row">Niveau Junior</th><td>3de en 4de leerjaar. Korte zinnen, 4 opdrachten per missie, veel beeld.</td></tr>
+          <tr><th scope="row">Niveau Senior</th><td>5de en 6de leerjaar. Langere scenario’s, 6 opdrachten per missie en een extra uitdaging.</td></tr>
+          <tr><th scope="row">Voorlezen</th><td>Bij elke tekst staat een voorleesknop. De app kiest een Vlaamse stem en valt terug op een Nederlandse stem als die er niet is. Met de knop Automatisch voorlezen bovenaan leest Ollie elk nieuw scherm zelf voor. Dat helpt zwakke lezers.</td></tr>
+          <tr><th scope="row">Geluid</th><td>De app maakt korte geluidjes bij een antwoord, een ster en een badge. Met de knop met het nootje bovenaan zet je het geluid uit. Dat is handig als veel tablets tegelijk spelen.</td></tr>
+          <tr><th scope="row">Spelvormen</th><td>Chatlezer, klikspeurder, veegkaarten, zoekplaat, kraakduel, sorteerspel, keuzeverhaal en wachtwoordbouwer. Bij veegkaarten veegt de leerling een kaart naar links of rechts, of tikt hij op een knop. Op een zoekplaat tikt hij de gevaren aan in een tekening. In het kraakduel probeert de robot Kraakbot een kluis te kraken. Het duel loopt in beurten, zonder klok: de leerling kiest telkens een stap en bouwt zo een sterke wachtwoordzin. Alles werkt met tikken, slepen of het toetsenbord.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="minimumdoelen">
+      <h2>Lesdoelen en minimumdoelen</h2>
+      <p>Elke lesfiche vermeldt concrete lesdoelen. Elk lesdoel is gekoppeld aan de minimumdoelen lager onderwijs die gelden vanaf 1 september 2025. De meeste codes komen uit ICT, onderdeel mediawijsheid. Waar het past, staat ook een code uit Attitudes.</p>
+      <p>Lees een code zo: ICT 6de lj. 8.3.3 is minimumdoel 8.3.3 van ICT, te bereiken op het einde van het 6de leerjaar. 4de lj. betekent te bereiken op het einde van het 4de leerjaar.</p>
+      <!-- Link en codes nagekeken op onderwijsdoelen.be op 17 november 2026 (set LO_V2_0). Verzin nooit een code. -->
+      <p>Je vindt alle officiële minimumdoelen op <a href="https://onderwijsdoelen.be/doelen/LO_V2_0" target="_blank" rel="noopener">onderwijsdoelen.be</a>. Open de vakdiscipline ICT of Attitudes voor het 4de of het 6de leerjaar.</p>
+      <table>
+        <colgroup><col style="width: 22%"><col><col style="width: 24%"></colgroup>
+        <thead><tr><th scope="col">Missie</th><th scope="col">Lesdoelen</th><th scope="col">Minimumdoelen</th></tr></thead>
+        <tbody id="doelen-tabel"></tbody>
+      </table>
+      <h3>Officiële doelzinnen</h3>
+      <table class="legende">
+        <colgroup><col style="width: 24%"><col></colgroup>
+        <thead><tr><th scope="col">Code</th><th scope="col">Minimumdoel</th></tr></thead>
+        <tbody id="legende-tabel"></tbody>
+      </table>
+    </section>
+
+    <div id="lesfiches"></div>
+
+    <section id="differentiatie">
+      <h2>Differentiatie en zorg</h2>
+      <div class="twee-kol">
+        <div class="kader">
+          <h3>Leerlingen die ondersteuning nodig hebben</h3>
+          <ul>
+            <li>Gebruik de voorleesknop. Zwakke lezers volgen elke tekst zelfstandig.</li>
+            <li>Kies het niveau Junior, ook in het 5de of 6de leerjaar.</li>
+            <li>Laat leerlingen in duo’s spelen met een taalsterke partner.</li>
+            <li>De leerlingmodus heeft geen tijdsdruk. Een fout antwoord levert een tip op.</li>
+            <li>Tikken werkt ook als slepen moeilijk is. Alles werkt met het toetsenbord.</li>
+            <li>Anderstalige nieuwkomers steunen op de pictogrammen, de voorleesfunctie en de speurderskaarten.</li>
+          </ul>
+        </div>
+        <div class="kader">
+          <h3>Leerlingen die uitdaging aankunnen</h3>
+          <ul>
+            <li>Laat hen het niveau Senior spelen, inclusief de extra uitdaging.</li>
+            <li>Laat hen een opdracht uitleggen aan een klasgenoot.</li>
+            <li>Laat hen een eigen scenario, nepbericht of keuzeverhaal bedenken.</li>
+            <li>Laat hen de gespreksstarters leiden in een kleine groep.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="kader kader-geel">
+        <h3>Zorg en emotionele veiligheid</h3>
+        <ul>
+          <li>De thema’s raken soms aan eigen ervaringen. Overleg vooraf met de zorgleerkracht of zorgcoördinator over leerlingen die gepest worden of werden.</li>
+          <li>Een leerling hoeft niet te antwoorden bij een gesprek. Passen mag altijd.</li>
+          <li>Bespreek rollen in situaties, nooit personen uit de klas.</li>
+          <li>De zorgleerkracht kan een missie in kleine groep herhalen in de leerlingmodus.</li>
+          <li>Sluit elke les af met de hulplijnen en de boodschap dat vertellen altijd goed is.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="melden">
+      <h2>Een leerling meldt een pestsituatie tijdens de les</h2>
+      <p>Soms vertelt een leerling tijdens of na de les dat hij of zij zelf iets meemaakt. Zo reageer je.</p>
+      <div class="kader kader-geel">
+        <ol>
+          <li><strong>Blijf rustig.</strong> Luister zonder te oordelen. Zeg: “Goed dat je het vertelt.”</li>
+          <li><strong>Bespreek het niet klassikaal.</strong> Zeg: “Dit is belangrijk. We praten er straks samen over.” Ga verder met de les en maak tijd op een rustig moment, apart.</li>
+          <li><strong>Beloof geen geheimhouding.</strong> Leg uit dat je hulp zoekt bij mensen die kunnen helpen.</li>
+          <li><strong>Noteer feitelijk</strong> wat de leerling vertelt: wat, wie, wanneer en waar. Vraag niet om berichten in de klas te tonen. Vraag de leerling om niets te wissen.</li>
+          <li><strong>Geef het door aan de zorgcoördinator</strong> volgens het pestbeleid van je school.</li>
+          <li><strong>Volg op.</strong> Vraag de leerling later hoe het gaat.</li>
+          <li><strong>Bij acute onveiligheid</strong> volg je meteen de procedure van de school en verwittig je de directie.</li>
+        </ol>
+        <p>Je kan de leerling ook wijzen op de hulplijnen hieronder.</p>
+      </div>
+    </section>
+
+    <section id="hulplijnen">
+      <h2>Hulplijnen</h2>
+      <!-- TODO: de hulplijnen komen uit data/config.js. Controleer ze vóór publicatie. -->
+      <ul id="hulplijn-lijst"></ul>
+    </section>
+
+    <section id="licentie">
+      <h2>Licentie</h2>
+      <p id="licentie-tekst"></p>
+    </section>
+
+    <p class="voet" id="voet"></p>
+  </main>
+
+  <!-- Inhoud uit dezelfde bestanden als de app -->
+  <script src="../data/config.js"></script>
+  <script src="../data/missies.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var CFG = window.WW_CONFIG || {};
+      var MISSIES = window.WW_MISSIES || [];
+      var FICHES = window.WW_LESFICHES || {};
+      var DOELZINNEN = window.WW_MINIMUMDOELEN || {};
+      var CODE = '[CODE MINIMUMDOEL]';
+      var gebruikteCodes = [];
+
+      function el(tag, klas, tekst) {
+        var e = document.createElement(tag);
+        if (klas) e.className = klas;
+        if (tekst !== undefined && tekst !== null) e.textContent = tekst;
+        return e;
+      }
+      function lijst(items, tag) {
+        var ul = el(tag || 'ul');
+        (items || []).forEach(function (t) { ul.appendChild(el('li', null, t)); });
+        return ul;
+      }
+      /* Een lesdoel is een tekst, of { tekst: '...', code: [...] } met een of meer officiële codes. */
+      function doelTekst(d) { return typeof d === 'string' ? d : (d && d.tekst) || ''; }
+      function doelCodes(d) {
+        var c = (d && typeof d === 'object') ? d.code : null;
+        if (typeof c === 'string') c = [c];
+        c = (c || []).filter(function (x) { return typeof x === 'string' && x.trim(); });
+        return c.length ? c : [CODE];
+      }
+      function uniek(lijst) { return lijst.filter(function (c, i, a) { return a.indexOf(c) === i; }); }
+      /* Sorteer codes in de volgorde van WW_MINIMUMDOELEN. Onbekende codes komen achteraan. */
+      var volgorde = Object.keys(DOELZINNEN);
+      function sorteerCodes(lijst) {
+        return lijst.slice().sort(function (a, b) {
+          var ia = volgorde.indexOf(a), ib = volgorde.indexOf(b);
+          return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+        });
+      }
+
+      function opdrachtTitels(niveau) {
+        return (niveau.opdrachten || []).filter(function (o) { return o.type !== 'kaart'; }).map(function (o) { return o.titel; });
+      }
+
+      document.getElementById('app-naam').textContent = CFG.appNaam || 'Webwachters';
+      document.getElementById('merk').textContent = (CFG.merk && CFG.merk.naam ? CFG.merk.naam + ' · ' + CFG.merk.website : '');
+      document.getElementById('licentie-tekst').textContent = (CFG.licentie && CFG.licentie.lang) || '';
+      document.getElementById('voet').textContent = (CFG.licentie && CFG.licentie.kort) || '';
+
+      var inhoud = document.getElementById('inhoud-lijst');
+      var doelen = document.getElementById('doelen-tabel');
+      var fiches = document.getElementById('lesfiches');
+
+      MISSIES.forEach(function (m) {
+        var f = FICHES[m.nummer] || {};
+        var lk = m.leerkracht || {};
+        var id = 'missie-' + m.nummer;
+
+        var li = el('li');
+        var a = el('a', null, 'Lesfiche missie ' + m.nummer + ': ' + m.titel);
+        a.href = '#' + id;
+        li.appendChild(a);
+        inhoud.appendChild(li);
+
+        var tr = el('tr');
+        tr.appendChild(el('th', null, m.nummer + '. ' + m.titel)).setAttribute('scope', 'row');
+        var td = el('td');
+        td.appendChild(lijst((f.lesdoelen || []).map(doelTekst)));
+        tr.appendChild(td);
+        var codes = sorteerCodes(uniek([].concat.apply([], (f.lesdoelen || []).map(doelCodes))));
+        var tdCodes = el('td');
+        codes.forEach(function (c) { tdCodes.appendChild(el('span', 'code', c)); });
+        tr.appendChild(tdCodes);
+        gebruikteCodes = uniek(gebruikteCodes.concat(codes));
+        doelen.appendChild(tr);
+
+        var sec = el('section', 'lesfiche');
+        sec.id = id;
+        var kop = el('div', 'lesfiche-kop');
+        var icoon = el('span', 'lesfiche-icoon', m.icoon);
+        icoon.setAttribute('aria-hidden', 'true');
+        kop.appendChild(icoon);
+        var titels = el('div');
+        titels.appendChild(el('h2', null, 'Lesfiche missie ' + m.nummer + ': ' + m.titel));
+        titels.appendChild(el('p', null, m.omschrijving));
+        kop.appendChild(titels);
+        sec.appendChild(kop);
+
+        var info = el('table', 'info');
+        info.innerHTML = '<colgroup><col class="c-kop"><col></colgroup>';
+        var ib = el('tbody');
+        [['Doelgroep', '3de tot 6de leerjaar. Junior: 3de en 4de leerjaar. Senior: 5de en 6de leerjaar.'],
+         ['Duur', lk.duur || '50 minuten'],
+         ['Spelvormen', (lk.spelvormen || []).join(', ')],
+         ['Materiaal', (f.materiaal || []).join(' · ')],
+         ['Opdrachten Junior', opdrachtTitels(m.niveaus.junior).join(' · ')],
+         ['Opdrachten Senior', opdrachtTitels(m.niveaus.senior).join(' · ') + (m.niveaus.senior.uitdaging ? ' · Extra uitdaging: ' + m.niveaus.senior.uitdaging.titel : '')],
+         ['Badge', (m.badge ? m.badge.icoon + ' ' + m.badge.naam : '')]
+        ].forEach(function (rij) {
+          var r = el('tr');
+          var th = el('th', null, rij[0]);
+          th.setAttribute('scope', 'row');
+          r.appendChild(th);
+          r.appendChild(el('td', null, rij[1]));
+          ib.appendChild(r);
+        });
+        info.appendChild(ib);
+        sec.appendChild(info);
+
+        sec.appendChild(el('h3', null, 'Lesdoelen'));
+        var ol = el('ol', 'doel-lijst');
+        (f.lesdoelen || []).forEach(function (d) {
+          var item = el('li', null, doelTekst(d));
+          var dc = doelCodes(d);
+          item.appendChild(el('span', 'minimumdoel', (dc.length > 1 ? 'Minimumdoelen: ' : 'Minimumdoel: ') + dc.join(', ')));
+          ol.appendChild(item);
+        });
+        sec.appendChild(ol);
+
+        sec.appendChild(el('h3', null, 'Lesverloop volgens het 5-fasenmodel'));
+        var tabel = el('table', 'fasen');
+        tabel.innerHTML = '<colgroup><col class="c-fase"><col class="c-doel"><col class="c-werkvorm"><col class="c-klas"><col class="c-media"><col class="c-tijd"></colgroup>' +
+          '<thead><tr><th scope="col">Fase</th><th scope="col">Doel</th><th scope="col">Didactische werkvorm</th><th scope="col">Klasschikking</th><th scope="col">Media</th><th scope="col">Tijd</th></tr></thead>';
+        var tb = el('tbody');
+        (f.fasen || []).forEach(function (fa) {
+          var r = el('tr');
+          var th = el('th', null, fa.fase);
+          th.setAttribute('scope', 'row');
+          r.appendChild(th);
+          [fa.doel, fa.werkvorm, fa.klasschikking, fa.media, fa.duur].forEach(function (t) { r.appendChild(el('td', null, t)); });
+          tb.appendChild(r);
+        });
+        tabel.appendChild(tb);
+        sec.appendChild(tabel);
+
+        var kern = el('div', 'kader');
+        kern.appendChild(el('span', 'label', 'Kernzin'));
+        kern.appendChild(el('p', 'kernzin', m.kernzin));
+        sec.appendChild(kern);
+
+        sec.appendChild(el('h3', null, 'Differentiatie en zorg'));
+        var twee = el('div', 'twee-kol');
+        var k1 = el('div');
+        k1.appendChild(el('span', 'label', 'Ondersteuning'));
+        k1.appendChild(lijst(f.differentiatie && f.differentiatie.ondersteuning));
+        var k2 = el('div');
+        k2.appendChild(el('span', 'label', 'Uitdaging'));
+        k2.appendChild(lijst(f.differentiatie && f.differentiatie.uitdaging));
+        twee.appendChild(k1);
+        twee.appendChild(k2);
+        sec.appendChild(twee);
+
+        if (f.aandachtspunt) {
+          var aandacht = el('div', 'kader kader-geel');
+          aandacht.appendChild(el('span', 'label', 'Aandachtspunt'));
+          aandacht.appendChild(el('p', null, f.aandachtspunt));
+          sec.appendChild(aandacht);
+        }
+        fiches.appendChild(sec);
+      });
+
+      /* Legende: de officiële doelzin bij elke gebruikte code, in de volgorde van WW_MINIMUMDOELEN. */
+      var legende = document.getElementById('legende-tabel');
+      sorteerCodes(gebruikteCodes.filter(function (c) { return c !== CODE; })).forEach(function (c) {
+        var r = el('tr');
+        var th = el('th', null, c);
+        th.setAttribute('scope', 'row');
+        r.appendChild(th);
+        r.appendChild(el('td', null, DOELZINNEN[c] || 'Vul de officiële doelzin aan in data/missies.js.'));
+        legende.appendChild(r);
+      });
+
+      [['differentiatie', 'Differentiatie en zorg'], ['melden', 'Een leerling meldt een pestsituatie'], ['hulplijnen', 'Hulplijnen'], ['licentie', 'Licentie']].forEach(function (x) {
+        var li = el('li');
+        var a = el('a', null, x[1]);
+        a.href = '#' + x[0];
+        li.appendChild(a);
+        inhoud.appendChild(li);
+      });
+
+      var hl = document.getElementById('hulplijn-lijst');
+      (CFG.hulplijnen || []).forEach(function (h) {
+        var li = el('li');
+        li.appendChild(el('strong', null, h.naam + ': '));
+        li.appendChild(document.createTextNode('bel ' + h.telefoon + ' of surf naar ' + h.website + '. ' + h.tekst));
+        hl.appendChild(li);
+      });
+
+      if (location.hash) {
+        var doel = document.getElementById(location.hash.slice(1));
+        if (doel) doel.scrollIntoView();
+      }
+    })();
+  </script>
+</body>
+</html>

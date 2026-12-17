@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Webwachters: een speurdersacademie over cyberpesten en cybercriminaliteit voor het 3de tot 6de leerjaar.">
+  <title>Webwachters</title>
+  <link rel="stylesheet" href="css/stijl.css">
+</head>
+<body>
+  <a class="naar-inhoud" href="#scherm">Ga naar de inhoud</a>
+  <header id="kop" class="kop"></header>
+  <main id="scherm" tabindex="-1">
+    <noscript>
+      <div class="inhoud">
+        <h1>Webwachters</h1>
+        <p>Zet JavaScript aan in je browser om de app te gebruiken.</p>
+      </div>
+    </noscript>
+  </main>
+  <footer id="voet" class="voet"></footer>
+  <div id="melding" class="melding" role="status" aria-live="polite"></div>
+
+  <!-- Inhoud en instellingen (gewone scripts, zodat de app werkt via file://) -->
+  <script src="data/config.js"></script>
+  <script src="data/missies.js"></script>
+  <!-- Kern van de app -->
+  <script src="js/app.js"></script>
+  <script src="js/effecten.js"></script>
+  <!-- Spelvormen -->
+  <script src="js/spellen/chat.js"></script>
+  <script src="js/spellen/sorteer.js"></script>
+  <script src="js/spellen/veeg.js"></script>
+  <script src="js/spellen/klik.js"></script>
+  <script src="js/spellen/zoekplaat.js"></script>
+  <script src="js/spellen/verhaal.js"></script>
+  <script src="js/spellen/wachtwoord.js"></script>
+  <script src="js/spellen/kraak.js"></script>
+</body>
+</html>
