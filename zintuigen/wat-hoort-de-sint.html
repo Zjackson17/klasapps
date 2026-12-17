@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wat hoort de Sint?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Daken bij nacht, met in het midden het Grote Boek van de Sint als speelveld */
+  :root {
+    --nacht: #18204A;
+    --nacht-2: #2C3874;
+    --dak: #10163A;
+    --mantel: #B21E2B;
+    --mantel-donker: #7C111B;
+    --goud: #E7B53F;
+    --goud-donker: #B98A22;
+    --goud-licht: #F7DB8A;
+    --papier: #FBF3E3;
+    --papier-2: #EBDDBF;
+    --inkt: #2B2738;
+    --inkt-zacht: #685F74;
+    --maan: #FFF3C4;
+    --goed: #2F9E5E;
+    --goed-donker: #1E6E40;
+    --goed-licht: #DDF5E6;
+    --font-kop: "Fredoka", "Baloo 2", ui-rounded, system-ui, sans-serif;
+    --font-lees: "Andika", "Comic Sans MS", system-ui, sans-serif;
+    --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: linear-gradient(180deg, var(--nacht) 0%, var(--nacht-2) 72%, #3A4783 100%) fixed;
+    background-color: var(--nacht);
+    color: var(--inkt);
+    font-family: var(--font-lees);
+    font-size: 18px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: pointer;
+  }
+  button:focus-visible {
+    outline: 5px solid #5BC0EB;
+    outline-offset: 4px;
+  }
+  .emoji {
+    font-family: var(--font-emoji);
+    font-style: normal;
+    line-height: 1;
+    display: inline-block;
+  }
+
+  /* ---------- Nachtlucht ---------- */
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .moon {
+    position: absolute;
+    top: calc(24px + env(safe-area-inset-top, 0px));
+    right: 6%;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 36%, #FFFBEA, var(--maan) 55%, #EBD58C 100%);
+    box-shadow: 0 0 46px 14px rgba(255, 236, 170, .22);
+  }
+  .star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--maan);
+    opacity: .75;
+  }
+  .star.twinkle { animation: twinkle 6s ease-in-out infinite; }
+  @keyframes twinkle {
+    0%, 100% { opacity: .85; }
+    50% { opacity: .25; }
+  }
+  .roofs {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 150px;
+  }
+
+  /* ---------- Opbouw ---------- */
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 14px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-height: 100vh;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topbar h1 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-kop);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+    color: var(--maan);
+    text-wrap: balance;
+  }
+  .topbar-right { display: flex; gap: 10px; }
+
+  .icon-btn {
+    width: 78px;
+    height: 78px;
+    min-width: 78px;
+    border: none;
+    border-radius: 24px;
+    display: grid;
+    place-items: center;
+    font-size: 2.1rem;
+    background: #28336E;
+    color: var(--maan);
+    box-shadow: inset 0 0 0 3px rgba(255, 243, 196, .24);
+    transition: transform .12s ease;
+  }
+  .icon-btn:active { transform: translateY(4px); }
+  .icon-btn.paper {
+    background: #FFFFFF;
+    color: var(--inkt);
+    box-shadow: 0 6px 0 var(--papier-2), inset 0 0 0 3px var(--papier-2);
+  }
+  .icon-btn.paper:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--papier-2), inset 0 0 0 3px var(--papier-2); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  /* Het Grote Boek */
+  .book {
+    position: relative;
+    flex: 1;
+    background: var(--papier);
+    border: 12px solid var(--mantel);
+    border-radius: 34px;
+    box-shadow: inset 0 0 0 3px var(--goud), inset 0 0 70px rgba(170, 120, 50, .16), 0 22px 50px rgba(0, 0, 0, .42);
+    padding: clamp(18px, 2.6vw, 34px);
+    display: flex;
+    flex-direction: column;
+  }
+  .screen { flex: 1 1 auto; }
+  .book-label {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    background: var(--goud);
+    color: var(--mantel-donker);
+    font-family: var(--font-kop);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 999px;
+    box-shadow: 0 3px 0 var(--goud-donker);
+    white-space: nowrap;
+  }
+
+  /* Knoppen */
+  .btn {
+    min-height: 86px;
+    padding: 0 30px;
+    border: none;
+    border-radius: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-family: var(--font-kop);
+    font-weight: 600;
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    color: #FFFFFF;
+    background: var(--mantel);
+    box-shadow: 0 7px 0 var(--mantel-donker);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--mantel-donker); }
+  .btn .emoji { font-size: 1.15em; }
+  .btn.gold { background: var(--goud); color: var(--mantel-donker); box-shadow: 0 7px 0 var(--goud-donker); }
+  .btn.gold:active { box-shadow: 0 2px 0 var(--goud-donker); }
+  .btn.green { background: var(--goed); box-shadow: 0 7px 0 var(--goed-donker); }
+  .btn.green:active { box-shadow: 0 2px 0 var(--goed-donker); }
+  .btn.paper { background: #FFFFFF; color: var(--inkt); box-shadow: 0 7px 0 var(--papier-2), inset 0 0 0 3px var(--papier-2); }
+  .btn.paper:active { box-shadow: 0 2px 0 var(--papier-2), inset 0 0 0 3px var(--papier-2); }
+  .btn.big { min-height: 108px; padding: 0 44px; font-size: clamp(2rem, 4vw, 2.8rem); }
+  .btn.attn { animation: hup 1.4s ease-in-out infinite; }
+  @keyframes hup {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .bubble {
+    position: relative;
+    margin: 0;
+    background: #FFFFFF;
+    border: 3px solid var(--papier-2);
+    border-radius: 26px;
+    padding: 14px 20px;
+    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+    line-height: 1.35;
+    box-shadow: 0 5px 0 var(--papier-2);
+    min-width: 0;
+  }
+  .bubble.small { font-size: clamp(1.05rem, 1.8vw, 1.35rem); padding: 12px 16px; }
+
+  /* De Sint */
+  .sint { display: block; width: 100%; height: auto; overflow: visible; }
+  .sint .glasses, .sint .eyes-open { display: none; }
+  .sint.has-glasses .glasses, .sint.has-glasses .eyes-open { display: inline; }
+  .sint.has-glasses .eyes-squint { display: none; }
+  .sint .mouth { transform-box: fill-box; transform-origin: center; }
+  .sint.talking .mouth { animation: praat .26s ease-in-out infinite alternate; }
+  @keyframes praat {
+    from { transform: scaleY(.5); }
+    to { transform: scaleY(1.5); }
+  }
+
+  /* ---------- Startscherm ---------- */
+  .start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    align-content: center;
+    gap: clamp(16px, 4vw, 52px);
+    padding-block: clamp(8px, 3vh, 40px);
+  }
+  .start-sint { max-width: 340px; width: 100%; justify-self: center; }
+  .start-text { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; }
+  .start h2 {
+    margin: 0;
+    font-family: var(--font-kop);
+    font-weight: 700;
+    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    line-height: 1.02;
+    color: var(--mantel);
+    text-wrap: balance;
+  }
+  .start .sub {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.6vw, 1.8rem);
+    color: var(--inkt-zacht);
+  }
+
+  /* ---------- Menu ---------- */
+  .menu-head {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2.4vw, 26px);
+    margin-bottom: clamp(16px, 3vh, 30px);
+  }
+  .menu-sint { width: clamp(96px, 13vw, 150px); flex: none; }
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 2.4vw, 28px);
+  }
+  .tile {
+    --rand: var(--papier-2);
+    --schaduw: var(--papier-2);
+    border: none;
+    border-radius: 30px;
+    min-height: clamp(200px, 34vh, 290px);
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    color: var(--inkt);
+    background: #FFFFFF;
+    box-shadow: 0 9px 0 var(--schaduw), inset 0 0 0 4px var(--rand);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .tile:active { transform: translateY(6px); box-shadow: 0 3px 0 var(--schaduw), inset 0 0 0 4px var(--rand); }
+  .tile > .emoji { font-size: clamp(3.8rem, 8vw, 6rem); }
+  .tile-text { display: flex; flex-direction: column; gap: 4px; }
+  .tile strong { font-family: var(--font-kop); font-weight: 600; font-size: clamp(1.6rem, 2.8vw, 2.2rem); }
+  .tile .small { font-size: clamp(1.1rem, 1.8vw, 1.4rem); color: var(--inkt-zacht); }
+  .t-oor { background: #FFF4EA; --rand: #F3C6A5; --schaduw: #E3A57F; }
+  .t-raad { background: #FFF0F0; --rand: #F2B8BC; --schaduw: #C9404B; }
+  .t-richting { background: #F0F3FF; --rand: #B9C5F2; --schaduw: #6676C4; }
+
+  /* ---------- Het oor ---------- */
+  .les {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(16px, 3vw, 36px);
+    align-items: center;
+  }
+  .les-visual {
+    position: relative;
+    min-height: clamp(250px, 42vh, 400px);
+    border-radius: 30px;
+    background: #FFFAF0;
+    box-shadow: inset 0 0 0 4px var(--papier-2);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .les-text { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
+  .step-count {
+    margin: 0;
+    font-family: var(--font-kop);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--goud-donker);
+  }
+  .les-text h2 {
+    margin: 0;
+    font-family: var(--font-kop);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: var(--mantel);
+    text-wrap: balance;
+  }
+  .les-text p.les-p {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+    line-height: 1.4;
+    max-width: 30ch;
+  }
+  .les-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: clamp(16px, 3vh, 28px);
+  }
+  .dots { display: flex; gap: 12px; align-items: center; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--papier-2); transition: transform .25s ease, background-color .25s ease; }
+  .dot.on { background: var(--mantel); transform: scale(1.35); }
+
+  .ear-svg { display: block; width: 100%; height: auto; }
+  .ear-btn {
+    position: relative;
+    border: none;
+    background: transparent;
+    padding: 14px;
+    border-radius: 50%;
+    width: clamp(170px, 24vw, 250px);
+  }
+  .ear-btn .ear-svg { position: relative; z-index: 1; }
+  .ring, .wave {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 170px;
+    height: 170px;
+    margin: -85px 0 0 -85px;
+    border-radius: 50%;
+    border: 6px solid rgba(231, 181, 63, .75);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .playing > .ring, .playing > .wave { animation: golfIn 1.6s ease-in infinite; }
+  .playing > .ring:nth-of-type(2), .playing > .wave:nth-of-type(2) { animation-delay: .53s; }
+  .playing > .ring:nth-of-type(3), .playing > .wave:nth-of-type(3) { animation-delay: 1.06s; }
+  @keyframes golfIn {
+    0% { transform: scale(2.4); opacity: 0; }
+    30% { opacity: .9; }
+    100% { transform: scale(.5); opacity: 0; }
+  }
+
+  .travel {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+  }
+  .travel .bell { font-size: clamp(3.4rem, 7vw, 5rem); }
+  .travel .ear-svg { width: clamp(90px, 13vw, 150px); }
+  .lane { position: relative; height: 130px; }
+  .arc {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 46px;
+    height: 96px;
+    margin-top: -48px;
+    border-radius: 50%;
+    border: 7px solid transparent;
+    border-right-color: var(--goud);
+    opacity: 0;
+  }
+  .lane.go .arc { animation: reis 1.5s ease-out forwards; }
+  .lane.go .arc:nth-child(2) { animation-delay: .35s; }
+  .lane.go .arc:nth-child(3) { animation-delay: .7s; }
+  .lane.go .arc:nth-child(4) { animation-delay: 1.05s; }
+  @keyframes reis {
+    0% { left: 0%; opacity: 0; }
+    15% { opacity: 1; }
+    100% { left: calc(100% - 46px); opacity: .15; }
+  }
+
+  .proef { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 16px; }
+  .proef .face { font-size: clamp(6rem, 14vw, 9.5rem); }
+  .proef .face.digit {
+    font-family: var(--font-kop);
+    font-weight: 700;
+    color: var(--mantel);
+  }
+  .proef .status { margin: 0; font-family: var(--font-kop); font-weight: 600; font-size: clamp(1.4rem, 2.6vw, 2rem); color: var(--inkt); }
+
+  .cup { position: relative; width: clamp(170px, 24vw, 240px); }
+  .cup .hand { position: absolute; right: -18%; top: 22%; font-size: clamp(4rem, 8vw, 6rem); transform: rotate(-12deg); }
+  .cup.playing .hand { animation: wiebel 1s ease-in-out infinite; }
+
+  .sea {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#D7ECF8 0%, #D7ECF8 52%, #5E9AD0 52%, #2F6299 100%);
+  }
+  .sea .boat {
+    position: absolute;
+    left: 80%;
+    bottom: 40%;
+    font-size: clamp(5rem, 10vw, 7rem);
+    transform: translateX(-50%) scale(.35);
+    transform-origin: bottom center;
+  }
+  .sea .kade { position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: #8B6B4A; }
+
+  .care { display: flex; gap: 18px; font-size: clamp(4rem, 9vw, 6.5rem); }
+
+  /* ---------- Raad het geluid ---------- */
+  .raad {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 1fr);
+    gap: clamp(12px, 2vw, 26px);
+    align-items: center;
+  }
+  .raad-side { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; min-width: 0; }
+  .raad-sint { width: min(100%, 190px); }
+  .shoe-wrap { width: min(100%, 210px); }
+  .shoe { display: block; width: 100%; height: auto; overflow: visible; }
+  .shoe .pn-slot { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .shoe .pn-slot.on { opacity: 1; animation: plof .45s cubic-bezier(.34, 1.56, .64, 1); }
+  @keyframes plof {
+    from { transform: scale(.2); }
+    to { transform: scale(1); }
+  }
+  .shoe-label { margin: 0; font-family: var(--font-kop); font-weight: 600; font-size: clamp(1.1rem, 1.8vw, 1.4rem); color: var(--inkt-zacht); }
+
+  .window {
+    position: relative;
+    min-height: clamp(200px, 32vh, 300px);
+    border-radius: 32px;
+    background: radial-gradient(circle at 50% 42%, #30407F, #151B42 76%);
+    box-shadow: inset 0 0 0 6px #0E1333, 0 8px 0 #0B0F29;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    transition: background .5s ease, box-shadow .5s ease;
+  }
+  .window.revealed {
+    background: radial-gradient(circle at 50% 42%, #FFF8DE, #F6D88B 82%);
+    box-shadow: inset 0 0 0 6px var(--goud), 0 8px 0 var(--goud-donker);
+  }
+  .listen-state { position: relative; z-index: 2; display: grid; place-items: center; width: clamp(120px, 15vw, 170px); }
+  .listen-state .q {
+    position: absolute;
+    right: -38%;
+    top: -12%;
+    font-family: var(--font-kop);
+    font-weight: 700;
+    font-size: clamp(3rem, 6vw, 4.6rem);
+    color: var(--goud-licht);
+  }
+  .window .wave { z-index: 1; }
+  .reveal { display: none; position: relative; z-index: 2; flex-direction: column; align-items: center; gap: 4px; }
+  .window.revealed .reveal { display: flex; }
+  .window.revealed .listen-state, .window.revealed .wave { display: none; }
+  .reveal .emoji { font-size: clamp(4.6rem, 10vw, 7.5rem); }
+  .klank {
+    font-family: var(--font-kop);
+    font-weight: 700;
+    font-size: clamp(2rem, 4.6vw, 3.4rem);
+    letter-spacing: .04em;
+    color: var(--mantel);
+    transform: rotate(-4deg);
+    text-shadow: 3px 3px 0 #FFFFFF;
+  }
+  .under-window { display: flex; justify-content: center; align-items: center; min-height: 100px; margin-top: 12px; }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 24px);
+    margin-top: clamp(12px, 2vh, 22px);
+  }
+  .option {
+    border: none;
+    border-radius: 28px;
+    min-height: clamp(140px, 21vh, 190px);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #FFFFFF;
+    box-shadow: 0 8px 0 var(--papier-2), inset 0 0 0 4px var(--papier-2);
+    transition: transform .12s ease, box-shadow .12s ease, opacity .25s ease, filter .25s ease;
+  }
+  .option:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--papier-2), inset 0 0 0 4px var(--papier-2); }
+  .option .emoji { font-size: clamp(3.4rem, 7vw, 5.2rem); }
+  .option .word { font-family: var(--font-lees); font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 2rem); }
+  .option.dim { opacity: .4; filter: grayscale(.6); }
+  .option.correct { background: var(--goed-licht); box-shadow: 0 8px 0 #9ED9B5, inset 0 0 0 5px var(--goed); }
+  .option.hint { animation: wiebel 1s ease-in-out infinite; }
+  @keyframes wiebel {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-4deg) scale(1.04); }
+    75% { transform: rotate(4deg) scale(1.04); }
+  }
+
+  .end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(14px, 2.4vh, 24px);
+    text-align: center;
+  }
+  .end-scene { display: flex; align-items: flex-end; justify-content: center; gap: clamp(16px, 4vw, 60px); }
+  .end-sint { width: clamp(170px, 24vw, 280px); }
+  .end-shoe { width: clamp(150px, 20vw, 240px); }
+  .end .bubble { max-width: 40rem; }
+  .end-buttons { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+
+  /* ---------- Links of rechts ---------- */
+  .rich-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: clamp(12px, 2vh, 20px); }
+  .rich-top .bubble { flex: 1 1 360px; }
+  .carrots { display: flex; gap: 6px; font-size: clamp(2rem, 4vw, 2.8rem); }
+  .carrots .emoji { filter: grayscale(1); opacity: .3; transition: filter .3s ease, opacity .3s ease; }
+  .carrots .emoji.on { filter: none; opacity: 1; animation: plof .45s cubic-bezier(.34, 1.56, .64, 1); }
+  .richting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: clamp(10px, 2vw, 24px);
+    align-items: center;
+  }
+  .house-btn {
+    position: relative;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: radial-gradient(circle at 50% 30%, #34448A, #182050 80%);
+    box-shadow: 0 8px 0 #0E1333;
+    transition: transform .12s ease, box-shadow .12s ease;
+    min-width: 0;
+  }
+  .house-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #0E1333; }
+  .house-btn svg { display: block; width: 100%; max-width: 280px; height: auto; }
+  .house-btn .side-label {
+    font-family: var(--font-kop);
+    font-weight: 600;
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    color: var(--maan);
+  }
+  .house-btn.correct { box-shadow: 0 8px 0 var(--goed-donker), inset 0 0 0 6px var(--goed); }
+  .guest { position: absolute; left: 50%; font-size: clamp(3rem, 7vw, 5rem); transform: translateX(-50%); display: none; }
+  .guest.on-roof { top: 2%; display: block; }
+  .guest.at-door { top: 46%; left: 66%; display: block; }
+  .rich-middle { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .eyes-status { font-size: clamp(3.6rem, 8vw, 5.6rem); }
+  .eyes-word { margin: 0; font-family: var(--font-kop); font-weight: 600; font-size: clamp(1.2rem, 2.2vw, 1.6rem); }
+  .rich-bottom { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: clamp(14px, 2.4vh, 24px); }
+  .teacher-tip { margin: 0; font-size: 1.05rem; color: var(--inkt-zacht); text-align: center; }
+
+  /* ---------- Effecten ---------- */
+  .fx { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+  .flyer { position: absolute; pointer-events: none; }
+  .pn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #D59255, #9A5A26);
+    box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .18);
+  }
+
+  .tip {
+    position: fixed;
+    left: calc(16px + env(safe-area-inset-left, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 90;
+    max-width: 900px;
+    margin: 0 auto;
+    display: none;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 12px 12px 20px;
+    background: #FFFBEB;
+    border: 3px solid var(--goud);
+    border-radius: 24px;
+    box-shadow: 0 6px 0 var(--goud-donker);
+    color: #6B3B0A;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .tip.show { display: flex; }
+  .tip-text { flex: 1; min-width: 0; }
+  .tip-text p { margin: .15rem 0; }
+  .tip-close { width: 72px; height: 72px; min-width: 72px; border: none; border-radius: 20px; background: #FFFFFF; font-size: 1.7rem; }
+
+  /* ---------- Smalle schermen ---------- */
+  @media (max-width: 900px) {
+    .moon { display: none; }
+    .raad { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .raad-center { grid-column: 1 / -1; order: 3; }
+    .raad-side { flex-direction: row; text-align: left; }
+    .raad-sint { width: clamp(80px, 14vw, 120px); flex: none; }
+    .shoe-wrap { width: clamp(100px, 16vw, 150px); flex: none; }
+    .les { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .start { grid-template-columns: minmax(0, 1fr); text-align: center; }
+    .start-sint { max-width: 220px; }
+    .start-text { align-items: center; }
+    .menu { grid-template-columns: minmax(0, 1fr); }
+    .tile { min-height: 130px; flex-direction: row; justify-content: flex-start; text-align: left; padding-left: 26px; gap: 20px; }
+    .richting { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .rich-middle { grid-column: 1 / -1; order: -1; flex-direction: row; justify-content: center; }
+  }
+  @media (max-width: 560px) {
+    .raad { grid-template-columns: minmax(0, 1fr); }
+    .options { grid-template-columns: minmax(0, 1fr); }
+    .option { flex-direction: row; justify-content: flex-start; min-height: 96px; padding-left: 26px; gap: 20px; }
+    .topbar h1 { font-size: 1.3rem; }
+    .icon-btn { width: 72px; height: 72px; min-width: 72px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="moon"></div>
+  <div id="stars"></div>
+  <svg class="roofs" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice">
+    <path fill="#10163A" d="M0 150V86L70 42L140 86V150Z M120 150V72L210 26L300 72V150Z M280 150V92L350 54L420 92V150Z M400 150V68L500 22L600 68V150Z M580 150V88L660 48L740 88V150Z M720 150V74L810 30L900 74V150Z M880 150V90L950 52L1020 90V150Z M1000 150V70L1100 24L1200 70V150Z"/>
+    <path fill="#10163A" d="M232 48h18v-28h-18z M520 38h18v-28h-18z M832 46h18v-26h-18z M1122 40h18v-28h-18z M58 58h16v-24h-16z"/>
+    <g fill="#F6C453" opacity=".85">
+      <rect x="190" y="90" width="14" height="16" rx="2"/>
+      <rect x="470" y="86" width="16" height="18" rx="2"/>
+      <rect x="790" y="94" width="14" height="16" rx="2"/>
+      <rect x="1080" y="88" width="16" height="18" rx="2"/>
+      <rect x="640" y="104" width="12" height="14" rx="2"/>
+    </g>
+  </svg>
+</div>
+
+<div class="app">
+  <header class="topbar" id="topbar" hidden>
+    <button class="icon-btn" id="home-btn" aria-label="Naar het menu"><span class="emoji" aria-hidden="true">🏠</span></button>
+    <h1 id="screen-title">Wat hoort de Sint?</h1>
+    <div class="topbar-right">
+      <button class="icon-btn" id="voice-btn" aria-pressed="true" aria-label="Voorleesstem staat aan"><span class="emoji" aria-hidden="true">🗣️</span></button>
+      <button class="icon-btn" id="full-btn" aria-label="Volledig scherm">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFF3C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path id="full-icon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="book">
+    <span class="book-label">Het Grote Boek</span>
+
+    <!-- Start -->
+    <section class="screen start" id="screen-start">
+      <div class="start-sint" data-sint></div>
+      <div class="start-text">
+        <h2>Wat hoort de Sint?</h2>
+        <p class="sub">Een luisterspel over je oren</p>
+        <p class="bubble">Oei, mijn bril is weg! Helpen jullie mij luisteren?</p>
+        <button class="btn big" id="start-btn"><span class="emoji" aria-hidden="true">▶️</span> Start</button>
+      </div>
+    </section>
+
+    <!-- Menu -->
+    <section class="screen" id="screen-menu" hidden>
+      <div class="menu-head">
+        <div class="menu-sint" data-sint></div>
+        <p class="bubble" id="menu-caption" role="status" aria-live="polite">Kies een spel.</p>
+      </div>
+      <div class="menu">
+        <button class="tile t-oor" data-go="oor">
+          <span class="emoji" aria-hidden="true">👂</span>
+          <span class="tile-text"><strong>Het oor</strong><span class="small">Hoe werkt je oor?</span></span>
+        </button>
+        <button class="tile t-raad" data-go="raad">
+          <span class="emoji" aria-hidden="true">❓</span>
+          <span class="tile-text"><strong>Raad het geluid</strong><span class="small">Help de Sint</span></span>
+        </button>
+        <button class="tile t-richting" data-go="richting">
+          <span class="emoji" aria-hidden="true">🐴</span>
+          <span class="tile-text"><strong>Links of rechts?</strong><span class="small">Waar is het paard?</span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Het oor -->
+    <section class="screen" id="screen-oor" hidden>
+      <div class="les">
+        <div class="les-visual" id="les-visual"></div>
+        <div class="les-text">
+          <p class="step-count" id="les-count">Stap 1 van 6</p>
+          <h2 id="les-title">Je oren</h2>
+          <p class="les-p" id="les-p" role="status" aria-live="polite"></p>
+          <button class="btn gold" id="les-action"></button>
+        </div>
+      </div>
+      <div class="les-nav">
+        <button class="icon-btn paper" id="les-prev" aria-label="Vorige stap"><span class="emoji" aria-hidden="true">⬅️</span></button>
+        <div class="dots" id="les-dots" aria-hidden="true"></div>
+        <button class="icon-btn paper" id="les-next" aria-label="Volgende stap"><span class="emoji" aria-hidden="true">➡️</span></button>
+      </div>
+    </section>
+
+    <!-- Raad het geluid -->
+    <section class="screen" id="screen-raad" hidden>
+      <div id="raad-game">
+        <div class="raad">
+          <div class="raad-side">
+            <div class="raad-sint" data-sint></div>
+            <p class="bubble small" id="raad-caption" role="status" aria-live="polite"></p>
+          </div>
+          <div class="raad-center">
+            <div class="window" id="raad-window">
+              <span class="wave"></span><span class="wave"></span><span class="wave"></span>
+              <div class="listen-state" id="listen-state"><span class="q" aria-hidden="true">?</span></div>
+              <div class="reveal">
+                <span class="emoji" id="reveal-emoji" aria-hidden="true"></span>
+                <span class="klank" id="reveal-klank"></span>
+              </div>
+            </div>
+            <div class="under-window">
+              <button class="btn paper" id="raad-listen"><span class="emoji" aria-hidden="true">🔊</span> Luister nog eens</button>
+              <button class="btn green attn" id="raad-next" hidden>Verder <span class="emoji" aria-hidden="true">➡️</span></button>
+            </div>
+          </div>
+          <div class="raad-side">
+            <div class="shoe-wrap" id="raad-shoe"></div>
+            <p class="shoe-label">Jouw schoen</p>
+          </div>
+        </div>
+        <div class="options" id="raad-options"></div>
+      </div>
+      <div class="end" id="raad-end" hidden>
+        <div class="end-scene">
+          <div class="end-sint" data-sint id="end-sint"></div>
+          <div class="end-shoe" id="end-shoe"></div>
+        </div>
+        <p class="bubble" id="end-caption" role="status" aria-live="polite"></p>
+        <div class="end-buttons">
+          <button class="btn gold" id="raad-again"><span class="emoji" aria-hidden="true">🔄</span> Nog eens</button>
+          <button class="btn paper" id="raad-menu"><span class="emoji" aria-hidden="true">🏠</span> Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Links of rechts -->
+    <section class="screen" id="screen-richting" hidden>
+      <div class="rich-top">
+        <p class="bubble small" id="rich-caption" role="status" aria-live="polite"></p>
+        <div class="carrots" id="carrots" aria-label="Wortels"></div>
+      </div>
+      <div class="richting">
+        <button class="house-btn" data-side="links" aria-label="Links">
+          <span class="house" data-house></span>
+          <span class="guest emoji" aria-hidden="true"></span>
+          <span class="side-label"><span class="emoji" aria-hidden="true">⬅️</span> links</span>
+        </button>
+        <div class="rich-middle">
+          <span class="eyes-status emoji" id="eyes-status" aria-hidden="true">😌</span>
+          <p class="eyes-word" id="eyes-word">Ogen dicht</p>
+          <button class="btn paper" id="rich-listen"><span class="emoji" aria-hidden="true">🔊</span> Nog eens</button>
+        </div>
+        <button class="house-btn" data-side="rechts" aria-label="Rechts">
+          <span class="house" data-house></span>
+          <span class="guest emoji" aria-hidden="true"></span>
+          <span class="side-label">rechts <span class="emoji" aria-hidden="true">➡️</span></span>
+        </button>
+      </div>
+      <div class="rich-bottom">
+        <button class="btn green attn" id="rich-next" hidden>Verder <span class="emoji" aria-hidden="true">➡️</span></button>
+        <div class="end-buttons" id="rich-end" hidden>
+          <button class="btn gold" id="rich-again"><span class="emoji" aria-hidden="true">🔄</span> Nog eens</button>
+          <button class="btn paper" id="rich-menu"><span class="emoji" aria-hidden="true">🏠</span> Menu</button>
+        </div>
+        <p class="teacher-tip"><span class="emoji" aria-hidden="true">🎧</span> Tip voor de leerkracht: dit werkt het best met twee luidsprekers of een koptelefoon.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<div class="tip" id="tip" role="status" aria-live="polite">
+  <span class="emoji" style="font-size:2rem" aria-hidden="true">💡</span>
+  <div class="tip-text" id="tip-text"></div>
+  <button class="tip-close" id="tip-close" aria-label="Tip sluiten"><span class="emoji" aria-hidden="true">✖️</span></button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* ================= Geluiden: alles gemaakt met de Web Audio API ================= */
+  /* GELUIDEN-START */
+  function makeNoise(a) {
+    const len = Math.floor(a.sampleRate * 2);
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function buildSounds(a, noiseBuf) {
+    function env(g, t, attack, peak, dur) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + attack + dur);
+    }
+    function tone(out, type, freq, t, dur, peak, attack) {
+      const at = attack || 0.004;
+      const o = a.createOscillator();
+      const g = a.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      env(g, t, at, peak, dur);
+      o.connect(g);
+      g.connect(out);
+      o.start(t);
+      o.stop(t + at + dur + 0.05);
+      return o;
+    }
+    function hiss(out, t, dur, peak, type, freq, q, attack) {
+      const at = attack || 0.002;
+      const s = a.createBufferSource();
+      s.buffer = noiseBuf;
+      const f = a.createBiquadFilter();
+      f.type = type;
+      f.frequency.setValueAtTime(freq, t);
+      f.Q.value = q || 1;
+      const g = a.createGain();
+      env(g, t, at, peak, dur);
+      s.connect(f);
+      f.connect(g);
+      g.connect(out);
+      s.start(t, Math.random() * 1.5, at + dur + 0.05);
+      return f;
+    }
+    function hornBlast(out, t, len, peak) {
+      const lp = a.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 720;
+      lp.Q.value = 2;
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.12);
+      g.gain.setValueAtTime(peak, t + len);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.35);
+      lp.connect(g);
+      g.connect(out);
+      const vib = a.createOscillator();
+      vib.frequency.value = 5;
+      const vg = a.createGain();
+      vg.gain.value = 1.4;
+      vib.connect(vg);
+      [98, 147, 196.5, 99.4].forEach(f => {
+        const o = a.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = f;
+        vg.connect(o.frequency);
+        const og = a.createGain();
+        og.gain.value = 0.25;
+        o.connect(og);
+        og.connect(lp);
+        o.start(t);
+        o.stop(t + len + 0.45);
+      });
+      vib.start(t);
+      vib.stop(t + len + 0.45);
+    }
+    function windNoise(out, t0, dur, q, peak, points) {
+      const s = a.createBufferSource();
+      s.buffer = noiseBuf;
+      s.loop = true;
+      const bp = a.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = q;
+      bp.frequency.setValueAtTime(points[0], t0);
+      points.forEach((f, i) => { if (i) bp.frequency.linearRampToValueAtTime(f, t0 + dur * i / (points.length - 1)); });
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(peak, t0 + 0.8);
+      g.gain.linearRampToValueAtTime(peak * 0.5, t0 + dur * 0.55);
+      g.gain.linearRampToValueAtTime(peak, t0 + dur * 0.78);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      s.connect(bp);
+      bp.connect(g);
+      g.connect(out);
+      s.start(t0);
+      s.stop(t0 + dur + 0.1);
+    }
+
+    return {
+      // Hoeven op het dak: klip klop
+      paard(out, t0) {
+        [0, 0.2, 0.55, 0.75, 1.1, 1.3, 1.65, 1.85].forEach((h, i) => {
+          const t = t0 + h;
+          const hoog = i % 2 === 0;
+          tone(out, 'triangle', hoog ? 1150 : 820, t, 0.07, 0.35);
+          tone(out, 'sine', hoog ? 2300 : 1640, t, 0.03, 0.08);
+          hiss(out, t, 0.035, 0.5, 'bandpass', hoog ? 2600 : 1800, 4);
+          const o = tone(out, 'sine', 170, t, 0.09, 0.45);
+          o.frequency.exponentialRampToValueAtTime(70, t + 0.09);
+        });
+        return 2.1;
+      },
+      // Twee keer de toeter van de stoomboot
+      stoomboot(out, t0) {
+        hornBlast(out, t0, 1.0, 0.5);
+        hornBlast(out, t0 + 1.55, 1.3, 0.5);
+        return 3.3;
+      },
+      // Eén korte toet, voor de les over luid en zacht
+      toet(out, t0) {
+        hornBlast(out, t0, 0.75, 0.5);
+        return 1.15;
+      },
+      // Ding dong van de deurbel
+      deurbel(out, t0) {
+        const bel = (t, f) => {
+          tone(out, 'sine', f, t, 1.6, 0.45);
+          tone(out, 'sine', f * 2, t, 0.8, 0.12);
+          tone(out, 'sine', f * 3, t, 0.4, 0.05);
+        };
+        bel(t0, 659.25);
+        bel(t0 + 0.65, 523.25);
+        return 2.4;
+      },
+      // Klop klop klop op de deur
+      kloppen(out, t0) {
+        [0, 0.26, 0.52, 1.25, 1.51, 1.77].forEach(h => {
+          const t = t0 + h;
+          hiss(out, t, 0.06, 0.9, 'lowpass', 500, 1);
+          const o = tone(out, 'sine', 140, t, 0.1, 0.7);
+          o.frequency.exponentialRampToValueAtTime(60, t + 0.1);
+          hiss(out, t, 0.012, 0.25, 'bandpass', 1800, 2);
+        });
+        return 2.0;
+      },
+      // Ritselend cadeaupapier
+      cadeau(out, t0) {
+        let t = t0;
+        for (let i = 0; i < 90; i++) {
+          t += Math.random() < 0.15 ? 0.06 + Math.random() * 0.08 : 0.008 + Math.random() * 0.025;
+          if (t > t0 + 2.2) break;
+          hiss(out, t, 0.01 + Math.random() * 0.03, 0.08 + Math.random() * 0.35, 'highpass', 1800 + Math.random() * 3000, 0.7);
+        }
+        const f = hiss(out, t0 + 0.9, 0.45, 0.35, 'bandpass', 1400, 1.5, 0.03);
+        f.frequency.exponentialRampToValueAtTime(3800, t0 + 1.35);
+        return 2.4;
+      },
+      // Rom bom bom op de trommel
+      trommel(out, t0) {
+        const kick = t => {
+          const o = tone(out, 'sine', 150, t, 0.28, 0.9, 0.003);
+          o.frequency.exponentialRampToValueAtTime(48, t + 0.25);
+        };
+        const snare = (t, v) => {
+          hiss(out, t, 0.12, v, 'highpass', 1200, 0.7);
+          tone(out, 'triangle', 190, t, 0.07, v * 0.4);
+        };
+        kick(t0); snare(t0 + 0.28, 0.5); snare(t0 + 0.42, 0.5); kick(t0 + 0.56); snare(t0 + 0.84, 0.5);
+        for (let i = 0; i < 14; i++) snare(t0 + 1.1 + i * 0.045, 0.12 + i * 0.025);
+        kick(t0 + 1.78); snare(t0 + 1.78, 0.6);
+        return 2.3;
+      },
+      // De wind waait door de bomen
+      wind(out, t0) {
+        windNoise(out, t0, 3.2, 3, 0.8, [400, 1100, 600, 1300, 500]);
+        windNoise(out, t0, 3.2, 25, 1.4, [700, 1500, 900, 1700, 800]);
+        return 3.3;
+      },
+      // Het paard knabbelt aan een wortel
+      wortel(out, t0) {
+        [0, 0.5, 1.0, 1.5].forEach(b => {
+          const t = t0 + b;
+          tone(out, 'sine', 90, t, 0.08, 0.3);
+          let tt = t;
+          for (let i = 0; i < 9; i++) {
+            tt += 0.012 + Math.random() * 0.014;
+            hiss(out, tt, 0.008 + Math.random() * 0.02, 0.5 - i * 0.04, 'bandpass', 2200 + Math.random() * 1800, 1.2);
+          }
+        });
+        return 2.0;
+      },
+      // Pepernoten vallen in een schoen
+      pepernoten(out, t0) {
+        let t = t0;
+        for (let i = 0; i < 14; i++) {
+          t += i < 3 ? 0.22 : 0.06 + Math.random() * 0.11;
+          const f = 1800 + Math.random() * 1600;
+          const v = 0.25 + Math.random() * 0.2;
+          tone(out, 'triangle', f, t, 0.03, v);
+          hiss(out, t, 0.012, v * 0.8, 'bandpass', f * 1.4, 3);
+          tone(out, 'sine', 380 + Math.random() * 120, t, 0.05, v * 0.5);
+          tone(out, 'triangle', f * 1.1, t + 0.07, 0.02, v * 0.35);
+        }
+        return Math.min(t - t0 + 0.3, 2.4);
+      },
+      // Een rinkelend handbelletje
+      handbel(out, t0) {
+        for (let i = 0; i < 7; i++) {
+          const t = t0 + i * 0.14;
+          const f = i % 2 ? 1120 : 1050;
+          tone(out, 'sine', f, t, 0.7, 0.3, 0.002);
+          tone(out, 'sine', f * 2.76, t, 0.35, 0.1, 0.002);
+          tone(out, 'sine', f * 5.4, t, 0.15, 0.05, 0.002);
+        }
+        return 1.8;
+      }
+    };
+  }
+
+  // Elk geluid even luid laten klinken (gemeten op de luidste 300 ms van elk geluid)
+  const LEVEL = {
+    paard: 1.6, stoomboot: 0.9, toet: 1, deurbel: 0.75, kloppen: 1.3, cadeau: 2.8,
+    trommel: 0.75, wind: 1.4, wortel: 3.5, pepernoten: 2.4, handbel: 1
+  };
+  /* GELUIDEN-END */
+
+  let actx = null;
+  let master = null;
+  let sounds = null;
+  let currentBus = null;
+  let playTimer = null;
+
+  function audio() {
+    if (!actx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      actx = new Ctx();
+      const comp = actx.createDynamicsCompressor();
+      master = actx.createGain();
+      master.gain.value = 0.85;
+      master.connect(comp);
+      comp.connect(actx.destination);
+      sounds = buildSounds(actx, makeNoise(actx));
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  function stopSound() {
+    if (currentBus && actx) {
+      const bus = currentBus;
+      const now = actx.currentTime;
+      try {
+        bus.gain.cancelScheduledValues(now);
+        bus.gain.setValueAtTime(bus.gain.value, now);
+        bus.gain.linearRampToValueAtTime(0, now + 0.08);
+      } catch (e) { /* al gestopt */ }
+      setTimeout(() => { try { bus.disconnect(); } catch (e) { /* al los */ } }, 250);
+    }
+    currentBus = null;
+    clearTimeout(playTimer);
+    document.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
+  }
+
+  // Speelt een geluid, eventueel links of rechts. Geeft de duur in seconden terug.
+  function playSound(id, opts) {
+    const o = opts || {};
+    const a = audio();
+    if (!a || !sounds || !sounds[id]) return 0;
+    stopSound();
+    const bus = a.createGain();
+    bus.gain.value = (o.vol == null ? 1 : o.vol) * (LEVEL[id] || 1);
+    if (a.createStereoPanner) {
+      const pan = a.createStereoPanner();
+      pan.pan.value = o.pan || 0;
+      bus.connect(pan);
+      pan.connect(master);
+    } else {
+      bus.connect(master);
+    }
+    currentBus = bus;
+    const dur = sounds[id](bus, a.currentTime + 0.05);
+    if (o.show) {
+      o.show.classList.add('playing');
+      playTimer = setTimeout(() => o.show.classList.remove('playing'), dur * 1000 + 100);
+    }
+    return dur;
+  }
+
+  function blip(freq, start, dur, type, vol) {
+    const a = audio();
+    if (!a) return;
+    const t = a.currentTime + start;
+    const osc = a.createOscillator();
+    const g = a.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+    return osc;
+  }
+  const sfx = {
+    tap() { blip(700, 0, 0.07, 'sine', 0.1); },
+    juist() { [1046.5, 1318.5, 1568, 2093].forEach((f, i) => blip(f, i * 0.08, 0.3, 'triangle', 0.12)); },
+    plop() { const o = blip(620, 0, 0.14, 'sine', 0.18); if (o) o.frequency.exponentialRampToValueAtTime(220, actx.currentTime + 0.12); },
+    tik() { blip(1200, 0, 0.05, 'square', 0.04); },
+    feest() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+      notes.forEach((f, i) => blip(f, i * 0.12, i === notes.length - 1 ? 0.9 : 0.2, 'triangle', 0.14));
+    }
+  };
+
+  /* ================= Spraak ================= */
+
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  const badVoices = new Set();
+  let voice = null;
+  let voiceOn = true;
+  try { voiceOn = localStorage.getItem('sint-stem') !== 'uit'; } catch (e) { /* geen opslag */ }
+
+  function rankVoice(v) {
+    if (badVoices.has(v.voiceURI || v.name)) return -1;
+    const lang = (v.lang || '').replace('_', '-').toLowerCase();
+    let score;
+    if (lang === 'nl-be') score = 20;
+    else if (lang === 'nl-nl') score = 10;
+    else if (lang.indexOf('nl') === 0) score = 5;
+    else return -1;
+    if (/natural|online|neural|premium|enhanced/i.test(v.name)) score += 6;
+    return score;
+  }
+  function pickVoice() {
+    if (!synth) return;
+    let best = null;
+    let bestScore = -1;
+    synth.getVoices().forEach(v => {
+      const s = rankVoice(v);
+      if (s > bestScore) { best = v; bestScore = s; }
+    });
+    voice = best;
+    if (voice) hideTip('voice');
+  }
+  if (synth) {
+    pickVoice();
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', pickVoice);
+    else synth.onvoiceschanged = pickVoice;
+  }
+
+  function stopSpeech() {
+    if (synth) synth.cancel();
+    document.querySelectorAll('.sint.talking').forEach(s => s.classList.remove('talking'));
+  }
+
+  // Leest een zin voor. De Sint praat lager. Geeft een belofte terug die klaar is na de zin.
+  function say(text, opts) {
+    const o = opts || {};
+    if (o.caption) o.caption.textContent = text;
+    const isSint = o.who === 'sint';
+    const sints = isSint ? [...document.querySelectorAll('.screen:not([hidden]) .sint')] : [];
+    return new Promise(resolve => {
+      if (!voiceOn || !synth) {
+        setTimeout(resolve, Math.max(900, text.length * 45));
+        return;
+      }
+      let done = false;
+      let timer = null;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        sints.forEach(s => s.classList.remove('talking'));
+        resolve();
+      };
+      const speakOnce = retry => {
+        if (!voice) pickVoice();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = voice ? voice.lang : 'nl-BE';
+        if (voice) u.voice = voice;
+        u.pitch = isSint ? 0.62 : 1.05;
+        u.rate = isSint ? 0.85 : 0.92;
+        u.onstart = () => sints.forEach(s => s.classList.add('talking'));
+        u.onend = finish;
+        u.onerror = e => {
+          const err = e && e.error;
+          if (!retry && voice && err && err !== 'interrupted' && err !== 'canceled') {
+            badVoices.add(voice.voiceURI || voice.name);
+            pickVoice();
+            speakOnce(true);
+            return;
+          }
+          finish();
+        };
+        synth.speak(u);
+      };
+      const busy = synth.speaking || synth.pending;
+      if (busy) synth.cancel();
+      synth.resume();
+      timer = setTimeout(finish, Math.max(2500, text.length * 110));
+      if (busy) setTimeout(() => speakOnce(false), 80);
+      else speakOnce(false);
+    });
+  }
+
+  // Elke nieuwe actie start een nieuwe 'flow'. Oude stappen die nog wachten, stoppen dan.
+  let flow = 0;
+  function newFlow() {
+    flow += 1;
+    stopSpeech();
+    stopSound();
+    return flow;
+  }
+  const alive = t => t === flow;
+
+  /* ================= Tip voor de leerkracht ================= */
+
+  const tips = new Map();
+  let tipsClosed = false;
+  let tipTimer = null;
+  function renderTips() {
+    const holder = $('tip-text');
+    holder.innerHTML = '';
+    tips.forEach(text => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      holder.appendChild(p);
+    });
+    $('tip').classList.toggle('show', tips.size > 0 && !tipsClosed);
+  }
+  function showTip(key, text) {
+    tips.set(key, text);
+    renderTips();
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => { tipsClosed = true; renderTips(); }, 15000);
+  }
+  function hideTip(key) { tips.delete(key); renderTips(); }
+  $('tip-close').addEventListener('click', () => { tipsClosed = true; renderTips(); });
+
+  setTimeout(() => {
+    if (!synth) {
+      showTip('voice', 'Tip voor de leerkracht: deze browser leest geen tekst voor. Open de app in Microsoft Edge of Google Chrome, of lees de tekstballonnen zelf voor.');
+      return;
+    }
+    pickVoice();
+    if (!voice) {
+      showTip('voice', 'Tip voor de leerkracht: deze computer heeft geen Nederlandse voorleesstem. Open de app in Microsoft Edge of lees de tekstballonnen zelf voor.');
+    }
+  }, 2500);
+
+  /* ================= Tekeningen ================= */
+
+  function sintSVG() {
+    return `<svg class="sint" viewBox="0 0 220 260" role="img" aria-label="De Sint">
+      <rect x="178" y="70" width="8" height="190" rx="4" fill="#E7B53F"/>
+      <path d="M182 74 C180 40 210 32 213 56 C216 76 194 82 191 66 C190 58 199 55 202 61" fill="none" stroke="#E7B53F" stroke-width="8" stroke-linecap="round"/>
+      <path d="M18 260 C22 206 52 178 110 176 C168 178 198 206 202 260 Z" fill="#B21E2B"/>
+      <path d="M96 178 L124 178 L133 260 L87 260 Z" fill="#FFFDF6"/>
+      <path d="M96 178 L87 260 M124 178 L133 260" stroke="#E7B53F" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="72" cy="120" r="15" fill="#FFFFFF"/>
+      <circle cx="148" cy="120" r="15" fill="#FFFFFF"/>
+      <ellipse cx="110" cy="117" rx="40" ry="35" fill="#F6D0B1"/>
+      <circle cx="88" cy="126" r="8" fill="#F2A7A0" opacity=".7"/>
+      <circle cx="132" cy="126" r="8" fill="#F2A7A0" opacity=".7"/>
+      <g class="eyes-squint" fill="none" stroke="#3A2B2B" stroke-width="3.5" stroke-linecap="round">
+        <path d="M85 112 Q92 107 99 112"/><path d="M121 112 Q128 107 135 112"/>
+      </g>
+      <g class="eyes-open" fill="#3A2B2B"><circle cx="92" cy="111" r="4.5"/><circle cx="128" cy="111" r="4.5"/></g>
+      <g class="glasses" fill="#FFFFFF" fill-opacity=".3" stroke="#E7B53F" stroke-width="3.5">
+        <circle cx="92" cy="111" r="13"/><circle cx="128" cy="111" r="13"/>
+        <path d="M105 109 Q110 105 115 109" fill="none"/>
+      </g>
+      <g fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round">
+        <path d="M82 99 Q91 92 100 98"/><path d="M120 98 Q129 92 138 99"/>
+      </g>
+      <ellipse cx="110" cy="125" rx="9" ry="8" fill="#EDA48B"/>
+      <path d="M62 128 C58 162 74 200 110 216 C146 200 162 162 158 128 C150 139 134 143 110 143 C86 143 70 139 62 128 Z" fill="#FFFFFF" stroke="#E7E1D6" stroke-width="2"/>
+      <path class="mouth" d="M101 147 Q110 154 119 147 Z" fill="#B85B4E" stroke="#B85B4E" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M110 135 C100 128 86 130 79 141 C92 139 100 143 110 139 C120 143 128 139 141 141 C134 130 120 128 110 135 Z" fill="#FFFFFF" stroke="#E7E1D6" stroke-width="2"/>
+      <path d="M70 90 L70 52 C70 30 92 12 110 3 C128 12 150 30 150 52 L150 90 Z" fill="#B21E2B" stroke="#E7B53F" stroke-width="3"/>
+      <rect x="67" y="78" width="86" height="13" rx="5" fill="#E7B53F"/>
+      <rect x="104" y="24" width="12" height="44" rx="3" fill="#F7DB8A"/>
+      <rect x="92" y="36" width="36" height="12" rx="3" fill="#F7DB8A"/>
+    </svg>`;
+  }
+
+  function earSVG() {
+    return `<svg class="ear-svg" viewBox="0 0 140 180" aria-hidden="true">
+      <path d="M78 8 C34 8 12 46 16 86 C19 112 38 120 44 140 C50 162 76 172 90 156 C99 145 92 132 101 118 C116 98 128 76 126 52 C124 24 106 8 78 8 Z" fill="#F5C7A6" stroke="#D9967A" stroke-width="5"/>
+      <path d="M80 34 C56 34 42 56 47 80 C50 96 64 100 66 112" fill="none" stroke="#D9967A" stroke-width="6" stroke-linecap="round"/>
+      <path d="M86 60 C74 60 68 72 72 82" fill="none" stroke="#D9967A" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="78" cy="96" rx="9" ry="11" fill="#B8735A"/>
+    </svg>`;
+  }
+
+  const PN_POS = [[52, 50], [76, 53], [100, 50], [62, 34], [88, 35], [75, 18]];
+  function shoeSVG() {
+    const pn = PN_POS.map(([x, y], i) => `<g class="pn-slot" data-i="${i}">
+        <circle cx="${x}" cy="${y}" r="12" fill="#A9652F" stroke="#7A4219" stroke-width="2.5"/>
+        <circle cx="${x - 4}" cy="${y - 3}" r="2.2" fill="#D9A06A"/>
+        <circle cx="${x + 4}" cy="${y + 2}" r="1.8" fill="#D9A06A"/>
+      </g>`).join('');
+    return `<svg class="shoe" viewBox="0 0 200 150" role="img" aria-label="Schoen met pepernoten">
+      ${pn}
+      <path d="M20 92 C20 72 40 64 62 64 L120 64 C135 64 146 72 160 80 C182 90 188 106 184 120 C182 128 174 132 164 132 L34 132 C24 132 20 124 20 114 Z" fill="#8A4B2A" stroke="#5E2F17" stroke-width="4"/>
+      <ellipse cx="72" cy="66" rx="46" ry="11" fill="#3B1E10"/>
+      <path d="M22 126 L182 126 L178 138 C177 141 174 142 170 142 L30 142 C26 142 24 140 24 136 Z" fill="#4A2614"/>
+      <g fill="#E7B53F"><circle cx="128" cy="84" r="3"/><circle cx="140" cy="90" r="3"/><circle cx="152" cy="96" r="3"/></g>
+    </svg>`;
+  }
+
+  function houseSVG() {
+    return `<svg viewBox="0 0 200 190" aria-hidden="true">
+      <rect x="128" y="22" width="22" height="46" fill="#7A3B2E"/>
+      <rect x="124" y="16" width="30" height="10" rx="2" fill="#5E2B21"/>
+      <path d="M14 92 L100 24 L186 92 Z" fill="#9C3D2E" stroke="#6E2A20" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="32" y="90" width="136" height="96" fill="#F3E3C3" stroke="#C9B48E" stroke-width="4"/>
+      <rect x="48" y="108" width="34" height="30" rx="4" fill="#F6C453" stroke="#B98A22" stroke-width="3"/>
+      <path d="M65 108 V138 M48 123 H82" stroke="#B98A22" stroke-width="3"/>
+      <rect x="112" y="122" width="38" height="64" rx="5" fill="#7C111B"/>
+      <circle cx="142" cy="156" r="3.5" fill="#E7B53F"/>
+    </svg>`;
+  }
+
+  document.querySelectorAll('[data-sint]').forEach(el => { el.innerHTML = sintSVG(); });
+  document.querySelectorAll('[data-house]').forEach(el => { el.innerHTML = houseSVG(); });
+  $('listen-state').insertAdjacentHTML('afterbegin', earSVG());
+  $('raad-shoe').innerHTML = shoeSVG();
+  $('end-shoe').innerHTML = shoeSVG();
+
+  // Sterren aan de hemel
+  (function makeStars() {
+    const box = $('stars');
+    for (let i = 0; i < 46; i++) {
+      const s = document.createElement('span');
+      s.className = 'star' + (i % 5 === 0 ? ' twinkle' : '');
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.top = (Math.random() * 62) + '%';
+      const size = 2 + Math.random() * 2.5;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.animationDelay = (-Math.random() * 6) + 's';
+      box.appendChild(s);
+    }
+  })();
+
+  /* ================= Animaties ================= */
+
+  const fx = $('fx');
+  function play(el, frames, opts) {
+    if (!el || !el.animate) return null;
+    return el.animate(frames, reduceMotion ? Object.assign({}, opts, { duration: 1, delay: 0 }) : opts);
+  }
+  function popIn(el, delay) {
+    play(el, [
+      { transform: 'scale(.5)', opacity: 0 },
+      { transform: 'scale(1.06)', opacity: 1, offset: 0.65 },
+      { transform: 'scale(1)', opacity: 1 }
+    ], { duration: 500, delay: delay || 0, easing: 'ease-out', fill: 'backwards' });
+  }
+  function shake(el) {
+    play(el, [
+      { transform: 'translateX(0)' }, { transform: 'translateX(-12px)' }, { transform: 'translateX(10px)' },
+      { transform: 'translateX(-6px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }
+    ], { duration: 480, easing: 'ease-in-out' });
+  }
+  function centerOf(el) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  function flyTo(fromEl, toEl, html, cls, size, done) {
+    if (!fx.animate || reduceMotion || !fromEl || !toEl || !toEl.getBoundingClientRect().width) { if (done) done(); return; }
+    const a = centerOf(fromEl);
+    const b = centerOf(toEl);
+    const p = document.createElement('span');
+    p.className = 'flyer ' + (cls || '');
+    p.innerHTML = html;
+    p.style.left = a.x + 'px';
+    p.style.top = a.y + 'px';
+    if (size) p.style.fontSize = size;
+    fx.appendChild(p);
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const anim = p.animate([
+      { transform: 'translate(-50%, -50%) translate(0px, 0px) scale(.6)', opacity: 0 },
+      { transform: `translate(-50%, -50%) translate(${dx / 2}px, ${Math.min(0, dy / 2) - 90}px) scale(1.3)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(.9)`, opacity: 1 }
+    ], { duration: 950, easing: 'ease-in-out' });
+    anim.onfinish = () => { p.remove(); if (done) done(); };
+  }
+  function makeBit(x, y, i) {
+    const p = document.createElement('span');
+    p.style.position = 'absolute';
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    const kind = i % 3;
+    if (kind === 0) {
+      p.className = 'pn';
+    } else if (kind === 1) {
+      p.className = 'emoji';
+      p.textContent = Math.random() < 0.5 ? '⭐' : '✨';
+      p.style.fontSize = (20 + Math.random() * 20) + 'px';
+    } else {
+      const s = 10 + Math.random() * 8;
+      p.style.width = s + 'px';
+      p.style.height = s + 'px';
+      p.style.borderRadius = '3px';
+      p.style.background = Math.random() < 0.5 ? '#E7B53F' : '#B21E2B';
+    }
+    fx.appendChild(p);
+    return p;
+  }
+  function burst(el, n) {
+    if (!fx.animate || reduceMotion || !el) return;
+    const c = centerOf(el);
+    for (let i = 0; i < (n || 26); i++) {
+      const p = makeBit(c.x, c.y, i);
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 80 + Math.random() * 200;
+      const dx = Math.cos(ang) * dist;
+      const dy = Math.sin(ang) * dist - 60;
+      const rot = Math.random() * 600 - 300;
+      const a = p.animate([
+        { transform: 'translate(-50%, -50%) translate(0px, 0px) rotate(0deg) scale(.4)', opacity: 1 },
+        { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${rot / 2}deg) scale(1)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(-50%, -50%) translate(${dx * 1.1}px, ${dy + 160}px) rotate(${rot}deg) scale(.8)`, opacity: 0 }
+      ], { duration: 1100 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+      a.onfinish = () => p.remove();
+    }
+  }
+  function rain(n) {
+    if (!fx.animate || reduceMotion) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    for (let i = 0; i < (n || 60); i++) {
+      const p = makeBit(Math.random() * w, -40, i);
+      const a = p.animate([
+        { transform: 'translate(-50%, -50%) translate(0px, 0px) rotate(0deg)', opacity: 1 },
+        { transform: `translate(-50%, -50%) translate(${Math.random() * 140 - 70}px, ${h + 80}px) rotate(${Math.random() * 800 - 400}deg)`, opacity: 0.9 }
+      ], { duration: 2400 + Math.random() * 1800, delay: Math.random() * 900, easing: 'ease-in', fill: 'both' });
+      a.onfinish = () => p.remove();
+    }
+  }
+
+  /* ================= Schermen ================= */
+
+  const TITLES = { start: 'Wat hoort de Sint?', menu: 'Wat hoort de Sint?', oor: 'Het oor', raad: 'Raad het geluid', richting: 'Links of rechts?' };
+  let screen = 'start';
+  function show(name) {
+    screen = name;
+    document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== 'screen-' + name; });
+    $('topbar').hidden = name === 'start';
+    $('screen-title').textContent = TITLES[name];
+    window.scrollTo(0, 0);
+  }
+
+  let glassesFound = false;
+  function setGlasses(on) {
+    glassesFound = on;
+    document.querySelectorAll('.sint').forEach(s => s.classList.toggle('has-glasses', on));
+  }
+
+  const MENU_INTRO = 'Dag kinderen! Oei, mijn bril is weg. Ik zie bijna niets. Maar ik heb twee goede oren, net als jullie. Helpen jullie mij luisteren? Kies een spel.';
+
+  $('start-btn').addEventListener('click', () => {
+    audio();
+    sfx.tap();
+    show('menu');
+    newFlow();
+    say(MENU_INTRO, { who: 'sint', caption: $('menu-caption') });
+  });
+
+  function goMenu() {
+    newFlow();
+    show('menu');
+    const line = glassesFound ? 'Dank je wel! Ik zie weer alles. Kies een spel.' : 'Kies een spel.';
+    say(line, { who: 'sint', caption: $('menu-caption') });
+  }
+  $('home-btn').addEventListener('click', () => { sfx.tap(); goMenu(); });
+
+  document.querySelectorAll('[data-go]').forEach(tile => {
+    tile.addEventListener('click', () => {
+      sfx.tap();
+      const go = tile.dataset.go;
+      if (go === 'oor') openLes();
+      else if (go === 'raad') openRaad();
+      else openRichting();
+    });
+  });
+
+  /* ================= Het oor: een korte les in zes stappen ================= */
+
+  const LES = [
+    {
+      title: 'Je oren',
+      text: 'Je hebt twee oren. Eén links en één rechts. Met je oren hoor je geluid. Tik op het oor.',
+      visual: 'ear', icon: '🔔', label: 'Luister'
+    },
+    {
+      title: 'Geluid reist',
+      text: 'Geluid reist door de lucht. Je oorschelp vangt het op. Zo weet je wat je hoort.',
+      visual: 'travel', icon: '🔔', label: 'Speel de bel'
+    },
+    {
+      title: 'Handen op je oren',
+      text: 'Leg je handen op je oren en luister. Haal je handen weg en luister nog eens. Wat merk je?',
+      visual: 'proef', icon: '🙉', label: 'Doe de proef'
+    },
+    {
+      title: 'Een grote oorschelp',
+      text: 'Leg je hand achter je oor. Zo vang je meer geluid op. Hoor je het belletje beter?',
+      visual: 'cup', icon: '🔔', label: 'Zacht belletje'
+    },
+    {
+      title: 'Luid en zacht',
+      text: 'De stoomboot komt eraan. Ver weg klinkt hij zacht. Dichtbij klinkt hij luid.',
+      visual: 'boat', icon: '🚢', label: 'Laat de boot komen'
+    },
+    {
+      title: 'Zorg voor je oren',
+      text: 'Heel luid geluid is niet goed voor je oren. Bij veel lawaai hou je je handen op je oren.',
+      visual: 'care', icon: '🏠', label: 'Terug naar het menu'
+    }
+  ];
+  let lesStep = 0;
+
+  const dotsBox = $('les-dots');
+  LES.forEach(() => { const d = document.createElement('span'); d.className = 'dot'; dotsBox.appendChild(d); });
+
+  function openLes() {
+    show('oor');
+    renderLes(0);
+  }
+
+  function renderLes(i) {
+    lesStep = i;
+    const step = LES[i];
+    newFlow();
+    $('les-count').textContent = `Stap ${i + 1} van ${LES.length}`;
+    $('les-title').textContent = step.title;
+    $('les-action').innerHTML = `<span class="emoji" aria-hidden="true">${step.icon}</span> ${step.label}`;
+    $('les-prev').disabled = i === 0;
+    $('les-next').disabled = i === LES.length - 1;
+    [...dotsBox.children].forEach((d, k) => d.classList.toggle('on', k === i));
+
+    const vis = $('les-visual');
+    if (step.visual === 'ear') {
+      vis.innerHTML = `<button class="ear-btn" id="les-ear" aria-label="Tik op het oor">${earSVG()}<span class="ring"></span><span class="ring"></span><span class="ring"></span></button>`;
+      $('les-ear').addEventListener('click', ringEar);
+    } else if (step.visual === 'travel') {
+      vis.innerHTML = `<div class="travel"><span class="emoji bell" aria-hidden="true">🔔</span><div class="lane" id="lane"><span class="arc"></span><span class="arc"></span><span class="arc"></span><span class="arc"></span></div>${earSVG()}</div>`;
+    } else if (step.visual === 'proef') {
+      vis.innerHTML = `<div class="proef"><span class="emoji face" id="proef-face" aria-hidden="true">🙉</span><p class="status" id="proef-status">Klaar voor de proef?</p></div>`;
+    } else if (step.visual === 'cup') {
+      vis.innerHTML = `<div class="cup" id="cup">${earSVG()}<span class="emoji hand" aria-hidden="true">🤚</span></div>`;
+    } else if (step.visual === 'boat') {
+      vis.innerHTML = `<div class="sea"><span class="emoji boat" id="boat" aria-hidden="true">🚢</span><div class="kade"></div></div>`;
+    } else {
+      vis.innerHTML = `<div class="care" aria-hidden="true"><span class="emoji">🙉</span><span class="emoji">👂</span><span class="emoji">💛</span></div>`;
+    }
+    popIn(vis.firstElementChild);
+    say(step.text, { caption: $('les-p') });
+  }
+
+  function ringEar() {
+    newFlow();
+    playSound('handbel', { show: $('les-ear') });
+  }
+
+  async function lesAction() {
+    const step = LES[lesStep];
+    sfx.tap();
+    if (step.visual === 'ear') {
+      ringEar();
+    } else if (step.visual === 'travel') {
+      newFlow();
+      const lane = $('lane');
+      lane.classList.remove('go');
+      void lane.offsetWidth;
+      lane.classList.add('go');
+      playSound('handbel');
+    } else if (step.visual === 'proef') {
+      handsTest();
+    } else if (step.visual === 'cup') {
+      const t = newFlow();
+      const cup = $('cup');
+      for (let k = 0; k < 3; k++) {
+        if (!alive(t)) return;
+        const d = playSound('handbel', { vol: 0.12, show: cup });
+        await wait(d * 1000 + 900);
+      }
+    } else if (step.visual === 'boat') {
+      boatComes();
+    } else {
+      goMenu();
+    }
+  }
+  $('les-action').addEventListener('click', lesAction);
+  $('les-prev').addEventListener('click', () => { sfx.tap(); if (lesStep > 0) renderLes(lesStep - 1); });
+  $('les-next').addEventListener('click', () => { sfx.tap(); if (lesStep < LES.length - 1) renderLes(lesStep + 1); });
+
+  function setProef(face, status, digit) {
+    const f = $('proef-face');
+    const s = $('proef-status');
+    if (!f || !s) return;
+    f.textContent = face;
+    f.classList.toggle('digit', !!digit);
+    f.classList.toggle('emoji', !digit);
+    s.textContent = status;
+    popIn(f);
+  }
+  async function countdown(t, n) {
+    for (let k = n; k > 0; k--) {
+      if (!alive(t)) return false;
+      setProef(String(k), 'Luister goed...', true);
+      sfx.tik();
+      await wait(900);
+    }
+    return alive(t);
+  }
+  async function handsTest() {
+    const t = newFlow();
+    const cap = $('les-p');
+    setProef('🙉', 'Handen op je oren!');
+    await say('Leg je handen op je oren.', { caption: cap });
+    if (!(await countdown(t, 3))) return;
+    setProef('🔔', 'Hoor je de bel?');
+    let d = playSound('handbel');
+    await wait(d * 1000 + 300);
+    if (!alive(t)) return;
+    setProef('👐', 'Handen weg!');
+    await say('Haal je handen weg.', { caption: cap });
+    if (!(await countdown(t, 2))) return;
+    setProef('🔔', 'En nu?');
+    d = playSound('handbel');
+    await wait(d * 1000 + 300);
+    if (!alive(t)) return;
+    setProef('👂', 'Zonder handen hoor je meer.');
+    say('Met je handen op je oren klinkt de bel zachter. Zonder handen hoor je hem luider.', { caption: cap });
+  }
+  async function boatComes() {
+    const t = newFlow();
+    const boat = $('boat');
+    if (boat) {
+      play(boat, [
+        { left: '80%', bottom: '40%', transform: 'translateX(-50%) scale(.35)' },
+        { left: '42%', bottom: '10%', transform: 'translateX(-50%) scale(1.4)' }
+      ], { duration: 4800, easing: 'ease-in', fill: 'forwards' });
+    }
+    const volumes = [0.12, 0.4, 1];
+    for (let k = 0; k < volumes.length; k++) {
+      if (!alive(t)) return;
+      playSound('toet', { vol: volumes[k] });
+      await wait(1600);
+    }
+    if (!alive(t)) return;
+    say('Hoor je het verschil? Ver weg zacht. Dichtbij luid.', { caption: $('les-p') });
+  }
+
+  /* ================= Raad het geluid ================= */
+
+  const SOUNDS = [
+    { id: 'paard', e: '🐴', word: 'paard', klank: 'KLIP KLOP!', sint: 'Ja! Mijn paard loopt op het dak. Klip klop!' },
+    { id: 'stoomboot', e: '🚢', word: 'stoomboot', klank: 'TOET TOET!', sint: 'Ja! Mijn stoomboot toetert. Toet toet!' },
+    { id: 'deurbel', e: '🔔', word: 'deurbel', klank: 'DING DONG!', sint: 'Ja! Iemand belt aan. Ding dong!' },
+    { id: 'kloppen', e: '🚪', word: 'deur', klank: 'KLOP KLOP!', sint: 'Ja! Iemand klopt op de deur. Klop klop klop!' },
+    { id: 'cadeau', e: '🎁', word: 'cadeau', klank: 'RITSEL!', sint: 'Ja! Een kind maakt een cadeau open. Ritsel ritsel!' },
+    { id: 'trommel', e: '🥁', word: 'trommel', klank: 'ROM BOM BOM!', sint: 'Ja! Piet speelt op de trommel. Rom bom bom!' },
+    { id: 'wind', e: '🌬️', word: 'wind', klank: 'WOESJ!', sint: 'Ja! De wind waait door de bomen. Woesj!' },
+    { id: 'wortel', e: '🥕', word: 'wortel', klank: 'KNABBEL!', sint: 'Ja! Mijn paard eet een wortel uit je schoen. Knabbel knabbel!' },
+    { id: 'pepernoten', e: '🍪', word: 'pepernoten', klank: 'TIK TIK TIK!', sint: 'Ja! Er vallen pepernoten in je schoen. Tik tik tik!' }
+  ];
+  const ROUNDS = 6;
+  const RETRY = ['Hmm, ik twijfel nog. Luister nog eens.', 'Bijna! Luister nog eens goed.', 'Nog eens luisteren, kinderen.'];
+  const HINT = 'Kijk, dit prentje wiebelt. Luister nog eens.';
+  const END_LINE = 'Kijk eens! Mijn bril zat in mijn schoen! Nu zie ik jullie weer. Dank je wel, kinderen. Jullie hebben goede oren!';
+
+  const raad = { rounds: [], i: 0, score: 0, tries: 0, locked: false, lastSet: new Set(), lastRetry: null };
+  const win = $('raad-window');
+  const optBox = $('raad-options');
+
+  function openRaad() {
+    show('raad');
+    newRaadGame();
+  }
+
+  function newRaadGame() {
+    setGlasses(false);
+    const fresh = shuffle(SOUNDS.filter(s => !raad.lastSet.has(s.id)));
+    const rest = shuffle(SOUNDS.filter(s => raad.lastSet.has(s.id)));
+    raad.rounds = fresh.concat(rest).slice(0, ROUNDS);
+    raad.lastSet = new Set(raad.rounds.map(s => s.id));
+    raad.i = 0;
+    raad.score = 0;
+    $('raad-shoe').querySelectorAll('.pn-slot').forEach(p => p.classList.remove('on'));
+    $('raad-game').hidden = false;
+    $('raad-end').hidden = true;
+    showRaadRound(true);
+  }
+
+  function raadPrompt(first) {
+    if (!first) return 'Sst! Wat hoor ik daar?';
+    return glassesFound
+      ? 'Oei! Mijn bril is weer weg. Helpen jullie mij nog eens? Sst! Wat hoor ik daar?'
+      : 'Ik hoor allerlei geluiden in de nacht. Bij elk goed antwoord krijg je een pepernoot. Sst! Wat hoor ik daar?';
+  }
+
+  function showRaadRound(first) {
+    const t = newFlow();
+    const s = raad.rounds[raad.i];
+    raad.tries = 0;
+    raad.locked = false;
+    win.classList.remove('revealed');
+    $('raad-listen').hidden = false;
+    $('raad-next').hidden = true;
+
+    const others = shuffle(SOUNDS.filter(x => x.id !== s.id)).slice(0, 2);
+    optBox.innerHTML = '';
+    shuffle([s].concat(others)).forEach((o, k) => {
+      const b = document.createElement('button');
+      b.className = 'option';
+      b.dataset.id = o.id;
+      b.setAttribute('aria-label', o.word);
+      b.innerHTML = `<span class="emoji" aria-hidden="true">${o.e}</span><span class="word">${o.word}</span>`;
+      b.addEventListener('click', () => raadAnswer(o, b));
+      optBox.appendChild(b);
+      popIn(b, 120 + k * 110);
+    });
+    popIn(win);
+
+    say(raadPrompt(first), { who: 'sint', caption: $('raad-caption') }).then(() => {
+      if (alive(t)) playSound(s.id, { show: win });
+    });
+  }
+
+  function replayRaad() {
+    newFlow();
+    playSound(raad.rounds[raad.i].id, { show: win });
+  }
+  $('raad-listen').addEventListener('click', () => { sfx.tap(); replayRaad(); });
+
+  function raadAnswer(o, btn) {
+    if (raad.locked) return;
+    const s = raad.rounds[raad.i];
+    if (o.id === s.id) {
+      raad.locked = true;
+      newFlow();
+      btn.classList.remove('dim', 'hint');
+      btn.classList.add('correct');
+      optBox.querySelectorAll('.option').forEach(b => b.classList.remove('hint'));
+      $('reveal-emoji').textContent = s.e;
+      $('reveal-klank').textContent = s.klank;
+      win.classList.add('revealed');
+      popIn(win.querySelector('.reveal'));
+      sfx.juist();
+      burst(win, 26);
+      say(s.sint, { who: 'sint', caption: $('raad-caption') });
+      const slot = $('raad-shoe').querySelectorAll('.pn-slot')[raad.score];
+      flyTo(win, slot, '', 'pn', null, () => {
+        raad.score += 1;
+        if (slot) slot.classList.add('on');
+        sfx.plop();
+        $('raad-listen').hidden = true;
+        $('raad-next').hidden = false;
+        popIn($('raad-next'));
+      });
+    } else {
+      raad.tries += 1;
+      btn.classList.add('dim');
+      shake(btn);
+      const t = newFlow();
+      let line;
+      if (raad.tries >= 2) {
+        const good = optBox.querySelector(`[data-id="${s.id}"]`);
+        if (good) good.classList.add('hint');
+        line = HINT;
+      } else {
+        const opts = RETRY.filter(r => r !== raad.lastRetry);
+        line = pick(opts);
+        raad.lastRetry = line;
+      }
+      say(line, { who: 'sint', caption: $('raad-caption') }).then(() => {
+        if (alive(t)) playSound(s.id, { show: win });
+      });
+    }
+  }
+
+  $('raad-next').addEventListener('click', () => {
+    sfx.tap();
+    if (raad.score >= ROUNDS) endRaad();
+    else { raad.i += 1; showRaadRound(false); }
+  });
+
+  async function endRaad() {
+    const t = newFlow();
+    $('raad-game').hidden = true;
+    $('raad-end').hidden = false;
+    const endShoe = $('end-shoe');
+    endShoe.querySelectorAll('.pn-slot').forEach(p => p.classList.add('on'));
+    $('end-sint').querySelector('.sint').classList.remove('has-glasses');
+    $('end-caption').textContent = 'Wat zit er nog in de schoen?';
+    popIn($('raad-end'));
+    await wait(700);
+    if (!alive(t)) return;
+    play(endShoe, [
+      { transform: 'rotate(0deg)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(6deg)' },
+      { transform: 'rotate(-4deg)' }, { transform: 'rotate(0deg)' }
+    ], { duration: 700, easing: 'ease-in-out' });
+    await wait(750);
+    if (!alive(t)) return;
+    await new Promise(r => flyTo(endShoe, $('end-sint'), '👓', 'emoji', '64px', r));
+    if (!alive(t)) return;
+    setGlasses(true);
+    sfx.feest();
+    rain(70);
+    say(END_LINE, { who: 'sint', caption: $('end-caption') });
+  }
+  $('raad-again').addEventListener('click', () => { sfx.tap(); newRaadGame(); });
+  $('raad-menu').addEventListener('click', () => { sfx.tap(); goMenu(); });
+
+  /* ================= Links of rechts ================= */
+
+  const RICH_ROUNDS = 5;
+  const RICH_OBJ = {
+    paard: {
+      sound: 'paard', e: '🐴', place: 'on-roof',
+      question: 'Ogen dicht. Waar loopt het paard? Links of rechts?',
+      found: side => `Goed zo! Het paard staat op het dak ${side}.`
+    },
+    bel: {
+      sound: 'handbel', e: '🔔', place: 'at-door',
+      question: 'Ogen dicht. Waar rinkelt de bel? Links of rechts?',
+      found: side => `Goed zo! De bel rinkelt aan de deur ${side}.`
+    }
+  };
+  const rich = { rounds: [], i: 0, score: 0, locked: true, ready: false };
+  const carrotBox = $('carrots');
+  for (let k = 0; k < RICH_ROUNDS; k++) {
+    const c = document.createElement('span');
+    c.className = 'emoji';
+    c.textContent = '🥕';
+    carrotBox.appendChild(c);
+  }
+  const houses = [...document.querySelectorAll('.house-btn')];
+
+  function makeSides() {
+    // Beide kanten komen aan bod en nooit drie keer na elkaar dezelfde kant
+    for (;;) {
+      const s = Array.from({ length: RICH_ROUNDS }, () => (Math.random() < 0.5 ? 'links' : 'rechts'));
+      const l = s.filter(x => x === 'links').length;
+      const triple = s.some((x, k) => k > 1 && x === s[k - 1] && x === s[k - 2]);
+      if (l >= 2 && l <= 3 && !triple) return s;
+    }
+  }
+
+  function openRichting() {
+    show('richting');
+    const sides = makeSides();
+    rich.rounds = sides.map((side, k) => ({ side, obj: RICH_OBJ[k % 2 === 0 ? 'paard' : 'bel'] }));
+    rich.i = 0;
+    rich.score = 0;
+    [...carrotBox.children].forEach(c => c.classList.remove('on'));
+    $('rich-end').hidden = true;
+    $('rich-next').hidden = true;
+    $('rich-listen').hidden = false;
+    clearHouses();
+    const t = newFlow();
+    rich.locked = true;
+    say('Je hebt twee oren. Daarmee hoor je waar een geluid vandaan komt. Doe je ogen dicht en luister goed.', { caption: $('rich-caption') })
+      .then(() => { if (alive(t)) startRichRound(); });
+  }
+
+  function clearHouses() {
+    houses.forEach(h => {
+      h.classList.remove('correct');
+      const g = h.querySelector('.guest');
+      g.className = 'guest emoji';
+      g.textContent = '';
+    });
+  }
+
+  function setEyes(open) {
+    $('eyes-status').textContent = open ? '👀' : '😌';
+    $('eyes-word').textContent = open ? 'Ogen open' : 'Ogen dicht';
+  }
+
+  function playRich(t) {
+    const r = rich.rounds[rich.i];
+    setEyes(false);
+    rich.ready = false;
+    const d = playSound(r.obj.sound, { pan: r.side === 'links' ? -1 : 1 });
+    setTimeout(() => {
+      if (!alive(t)) return;
+      setEyes(true);
+      rich.ready = true;
+      say('Ogen open. Wijs naar links of naar rechts.', { caption: $('rich-caption') });
+    }, d * 1000 + 400);
+  }
+
+  function startRichRound() {
+    const t = newFlow();
+    const r = rich.rounds[rich.i];
+    rich.locked = false;
+    rich.ready = false;
+    clearHouses();
+    setEyes(false);
+    $('rich-next').hidden = true;
+    $('rich-listen').hidden = false;
+    say(r.obj.question, { caption: $('rich-caption') }).then(() => { if (alive(t)) playRich(t); });
+  }
+
+  $('rich-listen').addEventListener('click', () => {
+    sfx.tap();
+    if (rich.locked && !$('rich-end').hidden) return;
+    const t = newFlow();
+    playRich(t);
+  });
+
+  houses.forEach(h => h.addEventListener('click', () => {
+    if (rich.locked) return;
+    const r = rich.rounds[rich.i];
+    const side = h.dataset.side;
+    if (side === r.side) {
+      rich.locked = true;
+      newFlow();
+      setEyes(true);
+      h.classList.add('correct');
+      const g = h.querySelector('.guest');
+      g.textContent = r.obj.e;
+      g.className = 'guest emoji ' + r.obj.place;
+      popIn(g);
+      sfx.juist();
+      burst(h, 18);
+      const c = carrotBox.children[rich.score];
+      rich.score += 1;
+      if (c) c.classList.add('on');
+      say(r.obj.found(side), { caption: $('rich-caption') });
+      if (rich.score >= RICH_ROUNDS) {
+        setTimeout(() => endRichting(), 1600);
+      } else {
+        $('rich-listen').hidden = true;
+        $('rich-next').hidden = false;
+        popIn($('rich-next'));
+      }
+    } else {
+      shake(h);
+      const t = newFlow();
+      say('Luister nog eens.', { caption: $('rich-caption') }).then(() => { if (alive(t)) playRich(t); });
+    }
+  }));
+
+  $('rich-next').addEventListener('click', () => {
+    sfx.tap();
+    rich.i += 1;
+    startRichRound();
+  });
+
+  function endRichting() {
+    if (screen !== 'richting') return;
+    newFlow();
+    $('rich-next').hidden = true;
+    $('rich-listen').hidden = true;
+    $('rich-end').hidden = false;
+    popIn($('rich-end'));
+    sfx.feest();
+    rain(50);
+    say('Super! Met twee oren hoor je waar een geluid vandaan komt.', { caption: $('rich-caption') });
+  }
+  $('rich-again').addEventListener('click', () => { sfx.tap(); openRichting(); });
+  $('rich-menu').addEventListener('click', () => { sfx.tap(); goMenu(); });
+
+  /* ================= Kopbalk ================= */
+
+  function renderVoice() {
+    const b = $('voice-btn');
+    b.querySelector('.emoji').textContent = voiceOn ? '🗣️' : '🤫';
+    b.setAttribute('aria-pressed', String(voiceOn));
+    b.setAttribute('aria-label', voiceOn ? 'Voorleesstem staat aan' : 'Voorleesstem staat uit');
+  }
+  $('voice-btn').addEventListener('click', () => {
+    voiceOn = !voiceOn;
+    try { localStorage.setItem('sint-stem', voiceOn ? 'aan' : 'uit'); } catch (e) { /* geen opslag */ }
+    if (!voiceOn) stopSpeech();
+    renderVoice();
+    sfx.tap();
+  });
+  renderVoice();
+
+  const root = document.documentElement;
+  const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (!root.requestFullscreen && !root.webkitRequestFullscreen) $('full-btn').hidden = true;
+  $('full-btn').addEventListener('click', () => {
+    sfx.tap();
+    try {
+      const req = isFull()
+        ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+        : (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+      if (req && req.catch) req.catch(() => { /* geweigerd */ });
+    } catch (e) { /* niet toegestaan */ }
+  });
+  function renderFull() {
+    $('full-icon').setAttribute('d', isFull() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+    $('full-btn').setAttribute('aria-label', isFull() ? 'Volledig scherm sluiten' : 'Volledig scherm');
+  }
+  document.addEventListener('fullscreenchange', renderFull);
+  document.addEventListener('webkitfullscreenchange', renderFull);
+
+  document.addEventListener('pointerdown', () => audio(), { once: true });
+})();
+</script>
+</body>
+</html>

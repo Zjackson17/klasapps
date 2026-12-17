@@ -1,0 +1,677 @@
+/* Alle maten staan in rem. De rem volgt de schermbreedte (16 px bij 1024-1280 px, groter op 1920 px), maar krimpt
+   mee als het scherm te laag is voor het ontwerp (ongeveer 44 rem hoog), zoals een tablet met browserwerkbalk. */
+:root {
+  --ink: #14213d;
+  --papier: #fffdf5;
+  --wit: #ffffff;
+  --geel: #ffd23f;
+  --groen: #1b7f3b;
+  /* de kleuren van het splitshuis uit de klas */
+  --dak: #a95b3f;
+  --dakrand: #d3d3d3;
+  --kamer-groen: #78c26c; /* rechterkamer (Beer) */
+  --kamer-zand: #f2d59b; /* linkerkamer (Mol) */
+  --blokje-kleur: #f8f2e0;
+  --glas: #aedcee; /* het raam in elke kamer */
+  --raamrand: #4b76b0;
+  --vensterbank: #6b7b85;
+  --focus: #ff6d00;
+  --blokje: 2.6rem; /* voorkant van de kubus */
+  --diep: 0.85rem; /* diepte van de kubus (bovenkant en zijkant) */
+  --stap: 3.6rem; /* afstand tussen twee blokjes: een rij van vijf (het vijfbeeld) past precies in een kamer */
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* breedte bepaalt de maat; hoogte (en breedte) mogen die alleen verkleinen. dvh volgt de zichtbare hoogte op een tablet. */
+  font-size: clamp(10px, min(max(16px, 0.9vw + 4.5px), 100vh / 44.3, 100vw / 73.5), 24px);
+  font-size: clamp(10px, min(max(16px, 0.9vw + 4.5px), 100dvh / 44.3, 100vw / 73.5), 24px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  background: var(--papier);
+  color: var(--ink);
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ---------- knoppen (minimaal 4rem = 64 px) ---------- */
+.knop {
+  min-width: 4rem;
+  min-height: 4rem;
+  padding: 0 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 0.2rem solid var(--ink);
+  border-radius: 1rem;
+  background: var(--wit);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.knop:active:not(:disabled) {
+  transform: translateY(0.12rem);
+}
+
+.knop:focus-visible {
+  outline: 0.3rem solid var(--focus);
+  outline-offset: 0.15rem;
+}
+
+.knop:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.knop[aria-pressed="true"] {
+  background: var(--geel);
+  box-shadow: inset 0 0 0 0.2rem var(--ink);
+}
+
+.knop.primair {
+  background: var(--ink);
+  color: var(--wit);
+}
+
+/* ---------- balken ---------- */
+.balk {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 1.5rem;
+}
+
+.kop {
+  justify-content: space-between;
+}
+
+.kop h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.tabs,
+.kop-knoppen {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.icoon {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+
+#demp:not(.uit) .kruis,
+#demp.uit .golf {
+  display: none;
+}
+
+#demp.uit {
+  background: #ffe0cc;
+}
+
+#volscherm:not(.aan) .klein,
+#volscherm.aan .groot {
+  display: none;
+}
+
+.label {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.rij {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.getalrij {
+  border-bottom: 0.2rem solid var(--ink);
+}
+
+.getal {
+  width: 4rem;
+  padding: 0;
+  font-size: 2.25rem;
+}
+
+.onder {
+  background: #fff3c4;
+  border-top: 0.2rem solid var(--ink);
+}
+
+.onderdeel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.chip {
+  min-width: 4.75rem;
+  padding: 0 0.5rem;
+  font-size: 2rem;
+}
+
+.pad-knop {
+  width: 4rem;
+  padding: 0;
+  font-size: 2.25rem;
+}
+
+.pad-knop.goed,
+.pad-knop.goed:disabled {
+  background: var(--groen);
+  color: var(--wit);
+  opacity: 1;
+}
+
+.pad-knop.fout {
+  background: #ffe0cc;
+  animation: schud 0.5s ease-in-out;
+}
+
+/* ---------- hoofdgedeelte ---------- */
+.hoofd {
+  display: grid;
+  grid-template-columns: 16.5rem 1fr;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  min-height: 0;
+}
+
+.helper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bel {
+  --bel-bg: var(--wit);
+  position: relative;
+  margin: 0 0 0.5rem;
+  min-height: 7.25rem;
+  padding: 0.6rem 0.9rem;
+  display: flex;
+  align-items: center;
+  background: var(--bel-bg);
+  border: 0.2rem solid var(--ink);
+  border-radius: 1.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.bel::after {
+  content: "";
+  position: absolute;
+  bottom: -0.85rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  background: var(--bel-bg);
+  border-right: 0.2rem solid var(--ink);
+  border-bottom: 0.2rem solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.bel[data-spreker="presenteert"]::after {
+  left: 2.5rem;
+}
+
+.bel[data-spreker="viert"] {
+  --bel-bg: #dff5e6;
+}
+
+.bel[data-spreker="viert"]::after {
+  right: 2.5rem;
+}
+
+.bel.groot {
+  justify-content: center;
+  font-size: 3.5rem;
+}
+
+.figuren {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 9.5rem;
+}
+
+.fig {
+  height: 9.5rem;
+  width: auto;
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+.fig-presenteert.spring {
+  animation: hup 0.45s ease-in-out infinite alternate;
+}
+
+.fig-viert {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+}
+
+.fig-viert.weg {
+  opacity: 0;
+  transform: translateY(1.5rem) scale(0.8);
+}
+
+.fig-viert.feest {
+  animation: feest 0.6s ease-in-out 4;
+}
+
+.fig-viert.schud {
+  animation: schud 0.7s ease-in-out 2;
+}
+
+.acties {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+body[data-modus="zoek"] #btn-toon,
+body[data-modus="zoek"] #btn-samen,
+body[data-modus="splitsen"] #btn-nieuw {
+  display: none;
+}
+
+.podium {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* ---------- het splitshuis met blokjes ---------- */
+/* Maten in rem. Het huis is 38 breed, zodat elke kamer een rij van vijf blokjes naast elkaar bevat;
+   dak 9, kamers 13,2 en naamplaatjes 3,2 hoog. */
+.podium {
+  align-items: center;
+  justify-content: center;
+}
+
+.huisrij {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 2rem;
+}
+
+.huis {
+  position: relative;
+  flex: none;
+  width: 38rem;
+  height: 25.4rem;
+  margin-top: 2.4rem;
+}
+
+.huis-totaal {
+  position: absolute;
+  left: 50%;
+  top: -2.4rem;
+  z-index: 2;
+  min-width: 4rem;
+  height: 3.4rem;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--wit);
+  border-radius: 0.9rem;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.huis-totaal:empty {
+  display: none;
+}
+
+.dak {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 9rem;
+  background: var(--ink);
+  clip-path: polygon(12.5% 0, 87.5% 0, 100% 100%, 0 100%);
+}
+
+.dak::before {
+  content: "";
+  position: absolute;
+  inset: 0.3rem 0.4rem 0 0.4rem;
+  background: var(--dak);
+  clip-path: polygon(12.5% 0, 87.5% 0, 100% 100%, 0 100%);
+}
+
+.kamers {
+  position: absolute;
+  left: 0;
+  top: 9rem;
+  width: 100%;
+  height: 13.2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* de grijze dakrand tussen dak en kamers */
+.kamers::before {
+  content: "";
+  position: absolute;
+  left: -0.9rem;
+  right: -0.9rem;
+  top: -0.1rem;
+  height: 0.9rem;
+  z-index: 1;
+  background: var(--dakrand);
+  border: 0.2rem solid var(--ink);
+  border-radius: 0.3rem;
+}
+
+.kamer {
+  position: relative;
+  border: 0.25rem solid var(--ink);
+}
+
+.kamer.links {
+  background: var(--kamer-zand);
+  border-right-width: 0.125rem;
+}
+
+.kamer.rechts {
+  background: var(--kamer-groen);
+  border-left-width: 0.125rem;
+}
+
+.aantallen {
+  position: absolute;
+  left: 0;
+  top: 22.2rem;
+  width: 100%;
+  height: 3.2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.aantal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.25rem solid var(--ink);
+  border-top: 0;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.aantal.links {
+  background: var(--kamer-zand);
+  border-right-width: 0.125rem;
+}
+
+.aantal.rechts {
+  background: var(--kamer-groen);
+  border-left-width: 0.125rem;
+}
+
+/* Elke kamer heeft een raam met blauwe rand en grijze vensterbank, waar een figuur doorheen kijkt.
+   De blokjes in een kamer beginnen bovenaan, vijf naast elkaar; ook met tien blokjes in de kamer blijft het figuur helemaal zichtbaar. */
+.raam {
+  position: absolute;
+  left: 50%;
+  bottom: 0.55rem;
+  width: 6.2rem;
+  height: 5.3rem;
+  transform: translateX(-50%);
+  background: var(--glas);
+  border: 0.3rem solid var(--raamrand);
+  box-shadow: 0 0 0 0.12rem var(--ink);
+  pointer-events: none;
+}
+
+.raam::after {
+  content: "";
+  position: absolute;
+  left: -0.7rem;
+  right: -0.7rem;
+  top: calc(100% + 0.3rem);
+  height: 0.5rem;
+  background: var(--vensterbank);
+  box-shadow: 0 0 0 0.12rem var(--ink);
+}
+
+.kamer-fig {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 3.3rem;
+  width: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.veld-leeg {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  top: 10.5rem;
+  z-index: 4;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: 0.2rem solid var(--ink);
+  border-radius: 1rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+/* ---------- blokjes (kubussen) ---------- */
+.blokje {
+  position: absolute;
+  width: var(--blokje);
+  height: var(--blokje);
+  left: calc(var(--cx, 50%) + var(--dx, 0) * var(--stap));
+  top: calc(var(--cy, 4.9rem) + var(--dy, 0) * var(--stap));
+  /* left/top wijzen naar het midden van de voorkant; half een diepte opschuiven centreert de hele kubus */
+  transform: translate(calc(-50% - var(--diep) / 2), calc(-50% + var(--diep) / 2)) scale(var(--s, 1));
+  border: 0.2rem solid var(--ink);
+  border-radius: 0.2rem;
+  background-color: var(--blokje-kleur);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.4), transparent 55%);
+  touch-action: none;
+  cursor: pointer;
+  transition:
+    left 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    top 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s,
+    background-color 0.4s;
+}
+
+/* bovenkant en zijkant maken er een kubus van */
+.blokje::before,
+.blokje::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  border: 0.2rem solid var(--ink);
+  background-color: var(--blokje-kleur);
+}
+
+.blokje::before {
+  left: -0.2rem;
+  bottom: 100%;
+  width: calc(100% + 0.4rem);
+  height: var(--diep);
+  transform-origin: 0 100%;
+  transform: skewX(-45deg);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45));
+}
+
+.blokje::after {
+  left: 100%;
+  top: -0.2rem;
+  width: var(--diep);
+  height: calc(100% + 0.4rem);
+  transform-origin: 0 0;
+  transform: skewY(-45deg);
+  background-image: linear-gradient(rgba(20, 33, 61, 0.35), rgba(20, 33, 61, 0.35));
+}
+
+/* alle blokjes zijn gebroken wit, zoals in de klas; het dak en de kamers verschillen alleen in hoogte */
+.blokje[data-groep="samen"] { --cy: 4.9rem; }
+.blokje[data-groep="l"] { --cy: 15.6rem; }
+.blokje[data-groep="r"] { --cy: 15.6rem; }
+
+.blokje.weg {
+  --s: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.blokje.sleept {
+  --s: 1.15;
+  z-index: 5;
+  cursor: grabbing;
+  filter: drop-shadow(0 0.4rem 0.4rem rgba(20, 33, 61, 0.35));
+  transition: transform 0.15s, opacity 0.3s;
+}
+
+.huis:not(.actief) .blokje {
+  pointer-events: none;
+}
+
+/* ---------- tekst naast het huis ---------- */
+/* vaste breedte, zodat het huis niet heen en weer schuift als de zin verandert */
+.tekst {
+  flex: none;
+  width: 15.5rem;
+}
+
+.zin,
+.som {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.som {
+  font-weight: 700;
+}
+
+@media (max-width: 1230px) {
+  .huisrij {
+    gap: 1rem 1.5rem;
+  }
+
+  .tekst {
+    width: 12.5rem;
+  }
+
+  .zin,
+  .som {
+    font-size: 2rem;
+  }
+}
+/* ---------- paneel met alle splitsingen (staat verborgen tot je erom vraagt) ---------- */
+.paneel {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(20, 33, 61, 0.6);
+}
+
+.paneel-kaart {
+  width: min(52rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 1.25rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  background: var(--papier);
+  border: 0.25rem solid var(--ink);
+  border-radius: 1.5rem;
+}
+
+.paneel-titel {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.chips {
+  justify-content: center;
+}
+
+.chips .chip {
+  min-width: 6.5rem;
+}
+
+/* ---------- animaties ---------- */
+@keyframes hup {
+  to { transform: translateY(-0.6rem); }
+}
+
+@keyframes feest {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-1.2rem) rotate(-6deg); }
+  70% { transform: translateY(-1.2rem) rotate(6deg); }
+}
+
+@keyframes schud {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-0.3rem) rotate(-7deg); }
+  75% { transform: translateX(0.3rem) rotate(7deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wie verschijnt er?</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: #2b2d31; color: #fff; font: 18px/1.4 system-ui, sans-serif; }
+  #bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: #1e1f22; }
+  button, select { font: inherit; padding: 8px 16px; border: 0; border-radius: 6px; background: #4a4d55; color: #fff; cursor: pointer; }
+  button:hover:enabled { background: #5d616b; }
+  button:disabled { opacity: .4; cursor: default; }
+  #pick { background: #2f6fed; }
+  #count { margin-left: auto; font-variant-numeric: tabular-nums; }
+  #stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center; }
+  canvas { max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 4px 24px #0008; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <button id="pick">Foto's kiezen</button>
+  <input id="file" type="file" accept="image/*" multiple hidden>
+  <label>Duur
+    <select id="dur">
+      <option value="30">30 seconden</option>
+      <option value="60">1 minuut</option>
+      <option value="120" selected>2 minuten</option>
+      <option value="180">3 minuten</option>
+      <option value="300">5 minuten</option>
+    </select>
+  </label>
+  <button id="pause" disabled>Pauze</button>
+  <button id="reveal" disabled>Onthul</button>
+  <button id="again" disabled>Opnieuw</button>
+  <button id="next" disabled>Volgende</button>
+  <span id="count"></span>
+</div>
+<div id="stage">
+  <p id="msg" role="status">Kies foto's om te beginnen. De foto's blijven op deze computer.</p>
+  <canvas id="c" hidden></canvas>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('c'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+const MAX_W = 1280, MAX_H = 960, MIN_BRUSH = 3;
+let photos = [], idx = 0, img, px, p = 0, acc = 0, last = 0, running = false;
+
+// Kwast krimpt exponentieel: evenveel tijd per detailniveau, zo blijft het lang raden.
+const brush = (p, max) => max * (MIN_BRUSH / max) ** p;
+console.assert(brush(0, 100) === 100 && Math.abs(brush(1, 100) - MIN_BRUSH) < 1e-9, 'brush');
+
+function ui() {
+  const has = !!img;
+  $('pause').disabled = !has || p >= 1;
+  $('pause').textContent = running || p >= 1 || !has ? 'Pauze' : 'Verder';
+  $('reveal').disabled = $('again').disabled = !has;
+  $('next').disabled = photos.length < 2;
+  // Bewust geen bestandsnamen tonen: die verklappen wie het is.
+  $('count').textContent = photos.length ? `${idx + 1} / ${photos.length}` : '';
+}
+
+function show(i) {
+  idx = i; running = false; img = null; ui();
+  const im = new Image();
+  im.onload = () => {
+    if (i !== idx) return;
+    const s = Math.min(MAX_W / im.naturalWidth, MAX_H / im.naturalHeight);
+    canvas.width = Math.round(im.naturalWidth * s);
+    canvas.height = Math.round(im.naturalHeight * s);
+    // Zelfde taak als het wit maken hieronder, dus de foto is nooit even zichtbaar.
+    ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
+    px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    img = im; p = 0; acc = 0; running = true;
+    canvas.hidden = false; $('msg').hidden = true; ui();
+  };
+  im.onerror = () => {
+    canvas.hidden = true; $('msg').hidden = false;
+    $('msg').textContent = 'Deze foto kan niet geopend worden (bv. HEIC van een iPhone). Gebruik JPG of PNG.';
+  };
+  im.src = photos[i];
+}
+
+function tick(t) {
+  requestAnimationFrame(tick);
+  const dt = Math.min((t - last) / 1000, 0.1); last = t;
+  if (!running) return;
+  const W = canvas.width, H = canvas.height, T = +$('dur').value;
+  const size = brush(p, W / 10);
+  // Over de hele duur wordt het doek zo'n 10 keer overschilderd.
+  acc += dt * (10 / T) * W * H / (3 * size * size);
+  ctx.lineCap = 'round'; ctx.lineWidth = size;
+  for (; acc >= 1; acc--) {
+    const x = Math.random() * W | 0, y = Math.random() * H | 0, o = (y * W + x) * 4;
+    const a = Math.random() * Math.PI, dx = Math.cos(a) * size, dy = Math.sin(a) * size;
+    ctx.strokeStyle = `rgb(${px[o]},${px[o + 1]},${px[o + 2]})`;
+    ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy); ctx.stroke();
+  }
+  p += dt / T;
+  if (p >= 1) { running = false; ui(); }
+}
+requestAnimationFrame(tick);
+
+$('pick').onclick = () => $('file').click();
+$('file').onchange = e => {
+  if (!e.target.files.length) return;
+  photos.forEach(u => URL.revokeObjectURL(u));
+  photos = [...e.target.files].map(f => URL.createObjectURL(f));
+  show(0);
+};
+$('pause').onclick = () => { running = !running; ui(); };
+$('reveal').onclick = () => { running = false; p = 1; ctx.drawImage(img, 0, 0, canvas.width, canvas.height); ui(); };
+$('again').onclick = () => show(idx);
+$('next').onclick = () => show((idx + 1) % photos.length);
+</script>
+</body>
+</html>

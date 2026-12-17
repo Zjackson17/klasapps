@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aanzichten</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #e9eef3; color: #222; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .6rem 1rem; background: #2d3e50; color: #fff; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  h2 { font-size: 1.1rem; margin: .2rem 0 .6rem; }
+  button, select { font: inherit; padding: .5rem .9rem; border: 2px solid #2d3e50; border-radius: .5rem; background: #fff; color: #222; cursor: pointer; }
+  button:focus-visible, select:focus-visible { outline: 3px solid #f39c12; outline-offset: 2px; }
+  header button[aria-pressed="true"] { background: #f39c12; border-color: #f39c12; font-weight: bold; }
+  main { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; align-items: flex-start; }
+  section { background: #fff; border-radius: .8rem; padding: 1rem; box-shadow: 0 1px 4px #0002; }
+  #podium { position: relative; width: min(90vw, 360px); }
+  #drie { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  img.zij { background: linear-gradient(#bbb, #bbb) 0 96% / 100% 1px no-repeat; } /* grondlijn */
+  #iso { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; user-select: none; }
+  #iso:focus-visible { outline: 3px solid #f39c12; }
+  .rij { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+  figure { margin: 0; text-align: center; }
+  figcaption { margin-top: .3rem; font-weight: bold; }
+  .knoppen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+  #plattegrond { display: grid; grid-template-columns: repeat(3, 3rem); gap: 3px; justify-content: center; }
+  #plattegrond button { height: 3rem; padding: 0; font-size: 1.3rem; font-weight: bold; border-color: #888; }
+  .optie { padding: .6rem; }
+  .optie.juist { border-color: #1e8449; background: #d5f5e3; }
+  .optie.fout { border-color: #c0392b; background: #fadbd8; }
+  #feedback { min-height: 1.5em; font-weight: bold; margin: .8rem 0; }
+  small { color: #555; }
+  footer { padding: 0 1rem 1rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aanzichten</h1>
+  <button id="tabTonen" aria-pressed="true">Tonen</button>
+  <button id="tabOefenen" aria-pressed="false">Oefenen</button>
+  <label>Voorwerp
+    <select id="voorwerp">
+      <option>Jongen die zwaait</option><option>Meisje met vlechten</option><option>Man met rugzak</option><option>Boer met hoed</option><option>Vrouw in jurk</option><option>Hond</option><option>Beer met sjaal</option><option>Mol met muts</option><option>Blokken</option>
+    </select>
+  </label>
+</header>
+<main>
+  <section>
+    <h2>Het voorwerp</h2>
+    <div id="podium"><svg id="iso" role="img" tabindex="0"></svg><canvas id="drie" aria-hidden="true"></canvas></div>
+    <small id="sleeptip">Sleep over de tekening om te draaien, of gebruik de pijltjestoetsen.</small>
+    <div class="knoppen">
+      <button id="draai">↻ Draai</button>
+      <button id="willekeurig">Willekeurig</button>
+      <button id="leeg">Leeg</button>
+    </div>
+  </section>
+
+  <section id="tonen">
+    <h2>De aanzichten</h2>
+    <div class="rij">
+      <figure>
+        <small>achter</small>
+        <div id="plattegrond"></div>
+        <div id="bovenFiguur"></div>
+        <small>voor</small>
+        <figcaption>Bovenaanzicht</figcaption>
+        <small id="tip">Klik op een vakje om blokken te stapelen.</small>
+      </figure>
+      <div class="rij" id="zijAanzichten"></div>
+    </div>
+  </section>
+
+  <section id="oefenen" hidden>
+    <h2 id="vraag"></h2>
+    <div class="rij" id="opties"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <div class="knoppen">
+      <button id="volgende">Volgende</button>
+      <span id="score" style="align-self:center"></span>
+    </div>
+  </section>
+</main>
+<footer><small>3D-modellen via poly.pizza: Quaternius (CC0), “Stylized Character” door Zsky en “Cute Girl” door antoine1germ (CC-BY 3.0). Beer en mol: eigen modellen.</small></footer>
+
+<script src="lib3d.js"></script>
+<script src="modellen.js"></script>
+<script>
+const N = 3, MAXH = 3;
+const ZIJDEN = ['voor', 'rechts', 'achter', 'links']; // volgorde = telkens een kwartslag draaien
+const NAAM = { voor: 'vooraanzicht', rechts: 'rechterzijaanzicht', achter: 'achteraanzicht', links: 'linkerzijaanzicht', boven: 'bovenaanzicht' };
+const KLEUR = { voor: '#e4572e', rechts: '#3b82c4', achter: '#e9b824', links: '#3fa66b', boven: '#d9d9d9' };
+
+// ---- Blokken: hoogtekaart m[rij][kolom]; rij 0 = achteraan, kolom 0 = links. ----
+// Kwartslag: de rechterkant komt vooraan.
+const rot = m => m.map((rij, r) => rij.map((_, c) => m[N - 1 - c][r]));
+const draaiM = (m, k) => { for (let i = 0; i < k; i++) m = rot(m); return m; };
+// Aanzicht als ruitjes (rijen van boven naar onder), 1 = blok.
+const profiel = m => Array.from({ length: MAXH }, (_, i) => m[0].map((_, c) => Math.max(...m.map(rij => rij[c])) > MAXH - 1 - i ? 1 : 0));
+function aanzichten(m) {
+  const a = { boven: m.map(rij => rij.map(v => v > 0 ? 1 : 0)) };
+  ZIJDEN.forEach((z, k) => a[z] = profiel(draaiM(m, k)));
+  return a;
+}
+
+// ---- Figuren: 3D-modellen (x = rechts, y = omhoog, z = naar voor). ----
+// theta = hoe ver je rond het voorwerp gelopen bent (kwartslag = rechterkant), phi = hoe schuin je van boven kijkt.
+// Geeft van een punt [scherm x, scherm y omhoog, diepte].
+function projectie(theta, phi) {
+  const ct = Math.cos(theta), st = Math.sin(theta), cp = Math.cos(phi), sp = Math.sin(phi);
+  return ([x, y, z]) => { const d = x * st + z * ct; return [x * ct - z * st, y * cp - d * sp, d * cp + y * sp]; };
+}
+
+(function zelftest() {
+  const a = aanzichten([[1, 0, 0], [2, 1, 0], [3, 0, 1]]);
+  const hoogtes = g => g[0].map((_, c) => g.filter(rij => rij[c]).length) + '';
+  console.assert(hoogtes(a.voor) === '3,1,1' && hoogtes(a.rechts) === '3,2,1' && hoogtes(a.achter) === '1,1,3' && hoogtes(a.links) === '1,2,3', 'zijaanzichten blokken');
+  const rond = v => v.map(n => Math.round(n)) + '';
+  // Rechterzijaanzicht: de voorkant staat links. Bovenaanzicht: de voorkant staat onderaan.
+  console.assert(rond(projectie(Math.PI / 2, 0)([0, 0, 1])) === '-1,0,0' && rond(projectie(0, Math.PI / 2)([0, 0, 1])) === '0,-1,0', 'projectie');
+})();
+// --- UI ---
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const kies = lijst => lijst[rnd(lijst.length)];
+function schud(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+let voorwerp = $('voorwerp').value, h, draai = 0, hoek = .6, kantel = .35, oefenen = false, juistIdx, goed = 0, totaal = 0;
+const isBlok = () => voorwerp === 'Blokken';
+
+// ---- 3D: de modellen laden en er beelden van maken. ----
+const L = window.LIB3D, MODEL = {}, cache = {};
+// naam: [model, tijdstip in de animatie (= de houding), grootste afmeting in eenheden]
+const FIGUREN = { 'Jongen die zwaait': ['jongen', 1, 5.8], 'Meisje met vlechten': ['meisje', 0, 4.5], 'Man met rugzak': ['rugzak', 0, 6.3], 'Boer met hoed': ['boer', 0, 6.3], 'Vrouw in jurk': ['jurk', 0, 6.3], 'Hond': ['shiba', 0, 4.6], 'Beer met sjaal': ['beer', 0, 5.6], 'Mol met muts': ['mol', 0, 5] };
+let klaar = false, scene, lamp, groot, klein;
+function laad() {
+  scene = new L.Scene(); scene.add(new L.HemisphereLight(0xffffff, 0xb8c0c8, 3));
+  lamp = new L.DirectionalLight(0xffffff, 2.4); scene.add(lamp);
+  groot = new L.WebGLRenderer({ canvas: $('drie'), antialias: true, alpha: true }); groot.setSize(640, 900, false);
+  klein = new L.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  return Promise.all(Object.entries(FIGUREN).map(([naam, [m, tijd, maat]]) => new Promise((ok, fout) =>
+    new L.GLTFLoader().parse(Uint8Array.from(atob(MODELLEN[m]), c => c.charCodeAt(0)).buffer, '', g => {
+      if (g.animations[0]) { const mixer = new L.AnimationMixer(g.scene); mixer.clipAction(g.animations[0]).play(); mixer.setTime(tijd); }
+      g.scene.updateMatrixWorld(true);
+      g.scene.traverse(o => {
+        if (o.isSkinnedMesh) { o.frustumCulled = false; o.computeBoundingBox(); }
+        if (o.material) [o.material].flat().forEach(m => { m.metalness = 0; m.roughness = .85; }); // mat, anders worden de kleuren donker
+      });
+      // Op de grond zetten, in het midden, en op maat brengen.
+      const doos = new L.Box3().setFromObject(g.scene), afm = doos.getSize(new L.Vector3()), mid = doos.getCenter(new L.Vector3());
+      g.scene.position.set(-mid.x, -doos.min.y, -mid.z);
+      (MODEL[naam] = new L.Group().add(g.scene)).scale.setScalar(maat / Math.max(afm.x, afm.y, afm.z));
+      ok();
+    }, fout))));
+}
+// Tekent het model recht (zonder perspectief) in het kader links..rechts, boven..onder.
+function foto(r, naam, theta, phi, links, rechts, boven, onder) {
+  const ct = Math.cos(theta), st = Math.sin(theta), cp = Math.cos(phi), sp = Math.sin(phi);
+  const cam = new L.OrthographicCamera(links, rechts, boven, onder, .1, 100);
+  cam.position.set(st * cp * 30, sp * 30, ct * cp * 30); cam.up.set(-st * sp, cp, -ct * sp); cam.lookAt(0, 0, 0);
+  lamp.position.copy(cam.position).addScaledVector(cam.up, 15);
+  scene.add(MODEL[naam]); r.render(scene, cam); scene.remove(MODEL[naam]);
+}
+function plaatje(naam, k, boven) {
+  const sleutel = naam + k + boven;
+  if (!cache[sleutel]) {
+    klein.setSize(288, boven ? 288 : 360, false);
+    foto(klein, naam, k * Math.PI / 2, boven ? Math.PI / 2 : 0, -3, 3, boven ? 3 : 7.2, boven ? -3 : -.3);
+    cache[sleutel] = klein.domElement.toDataURL();
+  }
+  return `<img${boven ? '' : ' class="zij"'} src="${cache[sleutel]}" width="144" height="${boven ? 144 : 180}" alt="">`;
+}
+const zijBeeld = (naam, k) => plaatje(naam, k, false), bovenBeeld = (naam, k) => plaatje(naam, k, true);
+
+function willekeurig() {
+  let m;
+  do m = Array.from({ length: N }, () => Array.from({ length: N }, () => kies([0, 1, 1, 2, 2, 3])));
+  while (m.flat().reduce((a, b) => a + b) < 4);
+  return m;
+}
+
+function ruitjes(g, kleur, cel = 30) {
+  let s = `<svg width="${N * cel + 2}" height="${g.length * cel + 2}" aria-hidden="true">`;
+  g.forEach((rij, r) => rij.forEach((aan, c) =>
+    s += `<rect x="${c * cel + 1}" y="${r * cel + 1}" width="${cel}" height="${cel}" fill="${aan ? kleur : '#fff'}" stroke="${aan ? '#333' : '#ddd'}"/>`));
+  return s + '</svg>';
+}
+
+const label = (x, y, t) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-weight="bold" font-size="15">${t.toUpperCase()}</text>`;
+
+function tekenIso() {
+  if (!klaar) return;
+  const svg = $('iso');
+  let s = '', zichtbaar;
+  $('drie').hidden = isBlok();
+  if (isBlok()) {
+    const S = 40, A = S * .866, B = S * .5, OX = N * A + 60, OY = MAXH * S + 10;
+    const pt = (x, y, z) => [OX + (x - z) * A, OY + (x + z) * B - y * S];
+    const vlak = (ptn, kleur) => `<polygon points="${ptn.map(p => pt(...p).map(n => n.toFixed(1)).join(',')).join(' ')}" fill="${kleur}" stroke="#333" stroke-linejoin="round"/>`;
+    const g = draaiM(h, draai), zl = ZIJDEN[draai], zr = ZIJDEN[(draai + 1) % 4];
+    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++)
+      s += vlak([[x, 0, z], [x + 1, 0, z], [x + 1, 0, z + 1], [x, 0, z + 1]], '#eef2f6');
+    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) for (let y = 0; y < g[z][x]; y++)
+      s += vlak([[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], KLEUR.boven)
+         + vlak([[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]], KLEUR[zl])
+         + vlak([[x + 1, y, z], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x + 1, y + 1, z]], KLEUR[zr]);
+    s += label(...pt(N / 2, 0, N + 1), zl) + label(...pt(N + 1, 0, N / 2), zr);
+    zichtbaar = [zl, zr];
+    svg.setAttribute('viewBox', `0 0 ${2 * N * A + 120} ${MAXH * S + 2 * N * B + 60}`);
+  } else {
+    const S = 40, OX = 160, OY = 300, theta = hoek, phi = kantel, p = projectie(theta, phi);
+    s = `<ellipse cx="${OX}" cy="${OY}" rx="${2.7 * S}" ry="${2.7 * S * Math.sin(phi)}" fill="#eef2f6" stroke="#bbb"/>`
+      + `<ellipse cx="${OX}" cy="${OY}" rx="${1.3 * S}" ry="${1.3 * S * Math.sin(phi)}" fill="#00000022"/>`;
+    foto(groot, voorwerp, theta, phi, -4, 4, 7.5, -3.75);
+    zichtbaar = [];
+    [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0]].forEach((r, k) => {
+      const [x, y, d] = p(r.map(n => n * 3.1));
+      if (d > 0) { s += label(OX + x * S, OY - y * S + 22, ZIJDEN[k]); zichtbaar.push(ZIJDEN[k]); }
+    });
+    svg.setAttribute('viewBox', '0 0 320 450');
+  }
+  svg.setAttribute('aria-label', `${voorwerp}, schuin van boven gezien. Zichtbare zijden: ${zichtbaar.join(' en ')}.`);
+  svg.innerHTML = s;
+}
+
+function tekenTonen() {
+  const blok = isBlok(), F = voorwerp, a = blok && aanzichten(h);
+  $('zijAanzichten').innerHTML = ZIJDEN.map((z, k) =>
+    `<figure>${blok ? ruitjes(a[z], KLEUR[z]) : zijBeeld(F, k)}<figcaption>${NAAM[z][0].toUpperCase() + NAAM[z].slice(1)}</figcaption></figure>`).join('');
+  $('plattegrond').hidden = $('tip').hidden = !blok; $('bovenFiguur').hidden = blok;
+  if (blok) $('plattegrond').innerHTML = h.map((rij, r) => rij.map((v, c) =>
+    `<button data-r="${r}" data-c="${c}" style="background:${v ? KLEUR.boven : '#fff'}" aria-label="rij ${r + 1}, kolom ${c + 1}: ${v} blokken">${v || ''}</button>`).join('')).join('');
+  else $('bovenFiguur').innerHTML = bovenBeeld(F, 0);
+}
+
+function teken() {
+  // Bij een figuur mag je ook tijdens het oefenen draaien: de achterkant kun je anders niet kennen.
+  $('draai').hidden = $('sleeptip').hidden = oefenen && isBlok(); $('willekeurig').hidden = $('leeg').hidden = oefenen || !isBlok();
+  tekenIso(); if (!oefenen) tekenTonen();
+}
+
+function muteer(g) {
+  const k = g.map(rij => [...rij]);
+  k[rnd(k.length)][rnd(N)] ^= 1;
+  return k;
+}
+
+// Geeft vier tekeningen [{html, juist}] voor het gevraagde aanzicht.
+function maakOpties(soort) {
+  if (!isBlok()) { // figuur: de vier kanten, of het bovenaanzicht in vier richtingen
+    const F = voorwerp, boven = soort === 'boven';
+    return [0, 1, 2, 3].map(k => ({ html: boven ? bovenBeeld(F, k) : zijBeeld(F, k), juist: k === (boven ? 0 : ZIJDEN.indexOf(soort)) }));
+  }
+  const a = aanzichten(h), juist = a[soort], sleutel = JSON.stringify;
+  const kandidaten = soort === 'boven'
+    ? [juist.map(r => [...r].reverse()), [...juist].reverse(), rot(juist)]
+    : ZIJDEN.filter(z => z !== soort).map(z => a[z]);
+  const opties = [juist];
+  const voegToe = k => { if (opties.length < 4 && !opties.some(o => sleutel(o) === sleutel(k))) opties.push(k); };
+  schud([...kandidaten, muteer(juist), muteer(juist)]).forEach(voegToe);
+  while (opties.length < 4) voegToe(muteer(juist));
+  return opties.map(o => ({ html: ruitjes(o, '#8a8a8a'), juist: o === juist }));
+}
+
+function nieuweVraag() {
+  if (isBlok()) { h = willekeurig(); draai = 0; } else { hoek = rnd(4) * Math.PI / 2 + .6; kantel = .35; }
+  teken();
+  const soort = kies(Object.keys(NAAM)), opties = schud(maakOpties(soort));
+  juistIdx = opties.findIndex(o => o.juist);
+  $('vraag').textContent = `Welke tekening is het ${NAAM[soort]}?`;
+  $('opties').innerHTML = opties.map((o, i) =>
+    `<button class="optie" data-i="${i}" aria-label="Antwoord ${'ABCD'[i]}">${o.html}<br><b>${'ABCD'[i]}</b></button>`).join('');
+  $('feedback').textContent = '';
+}
+
+$('opties').onclick = e => {
+  const knop = e.target.closest('.optie');
+  if (!knop || knop.disabled) return;
+  const ok = +knop.dataset.i === juistIdx;
+  totaal++; if (ok) goed++;
+  document.querySelectorAll('.optie').forEach((b, i) => { b.disabled = true; if (i === juistIdx) b.classList.add('juist'); });
+  if (!ok) knop.classList.add('fout');
+  $('feedback').textContent = ok ? 'Juist!' : `Niet juist. Het juiste antwoord is ${'ABCD'[juistIdx]}.`;
+  $('score').textContent = `Score: ${goed} / ${totaal}`;
+  $('volgende').focus();
+};
+$('volgende').onclick = nieuweVraag;
+
+$('plattegrond').onclick = e => {
+  const d = e.target.dataset; if (!d.r) return;
+  h[d.r][d.c] = (h[d.r][d.c] + 1) % (MAXH + 1);
+  teken();
+  document.querySelector(`#plattegrond [data-r="${d.r}"][data-c="${d.c}"]`).focus();
+};
+$('draai').onclick = () => { draai = (draai + 1) % 4; hoek += Math.PI / 2; tekenIso(); };
+
+// Zelf draaien: slepen of pijltjestoetsen. Figuren draaien vrij, blokken per kwartslag.
+let sleep = null, stap = 0;
+function verdraai(dx, dy) {
+  if (isBlok()) {
+    if (oefenen) return;
+    stap += dx;
+    while (Math.abs(stap) >= 60) { draai = (draai + (stap < 0 ? 1 : 3)) % 4; stap -= 60 * Math.sign(stap); }
+  } else {
+    hoek -= dx * .012;
+    kantel = Math.min(Math.PI / 2, Math.max(0, kantel + dy * .012));
+  }
+  tekenIso();
+}
+$('iso').onpointerdown = e => { $('iso').setPointerCapture(e.pointerId); sleep = [e.clientX, e.clientY]; };
+$('iso').onpointermove = e => { if (sleep) { verdraai(e.clientX - sleep[0], e.clientY - sleep[1]); sleep = [e.clientX, e.clientY]; } };
+$('iso').onpointerup = $('iso').onpointercancel = () => sleep = null;
+$('iso').onkeydown = e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d) { e.preventDefault(); verdraai(...d.map(n => n * (isBlok() ? 60 : 15))); }
+};
+$('willekeurig').onclick = () => { h = willekeurig(); teken(); };
+$('leeg').onclick = () => { h = h.map(r => r.map(() => 0)); teken(); };
+
+function start() { if (!klaar) return; if (oefenen) nieuweVraag(); else teken(); }
+function modus(oef) {
+  oefenen = oef;
+  $('tabTonen').setAttribute('aria-pressed', !oef);
+  $('tabOefenen').setAttribute('aria-pressed', oef);
+  $('tonen').hidden = oef; $('oefenen').hidden = !oef;
+  start();
+}
+$('tabTonen').onclick = () => modus(false);
+$('tabOefenen').onclick = () => modus(true);
+$('voorwerp').onchange = e => { voorwerp = e.target.value; draai = 0; hoek = .6; kantel = .35; start(); };
+
+h = willekeurig();
+Promise.resolve().then(laad).then(() => {
+  for (const n in FIGUREN) for (const beeld of [zijBeeld, bovenBeeld])
+    console.assert(new Set([0, 1, 2, 3].map(k => beeld(n, k))).size === 4, 'vier verschillende aanzichten: ' + n);
+}).catch(e => { // geen 3D mogelijk: alleen blokken
+  console.error(e);
+  [...$('voorwerp').options].forEach(o => o.disabled = o.value !== 'Blokken');
+  $('voorwerp').value = voorwerp = 'Blokken';
+}).then(() => { klaar = true; teken(); });
+</script>
+</body>
+</html>

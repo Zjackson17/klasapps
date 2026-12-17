@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Mol</title>
+  <defs>
+    <clipPath id="muts">
+      <path d="M56 66 Q56 22 100 22 Q144 22 144 66 Z"/>
+    </clipPath>
+  </defs>
+  <g stroke="#14213d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- lijf met witte buik -->
+    <ellipse cx="100" cy="152" rx="70" ry="52" fill="#7d8da1"/>
+    <ellipse cx="100" cy="168" rx="38" ry="32" fill="#ffffff" stroke-width="3"/>
+    <!-- hoofd -->
+    <ellipse cx="100" cy="102" rx="54" ry="46" fill="#7d8da1"/>
+    <!-- snuit -->
+    <ellipse cx="100" cy="118" rx="26" ry="19" fill="#f4a6b8" stroke-width="3"/>
+    <circle cx="92" cy="114" r="3" fill="#14213d" stroke="none"/>
+    <circle cx="108" cy="114" r="3" fill="#14213d" stroke="none"/>
+    <path d="M88 128 Q100 138 112 128" fill="none" stroke-width="3"/>
+    <!-- snorharen -->
+    <path d="M72 122 L44 114 M72 128 L42 130 M128 122 L156 114 M128 128 L158 130" fill="none" stroke-width="2.5"/>
+    <!-- ogen -->
+    <circle cx="80" cy="96" r="5.5" fill="#14213d" stroke="none"/>
+    <circle cx="120" cy="96" r="5.5" fill="#14213d" stroke="none"/>
+    <circle cx="82" cy="94" r="1.8" fill="#ffffff" stroke="none"/>
+    <circle cx="122" cy="94" r="1.8" fill="#ffffff" stroke="none"/>
+    <!-- gestreepte muts met groen kwastje -->
+    <path d="M56 66 Q56 22 100 22 Q144 22 144 66 Z" fill="#ffffff"/>
+    <g clip-path="url(#muts)" stroke="none" fill="#e0342b">
+      <rect x="50" y="30" width="100" height="9"/>
+      <rect x="50" y="46" width="100" height="9"/>
+    </g>
+    <path d="M56 66 Q56 22 100 22 Q144 22 144 66 Z" fill="none"/>
+    <rect x="52" y="60" width="96" height="14" rx="7" fill="#e0342b"/>
+    <circle cx="100" cy="18" r="9" fill="#8cbf3f"/>
+    <!-- grote graafpoten -->
+    <ellipse cx="38" cy="152" rx="21" ry="15" fill="#f4a6b8" stroke-width="3"/>
+    <ellipse cx="162" cy="152" rx="21" ry="15" fill="#f4a6b8" stroke-width="3"/>
+    <path d="M24 144 L18 136 M34 140 L30 130 M44 140 L44 129" fill="none" stroke-width="3"/>
+    <path d="M176 144 L182 136 M166 140 L170 130 M156 140 L156 129" fill="none" stroke-width="3"/>
+  </g>
+</svg>

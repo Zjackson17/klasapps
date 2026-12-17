@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260">
+  <title>Tientje Tel</title>
+  <defs>
+    <clipPath id="shirt">
+      <rect x="58" y="140" width="84" height="76" rx="24"/>
+    </clipPath>
+  </defs>
+  <g stroke="#14213d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- broek en laarzen -->
+    <rect x="70" y="206" width="26" height="36" rx="8" fill="#7cb83a"/>
+    <rect x="104" y="206" width="26" height="36" rx="8" fill="#7cb83a"/>
+    <rect x="64" y="238" width="36" height="16" rx="8" fill="#5a3a22"/>
+    <rect x="100" y="238" width="36" height="16" rx="8" fill="#5a3a22"/>
+    <!-- gestreept shirt -->
+    <rect x="58" y="140" width="84" height="76" rx="24" fill="#ffffff"/>
+    <g clip-path="url(#shirt)" stroke="none" fill="#e0342b">
+      <rect x="50" y="150" width="100" height="11"/>
+      <rect x="50" y="172" width="100" height="11"/>
+      <rect x="50" y="194" width="100" height="11"/>
+    </g>
+    <rect x="58" y="140" width="84" height="76" rx="24" fill="none"/>
+    <rect x="62" y="206" width="76" height="22" rx="10" fill="#7cb83a"/>
+    <!-- armen -->
+    <path d="M62 158 Q40 176 34 204" fill="none" stroke="#14213d" stroke-width="22"/>
+    <path d="M62 158 Q40 176 34 204" fill="none" stroke="#ffd7b0" stroke-width="14"/>
+    <path d="M138 158 Q166 156 170 118" fill="none" stroke="#14213d" stroke-width="22"/>
+    <path d="M138 158 Q166 156 170 118" fill="none" stroke="#ffd7b0" stroke-width="14"/>
+    <circle cx="34" cy="206" r="11" fill="#ffd7b0"/>
+    <circle cx="170" cy="110" r="12" fill="#ffd7b0"/>
+    <!-- blond haar aan de zijkanten -->
+    <path d="M58 92 Q46 108 56 128 Q66 118 66 100 Z" fill="#ffe84a"/>
+    <path d="M142 92 Q154 108 144 128 Q134 118 134 100 Z" fill="#ffe84a"/>
+    <!-- hoofd -->
+    <circle cx="100" cy="98" r="42" fill="#ffd7b0"/>
+    <!-- gezicht -->
+    <circle cx="86" cy="96" r="4.5" fill="#14213d" stroke="none"/>
+    <circle cx="116" cy="96" r="4.5" fill="#14213d" stroke="none"/>
+    <circle cx="101" cy="106" r="8" fill="#f4a58a" stroke-width="3"/>
+    <circle cx="124" cy="108" r="1.8" fill="#14213d" stroke="none"/>
+    <circle cx="130" cy="104" r="1.8" fill="#14213d" stroke="none"/>
+    <circle cx="128" cy="112" r="1.8" fill="#14213d" stroke="none"/>
+    <path d="M82 118 Q100 134 120 118" fill="none"/>
+    <!-- fringe en groene puntmuts -->
+    <path d="M62 82 Q84 70 104 78 Q124 70 140 82 Q132 64 100 62 Q68 64 62 82 Z" fill="#ffe84a" stroke="none"/>
+    <path d="M56 78 Q100 58 146 78 Q142 88 100 84 Q60 88 56 78 Z" fill="#2e9e3e"/>
+    <path d="M68 72 Q84 34 124 12 Q118 38 136 72 Q100 60 68 72 Z" fill="#3fae4a"/>
+    <circle cx="124" cy="11" r="6" fill="#ffe84a"/>
+  </g>
+</svg>

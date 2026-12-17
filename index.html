@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasapps</title>
+<style>
+  :root { --inkt: #1d3557; --zacht: #5b6b82; --blad: #f4f7fb; --kaart: #fff; --rand: #d7dfea; --accent: #e8590c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 20px/1.4 system-ui, "Segoe UI", sans-serif; color: var(--inkt); background: var(--blad); }
+  header { padding: 1.6em 1em .4em; text-align: center; }
+  h1 { margin: 0; font-size: 2.2em; }
+  header p { margin: .3em 0 0; color: var(--zacht); }
+  main { max-width: 76em; margin: 0 auto; padding: 1em; display: grid; gap: 1em; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); }
+  a.app { display: flex; gap: .8em; align-items: flex-start; padding: 1em; background: var(--kaart); border: 2px solid var(--rand); border-radius: 18px; color: inherit; text-decoration: none; transition: transform .12s, border-color .12s; }
+  a.app:hover, a.app:focus-visible { border-color: var(--accent); transform: translateY(-3px); outline: none; }
+  a.app:focus-visible { box-shadow: 0 0 0 4px #e8590c44; }
+  .icoon { font-size: 2.4em; line-height: 1; }
+  h2 { margin: 0 0 .15em; font-size: 1.15em; }
+  .app p { margin: 0; font-size: .85em; color: var(--zacht); }
+  .label { display: inline-block; margin-top: .4em; padding: .05em .6em; border-radius: 99px; background: #e7eefb; color: var(--inkt); font-size: .7em; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { a.app { transition: none; } a.app:hover, a.app:focus-visible { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Klasapps</h1>
+  <p>Kies een app. Ze openen in de browser; er hoeft niets geïnstalleerd te worden.</p>
+</header>
+<main>
+  <a class="app" href="https://zjackson17.github.io/galgje-mol-en-beer/"><span class="icoon" aria-hidden="true">🔤</span><div><h2>Galgje met mol en beer</h2><p>Raad het woord letter per letter. Woorden uit de werkboeken 1 tot 6, met voorleesstem.</p></div></a>
+  <a class="app" href="splitsen/"><span class="icoon" aria-hidden="true">🔢</span><div><h2>Splitsen met Tientje Tel</h2><p>Oefen het splitsen van getallen, samen met mol en beer.</p></div></a>
+  <a class="app" href="aanzichten/"><span class="icoon" aria-hidden="true">🧊</span><div><h2>Aanzichten</h2><p>Bekijk voorwerpen in 3D van voor, opzij en boven.</p></div></a>
+  <a class="app" href="bo-op-weg/"><span class="icoon" aria-hidden="true">🚦</span><div><h2>Bo op weg</h2><p>Verkeersborden leren met een bordenboek, sorteerspel, bingo, examen en brevet.</p></div></a>
+  <a class="app" href="zonnestelsel-3d/"><span class="icoon" aria-hidden="true">🪐</span><div><h2>Zonnestelsel in 3D</h2><p>De zon, de acht planeten, de maan en Pluto in 3D, met echte beelden van NASA.</p></div></a>
+  <a class="app" href="zintuigen/"><span class="icoon" aria-hidden="true">👂</span><div><h2>De 5 zintuigen</h2><p>De vijf zintuigen, met het raadspel "Wat hoort de Sint?" en een tekenfilm over het oor.</p></div></a>
+  <a class="app" href="rustsafari/"><span class="icoon" aria-hidden="true">🦒</span><div><h2>RustSafari</h2><p>Een rustmoment voor de klas: dieren verschijnen bij een timer, zachte muziek en een ademhalingsoefening.</p></div></a>
+  <a class="app" href="wie-verschijnt-er/"><span class="icoon" aria-hidden="true">🖼️</span><div><h2>Wie verschijnt er?</h2><p>Raadspel met je eigen foto's. De foto's blijven op deze computer.</p></div></a>
+  <a class="app" href="minimumdoelenwijzer/"><span class="icoon" aria-hidden="true">🎯</span><div><h2>Minimumdoelenwijzer</h2><p>De nieuwe minimumdoelen voor het basisonderwijs, met doelendatabank en praktijkkaarten.</p><span class="label">voor de leerkracht</span></div></a>
+</main>
+</body>
+</html>

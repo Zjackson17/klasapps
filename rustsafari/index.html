@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ed">
+  <meta name="description" content="Geef jouw klas een rustmoment. Laat dieren verschijnen met een instelbare timer, zachte muziek en een ademhalingsoefening.">
+  <title>RustSafari 3.0 | Een rustmoment voor jouw klas</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/savanna.webp" as="image">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./habitats.css">
+  <link rel="stylesheet" href="./scene.css">
+  <script defer src="./rustsafari.js"></script>
+</head>
+<body>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <filter id="visitor-detail" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -.08 0 -.08 1.32 -.08 0 -.08 0" preserveAlpha="true" edgeMode="duplicate"/></filter>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C11 2 4 7 5 13c1 7 12 8 15-9Z"/><path d="m4 21 11-12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5ZM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20 4 12C-3 4 8-1 12 7c4-8 15-3 8 5Z"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 8c3-5 5 5 8 0s5 5 8 0 4 0 4 0M2 14c3-5 5 5 8 0s5 5 8 0 4 0 4 0M2 20c3-5 5 5 8 0s5 5 8 0 4 0 4 0"/></symbol>
+    <symbol id="i-dino" viewBox="0 0 24 24"><path d="M4 17c-3-2-2-5 0-7 1 3 4 3 7 2V5l3-3h6v5l-5 2v6l-3 3v4m-5-6-2 6m10-10 4 1m-2-9h.1"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 2-6 8h3l-5 7h7v5h2v-5h7l-5-7h3Z"/></symbol>
+    <symbol id="i-vine" viewBox="0 0 24 24"><path d="M12 22V3M12 12C4 13 2 8 3 3c6-1 9 3 9 9Zm0 6c8 1 10-4 9-9-6-1-9 3-9 9Z"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4m15 9-4 1 1 4M3 14l4 1-1 4m15-9-4-1 1-4"/></symbol>
+    <symbol id="i-space" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3" transform="rotate(-28 12 12)"/></symbol>
+  </defs></svg>
+
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="RustSafari startpagina"><span class="brand-mark"><svg><use href="#i-leaf"/></svg></span><span>rustsafari<span class="version">3.0</span></span></a>
+      <nav aria-label="Hoofdnavigatie"><a href="#rustmoment" class="current">Jouw rustmoment</a><a href="#dieren">De dieren</a><a href="#uitleg">Zo werkt het</a></nav>
+      <span class="header-note"><span class="status-dot"></span> Even rust in de klas</span>
+    </header>
+
+    <main id="rustmoment">
+      <div class="page-intro"><div><h1>Een beetje stilte. <br>Een landschap vol leven.</h1><p>Kies jullie landschap. Geef jouw klas een rustig moment.</p></div><div class="intro-note"><svg><use href="#i-leaf"/></svg><span>Niets moet.<br>Even rustig samen.</span></div></div>
+      <div class="habitat-picker" id="habitatOptions" role="group" aria-label="Kies jouw landschap">
+        <button data-habitat="savanna" type="button" aria-pressed="true" class="selected"><svg><use href="#i-sun"/></svg>Savanne</button>
+        <button data-habitat="ocean" type="button" aria-pressed="false"><svg><use href="#i-wave"/></svg>Onderwater</button>
+        <button data-habitat="dinos" type="button" aria-pressed="false"><svg><use href="#i-dino"/></svg>Dino’s</button>
+        <button data-habitat="forest" type="button" aria-pressed="false"><svg><use href="#i-tree"/></svg>Bos</button>
+        <button data-habitat="jungle" type="button" aria-pressed="false"><svg><use href="#i-vine"/></svg>Jungle</button>
+        <button data-habitat="arctic" type="button" aria-pressed="false"><svg><use href="#i-snow"/></svg>Poolgebied</button>
+        <button data-habitat="space" type="button" aria-pressed="false"><svg><use href="#i-space"/></svg>Heelal</button>
+      </div>
+      <p id="habitatLoading" class="habitat-loading" role="status" hidden>Landschap en bewegingsbeelden laden...</p>
+
+      <div class="workspace">
+        <section class="safari-column" id="safariColumn" aria-label="Jouw safari">
+          <div class="stage" id="stage">
+            <div class="scene-top"><span class="scene-label"><svg><use id="habitatIcon" href="#i-sun"/></svg><span id="habitatName">Savanne</span></span><span id="sceneStatus" class="scene-status">Voorbeeld</span><button id="exitPresentation" class="icon-button exit-presentation" aria-label="Verlaat de presentatiestand"><svg><use href="#i-close"/></svg></button></div>
+            <div class="scene-camera"><canvas id="landscapeWind" class="landscape-wind" aria-hidden="true"></canvas><div class="scene-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="scene-leaves" aria-hidden="true"><span class="wind-leaf"></span><span class="wind-leaf"></span><span class="wind-leaf"></span><span class="wind-leaf"></span><span class="wind-leaf"></span><span class="wind-leaf"></span></div><div class="scene-world">
+              <div id="animals" class="scene-animals" role="img" aria-label="Een savanne met voorbeelddieren"></div>
+              <div id="shelters" class="scene-shelters" aria-hidden="true"></div>
+            </div></div>
+            <div id="sceneMessage" class="scene-message" hidden><h2 id="sceneMessageTitle"></h2><p id="sceneMessageText"></p></div>
+            <div id="breathing" class="breathing" hidden aria-label="Ademhalingsoefening"><span class="breath-orb"></span><span id="breathText" aria-live="polite" aria-atomic="true">Adem in</span><button id="closeBreath" class="icon-button" aria-label="Stop de ademhalingsoefening"><svg><use href="#i-close"/></svg></button></div>
+            <div class="scene-bottom"><span id="arrivalNote"><span class="status-dot"></span><span id="arrivalText">Elk dier begint met een rustig moment.</span></span><div class="scene-actions"><button id="motionButton" class="breath-button" aria-pressed="true">Beweging aan</button><button id="breathButton" class="breath-button" aria-pressed="false"><svg><use href="#i-heart"/></svg>Adem mee</button></div></div>
+          </div>
+
+          <div class="session-controls"><div class="session-controls-content">
+          <div class="session-bar">
+            <div class="remaining"><svg><use href="#i-clock"/></svg><div><span id="timeRemaining" class="time">10:00</span><span id="timeLabel" class="muted small">jouw rustmoment</span></div></div>
+            <button id="startButton" class="button primary"><svg><use href="#i-play"/></svg><span>Start rustmoment</span></button>
+            <div class="session-tools"><button id="resetButton" class="icon-button" title="Start opnieuw" aria-label="Start opnieuw"><svg><use href="#i-reset"/></svg></button><button id="fullscreenButton" class="icon-button" title="Presentatiestand" aria-label="Open de presentatiestand" aria-pressed="false"><svg><use href="#i-expand"/></svg></button></div>
+          </div>
+          <div class="next-animal"><span id="nextLabel">Eerste dier na 1 minuut</span><span id="animalCount">0 van 24 dieren</span><div class="progress-track" role="progressbar" aria-label="Tijd tot het volgende dier" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="animalProgress"><span id="animalProgressFill"></span></div></div>
+          <p id="lastVisitor" class="last-visitor" hidden></p>
+          <p class="scene-caption"><svg><use href="#i-leaf"/></svg> Lees, teken of werk rustig verder. De dieren komen vanzelf.</p>
+          <p id="motionHint" class="hint" hidden>Jouw toestel beperkt beweging. De dieren blijven rustig staan.</p>
+          </div></div>
+        </section>
+
+        <aside class="settings" aria-label="Instellingen voor jouw rustmoment">
+          <h2>Maak het jouw moment.</h2>
+          <fieldset id="timerSettings" class="settings-section"><legend><svg><use href="#i-clock"/></svg> De timer</legend>
+            <label for="duration">Hoelang nemen jullie rust?</label><div class="select-wrap"><select id="duration"><option value="300">5 minuten</option><option value="600" selected>10 minuten</option><option value="900">15 minuten</option><option value="1200">20 minuten</option><option value="1800">30 minuten</option><option value="custom">Kies zelf</option></select></div>
+            <label class="custom-field" id="customDurationWrap" hidden>Jouw duur in minuten<input id="customDuration" type="number" min="1" max="120" value="10" inputmode="numeric"></label>
+            <label>Een nieuw dier na</label><div class="segmented" id="intervalOptions" role="group" aria-label="Interval voor nieuwe dieren"><button type="button" data-interval="30" aria-pressed="false">30 sec</button><button type="button" data-interval="60" aria-pressed="true" class="selected">1 min</button><button type="button" data-interval="120" aria-pressed="false">2 min</button><button type="button" data-interval="custom" aria-pressed="false">Zelf</button></div>
+            <label class="custom-field" id="customIntervalWrap" hidden>Jouw interval in seconden<input id="customInterval" type="number" min="10" max="600" value="60" inputmode="numeric"></label>
+            <label for="animalMix" class="mix-label">Dierenmix</label><select id="animalMix"><option value="surprise">Verrassende mix</option><option value="special">Meer bijzondere bezoekers</option><option value="equal">Gelijke kansen</option></select><p class="hint">De mix bepaalt de volgorde. Elke soort verschijnt maximaal één keer per rustmoment.</p>
+          </fieldset>
+
+          <fieldset id="modeSettings" class="settings-section"><legend><svg><use href="#i-leaf"/></svg> Op jullie tempo</legend>
+            <div class="mode-options"><label class="mode-option"><input type="radio" name="mode" value="timer" checked><span><strong>Vrije timer</strong><small>De tijd bepaalt. Geen microfoon.</small></span></label><label class="mode-option"><input type="radio" name="mode" value="quiet"><span><strong>Stilte volgen</strong><small>Rustige tijd telt voor nieuwe dieren.</small></span></label></div>
+            <div id="microphoneSettings"><section id="microphonePanel" class="microphone-panel" data-state="off" aria-label="Microfoon en geluidsmeter">
+              <div class="mic-heading"><svg><use href="#i-mic"/></svg><strong id="micStatus" aria-live="polite">Microfoon uit</strong><span id="micLevel">0 / 100</span></div>
+              <div class="sound-meter" role="meter" aria-label="Relatief geluidsniveau" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="soundMeter"><span id="soundMeterFill"></span><i id="soundThreshold" aria-hidden="true"></i></div>
+              <p class="hint" id="micHint">Test jouw microfoon vóór je start, of kies de vrije timer.</p><p class="hint mic-device" id="micDevice">Geen opname. Meting op jouw toestel.</p>
+              <div class="mic-actions"><button id="microphoneTest" type="button" class="small-button">Microfoon testen</button><button id="microphoneCancel" type="button" class="small-button" hidden>Annuleren</button></div>
+              <p class="mic-error" id="micError" role="alert" hidden></p><button id="useFreeTimer" type="button" class="text-button" hidden>Verder zonder microfoon</button>
+              <label for="sensitivity">Geluidsgrens <output id="sensitivityValue">35</output></label><input type="range" id="sensitivity" min="5" max="90" value="35">
+              <button id="calibrateMicrophone" type="button" class="text-button" disabled>Gebruik dit volume als grens</button>
+              <p class="hint">De streep toont jouw grens. Een hoger getal laat meer geluid toe.</p><p class="hint">Muziek uit jouw luidsprekers telt soms mee. Zet het volume laag of pas de grens aan.</p>
+            </section></div>
+          </fieldset>
+
+          <section class="settings-section music-settings" aria-label="Rustgevende muziek"><div class="music-heading"><h3><svg><use href="#i-music"/></svg> Een zacht muziekje</h3><button id="musicToggle" class="switch" role="switch" aria-checked="false" aria-label="Rustgevende muziek"><span></span></button></div><label class="sr-only" for="musicTrack">Kies jouw muziek</label><select id="musicTrack"><option value="piano">Zachte piano</option><option value="ambient">Warme klanken</option><option value="forest">Bosgeluiden</option></select><div class="volume-row"><svg><use href="#i-volume"/></svg><label class="sr-only" for="volume">Muziekvolume</label><input type="range" id="volume" min="0" max="100" value="30"><output id="volumeValue" for="volume">30%</output></div><span class="hint" id="musicState">Zet aan en luister even mee.</span></section>
+          <p class="settings-tip">Tip voor jouw klas: laat de safari op het bord staan terwijl jullie lezen of tekenen.</p>
+        </aside>
+      </div>
+
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section class="discovery" id="dieren"><div class="section-heading"><div><h2>Kleine bezoekers. Groot plezier.</h2><p id="collectionDescription">24 dieren om samen te ontdekken.</p></div><span id="collectionCount" class="collection-count">0 / 24 ontdekt</span></div><div class="collection-toolbar"><div id="rarityFilters" class="rarity-filters" role="group" aria-label="Filter de verzameling"><button type="button" data-rarity="all" aria-pressed="true" class="selected">Alles</button><button type="button" data-rarity="common" aria-pressed="false">Vaak</button><button type="button" data-rarity="uncommon" aria-pressed="false">Soms</button><button type="button" data-rarity="rare" aria-pressed="false">Zeldzaam</button></div><span id="collectionFilterSummary" class="collection-filter-summary" aria-live="polite"></span></div><p class="rarity-explanation">Vaak, soms en zeldzaam gaan over verschijningen in jouw safari.</p><div id="collection" class="collection" aria-label="Dierenverzameling"></div><p class="collection-note">Elk landschap heeft een eigen verzameling op dit toestel. Een nieuw rustmoment start leeg.</p></section>
+
+      <section id="uitleg" class="explanation"><div><h2>Rust hoeft geen opdracht te zijn.</h2><p>Kies een tijd, zet een muziekje aan en ga rustig verder met jouw activiteit. Na elk interval verschijnt een dier. In de stiltestand telt enkel rustige tijd mee voor een nieuw dier. Bij aanhoudend lawaai zoeken de dieren beschutting. Zodra het rustig is, komen ze weer tevoorschijn.</p></div><div class="help-details"><details><summary>Hoe gebruik je de stiltestand?</summary><p>Kies ‘Stilte volgen’ en start het rustmoment. Geef jouw browser toegang tot de microfoon. Spreek even op het gewenste volume. Pas de geluidsgrens aan tot de meter onder de grens blijft. Een hoger getal laat meer geluid toe. De meter toont een relatieve waarde, geen decibels. Een kort geluid wordt genegeerd.</p></details><details><summary>Wat gebeurt er met de microfoon?</summary><p>De browser meet het geluidsniveau op jouw toestel. Er wordt niets opgenomen of verstuurd. Bij pauze, einde of opnieuw starten stopt de microfoon. De vrije timer werkt zonder microfoon.</p></details><details><summary>Werkt de muziek zonder internet?</summary><p>De browser maakt de klanken zelf. Na het laden speelt de muziek zonder afspeellijst of reclame. De afbeeldingen moeten eerst geladen zijn.</p></details><details><summary>Hoe werkt ‘Adem mee’?</summary><p>Volg de cirkel. Adem vier tellen in en vier tellen uit, op jouw eigen tempo. De oefening stopt na ongeveer één minuut. Overslaan is prima. De timer blijft lopen.</p></details></div></section>
+    </main>
+    <footer><a class="footer-brand" href="./index.html">rustsafari <span>3.0</span></a><span>Een rustig moment, samen met jouw klas.</span><a href="https://www.shysafari.com/" target="_blank" rel="noopener noreferrer">Geïnspireerd door Shy Safari <svg><use href="#i-arrow"/></svg></a></footer>
+  </div>
+  <div class="sr-only" aria-live="polite" id="announcement"></div>
+</body>
+</html>

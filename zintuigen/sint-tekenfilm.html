@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wat hoort de Sint?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Een 3D-tekenfilm bij nacht op de daken. De interface ligt als stevige cartoonknoppen bovenop de scène. */
+  :root {
+    --nacht: #151B3F;
+    --mantel: #C0212F;
+    --mantel-d: #7E1219;
+    --goud: #F2B83B;
+    --goud-d: #B9851C;
+    --room: #FFF6E4;
+    --room-d: #E8D7B4;
+    --inkt: #2A2238;
+    --inkt-zacht: #6A5F78;
+    --goed: #2FA463;
+    --goed-d: #1E7444;
+    --maan: #FFF3C4;
+    --kop: "Fredoka", "Baloo 2", ui-rounded, system-ui, sans-serif;
+    --lees: "Andika", "Comic Sans MS", system-ui, sans-serif;
+    --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: var(--nacht);
+    color: var(--inkt);
+    font-family: var(--lees);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #scene { position: fixed; inset: 0; }
+  #scene canvas { display: block; width: 100%; height: 100%; outline: none; }
+  button {
+    font: inherit;
+    color: inherit;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: pointer;
+  }
+  button:focus-visible { outline: 5px solid #5BC0EB; outline-offset: 4px; }
+  .emoji { font-family: var(--emoji); font-style: normal; line-height: 1; display: inline-block; }
+
+  .ui {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .ui > * { pointer-events: auto; }
+
+  /* Knoppen */
+  .btn {
+    min-height: 84px;
+    padding: 0 30px;
+    border: none;
+    border-radius: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: var(--kop);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+    color: #FFFFFF;
+    background: var(--mantel);
+    box-shadow: 0 7px 0 var(--mantel-d), 0 12px 24px rgba(0, 0, 0, .35);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--mantel-d), 0 6px 14px rgba(0, 0, 0, .3); }
+  .btn .emoji { font-size: 1.15em; }
+  .btn.gold { background: var(--goud); color: #5A3A06; box-shadow: 0 7px 0 var(--goud-d), 0 12px 24px rgba(0, 0, 0, .35); }
+  .btn.gold:active { box-shadow: 0 2px 0 var(--goud-d); }
+  .btn.green { background: var(--goed); box-shadow: 0 7px 0 var(--goed-d), 0 12px 24px rgba(0, 0, 0, .35); }
+  .btn.green:active { box-shadow: 0 2px 0 var(--goed-d); }
+  .btn.room { background: var(--room); color: var(--inkt); box-shadow: 0 7px 0 var(--room-d), 0 12px 24px rgba(0, 0, 0, .35); }
+  .btn.room:active { box-shadow: 0 2px 0 var(--room-d); }
+  .btn.big { min-height: 108px; padding: 0 46px; font-size: clamp(2rem, 4vw, 2.8rem); border-radius: 34px; }
+  .btn.hup { animation: hup 1.4s ease-in-out infinite; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  @keyframes hup { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+  .icon-btn {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    min-width: 78px;
+    border: none;
+    border-radius: 24px;
+    display: grid;
+    place-items: center;
+    font-size: 2.1rem;
+    background: rgba(21, 27, 63, .82);
+    color: var(--maan);
+    box-shadow: inset 0 0 0 3px rgba(255, 243, 196, .28), 0 8px 20px rgba(0, 0, 0, .3);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .icon-btn:active { transform: translateY(4px); }
+  .icon-btn.uit .emoji { opacity: .35; }
+  .icon-btn.uit::after { content: ""; position: absolute; width: 48px; height: 5px; border-radius: 3px; background: var(--maan); transform: rotate(-45deg); }
+  .icon-btn.room { background: var(--room); color: var(--inkt); box-shadow: 0 6px 0 var(--room-d), 0 10px 20px rgba(0, 0, 0, .25); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  /* Kopbalk */
+  #topbar {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+  }
+  #topbar > * { pointer-events: auto; }
+  #topbar .spacer { flex: 1; pointer-events: none; }
+
+  /* Tekstballon: wat de Sint zegt */
+  #caption, #cap-maat {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 420px;
+    margin: 0;
+    padding: 14px 20px;
+    background: #FFFFFF;
+    border-radius: 26px;
+    box-shadow: 0 6px 0 var(--room-d), 0 14px 30px rgba(0, 0, 0, .3);
+    font-size: clamp(1.05rem, 1.75vw, 1.5rem);
+    line-height: 1.32;
+    text-align: left;
+    color: var(--inkt);
+    pointer-events: none;
+  }
+  #caption { transition: opacity .25s ease; will-change: transform; }
+  #cap-maat { visibility: hidden; left: -9999px; }
+  #caption::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 0;
+    border: 14px solid transparent;
+  }
+  #caption.st-rechts::after { right: -26px; top: calc(var(--ty, 40px) - 14px); border-left: 16px solid #FFFFFF; border-right-width: 0; }
+  #caption.st-links::after { left: -26px; top: calc(var(--ty, 40px) - 14px); border-right: 16px solid #FFFFFF; border-left-width: 0; }
+  #caption.st-onder::after { bottom: -26px; left: calc(var(--tx, 60px) - 14px); border-top: 16px solid #FFFFFF; border-bottom-width: 0; }
+  #caption.st-geen::after { display: none; }
+  #caption.leeg { opacity: 0; }
+
+  /* Startscherm */
+  #start {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    padding-bottom: calc(7vh + env(safe-area-inset-bottom, 0px));
+    padding-left: 16px;
+    padding-right: 16px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(21, 27, 63, 0) 40%, rgba(21, 27, 63, .75) 100%);
+  }
+  #start h1 {
+    margin: 0;
+    font-family: var(--kop);
+    font-weight: 700;
+    font-size: clamp(3rem, 8vw, 6.4rem);
+    line-height: .95;
+    color: var(--goud);
+    text-shadow: 0 5px 0 var(--mantel-d), 0 10px 30px rgba(0, 0, 0, .55);
+    letter-spacing: .01em;
+    text-wrap: balance;
+  }
+  #start p {
+    margin: 0;
+    font-family: var(--kop);
+    font-weight: 500;
+    font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+    color: var(--maan);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+  }
+
+  /* Menu */
+  #menu {
+    position: absolute;
+    left: 50%;
+    bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(1100px, calc(100% - 32px));
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 24px);
+  }
+  .tile {
+    --rand: #F3C6A5;
+    --schaduw: #D68F68;
+    border: none;
+    border-radius: 30px;
+    min-height: 150px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    background: var(--room);
+    color: var(--inkt);
+    box-shadow: 0 9px 0 var(--schaduw), inset 0 0 0 4px var(--rand), 0 16px 30px rgba(0, 0, 0, .35);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .tile:active { transform: translateY(6px); box-shadow: 0 3px 0 var(--schaduw), inset 0 0 0 4px var(--rand); }
+  .tile > .emoji { font-size: clamp(2.8rem, 5vw, 3.8rem); }
+  .tile strong { font-family: var(--kop); font-weight: 600; font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+  .tile small { font-size: clamp(1rem, 1.6vw, 1.25rem); color: var(--inkt-zacht); }
+  .t-raad { --rand: #F2B8BC; --schaduw: #C9404B; }
+  .t-rich { --rand: #B9C5F2; --schaduw: #6676C4; }
+  .t-film { --rand: #C9E7C9; --schaduw: #4E9A5E; }
+
+  /* Onderbalk met knoppen */
+  .dock {
+    position: absolute;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    width: min(900px, calc(100% - 32px));
+  }
+
+  .dock.zij { left: max(16px, env(safe-area-inset-left, 0px)); transform: none; justify-content: flex-start; width: auto; }
+
+  /* Keuzebellen in het raadspel: een onzichtbare knop bovenop elke 3D-bel */
+  #opts { position: absolute; inset: 0; pointer-events: none; }
+  .opt {
+    position: absolute;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+  }
+  .opt .lbl {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translate(-50%, 4px);
+    font-family: var(--lees);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 2.2vw, 1.8rem);
+    color: #FFFFFF;
+    white-space: nowrap;
+    text-shadow: 0 3px 0 rgba(21, 27, 63, .9), 0 0 12px rgba(21, 27, 63, .9);
+    pointer-events: none;
+  }
+  .opt.uit .lbl { opacity: .45; }
+
+  /* Huisknoppen bij links of rechts */
+  .huis {
+    position: absolute;
+    min-width: 150px;
+    min-height: 84px;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+  }
+  .huis.gloei { animation: gloei .55s ease-in-out infinite alternate; }
+  @keyframes gloei { from { box-shadow: 0 7px 0 var(--room-d), 0 0 0 0 rgba(242, 184, 59, 0); } to { box-shadow: 0 7px 0 var(--room-d), 0 0 0 12px rgba(242, 184, 59, .9); } }
+  #carrots {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: calc(max(16px, env(safe-area-inset-right, 0px)) + 276px);
+    display: flex;
+    gap: 4px;
+    padding: 10px 14px;
+    border-radius: 22px;
+    background: rgba(21, 27, 63, .82);
+    font-size: 2.2rem;
+  }
+  #carrots .emoji { filter: grayscale(1); opacity: .3; transition: filter .3s ease, opacity .3s ease; }
+  #carrots .emoji.on { filter: none; opacity: 1; }
+  #ogen {
+    position: absolute;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    top: calc(200px + env(safe-area-inset-top, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 26px;
+    border-radius: 30px;
+    background: rgba(255, 246, 228, .94);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    pointer-events: none;
+  }
+  #ogen .emoji { font-size: clamp(3.4rem, 7vw, 5rem); }
+  #ogen b { font-family: var(--kop); font-weight: 600; font-size: clamp(1.3rem, 2.4vw, 1.8rem); }
+  .tip-lk {
+    position: absolute;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 8px 16px;
+    border-radius: 16px;
+    background: rgba(21, 27, 63, .78);
+    color: var(--maan);
+    font-size: 1rem;
+    text-align: center;
+    width: max-content;
+    max-width: calc(100% - 32px);
+  }
+
+  /* Leskaart bij Het oor */
+  #les {
+    position: absolute;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    top: calc(110px + env(safe-area-inset-top, 0px));
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    width: min(440px, 42vw);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px;
+    border-radius: 32px;
+    background: var(--room);
+    box-shadow: 0 8px 0 var(--room-d), 0 18px 40px rgba(0, 0, 0, .35);
+    overflow-y: auto;
+  }
+  #les .stap { margin: 0; font-family: var(--kop); font-weight: 600; font-size: .95rem; letter-spacing: .1em; text-transform: uppercase; color: var(--goud-d); }
+  #les h2 { margin: 0; font-family: var(--kop); font-weight: 700; font-size: clamp(1.8rem, 3vw, 2.5rem); color: var(--mantel); text-wrap: balance; }
+  #les p.tekst { margin: 0; font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.4; }
+  #les .proef { margin: 0; font-family: var(--kop); font-weight: 700; font-size: clamp(2.6rem, 5vw, 3.6rem); text-align: center; color: var(--mantel); min-height: 1.2em; }
+  #les .nav { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .dots { display: flex; gap: 10px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--room-d); }
+  .dot.on { background: var(--mantel); transform: scale(1.3); }
+
+  /* Filmpje: zo werkt je oor */
+  #film { position: absolute; inset: 0; pointer-events: none; }
+  #film .scherm {
+    position: absolute;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    top: calc(104px + env(safe-area-inset-top, 0px));
+    width: min(62vw, 1040px);
+    border: 10px solid #2A2238;
+    border-radius: 28px;
+    background: #2A2238;
+    box-shadow: 0 0 0 4px var(--goud), 0 18px 40px rgba(0, 0, 0, .45);
+    overflow: hidden;
+    pointer-events: auto;
+  }
+  #film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000000; }
+  .film-sub { margin: 0; padding: 12px 18px; background: #2A2238; color: #FFF6E4; font-size: clamp(1.05rem, 1.7vw, 1.4rem); line-height: 1.3; text-align: center; }
+  .film-sub:empty { display: none; }
+  #film .dock { pointer-events: auto; }
+  #les .zegt { margin: 0; font-size: clamp(1.1rem, 1.8vw, 1.4rem); color: var(--mantel-d); font-style: italic; min-height: 1.3em; }
+
+  #tip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(900px, calc(100% - 32px));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px 12px 20px;
+    border-radius: 22px;
+    background: #FFFBEB;
+    border: 3px solid var(--goud);
+    color: #6B3B0A;
+    font-weight: 700;
+    font-size: 1.05rem;
+    z-index: 5;
+  }
+  #tip p { margin: 0; flex: 1; }
+  #tip button { width: 72px; height: 72px; min-width: 72px; border: none; border-radius: 20px; background: #FFFFFF; font-size: 1.6rem; }
+
+  #laden {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--maan);
+    font-family: var(--kop);
+    font-size: 1.6rem;
+    text-align: center;
+    padding: 24px;
+  }
+
+  @media (max-width: 900px), (max-aspect-ratio: 1/1) {
+    #les {
+      top: auto;
+      left: max(16px, env(safe-area-inset-left, 0px));
+      width: auto;
+      max-height: 52vh;
+      padding: 18px;
+    }
+    #menu { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(640px, calc(100% - 32px)); }
+    .tile { min-height: 96px; padding: 10px; gap: 4px; }
+    .tile > .emoji { font-size: 2.4rem; }
+    #carrots { top: auto; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); right: 50%; transform: translateX(50%); }
+    #film .scherm { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; border-width: 7px; }
+  }
+  @media (max-width: 560px) {
+    .icon-btn { width: 70px; height: 70px; min-width: 70px; }
+    .tile small { display: none; }
+    #film-dock { flex-wrap: nowrap; }
+    #film-dock .btn { min-width: 84px; padding: 0 20px; }
+    #film-dock .tekst { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="scene" aria-hidden="true"></div>
+
+<div class="ui" id="ui">
+  <div id="laden">De tekenfilm laadt...</div>
+
+  <!-- Start -->
+  <section id="start" hidden>
+    <h1>Wat hoort de Sint?</h1>
+    <p>Een luisterspel over je oren</p>
+    <button class="btn big gold" id="start-btn" disabled><span class="emoji" aria-hidden="true">▶️</span> <span id="start-label">Laden...</span></button>
+  </section>
+
+  <!-- Kopbalk -->
+  <header id="topbar" hidden>
+    <button class="icon-btn" id="home-btn" aria-label="Naar het menu"><span class="emoji" aria-hidden="true">🏠</span></button>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="tekst-btn" aria-pressed="true" aria-label="Tekstballon staat aan"><span class="emoji" aria-hidden="true">💬</span></button>
+    <button class="icon-btn" id="voice-btn" aria-pressed="true" aria-label="Stem van de Sint staat aan"><span class="emoji" aria-hidden="true">🗣️</span></button>
+    <button class="icon-btn" id="full-btn" aria-label="Volledig scherm">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFF3C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="full-icon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </header>
+
+  <p id="caption" class="leeg st-geen" role="status" aria-live="polite"></p>
+  <p id="cap-maat" aria-hidden="true"></p>
+
+  <!-- Menu -->
+  <nav id="menu" hidden aria-label="Kies een spel">
+    <button class="tile" data-go="les"><span class="emoji" aria-hidden="true">👂</span><span><strong>Het oor</strong><br><small>Proefjes met de Sint</small></span></button>
+    <button class="tile t-film" data-go="film"><span class="emoji" aria-hidden="true">🎬</span><span><strong>Filmpje</strong><br><small>Op reis door je oor</small></span></button>
+    <button class="tile t-raad" data-go="raad"><span class="emoji" aria-hidden="true">❓</span><span><strong>Raad het geluid</strong><br><small>Help de Sint</small></span></button>
+    <button class="tile t-rich" data-go="rich"><span class="emoji" aria-hidden="true">🐴</span><span><strong>Links of rechts?</strong><br><small>Waar is het paard?</small></span></button>
+  </nav>
+
+  <!-- Raad het geluid -->
+  <div id="opts" hidden></div>
+  <div class="dock zij" id="raad-dock" hidden>
+    <button class="btn room" id="raad-listen"><span class="emoji" aria-hidden="true">🔊</span> Luister nog eens</button>
+    <button class="btn green hup" id="raad-next" hidden>Verder <span class="emoji" aria-hidden="true">➡️</span></button>
+  </div>
+  <div class="dock" id="end-dock" hidden>
+    <button class="btn gold" id="end-again"><span class="emoji" aria-hidden="true">🔄</span> Nog eens</button>
+    <button class="btn room" id="end-menu"><span class="emoji" aria-hidden="true">🏠</span> Menu</button>
+  </div>
+
+  <!-- Links of rechts -->
+  <div id="rich-ui" hidden>
+    <div id="carrots" aria-label="Wortels voor het paard"></div>
+    <button class="btn room huis" data-side="links" id="huis-links"><span class="emoji" aria-hidden="true">⬅️</span> links</button>
+    <button class="btn room huis" data-side="rechts" id="huis-rechts">rechts <span class="emoji" aria-hidden="true">➡️</span></button>
+    <div id="ogen" hidden><span class="emoji" id="ogen-icoon" aria-hidden="true">😌</span><b id="ogen-tekst">Ogen dicht</b></div>
+    <p class="tip-lk" id="rich-tip"><span class="emoji" aria-hidden="true">🎧</span> Tip voor de leerkracht: klinken links en rechts hetzelfde, dan speelt je bord in mono. Gebruik dan twee luidsprekers of een koptelefoon.</p>
+    <div class="dock">
+      <button class="btn room" id="rich-listen"><span class="emoji" aria-hidden="true">🔊</span> Nog eens</button>
+      <button class="btn green hup" id="rich-next" hidden>Verder <span class="emoji" aria-hidden="true">➡️</span></button>
+    </div>
+  </div>
+
+  <!-- Het oor -->
+  <section id="les" hidden aria-labelledby="les-titel">
+    <p class="stap" id="les-stap">Stap 1 van 6</p>
+    <h2 id="les-titel">Je oren</h2>
+    <p class="tekst" id="les-tekst"></p>
+    <p class="zegt" id="les-zegt" aria-live="polite"></p>
+    <p class="proef" id="les-proef" aria-live="polite"></p>
+    <button class="btn gold" id="les-actie"></button>
+    <div class="nav">
+      <button class="icon-btn room" id="les-vorige" aria-label="Vorige stap"><span class="emoji" aria-hidden="true">⬅️</span></button>
+      <div class="dots" id="les-dots" aria-hidden="true"></div>
+      <button class="icon-btn room" id="les-volgende" aria-label="Volgende stap"><span class="emoji" aria-hidden="true">➡️</span></button>
+    </div>
+  </section>
+
+  <!-- Filmpje: zo werkt je oor -->
+  <section id="film" hidden aria-label="Filmpje: op reis door je oor">
+    <div class="scherm" id="film-scherm">
+      <video id="film-video" src="sint-tekenfilm/video/het-oor.mp4" poster="sint-tekenfilm/video/het-oor.jpg" preload="metadata" playsinline controls aria-label="Filmpje: op reis door je oor"></video>
+      <p class="film-sub" id="film-sub" aria-live="polite"></p>
+    </div>
+    <div class="dock" id="film-dock" hidden>
+      <button class="btn green" id="film-pauze" hidden aria-label="Pauze"><span class="emoji" aria-hidden="true">⏸️</span> <span class="tekst">Pauze</span></button>
+      <button class="btn gold" id="film-again" aria-label="Nog eens"><span class="emoji" aria-hidden="true">🔁</span> <span class="tekst">Nog eens</span></button>
+      <button class="btn room" id="film-menu" aria-label="Menu"><span class="emoji" aria-hidden="true">🏠</span> <span class="tekst">Menu</span></button>
+    </div>
+  </section>
+
+  <div id="tip" hidden role="status"><span class="emoji" aria-hidden="true">💡</span><p id="tip-tekst"></p><button id="tip-close" aria-label="Tip sluiten"><span class="emoji" aria-hidden="true">✖️</span></button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const TEST = /[?&]test\b/.test(location.search);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  /* ======================= Tekst en geluid ======================= */
+
+  const BASE = 'sint-tekenfilm/';
+  const LINES = {
+    start_intro: 'Dag kinderen! Oei, mijn bril is weg. Ik zie bijna niets. Maar ik heb twee goede oren, net als jullie. Helpen jullie mij luisteren? Kies een spel.',
+    menu: 'Kies een spel.',
+    menu_bril: 'Dank je wel! Ik zie weer alles. Kies een spel.',
+    tik_1: 'Hihi, je kietelt mij!',
+    tik_2: 'Dag dag! Hebben jullie je schoen al gezet?',
+    tik_3: 'Mijn paard heet Slecht Weer Vandaag.',
+    paard_tik: 'Mijn paard eet graag wortels uit jullie schoen.',
+    raad_intro: 'Ik hoor allerlei geluiden in de nacht. Bij elk goed antwoord krijg je een pepernoot. Sst! Wat hoor ik daar?',
+    raad_weer: 'Oei! Mijn bril is weer weg. Helpen jullie mij nog eens? Sst! Wat hoor ik daar?',
+    raad_vraag: 'Sst! Wat hoor ik daar?',
+    raad_hint: 'Kijk eens wat er wiebelt. Luister nog eens.',
+    raad_einde: 'Kijk eens! Mijn bril zat in mijn schoen! Nu zie ik jullie weer. Dank je wel, kinderen. Jullie hebben goede oren!',
+    juist_paard: 'Ja! Mijn paard loopt op het dak. Klip klop!',
+    juist_stoomboot: 'Ja! Mijn stoomboot toetert. Toet toet!',
+    juist_deurbel: 'Ja! Iemand belt aan. Ding dong!',
+    juist_kloppen: 'Ja! Iemand klopt op de deur. Klop klop klop!',
+    juist_trommel: 'Ja! Piet speelt op de trommel. Rom bom bom!',
+    juist_wind: 'Ja! De wind waait door de bomen. Woesj!',
+    juist_hond: 'Ja! De hond van de buren blaft. Waf waf!',
+    juist_uil: 'Ja! Een uil roept in de nacht. Oehoe!',
+    juist_snurken: 'Ja! Een kind ligt te snurken. Zzz!',
+    hint_paard: 'Tip: het is een dier. Het loopt op het dak.',
+    hint_stoomboot: 'Tip: het vaart op het water.',
+    hint_deurbel: 'Tip: je drukt erop bij de voordeur.',
+    hint_kloppen: 'Tip: iemand staat aan de deur en gebruikt zijn hand.',
+    hint_trommel: 'Tip: Piet maakt er muziek mee.',
+    hint_wind: 'Tip: het blaast buiten door de bomen.',
+    hint_hond: 'Tip: het is een dier. Het woont bij de buren.',
+    hint_uil: 'Tip: het is een vogel. Hij is wakker in de nacht.',
+    hint_snurken: 'Tip: iemand slaapt in zijn bed.',
+    film_1: 'Kijk mee naar mijn filmpje. Zo werkt je oor.',
+    film_7: 'Zo hoor je met je oren. Knap, hè!',
+    rich_intro: 'Je hebt twee oren. Daarmee hoor je waar een geluid vandaan komt.',
+    rich_demo_links: 'Luister goed. Zo klinkt een geluid van links.',
+    rich_demo_rechts: 'En zo klinkt een geluid van rechts.',
+    rich_demo_klaar: 'Nu ken je het verschil. Ogen dicht, we beginnen!',
+    rich_paard: 'Ogen dicht. Waar loopt mijn paard? Links of rechts?',
+    rich_bel: 'Ogen dicht. Waar rinkelt de bel? Links of rechts?',
+    rich_open: 'Ogen open. Wijs naar links of naar rechts.',
+    rich_paard_links: 'Goed zo! Mijn paard staat op het dak links.',
+    rich_paard_rechts: 'Goed zo! Mijn paard staat op het dak rechts.',
+    rich_bel_links: 'Goed zo! De bel rinkelt bij het huis links.',
+    rich_bel_rechts: 'Goed zo! De bel rinkelt bij het huis rechts.',
+    rich_fout: 'Luister nog eens.',
+    rich_einde: 'Super! Met twee oren hoor je waar een geluid vandaan komt.',
+    les_1: 'Je hebt twee oren. Eén links en één rechts. Met je oren hoor je geluid.',
+    les_2: 'Geluid reist door de lucht. Je oorschelp vangt het op. Zo weet je wat je hoort.',
+    les_3: 'Leg je handen op je oren en luister. Haal je handen weg en luister nog eens. Wat merk je?',
+    les_4: 'Leg je hand achter je oor. Zo vang je meer geluid op. Hoor je het belletje beter?',
+    les_5: 'De stoomboot komt eraan. Ver weg klinkt hij zacht. Dichtbij klinkt hij luid.',
+    les_6: 'Heel luid geluid is niet goed voor je oren. Bij veel lawaai hou je je handen op je oren.',
+    les_klaar: 'Goed geluisterd! Kies nu een spel.',
+    proef_handen: 'Leg je handen op je oren.',
+    proef_weg: 'Haal je handen weg.',
+    proef_uitleg: 'Met je handen op je oren klinkt de bel zachter. Zonder handen hoor je hem luider.',
+    boot_uitleg: 'Hoor je het verschil? Ver weg zacht. Dichtbij luid.'
+  };
+  const SFX = ['paard', 'stoomboot', 'toet', 'deurbel', 'kloppen', 'hond', 'trommel', 'wind', 'uil', 'snurken', 'handbel',
+    'paard_links', 'paard_rechts', 'handbel_links', 'handbel_rechts'];
+
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let actx = null, master, voiceGain, sfxGain, analyser, anaData;
+  const buffers = {};
+  if (TEST) window.__buffers = buffers;
+  const fallbackUrl = {};
+
+  function initAudio() {
+    if (actx || !AC) return;
+    actx = new AC();
+    const comp = actx.createDynamicsCompressor();
+    comp.threshold.value = -12;
+    comp.ratio.value = 4;
+    master = actx.createGain();
+    master.gain.value = 0.95;
+    master.connect(comp);
+    comp.connect(actx.destination);
+    voiceGain = actx.createGain();
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 512;
+    anaData = new Uint8Array(analyser.fftSize);
+    voiceGain.connect(analyser);
+    analyser.connect(master);
+    sfxGain = actx.createGain();
+    sfxGain.gain.value = 0.9;
+    sfxGain.connect(master);
+  }
+  function resumeAudio() {
+    initAudio();
+    if (actx && actx.state === 'suspended') actx.resume();
+  }
+
+  async function loadOne(key, url) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      const ab = await res.arrayBuffer();
+      buffers[key] = await new Promise((ok, no) => actx.decodeAudioData(ab, ok, no));
+    } catch (e) {
+      fallbackUrl[key] = url; // wordt dan met een gewoon audio-element gespeeld
+    }
+  }
+  async function loadAll(onProgress) {
+    initAudio();
+    const jobs = [];
+    Object.keys(LINES).forEach(id => jobs.push(['stem:' + id, BASE + 'stem/' + id + '.mp3']));
+    SFX.forEach(id => jobs.push(['sfx:' + id, BASE + 'sfx/' + id + '.mp3']));
+    let done = 0;
+    if (!actx) { jobs.forEach(([k, u]) => { fallbackUrl[k] = u; }); onProgress(1); return; }
+    await Promise.all(jobs.map(([k, u]) => loadOne(k, u).then(() => { done++; onProgress(done / jobs.length); })));
+  }
+
+  let voiceOn = true;
+  try { voiceOn = localStorage.getItem('sint3d-stem') !== 'uit'; } catch (e) { /* geen opslag */ }
+
+  let voiceSrc = null;
+  let voiceEl = null;
+  let talkLevel = 0;
+  let talkFake = false;
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+
+  function stopVoice() {
+    if (voiceSrc) { try { voiceSrc.onended = null; voiceSrc.stop(); } catch (e) { /* al gestopt */ } voiceSrc = null; }
+    if (voiceEl) { voiceEl.pause(); voiceEl = null; }
+    if (synth) synth.cancel();
+    talkFake = false;
+  }
+
+  // De Sint zegt een zin. Belofte is klaar als de zin gedaan is.
+  function say(id) {
+    const text = LINES[id] || '';
+    showCaption(text);
+    stopVoice();
+    return new Promise(resolve => {
+      let finished = false;
+      const finish = () => { if (finished) return; finished = true; talkFake = false; resolve(); };
+      if (!voiceOn) { setTimeout(finish, Math.max(1200, text.length * 55)); return; }
+      const buf = buffers['stem:' + id];
+      if (buf && actx) {
+        const src = actx.createBufferSource();
+        src.buffer = buf;
+        src.connect(voiceGain);
+        src.onended = finish;
+        src.start();
+        voiceSrc = src;
+        setTimeout(finish, buf.duration * 1000 + 600);
+        return;
+      }
+      if (fallbackUrl['stem:' + id]) {
+        const el = new Audio(fallbackUrl['stem:' + id]);
+        voiceEl = el;
+        talkFake = true;
+        el.onended = finish;
+        el.onerror = () => speakTTS(text, finish);
+        el.play().catch(() => speakTTS(text, finish));
+        setTimeout(finish, Math.max(3000, text.length * 120));
+        return;
+      }
+      speakTTS(text, finish);
+    });
+  }
+  function speakTTS(text, done) {
+    if (!synth) { setTimeout(done, Math.max(1200, text.length * 55)); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    const v = synth.getVoices().find(x => /^nl[-_]BE/i.test(x.lang)) || synth.getVoices().find(x => /^nl/i.test(x.lang));
+    u.lang = v ? v.lang : 'nl-BE';
+    if (v) u.voice = v;
+    u.pitch = 0.7;
+    u.rate = 0.9;
+    talkFake = true;
+    u.onend = done;
+    u.onerror = done;
+    synth.speak(u);
+    setTimeout(done, Math.max(2500, text.length * 110));
+  }
+
+  let curSfx = [];
+  function stopSfx() {
+    curSfx.forEach(s => { try { s.stop(); } catch (e) { /* al gestopt */ } });
+    curSfx = [];
+  }
+  // Speelt een geluid. pan: -1 links tot 1 rechts. Geeft de duur in seconden.
+  function playSfx(id, opts) {
+    const o = opts || {};
+    const buf = buffers['sfx:' + id];
+    if (buf && actx) {
+      const src = actx.createBufferSource();
+      src.buffer = buf;
+      const g = actx.createGain();
+      g.gain.value = o.vol == null ? 1 : o.vol;
+      src.connect(g);
+      let last = g;
+      if (actx.createStereoPanner) {
+        const p = actx.createStereoPanner();
+        p.pan.value = o.pan || 0;
+        g.connect(p);
+        last = p;
+      }
+      last.connect(sfxGain);
+      src.start();
+      const rec = { stop: () => src.stop() };
+      curSfx.push(rec);
+      src.onended = () => { curSfx = curSfx.filter(x => x !== rec); };
+      return buf.duration;
+    }
+    if (fallbackUrl['sfx:' + id]) {
+      const el = new Audio(fallbackUrl['sfx:' + id]);
+      el.volume = Math.min(1, o.vol == null ? 1 : o.vol);
+      el.play().catch(() => { /* geblokkeerd */ });
+      const rec = { stop: () => el.pause() };
+      curSfx.push(rec);
+      return 3;
+    }
+    return 0;
+  }
+
+  // Kleine interfacegeluidjes, gemaakt met de Web Audio API
+  function blip(freq, start, dur, type, vol, slideTo) {
+    if (!actx) return;
+    const t = actx.currentTime + start;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  const ui = {
+    tap() { blip(720, 0, 0.07, 'sine', 0.09); },
+    pop() { blip(500, 0, 0.12, 'sine', 0.16, 1100); },
+    juist() { [1046.5, 1318.5, 1568, 2093].forEach((f, i) => blip(f, i * 0.08, 0.32, 'triangle', 0.11)); },
+    bloep() { blip(330, 0, 0.18, 'sine', 0.1, 220); },
+    plof() { blip(620, 0, 0.14, 'sine', 0.16, 200); },
+    tik() { blip(1300, 0, 0.05, 'square', 0.035); },
+    feest() { [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach((f, i, a) => blip(f, i * 0.12, i === a.length - 1 ? 0.9 : 0.2, 'triangle', 0.13)); }
+  };
+
+  /* ======================= Flow en ondertitels ======================= */
+
+  let flow = 0;
+  function newFlow() { flow++; stopVoice(); stopSfx(); return flow; }
+  const alive = t => t === flow;
+
+  // De tekstballon staat naast het hoofd van de Sint, nooit ervoor
+  let capOn = true;
+  try { capOn = localStorage.getItem('sint3d-tekst') !== 'uit'; } catch (e) { /* geen opslag */ }
+  let capText = '';
+  let capPlaced = false;
+  const capPos = { x: 0, y: 0 };
+  const capCache = new Map();
+  function capHeight(w) {
+    const k = Math.round(w / 10) * 10;
+    if (!capCache.has(k)) { const m = $('cap-maat'); m.style.width = k + 'px'; capCache.set(k, m.offsetHeight); }
+    return capCache.get(k);
+  }
+  function capAllowed() {
+    return capOn && !!capText && screen !== 'les' && screen !== 'film' && screen !== 'start' && screen !== 'laden';
+  }
+  function updateCapVisibility() { $('caption').classList.toggle('leeg', !capAllowed()); }
+  function showCaption(text) {
+    capText = text || '';
+    if (screen === 'les') {
+      const st = LES[lesStep];
+      $('les-zegt').textContent = capText && st && capText !== LINES[st.line] ? capText : '';
+    }
+    if (screen === 'film') $('film-sub').textContent = capText;
+    capCache.clear();
+    $('cap-maat').textContent = capText;
+    $('caption').textContent = capText;
+    capPlaced = false;
+    updateCapVisibility();
+  }
+
+  function showTip(text) {
+    $('tip-tekst').textContent = text;
+    $('tip').hidden = false;
+    setTimeout(() => { $('tip').hidden = true; }, 16000);
+  }
+  $('tip-close').addEventListener('click', () => { $('tip').hidden = true; });
+
+  /* ======================= 3D: basis ======================= */
+
+  if (!window.THREE) {
+    $('laden').textContent = 'De 3D-tekenfilm kan niet laden. Controleer de internetverbinding en laad de pagina opnieuw.';
+    return;
+  }
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  } catch (e) {
+    $('laden').textContent = 'Deze computer kan geen 3D tonen. Open de app in Microsoft Edge of Google Chrome.';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  $('scene').appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x1A2250, 30, 120);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+
+  // Achtergrond: verloop van nachtblauw naar paars
+  (function sky() {
+    const c = document.createElement('canvas');
+    c.width = 4; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#0B1030');
+    grad.addColorStop(0.55, '#1E2A66');
+    grad.addColorStop(1, '#3B3F86');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 4, 256);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    scene.background = tex;
+  })();
+
+  scene.add(new THREE.HemisphereLight(0x9AA8FF, 0x2A2040, 0.75));
+  const moonLight = new THREE.DirectionalLight(0xC9D4FF, 0.75);
+  moonLight.position.set(6, 10, 6);
+  scene.add(moonLight);
+  const warm = new THREE.PointLight(0xFFB86B, 0.9, 16, 1.6);
+  warm.position.set(1.2, 3.4, 4.2);
+  scene.add(warm);
+
+  // Cartoonmaterialen met drie tinten en een donkere omlijning
+  const gradMap = (function () {
+    const d = new Uint8Array([90, 175, 255]);
+    const t = new THREE.DataTexture(d, d.length, 1, THREE.LuminanceFormat);
+    t.minFilter = THREE.NearestFilter;
+    t.magFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    t.needsUpdate = true;
+    return t;
+  })();
+  const matCache = {};
+  function toon(color, opts) {
+    const key = color + JSON.stringify(opts || {});
+    if (!matCache[key]) matCache[key] = new THREE.MeshToonMaterial(Object.assign({ color, gradientMap: gradMap }, opts || {}));
+    return matCache[key];
+  }
+  const OUTLINE = new THREE.MeshBasicMaterial({ color: 0x1B1430, side: THREE.BackSide });
+  function outline(mesh, t) {
+    const g = mesh.geometry.clone();
+    const p = g.attributes.position;
+    const n = g.attributes.normal;
+    const th = t == null ? 0.02 : t;
+    for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * th, p.getY(i) + n.getY(i) * th, p.getZ(i) + n.getZ(i) * th);
+    const o = new THREE.Mesh(g, OUTLINE);
+    o.raycast = () => {};
+    mesh.add(o);
+    return mesh;
+  }
+  function mesh(geo, mat, parent, pos, line) {
+    const m = new THREE.Mesh(geo, mat);
+    if (pos) m.position.set(pos[0], pos[1], pos[2]);
+    if (parent) parent.add(m);
+    if (line !== false) outline(m, typeof line === 'number' ? line : 0.018);
+    return m;
+  }
+  const C = {
+    rood: 0xC0212F, goud: 0xF2B83B, wit: 0xFFFFFF, huid: 0xF7CDB0, roze: 0xF0A1A0, neus: 0xEBA08A,
+    donker: 0x2B1E2E, paard: 0xF4F4F7, manen: 0xA6ADB8, bruin: 0x8A4B2A, pepernoot: 0xA9652F
+  };
+
+  /* ======================= 3D: decor ======================= */
+
+  function canvasTex(w, h, draw, repeat) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+    return t;
+  }
+  const tileTex = canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#8E3B2C'; g.fillRect(0, 0, w, h);
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 5; col++) {
+        const x = col * 32 + (row % 2 ? 16 : 0), y = row * 32;
+        g.fillStyle = row % 2 ? '#A0473A' : '#9A4234';
+        g.beginPath(); g.ellipse(x, y + 22, 15, 14, 0, 0, Math.PI); g.fill();
+        g.strokeStyle = '#6E2A20'; g.lineWidth = 3; g.stroke();
+      }
+    }
+  }, [4, 3]);
+  const brickTex = canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#6E3328'; g.fillRect(0, 0, w, h);
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 4; col++) {
+        g.fillStyle = (row + col) % 3 ? '#9C4A36' : '#8B4030';
+        g.fillRect(col * 32 + (row % 2 ? 16 : 0) - 14, row * 16 + 2, 28, 12);
+      }
+    }
+  }, [1, 2]);
+
+  const world = new THREE.Group();
+  scene.add(world);
+
+  // Het platte dak waar de Sint staat
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(8, 0.4, 6.4), [
+    toon(0x6E2A20), toon(0x6E2A20), new THREE.MeshToonMaterial({ map: tileTex, gradientMap: gradMap }), toon(0x3A1712), toon(0x5A2219), toon(0x5A2219)
+  ]);
+  roof.position.set(0, -0.2, 0);
+  world.add(roof);
+  outline(roof, 0.03);
+  const gutter = mesh(new THREE.CylinderGeometry(0.09, 0.09, 8.2, 12), toon(0x7C8496), world, [0, -0.08, 3.25]);
+  gutter.rotation.z = Math.PI / 2;
+  [-1, 1].forEach(s => mesh(new THREE.BoxGeometry(0.25, 0.45, 6.4), toon(0x5A2219), world, [s * 4.02, 0.02, 0]));
+  mesh(new THREE.BoxGeometry(8.3, 0.5, 0.3), toon(0x5A2219), world, [0, 0.05, -3.2]);
+
+  // Schoorsteen met rook
+  const chimney = new THREE.Group();
+  chimney.position.set(-2.9, 0, -1.9);
+  world.add(chimney);
+  mesh(new THREE.BoxGeometry(0.95, 2.1, 0.95), new THREE.MeshToonMaterial({ map: brickTex, gradientMap: gradMap }), chimney, [0, 1.05, 0], 0.025);
+  mesh(new THREE.BoxGeometry(1.15, 0.2, 1.15), toon(0x4B2219), chimney, [0, 2.2, 0], 0.025);
+  const smoke = [];
+  for (let i = 0; i < 7; i++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshBasicMaterial({ color: 0xC9CCE0, transparent: true, opacity: 0.0, depthWrite: false }));
+    s.userData.t = i / 7;
+    chimney.add(s);
+    smoke.push(s);
+  }
+
+  // Huizen in de verte met verlichte ramen
+  const town = new THREE.Group();
+  world.add(town);
+  const windowMat = new THREE.MeshBasicMaterial({ color: 0xF6C453 });
+  const houseMats = [0x232B5E, 0x2A2F66, 0x1F2654, 0x2D2860].map(c => new THREE.MeshLambertMaterial({ color: c }));
+  const roofMats = [0x161B40, 0x1B1838].map(c => new THREE.MeshLambertMaterial({ color: c }));
+  // Driehoekig dak: een prisma met de punt naar boven
+  function prism(w, h, d) {
+    const sh = new THREE.Shape();
+    sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.lineTo(-w / 2, 0);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false });
+    g.translate(0, 0, -d / 2);
+    return g;
+  }
+  function bgHouse(x, z, w, h, d) {
+    const g = new THREE.Group();
+    g.position.set(x, -4, z);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pick(houseMats));
+    body.position.y = h / 2;
+    g.add(body);
+    const r = new THREE.Mesh(prism(w * 1.12, w * 0.5, d * 1.05), pick(roofMats));
+    r.position.y = h;
+    g.add(r);
+    const cols = Math.max(1, Math.floor(w / 0.9));
+    const rows = Math.max(1, Math.floor((h - 0.6) / 1.1));
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        if (Math.random() < 0.45) continue;
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.44), windowMat);
+        win.position.set(-w / 2 + (i + 0.5) * (w / cols), 0.8 + j * 1.1, d / 2 + 0.01);
+        g.add(win);
+      }
+    }
+    if (Math.random() < 0.6) {
+      const ch = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.8, 0.3), pick(roofMats));
+      ch.position.set(w * 0.25, h + w * 0.3, 0);
+      g.add(ch);
+    }
+    town.add(g);
+    return g;
+  }
+  for (let z = -8; z >= -17; z -= 3.2) {
+    for (let x = -18; x <= 18; x += rand(2.4, 3.4)) {
+      bgHouse(x + rand(-0.4, 0.4), z + rand(-0.5, 0.5), rand(1.8, 2.8), rand(3.2, 5.6) + (z + 17) * 0.05, rand(1.8, 2.4));
+    }
+  }
+
+  // Water met de stoomboot en de maan
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(160, 60), new THREE.MeshBasicMaterial({ color: 0x1C2A5E }));
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(0, -2.6, -48);
+  world.add(water);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(2.6, 24, 16), new THREE.MeshBasicMaterial({ color: 0xFFF3C4, fog: false }));
+  moon.position.set(16, 17, -60);
+  world.add(moon);
+  const glowTex = canvasTex(128, 128, (g, w) => {
+    const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    r.addColorStop(0, 'rgba(255,240,190,0.7)');
+    r.addColorStop(0.4, 'rgba(255,240,190,0.18)');
+    r.addColorStop(1, 'rgba(255,240,190,0)');
+    g.fillStyle = r; g.fillRect(0, 0, w, w);
+  });
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false }));
+  glow.scale.set(22, 22, 1);
+  glow.position.copy(moon.position);
+  world.add(glow);
+
+  // Sterren
+  (function stars() {
+    const n = 420, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const th = Math.random() * Math.PI * 2, ph = Math.random() * 1.2;
+      const r = 90;
+      pos[i * 3] = Math.cos(th) * Math.sin(ph) * r;
+      pos[i * 3 + 1] = Math.cos(ph) * r * 0.8 + 8;
+      pos[i * 3 + 2] = Math.sin(th) * Math.sin(ph) * r - 20;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    world.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xFFF6D6, size: 2.2, sizeAttenuation: false, fog: false })));
+  })();
+
+  // Zachte sneeuw
+  const snow = (function () {
+    const n = reduceMotion ? 0 : 260, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pos[i * 3] = rand(-12, 12); pos[i * 3 + 1] = rand(-1, 11); pos[i * 3 + 2] = rand(-8, 8); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xFFFFFF, size: 0.07, transparent: true, opacity: 0.8, depthWrite: false }));
+    world.add(p);
+    return p;
+  })();
+
+  /* ======================= 3D: de Sint ======================= */
+
+  function makeSint() {
+    const root = new THREE.Group();
+    const body = new THREE.Group();
+    root.add(body);
+
+    const prof = [[0, 0], [0.8, 0.02], [0.76, 0.35], [0.64, 0.8], [0.52, 1.1], [0.43, 1.28], [0.3, 1.38], [0.16, 1.42], [0.001, 1.43]].map(p => new THREE.Vector2(p[0], p[1]));
+    mesh(new THREE.LatheGeometry(prof, 32), toon(C.rood), body, null, 0.022);
+    const prof2 = prof.slice(1, 7).map(v => new THREE.Vector2(v.x * 1.01 + 0.006, v.y));
+    mesh(new THREE.LatheGeometry(prof2, 6, -0.3, 0.6), toon(0xE6D7BA, { side: THREE.DoubleSide }), body, null, false);
+    [-0.34, 0.29].forEach(st => mesh(new THREE.LatheGeometry(prof2.map(v => new THREE.Vector2(v.x * 1.012 + 0.004, v.y)), 2, st, 0.06), toon(C.goud, { side: THREE.DoubleSide }), body, null, false));
+    const hem = mesh(new THREE.TorusGeometry(0.79, 0.045, 8, 40), toon(C.goud), body, [0, 0.04, 0], false);
+    hem.rotation.x = Math.PI / 2;
+    const collar = mesh(new THREE.TorusGeometry(0.3, 0.05, 8, 24), toon(C.goud), body, [0, 1.38, 0], false);
+    collar.rotation.x = Math.PI / 2;
+
+    // Hoofd
+    const head = new THREE.Group();
+    head.position.set(0, 1.7, 0.04);
+    head.scale.setScalar(1.24);
+    body.add(head);
+    const face = mesh(new THREE.SphereGeometry(0.3, 28, 20), toon(C.huid), head);
+    face.scale.set(1, 1.05, 0.95);
+    [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(0.13, 14, 12), toon(C.wit), head, [s * 0.27, -0.02, -0.03]));
+    const back = mesh(new THREE.SphereGeometry(0.28, 16, 14), toon(C.wit), head, [0, -0.05, -0.12]);
+    back.scale.set(1.05, 0.95, 0.9);
+    mesh(new THREE.SphereGeometry(0.075, 14, 12), toon(C.neus), head, [0, -0.02, 0.29], 0.012);
+    [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(0.06, 12, 10), toon(C.roze), head, [s * 0.15, -0.07, 0.24], false));
+    const eyes = [-1, 1].map(s => {
+      const e = new THREE.Group();
+      e.position.set(s * 0.11, 0.06, 0.255);
+      head.add(e);
+      const w = mesh(new THREE.SphereGeometry(0.058, 14, 12), toon(0xFFFFFF), e, null, 0.01);
+      w.scale.z = 0.6;
+      mesh(new THREE.SphereGeometry(0.032, 12, 10), new THREE.MeshBasicMaterial({ color: 0x22161E }), e, [0, -0.004, 0.028], false);
+      mesh(new THREE.SphereGeometry(0.01, 8, 6), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }), e, [0.012, 0.01, 0.055], false);
+      return e;
+    });
+    const brows = [-1, 1].map(s => {
+      const b = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.15, 8), toon(C.wit), head, [s * 0.12, 0.16, 0.26], 0.01);
+      b.rotation.z = Math.PI / 2 - s * 0.22;
+      return b;
+    });
+    const mouth = mesh(new THREE.SphereGeometry(0.055, 14, 10), toon(0x7A2E2E), head, [0, -0.17, 0.262], false);
+    mouth.scale.set(1.2, 0.35, 0.6);
+    [-1, 1].forEach(s => {
+      const m = mesh(new THREE.SphereGeometry(0.07, 14, 10), toon(C.wit), head, [s * 0.075, -0.11, 0.275], 0.012);
+      m.scale.set(1.5, 0.75, 0.8);
+      m.rotation.z = s * 0.35;
+    });
+    const beard = new THREE.Group();
+    head.add(beard);
+    [[0, -0.36, 0.08, 0.27, [1, 1.2, 0.8]], [-0.19, -0.2, 0.07, 0.16, [1, 1, 0.9]], [0.19, -0.2, 0.07, 0.16, [1, 1, 0.9]],
+      [0, -0.6, 0.07, 0.2, [1.05, 1, 0.85]], [-0.15, -0.5, 0.07, 0.15, [1, 1, 0.9]], [0.15, -0.5, 0.07, 0.15, [1, 1, 0.9]], [0, -0.76, 0.06, 0.12, [1, 1, 1]]]
+      .forEach(([x, y, z, r, sc]) => { const b = mesh(new THREE.SphereGeometry(r, 18, 14), toon(C.wit), beard, [x, y, z], 0.016); b.scale.set(sc[0], sc[1], sc[2]); });
+
+    // Mijter
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.26, 0);
+    shape.lineTo(-0.26, 0.32);
+    shape.quadraticCurveTo(-0.24, 0.62, 0, 0.8);
+    shape.quadraticCurveTo(0.24, 0.62, 0.26, 0.32);
+    shape.lineTo(0.26, 0);
+    shape.lineTo(-0.26, 0);
+    const mg = new THREE.ExtrudeGeometry(shape, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2, curveSegments: 12 });
+    mg.translate(0, 0, -0.16);
+    const mitre = new THREE.Group();
+    mitre.position.set(0, 0.2, -0.01);
+    head.add(mitre);
+    mesh(mg, toon(C.rood), mitre, null, 0.02);
+    mesh(new THREE.BoxGeometry(0.6, 0.09, 0.44), toon(C.goud), mitre, [0, 0.03, 0], 0.012);
+    mesh(new THREE.BoxGeometry(0.07, 0.3, 0.03), toon(0xFFE08A), mitre, [0, 0.42, 0.21], false);
+    mesh(new THREE.BoxGeometry(0.22, 0.07, 0.03), toon(0xFFE08A), mitre, [0, 0.46, 0.21], false);
+
+    // Bril, eerst verstopt
+    const glasses = new THREE.Group();
+    head.add(glasses);
+    [-1, 1].forEach(s => mesh(new THREE.TorusGeometry(0.075, 0.013, 8, 24), toon(C.goud), glasses, [s * 0.11, 0.06, 0.3], false));
+    mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.07, 6), toon(C.goud), glasses, [0, 0.07, 0.305], false).rotation.z = Math.PI / 2;
+    glasses.visible = false;
+
+    // Armen met schouder en elleboog
+    function arm(side) {
+      const sh = new THREE.Group();
+      sh.position.set(side * 0.38, 1.25, 0.02);
+      body.add(sh);
+      mesh(new THREE.CylinderGeometry(0.12, 0.105, 0.42, 14), toon(C.rood), sh, [0, -0.2, 0], 0.018);
+      mesh(new THREE.SphereGeometry(0.12, 14, 12), toon(C.rood), sh, [0, 0, 0], 0.018);
+      const el = new THREE.Group();
+      el.position.y = -0.4;
+      sh.add(el);
+      mesh(new THREE.CylinderGeometry(0.105, 0.095, 0.36, 14), toon(C.rood), el, [0, -0.17, 0], 0.018);
+      const cuff = mesh(new THREE.TorusGeometry(0.095, 0.03, 8, 18), toon(C.goud), el, [0, -0.34, 0], false);
+      cuff.rotation.x = Math.PI / 2;
+      const hand = mesh(new THREE.SphereGeometry(0.1, 16, 12), toon(0xFBF6EC), el, [0, -0.43, 0], 0.016);
+      mesh(new THREE.SphereGeometry(0.045, 10, 8), toon(0xFBF6EC), hand, [side * -0.07, 0.03, 0.05], 0.01);
+      return { sh, el, hand };
+    }
+    const L = arm(1), R = arm(-1);
+
+    // Staf
+    const staff = new THREE.Group();
+    root.add(staff);
+    mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.5, 10), toon(C.goud), staff, [0, 1.25, 0], 0.014);
+    const curl = mesh(new THREE.TorusGeometry(0.14, 0.035, 8, 24, Math.PI * 1.45), toon(C.goud), staff, [-0.14, 2.52, 0], 0.014);
+    curl.rotation.z = -0.2;
+    mesh(new THREE.SphereGeometry(0.06, 10, 8), toon(C.goud), staff, [0, 2.48, 0], 0.012);
+    staff.position.set(-0.68, 0, 0.2);
+
+    // Vraagteken boven het hoofd
+    const qTex = canvasTex(128, 128, (g, w) => {
+      g.font = 'bold 110px Fredoka, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 12; g.strokeStyle = '#2A1830'; g.strokeText('?', w / 2, w / 2 + 6);
+      g.fillStyle = '#F2B83B'; g.fillText('?', w / 2, w / 2 + 6);
+    });
+    const qm = new THREE.Sprite(new THREE.SpriteMaterial({ map: qTex, transparent: true, depthWrite: false }));
+    qm.scale.set(0.7, 0.7, 1);
+    qm.position.set(0.95, 2.45, 0.2);
+    qm.visible = false;
+    root.add(qm);
+
+    const sint = {
+      root, body, head, eyes, brows, mouth, glasses, L, R, staff, qm,
+      pose: 'idle', holdStaff: true, eyeOpen: 0.42, blink: 0, jump: 0, spin: 0, wave: false, scratch: false,
+      cur: {}, look: new THREE.Vector3(0, 1.5, 6)
+    };
+    return sint;
+  }
+
+  // Houdingen: hoeken van schouders, ellebogen, hoofd en lijf
+  const POSES = {
+    idle:   { lS: [0.15, 0, 0.16], lE: [-0.35, 0, 0.1], rS: [-0.35, 0, -0.3], rE: [-0.7, 0, -0.05], head: [0, 0, 0], body: [0, 0, 0], staff: true },
+    praat:  { lS: [-0.5, 0, 0.55], lE: [-0.9, 0, 0.5], rS: [-0.35, 0, -0.3], rE: [-0.7, 0, -0.05], head: [0, 0, 0], body: [0, 0, 0], staff: true },
+    luister:{ lS: [0, 0, 2.35], lE: [0, 0, 1.95], rS: [-0.35, 0, -0.3], rE: [-0.7, 0, -0.05], head: [0.08, 0.35, 0.22], body: [0, 0.15, 0.07], staff: true },
+    oren:   { lS: [0, 0, 2.35], lE: [0, 0, 1.95], rS: [0, 0, -2.35], rE: [0, 0, -1.95], head: [0.12, 0, 0], body: [0, 0, 0], staff: false },
+    juich:  { lS: [0, 0, 2.75], lE: [0, 0, 0.25], rS: [0, 0, -2.75], rE: [0, 0, -0.25], head: [-0.2, 0, 0], body: [0, 0, 0], staff: false },
+    twijfel:{ lS: [0, 0, 2.25], lE: [0, 0, 2.35], rS: [-0.35, 0, -0.3], rE: [-0.7, 0, -0.05], head: [0, -0.15, -0.2], body: [0, 0, -0.05], staff: true },
+    zwaai:  { lS: [0, 0, 2.5], lE: [0, 0, 0.5], rS: [-0.35, 0, -0.3], rE: [-0.7, 0, -0.05], head: [0, 0, 0.1], body: [0, 0, 0], staff: true },
+    toon:   { lS: [-0.35, 0, 1.4], lE: [-0.2, 0, 0.15], rS: [-0.35, 0, -0.3], rE: [-0.7, 0, -0.05], head: [0, 0.4, 0.05], body: [0, 0.25, 0], staff: true },
+    wijs:   { lS: [-1.25, 0, 0.35], lE: [-0.15, 0, 0], rS: [-0.35, 0, -0.3], rE: [-0.7, 0, -0.05], head: [0.15, 0, 0], body: [0, 0, 0], staff: true },
+    gooi:   { lS: [-2.4, 0, 0.3], lE: [-0.3, 0, 0], rS: [-0.35, 0, -0.3], rE: [-0.7, 0, -0.05], head: [-0.1, 0, 0], body: [0, 0, 0], staff: true }
+  };
+  const JOINTS = ['lS', 'lE', 'rS', 'rE', 'head', 'body'];
+
+  const sint = makeSint();
+  sint.root.position.set(-0.4, 0, 0.1);
+  world.add(sint.root);
+  JOINTS.forEach(j => { sint.cur[j] = POSES.idle[j].slice(); });
+  function setPose(name) { sint.pose = name; sint.wave = name === 'zwaai'; sint.scratch = name === 'twijfel'; }
+
+  function updateSint(dt, t) {
+    const p = POSES[sint.pose] || POSES.idle;
+    const k = 1 - Math.exp(-dt * 7);
+    JOINTS.forEach(j => { for (let a = 0; a < 3; a++) sint.cur[j][a] += (p[j][a] - sint.cur[j][a]) * k; });
+    const c = sint.cur;
+    const talk = Math.min(1, talkLevel * 3);
+    sint.L.sh.rotation.set(c.lS[0], c.lS[1], c.lS[2]);
+    sint.L.el.rotation.set(c.lE[0], c.lE[1], c.lE[2] + (sint.wave ? Math.sin(t * 9) * 0.55 : 0) + (sint.scratch ? Math.sin(t * 14) * 0.15 : 0));
+    sint.R.sh.rotation.set(c.rS[0], c.rS[1], c.rS[2]);
+    sint.R.el.rotation.set(c.rE[0], c.rE[1], c.rE[2]);
+    sint.head.rotation.set(c.head[0] + Math.sin(t * 1.3) * 0.03 + talk * 0.1 * Math.sin(t * 11), c.head[1] + Math.sin(t * 0.7) * 0.05, c.head[2]);
+    sint.body.rotation.set(c.body[0], c.body[1] + sint.spin, c.body[2] + Math.sin(t * 0.9) * 0.025);
+    sint.body.scale.set(1, 1 + Math.sin(t * 2.1) * 0.012, 1);
+    sint.root.position.y = sint.jump;
+    // Mond beweegt mee met de stem
+    sint.mouth.scale.y = 0.3 + talk * 1.6;
+    // Knipperen
+    sint.blink -= dt;
+    let lid = sint.eyeOpen;
+    if (sint.blink < 0) { lid = 0.08; if (sint.blink < -0.13) sint.blink = rand(2.2, 5); }
+    sint.eyes.forEach(e => { e.scale.y += (lid - e.scale.y) * Math.min(1, dt * 25); });
+    // Staf blijft in de rechterhand zolang hij ze vasthoudt
+    if (p.staff) {
+      const hp = new THREE.Vector3();
+      sint.R.hand.getWorldPosition(hp);
+      sint.root.worldToLocal(hp);
+      const target = new THREE.Vector3(hp.x, 0, hp.z);
+      sint.staff.position.lerp(target, Math.min(1, dt * 10));
+      sint.staff.rotation.z += (0 - sint.staff.rotation.z) * k;
+    } else {
+      sint.staff.rotation.z += (0.12 - sint.staff.rotation.z) * k;
+    }
+    sint.qm.visible = sint.pose === 'luister';
+    if (sint.qm.visible) sint.qm.position.y = 2.45 + Math.sin(t * 3) * 0.08;
+  }
+
+  /* ======================= 3D: het paard Slecht Weer Vandaag ======================= */
+
+  function makeHorse() {
+    const g = new THREE.Group();
+    const inner = new THREE.Group();
+    g.add(inner);
+    const W = toon(C.paard), G = toon(C.manen), D = toon(C.donker);
+    const torso = new THREE.Group();
+    torso.position.y = 1.05;
+    inner.add(torso);
+    const tb = mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.0, 18), W, torso, null, 0.02);
+    tb.rotation.z = Math.PI / 2;
+    [-0.5, 0.5].forEach(x => mesh(new THREE.SphereGeometry(0.36, 18, 14), W, torso, [x, 0, 0], 0.02));
+    // Rood zadeldoek met gouden rand, zoals bij het paard van de Sint
+    const cloth = mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.66, 20, 1, true, Math.PI / 2 - 1.15, 2.3), toon(C.rood, { side: THREE.DoubleSide }), torso, [0.02, 0, 0], false);
+    cloth.rotation.z = Math.PI / 2;
+    [Math.PI / 2 - 1.2, Math.PI / 2 + 1.08].forEach(th => {
+      const tr = mesh(new THREE.CylinderGeometry(0.392, 0.392, 0.66, 20, 1, true, th, 0.12), toon(C.goud, { side: THREE.DoubleSide }), torso, [0.02, 0, 0], false);
+      tr.rotation.z = Math.PI / 2;
+    });
+    const legs = [];
+    [[0.45, 0.2], [0.45, -0.2], [-0.45, 0.2], [-0.45, -0.2]].forEach(([x, z]) => {
+      const l = new THREE.Group();
+      l.position.set(x, 0.95, z);
+      inner.add(l);
+      mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.85, 12), W, l, [0, -0.42, 0], 0.016);
+      mesh(new THREE.CylinderGeometry(0.115, 0.125, 0.14, 12), D, l, [0, -0.88, 0], 0.012);
+      legs.push(l);
+    });
+    const neck = new THREE.Group();
+    neck.position.set(0.62, 1.25, 0);
+    neck.rotation.z = -0.55;
+    inner.add(neck);
+    mesh(new THREE.CylinderGeometry(0.17, 0.23, 0.8, 14), W, neck, [0, 0.34, 0], 0.018);
+    for (let i = 0; i < 6; i++) {
+      const m = mesh(new THREE.SphereGeometry(0.11, 10, 8), G, neck, [-0.19, 0.05 + i * 0.14, 0], 0.012);
+      m.scale.set(0.9, 1.3, 0.8);
+    }
+    const head = new THREE.Group();
+    head.position.set(0, 0.72, 0);
+    head.rotation.z = 0.85;
+    neck.add(head);
+    head.scale.setScalar(1.2);
+    const hd = mesh(new THREE.SphereGeometry(0.22, 18, 14), W, head, [0.14, 0, 0], 0.018);
+    hd.scale.set(1.45, 0.92, 0.85);
+    const snout = mesh(new THREE.SphereGeometry(0.16, 16, 12), toon(0xE6E1E4), head, [0.44, -0.07, 0], 0.016);
+    snout.scale.set(1.1, 0.85, 0.92);
+    [-1, 1].forEach(s => {
+      mesh(new THREE.SphereGeometry(0.03, 8, 6), D, head, [0.56, -0.04, s * 0.07], false);
+      mesh(new THREE.SphereGeometry(0.048, 10, 8), new THREE.MeshBasicMaterial({ color: 0x22161E }), head, [0.2, 0.07, s * 0.16], false);
+      mesh(new THREE.SphereGeometry(0.014, 6, 6), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }), head, [0.23, 0.085, s * 0.19], false);
+      const ear = mesh(new THREE.ConeGeometry(0.06, 0.18, 10), W, head, [-0.02, 0.22, s * 0.09], 0.012);
+      ear.rotation.x = s * -0.2;
+    });
+    const forelock = mesh(new THREE.SphereGeometry(0.08, 10, 8), G, head, [0.02, 0.17, 0], 0.012);
+    forelock.scale.set(1.2, 0.8, 1);
+    const tail = new THREE.Group();
+    tail.position.set(-0.84, 1.15, 0);
+    inner.add(tail);
+    const tc = mesh(new THREE.ConeGeometry(0.13, 0.75, 10), G, tail, [0, -0.32, 0], 0.016);
+    tc.rotation.z = Math.PI;
+    tail.rotation.z = -0.35;
+    return { group: g, inner, torso, legs, neck, head, tail, mode: 'idle', modeT: 0 };
+  }
+
+  function updateHorse(h, dt, t) {
+    h.modeT += dt;
+    const trot = h.mode === 'draf';
+    const munch = h.mode === 'knabbel';
+    const sp = trot ? 9 : 0;
+    h.legs.forEach((l, i) => { l.rotation.z = trot ? Math.sin(t * sp + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.45 : l.rotation.z * 0.85; });
+    h.inner.position.y = trot ? Math.abs(Math.sin(t * sp)) * 0.08 : 0;
+    h.tail.rotation.x = Math.sin(t * (trot ? 6 : 1.8)) * 0.35;
+    const neckTarget = munch ? -1.05 : -0.55 + Math.sin(t * 1.1) * 0.05;
+    h.neck.rotation.z += (neckTarget - h.neck.rotation.z) * Math.min(1, dt * 5);
+    h.head.rotation.z = 0.85 + (munch ? Math.sin(t * 14) * 0.08 : Math.sin(t * 0.8) * 0.04);
+  }
+
+  const horse = makeHorse();
+  horse.group.position.set(2.35, 0, -0.5);
+  horse.group.rotation.y = -0.5;
+  world.add(horse.group);
+
+  /* ======================= 3D: schoen met pepernoten ======================= */
+
+  function makeShoe(scale) {
+    const g = new THREE.Group();
+    const body = new THREE.Group();
+    g.add(body);
+    // Zool, bovenstuk, opening en veters: een kinderschoen
+    const sole = mesh(new THREE.SphereGeometry(0.3, 20, 12), toon(0x3E1E10), body, [0.02, 0.05, 0], 0.014);
+    sole.scale.set(1.75, 0.22, 0.78);
+    const upper = mesh(new THREE.SphereGeometry(0.3, 22, 16), toon(C.bruin), body, [0.05, 0.2, 0], 0.016);
+    upper.scale.set(1.6, 0.62, 0.7);
+    const back = mesh(new THREE.SphereGeometry(0.22, 18, 14), toon(C.bruin), body, [-0.24, 0.3, 0], 0.016);
+    back.scale.set(1, 1.05, 0.95);
+    const hole = mesh(new THREE.CircleGeometry(0.15, 20), toon(0x22100A), body, [-0.2, 0.47, 0], false);
+    hole.rotation.x = -Math.PI / 2;
+    hole.scale.set(1.25, 1, 1);
+    const collar = mesh(new THREE.TorusGeometry(0.15, 0.035, 8, 24), toon(0x6B3418), body, [-0.2, 0.47, 0], false);
+    collar.rotation.x = Math.PI / 2;
+    collar.scale.set(1.25, 1, 1);
+    const tongue = mesh(new THREE.BoxGeometry(0.2, 0.06, 0.16), toon(0x9A5631), body, [0.02, 0.43, 0], 0.01);
+    tongue.rotation.z = -0.35;
+    [0.1, 0.2, 0.3].forEach(x => [-1, 1].forEach(sd => mesh(new THREE.SphereGeometry(0.022, 8, 6), toon(C.goud), body, [x, 0.38 - x * 0.35, sd * 0.09], false)));
+    const slots = [];
+    [[-0.24, 0.5, 0.05], [-0.14, 0.5, -0.05], [-0.28, 0.53, -0.07], [-0.18, 0.6, 0.04], [-0.24, 0.66, -0.01], [-0.2, 0.75, 0.0]].forEach(p => {
+      const pn = mesh(new THREE.SphereGeometry(0.07, 12, 10), toon(C.pepernoot), g, p, 0.01);
+      pn.scale.set(1, 0.8, 1);
+      pn.visible = false;
+      slots.push(pn);
+    });
+    g.scale.setScalar(scale || 1);
+    return { group: g, body, slots };
+  }
+  const shoe = makeShoe(1.25);
+  shoe.group.position.set(-2.55, 0, 1.45);
+  shoe.group.rotation.y = 0.5;
+  world.add(shoe.group);
+
+  /* ======================= 3D: voorwerpen in de bellen ======================= */
+
+  function makeProp(id) {
+    const g = new THREE.Group();
+    const p = { id, group: g, act: () => {}, idle: (t) => { g.rotation.y = Math.sin(t * 0.9) * 0.5; } };
+    if (id === 'paard') {
+      const h = makeHorse();
+      h.group.scale.setScalar(0.42);
+      h.group.position.set(0.05, -0.5, 0);
+      h.group.rotation.y = -0.4;
+      g.add(h.group);
+      p.horse = h;
+      p.act = (t, dt) => { h.mode = 'draf'; updateHorse(h, dt, t); };
+      p.idle = (t, dt) => { g.rotation.y = Math.sin(t * 0.9) * 0.5; h.mode = 'idle'; updateHorse(h, dt || 0.016, t); };
+    } else if (id === 'stoomboot') {
+      const s = new THREE.Shape();
+      s.moveTo(-0.55, 0.12); s.lineTo(0.62, 0.12); s.lineTo(0.42, -0.15); s.lineTo(-0.48, -0.15); s.lineTo(-0.55, 0.12);
+      const hull = new THREE.ExtrudeGeometry(s, { depth: 0.34, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
+      hull.translate(0, 0, -0.17);
+      mesh(hull, toon(0x1F2747), g, [0, -0.1, 0], 0.016);
+      mesh(new THREE.BoxGeometry(1.12, 0.06, 0.37), toon(C.rood), g, [0.03, -0.12, 0], false);
+      mesh(new THREE.BoxGeometry(0.62, 0.22, 0.28), toon(C.wit), g, [-0.05, 0.12, 0], 0.014);
+      [-0.12, 0.12].forEach(x => {
+        mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.3, 12), toon(C.rood), g, [x, 0.36, 0], 0.012);
+        mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.06, 12), toon(0x1F2747), g, [x, 0.53, 0], false);
+      });
+      const flag = new THREE.Group(); flag.position.set(0.35, 0.3, 0); g.add(flag);
+      mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.4, 6), toon(0xDDDDDD), flag, [0, 0, 0], false);
+      mesh(new THREE.BoxGeometry(0.2, 0.04, 0.01), toon(0xC60B1E), flag, [0.1, 0.16, 0], false);
+      mesh(new THREE.BoxGeometry(0.2, 0.04, 0.01), toon(0xFFC400), flag, [0.1, 0.12, 0], false);
+      mesh(new THREE.BoxGeometry(0.2, 0.04, 0.01), toon(0xC60B1E), flag, [0.1, 0.08, 0], false);
+      p.puffs = [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshBasicMaterial({ color: 0xE8EAF4, transparent: true, opacity: 0 })); g.add(m); return m; });
+      p.act = (t) => {
+        g.rotation.z = Math.sin(t * 3) * 0.08;
+        g.position.x = Math.sin(t * 1.4) * 0.1;
+        p.puffs.forEach((m, i) => { const k = ((t * 0.9) + i / 3) % 1; m.position.set(-0.12 + (i % 2) * 0.24, 0.6 + k * 0.6, 0); m.scale.setScalar(0.6 + k * 1.6); m.material.opacity = (1 - k) * 0.8; });
+      };
+    } else if (id === 'deurbel') {
+      const prof = [[0.001, 0.42], [0.08, 0.4], [0.13, 0.32], [0.15, 0.15], [0.2, 0], [0.3, -0.12], [0.31, -0.16], [0.001, -0.16]].map(a => new THREE.Vector2(a[0], a[1]));
+      const bell = new THREE.Group(); g.add(bell);
+      mesh(new THREE.LatheGeometry(prof, 24), toon(C.goud, { side: THREE.DoubleSide }), bell, [0, -0.05, 0], 0.016);
+      mesh(new THREE.SphereGeometry(0.06, 10, 8), toon(0xB9851C), bell, [0, -0.26, 0], 0.01);
+      mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 16), toon(C.goud), bell, [0, 0.42, 0], false);
+      p.act = (t) => { bell.rotation.z = Math.sin(t * 10) * 0.45; };
+    } else if (id === 'kloppen') {
+      const door = new THREE.Group(); g.add(door);
+      mesh(new THREE.BoxGeometry(0.66, 1.0, 0.08), toon(0x7A3B22), door, [0, 0, 0], 0.016);
+      [[-0.15, 0.22], [0.15, 0.22], [-0.15, -0.22], [0.15, -0.22]].forEach(([x, y]) => mesh(new THREE.BoxGeometry(0.22, 0.32, 0.03), toon(0x8E4A2C), door, [x, y, 0.05], false));
+      mesh(new THREE.SphereGeometry(0.04, 10, 8), toon(C.goud), door, [0.24, -0.02, 0.07], false);
+      const knock = mesh(new THREE.TorusGeometry(0.07, 0.018, 8, 16), toon(C.goud), door, [0, 0.12, 0.08], false);
+      p.act = (t) => { const k = Math.max(0, Math.sin(t * 13)); door.rotation.y = Math.sin(t * 13) * 0.05; door.position.z = k * 0.04; knock.rotation.x = k * 0.6; };
+    } else if (id === 'hond') {
+      const B = toon(0xC8874A), Bd = toon(0x8E5427), Cr = toon(0xF4E4C8), K = new THREE.MeshBasicMaterial({ color: 0x22161E });
+      const dog = new THREE.Group(); dog.position.y = -0.12; g.add(dog);
+      const body = mesh(new THREE.SphereGeometry(0.2, 18, 14), B, dog, [0, 0, 0], 0.014);
+      body.scale.set(1.45, 0.95, 0.95);
+      [[0.16, 0.09], [0.16, -0.09], [-0.16, 0.09], [-0.16, -0.09]].forEach(([x, z]) => mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.2, 10), B, dog, [x, -0.2, z], 0.01));
+      const head = new THREE.Group(); head.position.set(0.27, 0.15, 0); dog.add(head);
+      mesh(new THREE.SphereGeometry(0.16, 16, 12), B, head, [0, 0, 0], 0.014);
+      const snout = mesh(new THREE.SphereGeometry(0.085, 12, 10), Cr, head, [0.13, -0.04, 0], 0.01);
+      snout.scale.set(1.25, 0.8, 0.95);
+      mesh(new THREE.SphereGeometry(0.03, 8, 6), K, head, [0.235, -0.01, 0], false);
+      [-1, 1].forEach(sd => {
+        mesh(new THREE.SphereGeometry(0.026, 8, 6), K, head, [0.09, 0.06, sd * 0.085], false);
+        const ear = mesh(new THREE.SphereGeometry(0.07, 10, 8), Bd, head, [-0.03, 0.03, sd * 0.13], 0.01);
+        ear.scale.set(0.6, 1.4, 0.45);
+        ear.rotation.x = sd * 0.35;
+      });
+      const jaw = mesh(new THREE.BoxGeometry(0.1, 0.03, 0.08), toon(0x7A2E2E), head, [0.12, -0.1, 0], false);
+      const tail = new THREE.Group(); tail.position.set(-0.27, 0.06, 0); dog.add(tail);
+      mesh(new THREE.ConeGeometry(0.035, 0.2, 8), B, tail, [0, 0.09, 0], 0.008);
+      tail.rotation.z = 0.6;
+      p.act = (t) => { const bark = Math.sin(t * 9) > 0.3; head.rotation.z = bark ? 0.25 : 0; jaw.position.y = bark ? -0.135 : -0.1; tail.rotation.x = Math.sin(t * 25) * 0.6; dog.position.y = -0.12 + (bark ? 0.03 : 0); };
+      p.idle = (t) => { g.rotation.y = Math.sin(t * 0.9) * 0.5; tail.rotation.x = Math.sin(t * 8) * 0.5; head.rotation.z = 0; jaw.position.y = -0.1; dog.position.y = -0.12; };
+    } else if (id === 'trommel') {
+      mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.34, 24), toon(0xC0212F), g, [0, -0.1, 0], 0.016);
+      [0.07, -0.27].forEach(y => { const r = mesh(new THREE.TorusGeometry(0.32, 0.03, 8, 28), toon(C.goud), g, [0, y, 0], false); r.rotation.x = Math.PI / 2; });
+      mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 24), toon(0xFFF6E4), g, [0, 0.075, 0], false);
+      const sticks = [-1, 1].map(s => { const st = new THREE.Group(); st.position.set(s * 0.14, 0.35, 0.05); g.add(st); mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.45, 6), toon(0xE8C48A), st, [0, 0.18, 0], 0.008); mesh(new THREE.SphereGeometry(0.035, 8, 6), toon(0xE8C48A), st, [0, -0.04, 0], 0.008); st.rotation.z = s * 0.4; return st; });
+      p.act = (t) => { sticks.forEach((st, i) => { st.rotation.x = Math.max(0, Math.sin(t * 16 + i * Math.PI)) * -0.7; }); g.scale.y = 1 - Math.max(0, Math.sin(t * 16)) * 0.04; };
+    } else if (id === 'wind') {
+      const cloud = new THREE.Group(); g.add(cloud);
+      [[0, 0, 0, 0.22], [-0.2, -0.05, 0, 0.16], [0.2, -0.04, 0, 0.17], [0.08, 0.12, 0, 0.15]].forEach(([x, y, z, r]) => mesh(new THREE.SphereGeometry(r, 14, 10), toon(0xEDF1FA), cloud, [x - 0.1, y + 0.1, z], 0.014));
+      [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(0.025, 8, 6), new THREE.MeshBasicMaterial({ color: 0x22161E }), cloud, [s * 0.07 - 0.02, 0.14, 0.2], false));
+      const swirls = [];
+      for (let i = 0; i < 3; i++) {
+        const pts = [];
+        for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 1.6; pts.push(new THREE.Vector3(0.15 + k * 0.025, Math.sin(a) * (0.05 + k * 0.004), Math.cos(a) * (0.05 + k * 0.004))); }
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.018, 6), toon(0xCFE3FF));
+        tube.position.set(0.05, -0.15 + i * 0.12, 0);
+        g.add(tube);
+        swirls.push(tube);
+      }
+      const leaves = [0, 1, 2, 3].map(i => mesh(new THREE.SphereGeometry(0.05, 8, 6), toon(i % 2 ? 0xE08A2E : 0x6FAF4A), g, [0, 0, 0], false));
+      p.act = (t) => { swirls.forEach((s, i) => { s.rotation.x = t * (6 + i); }); cloud.scale.set(1 + Math.sin(t * 6) * 0.05, 1, 1); leaves.forEach((l, i) => { const a = t * 4 + i * 1.6; l.position.set(0.3 + Math.cos(a) * 0.3, Math.sin(a * 1.3) * 0.25, Math.sin(a) * 0.3); l.scale.set(1.4, 0.5, 1); l.rotation.z = a; }); };
+      p.idle = (t) => { g.rotation.y = Math.sin(t * 0.9) * 0.4; swirls.forEach((s, i) => { s.rotation.x = t * (1.5 + i * 0.3); }); };
+    } else if (id === 'uil') {
+      const O = toon(0x8B6A4C), Od = toon(0x6A4C33), Cr = toon(0xF0E0C2), Or = toon(0xF2A33A), K = new THREE.MeshBasicMaterial({ color: 0x22161E });
+      const owl = new THREE.Group(); owl.position.y = -0.06; g.add(owl);
+      const body = mesh(new THREE.SphereGeometry(0.26, 18, 16), O, owl, [0, 0, 0], 0.014);
+      body.scale.set(1, 1.2, 0.95);
+      const belly = mesh(new THREE.SphereGeometry(0.19, 16, 12), Cr, owl, [0, -0.07, 0.11], false);
+      belly.scale.set(1, 1.15, 0.6);
+      const eyes = [-1, 1].map(sd => {
+        const e = new THREE.Group(); e.position.set(sd * 0.1, 0.11, 0.2); owl.add(e);
+        const w = mesh(new THREE.SphereGeometry(0.085, 14, 10), toon(0xFFFFFF), e, [0, 0, 0], 0.008);
+        w.scale.z = 0.45;
+        mesh(new THREE.TorusGeometry(0.085, 0.015, 8, 20), Or, e, [0, 0, 0.012], false);
+        mesh(new THREE.SphereGeometry(0.045, 10, 8), K, e, [0, 0, 0.03], false);
+        return e;
+      });
+      const beak = mesh(new THREE.ConeGeometry(0.035, 0.09, 8), Or, owl, [0, 0.02, 0.26], false);
+      beak.rotation.x = Math.PI / 2 + 0.4;
+      [-1, 1].forEach(sd => { const tuft = mesh(new THREE.ConeGeometry(0.05, 0.13, 8), Od, owl, [sd * 0.14, 0.31, 0], 0.008); tuft.rotation.z = -sd * 0.35; });
+      const wings = [-1, 1].map(sd => { const w = mesh(new THREE.SphereGeometry(0.12, 12, 10), Od, owl, [sd * 0.24, -0.03, 0], 0.01); w.scale.set(0.45, 1.25, 0.9); return w; });
+      [-1, 1].forEach(sd => mesh(new THREE.SphereGeometry(0.035, 8, 6), Or, owl, [sd * 0.07, -0.31, 0.08], false));
+      p.act = (t) => { const hoot = Math.max(0, Math.sin(t * 6)); owl.scale.set(1 + hoot * 0.06, 1 - hoot * 0.08, 1); owl.rotation.y = Math.sin(t * 1.5) * 0.4; wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * hoot * 0.4; }); eyes.forEach(e => { e.scale.y = Math.sin(t * 2) > 0.95 ? 0.15 : 1; }); };
+      p.idle = (t) => { g.rotation.y = Math.sin(t * 0.9) * 0.5; eyes.forEach(e => { e.scale.y = Math.sin(t * 1.3) > 0.97 ? 0.15 : 1; }); };
+    } else if (id === 'snurken') {
+      const hout = toon(0x8A5A34), K = new THREE.MeshBasicMaterial({ color: 0x22161E });
+      const bed = new THREE.Group(); bed.position.y = -0.2; g.add(bed);
+      mesh(new THREE.BoxGeometry(0.9, 0.12, 0.5), hout, bed, [0, -0.08, 0], 0.012);
+      mesh(new THREE.BoxGeometry(0.08, 0.44, 0.52), hout, bed, [-0.45, 0.08, 0], 0.012);
+      mesh(new THREE.BoxGeometry(0.06, 0.26, 0.52), hout, bed, [0.45, 0.01, 0], 0.012);
+      mesh(new THREE.BoxGeometry(0.84, 0.08, 0.46), toon(0xFFFFFF), bed, [0, 0.02, 0], false);
+      const pillow = mesh(new THREE.SphereGeometry(0.12, 12, 10), toon(0xFFFFFF), bed, [-0.3, 0.1, 0], 0.01);
+      pillow.scale.set(1, 0.5, 1.5);
+      const blanket = mesh(new THREE.BoxGeometry(0.58, 0.1, 0.5), toon(0x4A7BD0), bed, [0.12, 0.1, 0], 0.012);
+      const kid = new THREE.Group(); kid.position.set(-0.27, 0.23, 0.02); bed.add(kid);
+      mesh(new THREE.SphereGeometry(0.11, 14, 12), toon(C.huid), kid, [0, 0, 0], 0.01);
+      [-1, 1].forEach(sd => mesh(new THREE.BoxGeometry(0.045, 0.01, 0.01), K, kid, [sd * 0.04, 0.02, 0.105], false));
+      const mond = mesh(new THREE.SphereGeometry(0.022, 8, 6), toon(0x7A2E2E), kid, [0, -0.045, 0.1], false);
+      const cap = mesh(new THREE.ConeGeometry(0.1, 0.24, 12), toon(C.rood), kid, [-0.05, 0.12, 0], 0.01);
+      cap.rotation.z = 0.9;
+      mesh(new THREE.SphereGeometry(0.04, 8, 6), toon(0xFFFFFF), kid, [-0.16, 0.2, 0], false);
+      const zTex = canvasTex(64, 64, (c, w) => { c.font = 'bold 54px Fredoka, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 8; c.strokeStyle = '#2A1830'; c.strokeText('Z', w / 2, w / 2 + 3); c.fillStyle = '#FFFFFF'; c.fillText('Z', w / 2, w / 2 + 3); });
+      const zs = [0, 1, 2].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: zTex, transparent: true, depthWrite: false })); sp.scale.setScalar(0.16); g.add(sp); return sp; });
+      const zUpdate = (t, sp) => { zs.forEach((z, i) => { const k = (t * sp + i / 3) % 1; z.position.set(-0.2 + k * 0.35, 0.15 + k * 0.45, 0.05); z.material.opacity = Math.sin(k * Math.PI); z.scale.setScalar(0.12 + k * 0.1); }); };
+      p.act = (t) => { blanket.scale.y = 1 + Math.sin(t * 3) * 0.35; mond.scale.setScalar(1 + Math.max(0, Math.sin(t * 3)) * 0.8); zUpdate(t, 0.6); };
+      p.idle = (t) => { g.rotation.y = Math.sin(t * 0.9) * 0.35; blanket.scale.y = 1 + Math.sin(t * 2) * 0.25; zUpdate(t, 0.3); };
+    }
+    return p;
+  }
+
+  // Zeepbel met een glanzende rand
+  const bubbleGeo = new THREE.SphereGeometry(0.62, 32, 22);
+  function bubbleMat() {
+    return new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(0xBFD8FF) }, uOpacity: { value: 1 } },
+      vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 uColor; uniform float uOpacity; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2); float a = (0.08 + f * 0.85) * uOpacity; vec3 c = mix(uColor, vec3(1.0), f * 0.55); gl_FragColor = vec4(c, a); }',
+      transparent: true,
+      depthWrite: false
+    });
+  }
+
+  /* ======================= Animatie: tweens en deeltjes ======================= */
+
+  const updaters = new Set();
+  const ease = {
+    inOut: x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+    out: x => 1 - Math.pow(1 - x, 3),
+    back: x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+    lin: x => x
+  };
+  function tween(dur, fn, e) {
+    const ef = e || ease.inOut;
+    return new Promise(resolve => {
+      if (reduceMotion) { fn(1); resolve(); return; }
+      let el = 0;
+      updaters.add(function u(dt) {
+        el += dt;
+        const p = Math.min(1, el / dur);
+        fn(ef(p));
+        if (p >= 1) { updaters.delete(u); resolve(); }
+      });
+    });
+  }
+  function hop(height, dur) {
+    return tween(dur || 0.5, p => { sint.jump = Math.sin(p * Math.PI) * (height || 0.4); }, ease.lin);
+  }
+
+  const parts = [];
+  const partGeo = { pn: new THREE.SphereGeometry(0.07, 10, 8), conf: new THREE.BoxGeometry(0.08, 0.08, 0.02), ster: new THREE.OctahedronGeometry(0.08) };
+  const partMat = {
+    pn: toon(C.pepernoot), goud: new THREE.MeshBasicMaterial({ color: 0xF2B83B }), rood: new THREE.MeshBasicMaterial({ color: 0xC0212F }),
+    wit: new THREE.MeshBasicMaterial({ color: 0xFFF6E4 }), ster: new THREE.MeshBasicMaterial({ color: 0xFFE08A })
+  };
+  function spawn(type, pos, vel) {
+    const geo = type === 'pn' ? partGeo.pn : type === 'ster' ? partGeo.ster : partGeo.conf;
+    const mat = type === 'pn' ? partMat.pn : type === 'ster' ? partMat.ster : pick([partMat.goud, partMat.rood, partMat.wit]);
+    const m = new THREE.Mesh(geo, mat);
+    m.position.copy(pos);
+    m.userData = { v: vel, life: 0, spin: new THREE.Vector3(rand(-8, 8), rand(-8, 8), rand(-8, 8)) };
+    scene.add(m);
+    parts.push(m);
+  }
+  function burst(pos, n) {
+    if (reduceMotion) return;
+    for (let i = 0; i < (n || 30); i++) {
+      const a = Math.random() * Math.PI * 2, up = rand(2.5, 5.5), out = rand(1, 3);
+      spawn(pick(['pn', 'conf', 'conf', 'ster']), pos, new THREE.Vector3(Math.cos(a) * out, up, Math.sin(a) * out));
+    }
+  }
+  function rain(n) {
+    if (reduceMotion) return;
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => spawn(pick(['pn', 'pn', 'conf', 'ster']), new THREE.Vector3(rand(-5, 5), rand(6, 8), rand(-2, 3.5)), new THREE.Vector3(rand(-0.5, 0.5), rand(-1, 0), rand(-0.3, 0.3))), i * 35);
+    }
+  }
+  function updateParts(dt) {
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const m = parts[i];
+      const d = m.userData;
+      d.life += dt;
+      d.v.y -= 9 * dt;
+      m.position.addScaledVector(d.v, dt);
+      m.rotation.x += d.spin.x * dt; m.rotation.y += d.spin.y * dt; m.rotation.z += d.spin.z * dt;
+      if (m.position.y < -0.5 || d.life > 4) { scene.remove(m); parts.splice(i, 1); }
+    }
+  }
+
+  // Geluidsgolven die naar het oor van de Sint reizen
+  const waveGeo = new THREE.TorusGeometry(0.22, 0.025, 8, 32);
+  function waves(from, to, count, spacing) {
+    for (let i = 0; i < (count || 4); i++) {
+      setTimeout(() => {
+        const m = new THREE.Mesh(waveGeo, new THREE.MeshBasicMaterial({ color: 0xF2B83B, transparent: true, opacity: 0.9, depthWrite: false }));
+        scene.add(m);
+        m.position.copy(from);
+        m.lookAt(to);
+        tween(1.1, p => {
+          m.position.lerpVectors(from, to, p);
+          const s = 1.8 - p * 1.3;
+          m.scale.setScalar(s);
+          m.material.opacity = Math.sin(p * Math.PI) * 0.9;
+        }, ease.lin).then(() => scene.remove(m));
+      }, i * (spacing || 260));
+    }
+  }
+  function earPos(side) {
+    const v = new THREE.Vector3((side || 1) * 0.32, 0.0, 0.0);
+    sint.head.localToWorld(v);
+    return v;
+  }
+
+  /* ======================= Camera ======================= */
+
+  const SHOTS = {
+    start: { pos: [0.6, 2.3, 7.4], look: [0.2, 1.45, 0] },
+    menu: { pos: [0.4, 2.6, 7.6], look: [0.2, 1.9, 0] },
+    raad: { pos: [0, 2.35, 6.6], look: [0, 1.35, 0.6] },
+    les: { pos: [0.9, 2.0, 5.2], look: [0.9, 1.5, 0] },
+    boot: { pos: [3.5, 7, 4.5], look: [5, -1.5, -28] },
+    rich: { pos: [0, 4.2, 12], look: [0, 0.6, -2.2] },
+    film: { pos: [1.6, 1.95, 5.6], look: [1.7, 1.5, 0] }
+  };
+  const cam = { pos: new THREE.Vector3(0, 2.4, 9), look: new THREE.Vector3(0, 1.4, 0), shot: 'start', orbit: 0 };
+  function shotFor(name) {
+    const s = SHOTS[name];
+    const aspect = camera.aspect;
+    const pos = new THREE.Vector3().fromArray(s.pos);
+    const look = new THREE.Vector3().fromArray(s.look);
+    let f = 1;
+    if (aspect < 1.5) f = Math.min(2.1, 1.5 / Math.max(aspect, 0.45));
+    if (name === 'les' && (aspect < 1.1 || window.innerWidth < 900)) {
+      // Leskaart onderaan: Sint in het midden en iets hoger in beeld
+      pos.set(-0.4, 1.4, 6.2); look.set(-0.4, 0.75, 0);
+    }
+    if (name === 'film' && (aspect < 1.1 || window.innerWidth < 900)) {
+      pos.set(-0.4, 1.7, 6.6); look.set(-0.4, 1.4, 0);
+    }
+    if (name === 'rich') f = Math.max(f, 1);
+    const dir = pos.clone().sub(look);
+    pos.copy(look).add(dir.multiplyScalar(f));
+    return { pos, look };
+  }
+  function goShot(name, dur) {
+    cam.shot = name;
+    const from = { pos: cam.pos.clone(), look: cam.look.clone() };
+    const to = shotFor(name);
+    return tween(dur == null ? 1.4 : dur, p => { cam.pos.lerpVectors(from.pos, to.pos, p); cam.look.lerpVectors(from.look, to.look, p); });
+  }
+  function applyCamera() {
+    const off = cam.pos.clone().sub(cam.look);
+    off.applyAxisAngle(new THREE.Vector3(0, 1, 0), cam.orbit);
+    camera.position.copy(cam.look).add(off);
+    camera.lookAt(cam.look);
+  }
+
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    const to = shotFor(cam.shot);
+    cam.pos.copy(to.pos); cam.look.copy(to.look);
+    capCache.clear();
+    capPlaced = false;
+  }
+  window.addEventListener('resize', resize);
+
+  // Op een smal scherm schuift het beeld omlaag, zodat de ballon boven de Sint past
+  let lens = 0;
+  function updateLens(dt) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let target = 0;
+    if (vw / vh < 0.95 && screen !== 'start' && screen !== 'laden' && screen !== 'les') {
+      let reserve = 0;
+      if (screen === 'film') reserve = $('film-scherm').getBoundingClientRect().bottom + 12;
+      else if (capOn) reserve = $('topbar').getBoundingClientRect().bottom + Math.min(210, vh * 0.24);
+      if (reserve) {
+        const p = toScreen(sint.head.localToWorld(new THREE.Vector3(0, 1.1, 0)));
+        target = Math.max(0, Math.min(vh * 0.5, reserve - (p.y - lens)));
+      }
+    }
+    lens += (target - lens) * Math.min(1, dt * 3);
+    if (lens > 0.5) camera.setViewOffset(vw, vh, 0, -lens, vw, vh);
+    else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+  }
+
+  function overlapArea(a, b) {
+    const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+    return w > 0 && h > 0 ? w * h : 0;
+  }
+  function sintRect() {
+    let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+    [[0, 1.12, 0], [0, -0.95, 0.15], [-0.52, 0.05, 0], [0.52, 0.05, 0], [0, 0.1, 0.45]].forEach(q => {
+      const p = toScreen(sint.head.localToWorld(new THREE.Vector3(q[0], q[1], q[2])));
+      l = Math.min(l, p.x); r = Math.max(r, p.x); t = Math.min(t, p.y); b = Math.max(b, p.y);
+    });
+    const m = toScreen(sint.head.localToWorld(new THREE.Vector3(0, -0.17, 0.3)));
+    return { l: l - 14, r: r + 14, t: t - 14, b: b + 14, mx: m.x, my: m.y };
+  }
+  function uiZones() {
+    const zones = [];
+    document.querySelectorAll('#topbar button, #menu, .dock, #opts .opt, .huis, #carrots, #ogen, .tip-lk, #tip').forEach(e => {
+      if (!e.offsetParent) return;
+      const r = e.getBoundingClientRect();
+      if (r.width && r.height) zones.push({ l: r.left - 8, r: r.right + 8, t: r.top - 8, b: r.bottom + 8 });
+    });
+    return zones;
+  }
+  function placeCaption(dt) {
+    if (!capAllowed()) return;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const S = sintRect();
+    const zones = uiZones();
+    const topMin = ($('topbar').hidden ? 12 : $('topbar').getBoundingClientRect().bottom + 10);
+    const M = 14, T = 22;
+    const cands = [];
+    const clampY = (y, h) => Math.max(topMin, Math.min(vh - h - M, y));
+    let av = S.l - T - M;
+    if (av >= 230) { const w = Math.min(470, av); const h = capHeight(w); cands.push({ x: S.l - T - w, y: clampY(S.my - h * 0.55, h), w, h, tail: 'rechts', pen: 0 }); }
+    av = vw - S.r - T - M;
+    if (av >= 230) { const w = Math.min(470, av); const h = capHeight(w); cands.push({ x: S.r + T, y: clampY(S.my - h * 0.55, h), w, h, tail: 'links', pen: 400 }); }
+    const wA = Math.min(620, vw - 2 * M);
+    const hA = capHeight(wA);
+    const yA = S.t - T - hA;
+    if (yA >= topMin) cands.push({ x: Math.max(M, Math.min(vw - M - wA, S.mx - wA * 0.3)), y: yA, w: wA, h: hA, tail: 'onder', pen: 900 });
+    cands.push({ x: (vw - wA) / 2, y: topMin, w: wA, h: hA, tail: 'geen', pen: 3000 });
+    let best = null;
+    cands.forEach(c => {
+      const box = { l: c.x, r: c.x + c.w, t: c.y, b: c.y + c.h };
+      let sc = c.pen + overlapArea(box, S) * 6;
+      zones.forEach(z => { sc += overlapArea(box, z) * 2; });
+      if (!best || sc < best.sc) best = Object.assign({ sc }, c);
+    });
+    const el = $('caption');
+    // Komt de ballon onderweg toch over de Sint, dan springt hij meteen naar zijn nieuwe plek
+    const nu = { l: capPos.x, r: capPos.x + best.w, t: capPos.y, b: capPos.y + best.h };
+    if (!capPlaced || overlapArea(nu, S) > 0) { capPos.x = best.x; capPos.y = best.y; capPlaced = true; }
+    else { const k = Math.min(1, dt * 9); capPos.x += (best.x - capPos.x) * k; capPos.y += (best.y - capPos.y) * k; }
+    el.style.width = best.w + 'px';
+    el.style.transform = 'translate(' + Math.round(capPos.x) + 'px, ' + Math.round(capPos.y) + 'px)';
+    el.classList.remove('st-rechts', 'st-links', 'st-onder', 'st-geen');
+    el.classList.add('st-' + best.tail);
+    el.style.setProperty('--ty', Math.max(26, Math.min(best.h - 26, S.my - capPos.y)) + 'px');
+    el.style.setProperty('--tx', Math.max(30, Math.min(best.w - 30, S.mx - capPos.x)) + 'px');
+    if (TEST) window.__cap = { S, tail: best.tail, box: { l: capPos.x, t: capPos.y, r: capPos.x + best.w, b: capPos.y + best.h } };
+  }
+
+  function toScreen(v) {
+    const p = v.clone().project(camera);
+    return { x: (p.x + 1) / 2 * window.innerWidth, y: (1 - p.y) / 2 * window.innerHeight, z: p.z };
+  }
+
+  /* ======================= Aanraken en slepen ======================= */
+
+  const ray = new THREE.Raycaster();
+  let drag = null;
+  renderer.domElement.addEventListener('pointerdown', e => {
+    resumeAudio();
+    drag = { x: e.clientX, y: e.clientY, orbit: cam.orbit, moved: false };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 8) drag.moved = true;
+    if (drag.moved) cam.orbit = Math.max(-0.45, Math.min(0.45, drag.orbit - dx * 0.004));
+  });
+  window.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const wasTap = !drag.moved;
+    drag = null;
+    if (!wasTap || e.target !== renderer.domElement) return;
+    const nd = new THREE.Vector2(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    ray.setFromCamera(nd, camera);
+    const hitSint = ray.intersectObject(sint.root, true).length > 0;
+    const hitHorse = !hitSint && ray.intersectObject(horse.group, true).length > 0;
+    if (hitSint) tapSint();
+    else if (hitHorse) tapHorse();
+  });
+
+  let tapBusy = false;
+  function canTap() { return !tapBusy && (screen === 'menu' || screen === 'les' || screen === 'einde'); }
+  async function tapSint() {
+    if (!canTap()) return;
+    tapBusy = true;
+    const t = newFlow();
+    setPose(pick(['zwaai', 'juich', 'zwaai']));
+    hop(0.35, 0.5);
+    await say(pick(['tik_1', 'tik_2', 'tik_3']));
+    if (alive(t)) setPose('idle');
+    tapBusy = false;
+  }
+  async function tapHorse() {
+    if (!canTap()) return;
+    tapBusy = true;
+    const t = newFlow();
+    horse.mode = 'draf';
+    playSfx('paard', { vol: 0.5, pan: 0.4 });
+    setTimeout(() => { horse.mode = 'idle'; }, 1600);
+    setPose('wijs');
+    await say('paard_tik');
+    if (alive(t)) setPose('idle');
+    tapBusy = false;
+  }
+
+  /* ======================= Schermen ======================= */
+
+  let screen = 'laden';
+  function showUI(name) {
+    screen = name;
+    $('start').hidden = name !== 'start';
+    $('topbar').hidden = name === 'start' || name === 'laden';
+    $('menu').hidden = name !== 'menu';
+    $('opts').hidden = name !== 'raad';
+    $('raad-dock').hidden = name !== 'raad';
+    $('end-dock').hidden = name !== 'einde';
+    $('rich-ui').hidden = name !== 'rich';
+    $('les').hidden = name !== 'les';
+    $('film').hidden = name !== 'film';
+    if (name !== 'film') $('film-video').pause();
+    capPlaced = false;
+    updateCapVisibility();
+  }
+
+  function resetStage() {
+    clearBubbles();
+    clearProps();
+    horse.group.position.set(2.35, 0, -0.5);
+    horse.group.rotation.y = -0.5;
+    horse.group.scale.setScalar(1);
+    horse.mode = 'idle';
+    horse.group.visible = true;
+    lesBell.group.visible = false;
+    boat.group.visible = false;
+    richBells.forEach(b => { b.group.visible = false; });
+    document.querySelectorAll('.huis').forEach(b => b.classList.remove('gloei'));
+    setPose('idle');
+    sint.spin = 0;
+  }
+
+  let glassesFound = false;
+  let lastGame = 'raad';
+  function setGlasses(on) {
+    glassesFound = on;
+    sint.glasses.visible = on;
+    sint.eyeOpen = on ? 1 : 0.42;
+  }
+
+  async function goMenu(intro, line) {
+    const t = newFlow();
+    showUI('menu');
+    resetStage();
+    goShot('menu');
+    setPose('zwaai');
+    await say(line || (intro ? 'start_intro' : (glassesFound ? 'menu_bril' : 'menu')));
+    if (alive(t)) setPose('idle');
+  }
+
+  $('start-btn').addEventListener('click', () => {
+    resumeAudio();
+    ui.tap();
+    goMenu(true);
+  });
+  $('home-btn').addEventListener('click', () => { ui.tap(); goMenu(false); });
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+    ui.tap();
+    const go = b.dataset.go;
+    if (go === 'les') openLes();
+    else if (go === 'film') openFilm();
+    else if (go === 'raad') openRaad();
+    else openRich();
+  }));
+
+  /* ======================= Raad het geluid ======================= */
+
+  const ITEMS = [
+    // niveau 1 is het makkelijkst; een spel begint altijd met de makkelijkste geluiden
+    { id: 'deurbel', woord: 'bel', juist: 'juist_deurbel', tip: 'hint_deurbel', niveau: 1 },
+    { id: 'kloppen', woord: 'deur', juist: 'juist_kloppen', tip: 'hint_kloppen', niveau: 1 },
+    { id: 'hond', woord: 'hond', juist: 'juist_hond', tip: 'hint_hond', niveau: 1 },
+    { id: 'paard', woord: 'paard', juist: 'juist_paard', tip: 'hint_paard', niveau: 2 },
+    { id: 'trommel', woord: 'trommel', juist: 'juist_trommel', tip: 'hint_trommel', niveau: 2 },
+    { id: 'stoomboot', woord: 'stoomboot', juist: 'juist_stoomboot', tip: 'hint_stoomboot', niveau: 2 },
+    { id: 'uil', woord: 'uil', juist: 'juist_uil', tip: 'hint_uil', niveau: 3 },
+    { id: 'snurken', woord: 'bed', juist: 'juist_snurken', tip: 'hint_snurken', niveau: 3 },
+    { id: 'wind', woord: 'wind', juist: 'juist_wind', tip: 'hint_wind', niveau: 3 }
+  ];
+  const ROUNDS = 6;
+  const raad = { rounds: [], i: 0, score: 0, tries: 0, locked: true, last: new Set(), heard: false };
+  const BUBBLE_POS = [[-1.55, 0.95, 2.0], [0, 0.85, 2.35], [1.55, 0.95, 2.0]];
+  let bubbles = [];
+  let stageProps = [];
+
+  function clearBubbles() {
+    bubbles.forEach(b => { world.remove(b.group); });
+    bubbles = [];
+    $('opts').innerHTML = '';
+  }
+  function clearProps() {
+    stageProps.forEach(p => world.remove(p.group));
+    stageProps = [];
+  }
+
+  function makeBubbles(items) {
+    clearBubbles();
+    items.forEach((it, k) => {
+      const group = new THREE.Group();
+      group.position.fromArray(BUBBLE_POS[k]);
+      const shell = new THREE.Mesh(bubbleGeo, bubbleMat());
+      shell.renderOrder = 2;
+      group.add(shell);
+      const shine = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.85 }));
+      shine.position.set(-0.28, 0.3, 0.45);
+      group.add(shine);
+      const prop = makeProp(it.id);
+      if (it.id === 'stoomboot') prop.group.scale.setScalar(0.8);
+      group.add(prop.group);
+      world.add(group);
+      group.scale.setScalar(0.01);
+      tween(0.55, p => group.scale.setScalar(Math.max(0.01, p)), ease.back);
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.dataset.id = it.id;
+      btn.setAttribute('aria-label', it.woord);
+      btn.innerHTML = `<span class="lbl">${it.woord}</span>`;
+      btn.addEventListener('click', () => answer(it, b));
+      $('opts').appendChild(btn);
+      const b = { it, group, shell, prop, btn, base: BUBBLE_POS[k].slice(), phase: k * 1.7, dim: false, hint: false, popped: false };
+      bubbles.push(b);
+    });
+  }
+
+  function updateBubbles(dt, t) {
+    bubbles.forEach(b => {
+      if (b.popped) return;
+      b.group.position.y = b.base[1] + Math.sin(t * 1.6 + b.phase) * 0.08;
+      if (b.hint) { b.group.rotation.z = Math.sin(t * 9) * 0.18; b.group.scale.setScalar(1 + Math.sin(t * 9) * 0.05); }
+      b.prop.idle(t, dt);
+      b.shell.material.uniforms.uOpacity.value += ((b.dim ? 0.35 : 1) - b.shell.material.uniforms.uOpacity.value) * Math.min(1, dt * 6);
+      // Knop volgt de bel op het scherm
+      const c = toScreen(b.group.position);
+      const edge = toScreen(b.group.position.clone().add(new THREE.Vector3(0.62, 0, 0)));
+      const d = Math.max(110, Math.abs(edge.x - c.x) * 2);
+      b.btn.style.left = c.x + 'px';
+      b.btn.style.top = c.y + 'px';
+      b.btn.style.width = d + 'px';
+      b.btn.style.height = d + 'px';
+    });
+  }
+
+  function openRaad() {
+    lastGame = 'raad';
+    showUI('raad');
+    resetStage();
+    goShot('raad');
+    newRaadGame();
+  }
+  function newRaadGame() {
+    setGlasses(false);
+    const fresh = shuffle(ITEMS.filter(x => !raad.last.has(x.id)));
+    const rest = shuffle(ITEMS.filter(x => raad.last.has(x.id)));
+    raad.rounds = fresh.concat(rest).slice(0, ROUNDS).sort((x, y) => x.niveau - y.niveau);
+    raad.last = new Set(raad.rounds.map(x => x.id));
+    raad.i = 0;
+    raad.score = 0;
+    shoe.slots.forEach(s => { s.visible = false; });
+    showUI('raad');
+    roundStart(true);
+  }
+
+  function raadPrompt(first) {
+    if (!first) return 'raad_vraag';
+    return glassesFound ? 'raad_weer' : 'raad_intro';
+  }
+
+  async function roundStart(first) {
+    const t = newFlow();
+    const it = raad.rounds[raad.i];
+    raad.tries = 0;
+    raad.locked = true;
+    raad.heard = false;
+    clearBubbles();
+    clearProps();
+    $('raad-next').hidden = true;
+    $('raad-listen').hidden = false;
+    $('raad-listen').disabled = true;
+    setPose('praat');
+    await say(raadPrompt(first));
+    if (!alive(t)) return;
+    await listenTo(it, t);
+    if (!alive(t)) return;
+    // Pas na het luisteren verschijnen de drie bellen
+    const others = shuffle(ITEMS.filter(x => x.id !== it.id)).slice(0, 2);
+    makeBubbles(shuffle([it].concat(others)));
+    ui.pop();
+    raad.locked = false;
+    raad.heard = true;
+    $('raad-listen').disabled = false;
+  }
+
+  async function listenTo(it, t) {
+    setPose('luister');
+    await wait(450);
+    if (!alive(t)) return;
+    const d = playSfx(it.id);
+    const ear = earPos(1);
+    waves(ear.clone().add(new THREE.Vector3(1.8, 0.4, 1.4)), ear, Math.max(3, Math.round(d * 2)), 330);
+    await wait(d * 1000 + 250);
+    if (alive(t)) setPose('idle');
+  }
+
+  $('raad-listen').addEventListener('click', async () => {
+    ui.tap();
+    if (!raad.heard) return;
+    const t = newFlow();
+    await listenTo(raad.rounds[raad.i], t);
+  });
+
+  async function answer(it, b) {
+    if (raad.locked || b.popped) return;
+    const target = raad.rounds[raad.i];
+    if (it.id === target.id) {
+      raad.locked = true;
+      const t = newFlow();
+      showCaption('');
+      $('raad-listen').hidden = true;
+      bubbles.forEach(x => { x.hint = false; });
+      // Bel springt open, het voorwerp komt groot naar voren
+      b.popped = true;
+      ui.juist();
+      burst(b.group.position.clone(), 26);
+      b.btn.remove();
+      bubbles.filter(x => x !== b).forEach(x => {
+        x.popped = true;
+        x.btn.remove();
+        tween(0.35, p => x.group.scale.setScalar(Math.max(0.01, 1 - p))).then(() => world.remove(x.group));
+      });
+      b.shell.visible = false;
+      b.group.children.forEach(ch => { if (ch !== b.prop.group) ch.visible = false; });
+      const prop = b.prop;
+      const startPos = b.group.position.clone();
+      const center = new THREE.Vector3(0.15, 1.15, 2.6);
+      b.group.rotation.set(0, 0, 0);
+      await tween(0.6, p => { b.group.position.lerpVectors(startPos, center, p); b.group.scale.setScalar(1 + p * 1.1); }, ease.back);
+      if (!alive(t)) return;
+      // Het voorwerp speelt zijn geluid na
+      const d = playSfx(target.id, { vol: 0.85 });
+      setPose('juich');
+      hop(0.45, 0.55);
+      let tt = 0;
+      const actU = dt => { tt += dt; prop.act(tt, dt); };
+      updaters.add(actU);
+      await wait(Math.min(d, 3) * 1000);
+      updaters.delete(actU);
+      if (!alive(t)) return;
+      setPose('praat');
+      const said = say(target.juist);
+      // Pepernoot vliegt in de schoen
+      const slot = shoe.slots[raad.score];
+      const pn = new THREE.Mesh(partGeo.pn, partMat.pn);
+      pn.scale.setScalar(1.6);
+      scene.add(pn);
+      const a = center.clone();
+      const z = new THREE.Vector3();
+      slot.getWorldPosition(z);
+      setPose('gooi');
+      await tween(0.9, p => { pn.position.lerpVectors(a, z, p); pn.position.y += Math.sin(p * Math.PI) * 1.4; pn.rotation.x = p * 8; }, ease.lin);
+      scene.remove(pn);
+      slot.visible = true;
+      raad.score += 1;
+      ui.plof();
+      tween(0.35, p => shoe.group.scale.setScalar(1.25 * (1 + Math.sin(p * Math.PI) * 0.12)), ease.lin);
+      setPose('praat');
+      await said;
+      if (!alive(t)) return;
+      setPose('idle');
+      tween(0.4, p => b.group.scale.setScalar(Math.max(0.01, 2.1 * (1 - p)))).then(() => world.remove(b.group));
+      $('raad-next').hidden = false;
+    } else {
+      raad.tries += 1;
+      b.dim = true;
+      b.btn.classList.add('uit');
+      ui.bloep();
+      tween(0.5, p => { b.group.rotation.z = Math.sin(p * Math.PI * 4) * 0.25 * (1 - p); }, ease.lin);
+      const t = newFlow();
+      setPose('twijfel');
+      // Eerste fout: een tip in woorden. Tweede fout: de juiste bel wiebelt.
+      let line = target.tip;
+      if (raad.tries >= 2) {
+        const good = bubbles.find(x => x.it.id === target.id);
+        if (good) good.hint = true;
+        line = 'raad_hint';
+      }
+      await say(line);
+      if (!alive(t)) return;
+      await listenTo(target, t);
+    }
+  }
+
+  $('raad-next').addEventListener('click', () => {
+    ui.tap();
+    if (raad.score >= ROUNDS) endRaad();
+    else { raad.i += 1; roundStart(false); }
+  });
+
+  async function endRaad() {
+    const t = newFlow();
+    showUI('einde');
+    clearBubbles();
+    clearProps();
+    showCaption('Wat zit er nog in de schoen?');
+    setPose('twijfel');
+    await goShot('menu', 1.0);
+    if (!alive(t)) return;
+    // Schoen wiebelt en de bril vliegt eruit
+    await tween(0.8, p => { shoe.group.rotation.z = Math.sin(p * Math.PI * 6) * 0.15 * (1 - p); }, ease.lin);
+    if (!alive(t)) return;
+    const flyer = sint.glasses.clone();
+    flyer.visible = true;
+    flyer.scale.setScalar(2.6);
+    scene.add(flyer);
+    const from = new THREE.Vector3();
+    shoe.group.getWorldPosition(from);
+    from.y += 0.9;
+    const to = new THREE.Vector3(0, 0, 0);
+    sint.head.localToWorld(to);
+    await tween(1.2, p => {
+      flyer.position.lerpVectors(from, to, p);
+      flyer.position.y += Math.sin(p * Math.PI) * 1.6;
+      flyer.rotation.y = (1 - p) * 6;
+      flyer.scale.setScalar(2.6 - p * 1.36);
+    }, ease.inOut);
+    scene.remove(flyer);
+    if (!alive(t)) return;
+    setGlasses(true);
+    ui.feest();
+    rain(80);
+    setPose('juich');
+    hop(0.5, 0.6).then(() => hop(0.4, 0.5));
+    tween(1.2, p => { sint.spin = p * Math.PI * 2; }).then(() => { sint.spin = 0; });
+    await say('raad_einde');
+    if (alive(t)) setPose('zwaai');
+  }
+  $('end-again').addEventListener('click', () => {
+    ui.tap();
+    if (lastGame === 'rich') { openRich(); return; }
+    showUI('raad');
+    goShot('raad');
+    newRaadGame();
+  });
+  $('end-menu').addEventListener('click', () => { ui.tap(); goMenu(false); });
+
+  /* ======================= Links of rechts ======================= */
+
+  function makeHouse(side) {
+    const g = new THREE.Group();
+    g.position.set(side * 6.0, -3.4, -2.6);
+    world.add(g);
+    mesh(new THREE.BoxGeometry(3.0, 3.8, 2.4), toon(side < 0 ? 0xE9D9B8 : 0xDCCFF0), g, [0, 1.9, 0], 0.03);
+    mesh(prism(3.5, 1.6, 2.7), toon(0x9C3D2E), g, [0, 3.8, 0], 0.03);
+    mesh(new THREE.BoxGeometry(0.4, 1.1, 0.4), toon(0x7A3B2E), g, [0.85, 4.6, 0], 0.02);
+    mesh(new THREE.BoxGeometry(0.85, 1.6, 0.1), toon(0x7C111B), g, [0.65, 0.8, 1.22], 0.015);
+    mesh(new THREE.SphereGeometry(0.06, 8, 6), toon(C.goud), g, [0.95, 0.8, 1.29], false);
+    [[-0.75, 2.6], [0.75, 2.6], [-0.75, 1.0]].forEach(([x, y]) => mesh(new THREE.PlaneGeometry(0.7, 0.8), new THREE.MeshBasicMaterial({ color: 0xF6C453 }), g, [x, y, 1.21], false));
+    return g;
+  }
+  const houses = { links: makeHouse(-1), rechts: makeHouse(1) };
+  const richBells = ['links', 'rechts'].map(side => {
+    const p = makeProp('deurbel');
+    p.group.position.set((side === 'links' ? -6.0 : 6.0) + 0.2, -1.0, -1.1);
+    p.group.scale.setScalar(1.1);
+    p.group.visible = false;
+    world.add(p.group);
+    p.side = side;
+    return p;
+  });
+
+  const RICH_ROUNDS = 5;
+  const rich = { rounds: [], i: 0, score: 0, locked: true };
+  for (let k = 0; k < RICH_ROUNDS; k++) { const s = document.createElement('span'); s.className = 'emoji'; s.textContent = '🥕'; $('carrots').appendChild(s); }
+
+  function makeSides() {
+    for (;;) {
+      const s = Array.from({ length: RICH_ROUNDS }, () => (Math.random() < 0.5 ? 'links' : 'rechts'));
+      const l = s.filter(x => x === 'links').length;
+      const triple = s.some((x, k) => k > 1 && x === s[k - 1] && x === s[k - 2]);
+      if (l >= 2 && l <= 3 && !triple) return s;
+    }
+  }
+  function placeHouseButtons() {
+    ['links', 'rechts'].forEach(side => {
+      const h = houses[side];
+      const p = toScreen(new THREE.Vector3(h.position.x, h.position.y + 0.2, h.position.z + 1.4));
+      const btn = $('huis-' + side);
+      btn.style.left = Math.max(90, Math.min(window.innerWidth - 90, p.x)) + 'px';
+      btn.style.top = Math.min(window.innerHeight - 220, Math.max(160, p.y)) + 'px';
+    });
+  }
+  function setEyes(open, show) {
+    $('ogen').hidden = !show;
+    $('ogen-icoon').textContent = open ? '👀' : '😌';
+    $('ogen-tekst').textContent = open ? 'Ogen open' : 'Ogen dicht';
+  }
+
+  // Elk geluid bestaat in een versie die enkel links of enkel rechts klinkt.
+  // Zo blijft het verschil duidelijk, ook als het geluid via een gewoon audio-element speelt.
+  function richSfx(obj, side, vol) {
+    return playSfx((obj === 'paard' ? 'paard' : 'handbel') + '_' + side, { vol: vol == null ? 1 : vol });
+  }
+  // Oefenronde: de kinderen horen eerst hoe links en rechts klinken
+  async function richDemo(t) {
+    for (const side of ['links', 'rechts']) {
+      const btn = $('huis-' + side);
+      const bell = richBells.find(b => b.side === side);
+      setPose('wijs');
+      await say('rich_demo_' + side);
+      if (!alive(t)) { btn.classList.remove('gloei'); return false; }
+      btn.classList.add('gloei');
+      bell.group.visible = true;
+      bell.group.scale.setScalar(1.1);
+      let tt = 0;
+      const u = dt => { tt += dt; bell.act(tt); };
+      updaters.add(u);
+      const d = richSfx('bel', side);
+      await wait(d * 1000 + 200);
+      updaters.delete(u);
+      bell.group.visible = false;
+      btn.classList.remove('gloei');
+      if (!alive(t)) return false;
+      await wait(300);
+    }
+    setPose('praat');
+    await say('rich_demo_klaar');
+    return alive(t);
+  }
+
+  async function openRich() {
+    lastGame = 'rich';
+    const t = newFlow();
+    showUI('rich');
+    resetStage();
+    goShot('rich', 1.6);
+    rich.rounds = makeSides().map((side, k) => ({ side, obj: k % 2 === 0 ? 'paard' : 'bel' }));
+    rich.i = 0;
+    rich.score = 0;
+    rich.locked = true;
+    [...$('carrots').children].forEach(c => c.classList.remove('on'));
+    $('rich-next').hidden = true;
+    $('rich-listen').hidden = false;
+    setEyes(false, false);
+    horse.group.visible = false;
+    setPose('praat');
+    $('rich-listen').hidden = true;
+    $('rich-tip').hidden = false;
+    await say('rich_intro');
+    if (!alive(t)) return;
+    if (await richDemo(t)) richRound();
+  }
+
+  async function richRound() {
+    const t = newFlow();
+    const r = rich.rounds[rich.i];
+    rich.locked = true;
+    $('rich-tip').hidden = true;
+    horse.group.visible = false;
+    richBells.forEach(b => { b.group.visible = false; });
+    $('rich-next').hidden = true;
+    $('rich-listen').hidden = false;
+    setEyes(false, true);
+    setPose('praat');
+    await say(r.obj === 'paard' ? 'rich_paard' : 'rich_bel');
+    if (!alive(t)) return;
+    await richPlay(t);
+  }
+  async function richPlay(t) {
+    const r = rich.rounds[rich.i];
+    setEyes(false, true);
+    setPose('luister');
+    for (let k = 0; k < 2; k++) {
+      const d = richSfx(r.obj, r.side);
+      await wait(d * 1000 + (k ? 300 : 500));
+      if (!alive(t)) return;
+    }
+    setEyes(true, true);
+    rich.locked = false;
+    setPose('idle');
+    await say('rich_open');
+  }
+  $('rich-listen').addEventListener('click', () => {
+    ui.tap();
+    if (rich.i >= RICH_ROUNDS) return;
+    const t = newFlow();
+    richPlay(t);
+  });
+
+  ['links', 'rechts'].forEach(side => $('huis-' + side).addEventListener('click', async () => {
+    if (rich.locked) return;
+    const r = rich.rounds[rich.i];
+    if (side === r.side) {
+      rich.locked = true;
+      const t = newFlow();
+      setEyes(true, false);
+      ui.juist();
+      const hp = houses[side].position;
+      if (r.obj === 'paard') {
+        horse.group.visible = true;
+        horse.group.scale.setScalar(0.9);
+        horse.group.rotation.y = -Math.PI / 2 + (side === 'links' ? 0.45 : -0.45);
+        const end = new THREE.Vector3(hp.x, hp.y + 5.35, hp.z + 0.6);
+        const start = end.clone().add(new THREE.Vector3(0, 0, -2.6));
+        horse.mode = 'draf';
+        richSfx('paard', side, 0.7);
+        await tween(1.2, p => { horse.group.position.lerpVectors(start, end, p); }, ease.out);
+        horse.mode = 'idle';
+      } else {
+        const bell = richBells.find(b => b.side === side);
+        bell.group.visible = true;
+        bell.group.scale.setScalar(0.01);
+        await tween(0.4, p => bell.group.scale.setScalar(Math.max(0.01, p * 1.1)), ease.back);
+        richSfx('bel', side, 0.7);
+        let tt = 0;
+        const u = dt => { tt += dt; bell.act(tt); };
+        updaters.add(u);
+        setTimeout(() => updaters.delete(u), 1800);
+      }
+      burst(new THREE.Vector3(hp.x, hp.y + 5, hp.z + 1), 22);
+      const c = $('carrots').children[rich.score];
+      if (c) c.classList.add('on');
+      rich.score += 1;
+      setPose('juich');
+      hop(0.4, 0.5);
+      await say(`rich_${r.obj}_${side}`);
+      if (!alive(t)) return;
+      setPose('idle');
+      if (rich.score >= RICH_ROUNDS) {
+        $('rich-listen').hidden = true;
+        ui.feest();
+        rain(50);
+        setPose('juich');
+        await say('rich_einde');
+        if (alive(t)) { setPose('zwaai'); showUI('einde'); }
+      } else {
+        $('rich-listen').hidden = true;
+        $('rich-next').hidden = false;
+      }
+    } else {
+      const t = newFlow();
+      ui.bloep();
+      setPose('twijfel');
+      await say('rich_fout');
+      if (alive(t)) richPlay(t);
+    }
+  }));
+  $('rich-next').addEventListener('click', () => { ui.tap(); rich.i += 1; richRound(); });
+
+  /* ======================= Het oor: les in zes stappen ======================= */
+
+  const LES = [
+    { titel: 'Je oren', line: 'les_1', actie: ['🔔', 'Luister'] },
+    { titel: 'Geluid reist', line: 'les_2', actie: ['🔔', 'Speel de bel'] },
+    { titel: 'Handen op je oren', line: 'les_3', actie: ['🙉', 'Doe de proef'] },
+    { titel: 'Een grote oorschelp', line: 'les_4', actie: ['🔔', 'Zacht belletje'] },
+    { titel: 'Luid en zacht', line: 'les_5', actie: ['🚢', 'Laat de boot komen'] },
+    { titel: 'Zorg voor je oren', line: 'les_6', actie: ['🏠', 'Kies een spel'] }
+  ];
+  let lesStep = 0;
+  LES.forEach(() => { const d = document.createElement('span'); d.className = 'dot'; $('les-dots').appendChild(d); });
+
+  const lesBell = makeProp('deurbel');
+  lesBell.group.position.set(-1.75, 2.15, 1.1);
+  lesBell.group.scale.setScalar(1.2);
+  lesBell.group.visible = false;
+  world.add(lesBell.group);
+
+  const boat = makeProp('stoomboot');
+  boat.group.scale.setScalar(6);
+  boat.group.visible = false;
+  world.add(boat.group);
+
+  function openLes() {
+    showUI('les');
+    resetStage();
+    renderLes(0);
+  }
+  async function renderLes(i) {
+    lesStep = i;
+    const s = LES[i];
+    const t = newFlow();
+    $('les-stap').textContent = `Stap ${i + 1} van ${LES.length}`;
+    $('les-titel').textContent = s.titel;
+    $('les-tekst').textContent = LINES[s.line];
+    $('les-proef').textContent = '';
+    $('les-actie').innerHTML = `<span class="emoji" aria-hidden="true">${s.actie[0]}</span> ${s.actie[1]}`;
+    $('les-vorige').disabled = i === 0;
+    $('les-volgende').disabled = i === LES.length - 1;
+    [...$('les-dots').children].forEach((d, k) => d.classList.toggle('on', k === i));
+    lesBell.group.visible = i === 1;
+    boat.group.visible = i === 4;
+    if (i === 4) { boat.group.position.set(16, -2.45, -46); boat.group.rotation.y = 0.35; }
+    goShot(i === 4 ? 'boot' : 'les', 1.2);
+    setPose(i === 2 ? 'oren' : i === 3 ? 'luister' : i === 5 ? 'oren' : 'praat');
+    await say(s.line);
+    if (alive(t)) setPose('idle');
+  }
+  async function countdown(t, n) {
+    for (let k = n; k > 0; k--) {
+      if (!alive(t)) return false;
+      $('les-proef').textContent = String(k);
+      ui.tik();
+      await wait(900);
+    }
+    $('les-proef').textContent = '';
+    return alive(t);
+  }
+  async function lesActie() {
+    ui.tap();
+    const i = lesStep;
+    if (i === 5) { goMenu(false, 'les_klaar'); return; }
+    const t = newFlow();
+    if (i === 0) {
+      setPose('luister');
+      const d = playSfx('handbel');
+      waves(earPos(1).add(new THREE.Vector3(2, 0.5, 1.5)), earPos(1), 4, 300);
+      waves(earPos(-1).add(new THREE.Vector3(-2, 0.5, 1.5)), earPos(-1), 4, 300);
+      await wait(d * 1000 + 300);
+    } else if (i === 1) {
+      setPose('idle');
+      const d = playSfx('handbel');
+      let tt = 0;
+      const u = dt => { tt += dt; lesBell.act(tt); };
+      updaters.add(u);
+      waves(lesBell.group.position.clone(), earPos(-1), 5, 300);
+      await wait(d * 1000 + 200);
+      updaters.delete(u);
+      lesBell.group.children[0].rotation.z = 0;
+    } else if (i === 2) {
+      setPose('oren');
+      $('les-proef').textContent = '🙉';
+      await say('proef_handen');
+      if (!(await countdown(t, 3))) return;
+      $('les-proef').textContent = '🔔';
+      let d = playSfx('handbel');
+      await wait(d * 1000 + 300);
+      if (!alive(t)) return;
+      setPose('juich');
+      $('les-proef').textContent = '👐';
+      await say('proef_weg');
+      if (!(await countdown(t, 2))) return;
+      setPose('luister');
+      $('les-proef').textContent = '🔔';
+      d = playSfx('handbel');
+      await wait(d * 1000 + 300);
+      if (!alive(t)) return;
+      $('les-proef').textContent = '👂';
+      setPose('praat');
+      await say('proef_uitleg');
+    } else if (i === 3) {
+      setPose('luister');
+      for (let k = 0; k < 3; k++) {
+        if (!alive(t)) return;
+        const d = playSfx('handbel', { vol: 0.15 });
+        waves(earPos(1).add(new THREE.Vector3(1.6, 0.3, 1.2)), earPos(1), 3, 300);
+        await wait(d * 1000 + 900);
+      }
+    } else if (i === 4) {
+      boat.group.position.set(16, -2.45, -46);
+      const from = boat.group.position.clone();
+      const to = new THREE.Vector3(2, -2.45, -25);
+      let tt = 0;
+      const u = dt => { tt += dt; boat.act(tt); };
+      updaters.add(u);
+      tween(5.2, p => boat.group.position.lerpVectors(from, to, p), ease.inOut);
+      const vols = [0.12, 0.4, 1];
+      for (let k = 0; k < 3; k++) {
+        if (!alive(t)) { updaters.delete(u); return; }
+        playSfx('toet', { vol: vols[k] });
+        await wait(1700);
+      }
+      updaters.delete(u);
+      if (!alive(t)) return;
+      await say('boot_uitleg');
+    }
+    if (alive(t)) setPose('idle');
+  }
+  $('les-actie').addEventListener('click', lesActie);
+  $('les-vorige').addEventListener('click', () => { ui.tap(); if (lesStep > 0) renderLes(lesStep - 1); });
+  $('les-volgende').addEventListener('click', () => { ui.tap(); if (lesStep < LES.length - 1) renderLes(lesStep + 1); });
+
+  /* ======================= Filmpje: op reis door je oor ======================= */
+
+  // De Sint kondigt het filmpje aan, kijkt mee en reageert op het einde
+  const vid = $('film-video');
+  let filmFlow = 0;
+  function setFilmKnop() {
+    const label = vid.paused ? 'Verder' : 'Pauze';
+    $('film-pauze').innerHTML = '<span class="emoji" aria-hidden="true">' + (vid.paused ? '▶️' : '⏸️') + '</span> <span class="tekst">' + label + '</span>';
+    $('film-pauze').setAttribute('aria-label', label);
+  }
+  function openFilm() {
+    showUI('film');
+    resetStage();
+    goShot('film', 1.2);
+    playFilm();
+  }
+  async function playFilm() {
+    const t = newFlow();
+    filmFlow = t;
+    vid.pause();
+    try { vid.currentTime = 0; } catch (e) { /* nog niet geladen */ }
+    $('film-dock').hidden = true;
+    $('film-pauze').hidden = true;
+    setPose('toon');
+    await say('film_1');
+    if (!alive(t)) return;
+    $('film-sub').textContent = '';
+    $('film-dock').hidden = false;
+    $('film-pauze').hidden = false;
+    try {
+      await vid.play();
+    } catch (e) {
+      $('film-sub').textContent = 'Tik op het filmpje om het te starten.';
+    }
+    setFilmKnop();
+    setTimeout(() => { if (alive(t) && screen === 'film') setPose('idle'); }, 3500);
+  }
+  vid.addEventListener('play', setFilmKnop);
+  vid.addEventListener('pause', setFilmKnop);
+  vid.addEventListener('playing', () => { if (screen === 'film') $('film-sub').textContent = ''; });
+  vid.addEventListener('ended', async () => {
+    const t = filmFlow;
+    if (!alive(t) || screen !== 'film') return;
+    $('film-pauze').hidden = true;
+    setPose('juich');
+    hop(0.3, 0.5);
+    await say('film_7');
+    if (!alive(t)) return;
+    setPose('zwaai');
+  });
+  vid.addEventListener('error', () => {
+    $('film-sub').textContent = 'Het filmpje laadt niet. Controleer de internetverbinding en probeer opnieuw.';
+    $('film-pauze').hidden = true;
+    $('film-dock').hidden = false;
+  });
+  $('film-pauze').addEventListener('click', () => {
+    ui.tap();
+    if (vid.paused) vid.play().catch(() => { /* geblokkeerd */ });
+    else vid.pause();
+  });
+  $('film-again').addEventListener('click', () => { ui.tap(); playFilm(); });
+  $('film-menu').addEventListener('click', () => { ui.tap(); goMenu(false); });
+
+  /* ======================= Kopbalk ======================= */
+
+  function renderTekst() {
+    const b = $('tekst-btn');
+    b.classList.toggle('uit', !capOn);
+    b.setAttribute('aria-pressed', String(capOn));
+    b.setAttribute('aria-label', capOn ? 'Tekstballon staat aan' : 'Tekstballon staat uit');
+  }
+  $('tekst-btn').addEventListener('click', () => {
+    capOn = !capOn;
+    try { localStorage.setItem('sint3d-tekst', capOn ? 'aan' : 'uit'); } catch (e) { /* geen opslag */ }
+    renderTekst();
+    capPlaced = false;
+    updateCapVisibility();
+    ui.tap();
+  });
+  renderTekst();
+
+  function renderVoice() {
+    const b = $('voice-btn');
+    b.querySelector('.emoji').textContent = voiceOn ? '🗣️' : '🤫';
+    b.setAttribute('aria-pressed', String(voiceOn));
+    b.setAttribute('aria-label', voiceOn ? 'Stem van de Sint staat aan' : 'Stem van de Sint staat uit');
+  }
+  $('voice-btn').addEventListener('click', () => {
+    voiceOn = !voiceOn;
+    try { localStorage.setItem('sint3d-stem', voiceOn ? 'aan' : 'uit'); } catch (e) { /* geen opslag */ }
+    if (!voiceOn) stopVoice();
+    renderVoice();
+    ui.tap();
+  });
+  renderVoice();
+  const root = document.documentElement;
+  const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (!root.requestFullscreen && !root.webkitRequestFullscreen) $('full-btn').hidden = true;
+  $('full-btn').addEventListener('click', () => {
+    ui.tap();
+    try {
+      const r = isFull() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+      if (r && r.catch) r.catch(() => { /* geweigerd */ });
+    } catch (e) { /* niet toegestaan */ }
+  });
+  const syncFull = () => { $('full-icon').setAttribute('d', isFull() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); };
+  document.addEventListener('fullscreenchange', syncFull);
+  document.addEventListener('webkitfullscreenchange', syncFull);
+
+  /* ======================= Hoofdlus ======================= */
+
+  const clock = new THREE.Clock();
+  let elapsed = 0;
+  function frame() {
+    const dt = Math.min(0.1, clock.getDelta());
+    elapsed += dt;
+    const t = elapsed;
+    // Hoe luid praat de Sint nu?
+    if (analyser && voiceSrc) {
+      analyser.getByteTimeDomainData(anaData);
+      let s = 0;
+      for (let i = 0; i < anaData.length; i++) { const v = (anaData[i] - 128) / 128; s += v * v; }
+      talkLevel += (Math.sqrt(s / anaData.length) - talkLevel) * 0.5;
+    } else if (talkFake) {
+      talkLevel = 0.12 + Math.abs(Math.sin(t * 13)) * 0.15;
+    } else {
+      talkLevel *= 0.8;
+    }
+    updaters.forEach(u => u(dt, t));
+    updateSint(dt, t);
+    updateHorse(horse, dt, t);
+    updateBubbles(dt, t);
+    updateParts(dt);
+    smoke.forEach(s => {
+      const k = (s.userData.t + t * 0.12) % 1;
+      s.position.set(Math.sin(k * 6 + s.userData.t * 10) * 0.25, 2.4 + k * 2.6, 0);
+      s.scale.setScalar(0.35 + k * 1.5);
+      s.material.opacity = Math.sin(k * Math.PI) * 0.28;
+    });
+    if (snow.geometry.attributes.position) {
+      const a = snow.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) {
+        let y = a.getY(i) - dt * 0.5;
+        if (y < -1) y = 11;
+        a.setY(i, y);
+        a.setX(i, a.getX(i) + Math.sin(t + i) * dt * 0.08);
+      }
+      a.needsUpdate = true;
+    }
+    if (!drag) cam.orbit *= 0.995;
+    applyCamera();
+    camera.updateMatrixWorld();
+    updateLens(dt);
+    placeCaption(dt);
+    if (screen === 'rich') placeHouseButtons();
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  cam.pos.copy(shotFor('start').pos);
+  cam.look.copy(shotFor('start').look);
+  requestAnimationFrame(frame);
+  showUI('start');
+  $('laden').hidden = true;
+  setPose('zwaai');
+  setTimeout(() => { if (screen === 'start') setPose('idle'); }, 2600);
+
+  loadAll(p => { $('start-label').textContent = p >= 1 ? 'Start' : `Laden... ${Math.round(p * 100)}%`; }).then(() => {
+    $('start-label').textContent = 'Start';
+    $('start-btn').disabled = false;
+  });
+})();
+</script>
+</body>
+</html>

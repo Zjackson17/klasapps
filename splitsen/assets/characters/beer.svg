@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260">
+  <title>Beer</title>
+  <defs>
+    <clipPath id="sjaal">
+      <path d="M56 138 Q100 164 144 138 L148 156 Q100 182 52 156 Z"/>
+    </clipPath>
+  </defs>
+  <g stroke="#14213d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- voeten -->
+    <ellipse cx="72" cy="241" rx="26" ry="14" fill="#a8672f"/>
+    <ellipse cx="128" cy="241" rx="26" ry="14" fill="#a8672f"/>
+    <!-- lijf en buik -->
+    <ellipse cx="100" cy="185" rx="58" ry="62" fill="#b87333"/>
+    <ellipse cx="100" cy="198" rx="36" ry="42" fill="#f0d2a8" stroke-width="3"/>
+    <!-- armen omhoog -->
+    <ellipse cx="40" cy="150" rx="16" ry="36" transform="rotate(-25 40 150)" fill="#b87333"/>
+    <ellipse cx="160" cy="150" rx="16" ry="36" transform="rotate(25 160 150)" fill="#b87333"/>
+    <!-- oren -->
+    <circle cx="52" cy="44" r="22" fill="#b87333"/>
+    <circle cx="148" cy="44" r="22" fill="#b87333"/>
+    <circle cx="52" cy="44" r="10" fill="#f0d2a8" stroke="none"/>
+    <circle cx="148" cy="44" r="10" fill="#f0d2a8" stroke="none"/>
+    <!-- hoofd en snuit -->
+    <circle cx="100" cy="88" r="56" fill="#b87333"/>
+    <ellipse cx="100" cy="108" rx="32" ry="24" fill="#f0d2a8" stroke-width="3"/>
+    <ellipse cx="100" cy="96" rx="12" ry="8" fill="#14213d" stroke="none"/>
+    <path d="M100 104 V112 M100 112 Q88 122 78 112 M100 112 Q112 122 122 112" fill="none" stroke-width="3"/>
+    <circle cx="76" cy="76" r="7" fill="#14213d" stroke="none"/>
+    <circle cx="124" cy="76" r="7" fill="#14213d" stroke="none"/>
+    <circle cx="78" cy="74" r="2.5" fill="#ffffff" stroke="none"/>
+    <circle cx="126" cy="74" r="2.5" fill="#ffffff" stroke="none"/>
+    <!-- gestreepte sjaal -->
+    <path d="M56 138 Q100 164 144 138 L148 156 Q100 182 52 156 Z" fill="#8cbf3f"/>
+    <g clip-path="url(#sjaal)" stroke="none" fill="#e8472b">
+      <rect x="48" y="130" width="12" height="60"/>
+      <rect x="72" y="130" width="12" height="60"/>
+      <rect x="96" y="130" width="12" height="60"/>
+      <rect x="120" y="130" width="12" height="60"/>
+      <rect x="144" y="130" width="12" height="60"/>
+    </g>
+    <path d="M56 138 Q100 164 144 138 L148 156 Q100 182 52 156 Z" fill="none"/>
+  </g>
+</svg>

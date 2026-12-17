@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Splitsen met Tientje Tel</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-modus="splitsen">
+
+  <header class="balk kop">
+    <h1>Splitsen</h1>
+    <div class="tabs" role="group" aria-label="Kies wat je wilt doen">
+      <button id="tab-splitsen" class="knop" type="button" aria-pressed="true">Splitsen</button>
+      <button id="tab-zoek" class="knop" type="button" aria-pressed="false">Zoek het geheel</button>
+    </div>
+    <div class="kop-knoppen">
+      <button id="demp" class="knop" type="button">
+        <svg class="icoon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+          <path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/>
+          <path class="golf" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path class="kruis" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span id="demp-tekst">Geluid aan</span>
+      </button>
+      <!-- volledig scherm aan of uit; Esc zet het ook uit -->
+      <button id="volscherm" class="knop" type="button" aria-label="Volledig scherm" title="Volledig scherm">
+        <svg class="icoon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+          <path class="groot" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="klein" d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="balk getalrij" aria-label="Kies een getal">
+    <span id="getal-label" class="label">Kies een getal:</span>
+    <div id="getallen" class="rij"></div>
+  </nav>
+
+  <main class="hoofd">
+    <section class="helper">
+      <p id="bel" class="bel" data-spreker="presenteert" aria-live="polite"></p>
+      <div class="figuren">
+        <img id="fig-presenteert" class="fig fig-presenteert" alt="">
+        <img id="fig-viert" class="fig fig-viert weg" alt="">
+      </div>
+      <div class="acties">
+        <button id="btn-toon" class="knop primair" type="button">Toon een splitsing</button>
+        <button id="btn-samen" class="knop" type="button">Voeg samen</button>
+        <button id="btn-nieuw" class="knop primair" type="button">Nieuwe opgave</button>
+      </div>
+    </section>
+
+    <section class="podium">
+      <div class="huisrij">
+        <!-- Het splitshuis is het speelveld: bij Splitsen beginnen de blokjes op het dak en gaan ze naar de twee kamers.
+             Bij Zoek het geheel staan de twee delen in de kamers en zoeken de kinderen het getal op het dak.
+             In het raam van elke kamer kijkt een figuur naar buiten (zie CONFIG.rollen in app.js). -->
+        <div id="huis" class="huis" role="group" aria-label="Het splitshuis met blokjes">
+          <span id="huis-totaal" class="huis-totaal"></span>
+          <div id="dak" class="dak"></div>
+          <div class="kamers">
+            <div id="kamer-links" class="kamer links">
+              <div class="raam"><img id="fig-kamer-links" class="kamer-fig" alt=""></div>
+            </div>
+            <div id="kamer-rechts" class="kamer rechts">
+              <div class="raam"><img id="fig-kamer-rechts" class="kamer-fig" alt=""></div>
+            </div>
+          </div>
+          <div class="aantallen">
+            <div class="aantal links"><span id="aantal-links"></span></div>
+            <div class="aantal rechts"><span id="aantal-rechts"></span></div>
+          </div>
+          <p id="veld-leeg" class="veld-leeg">Kies een getal om te beginnen.</p>
+        </div>
+        <div class="tekst">
+          <p id="zin" class="zin"></p>
+          <p id="som" class="som"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="balk onder">
+    <div id="overzicht" class="onderdeel">
+      <button id="btn-overzicht" class="knop" type="button">Toon alle splitsingen</button>
+    </div>
+    <div id="invoer" class="onderdeel" hidden>
+      <span class="label">Samen zijn het:</span>
+      <div id="pad" class="rij"></div>
+    </div>
+  </footer>
+
+  <!-- Alle splitsingen staan verborgen achter een knop, zodat de kinderen de mogelijkheden niet al zien. -->
+  <div id="paneel" class="paneel" hidden>
+    <div class="paneel-kaart" role="dialog" aria-modal="true" aria-labelledby="paneel-titel">
+      <h2 id="paneel-titel" class="paneel-titel">Alle splitsingen</h2>
+      <div id="chips" class="rij chips"></div>
+      <button id="btn-sluit" class="knop primair" type="button">Sluit</button>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+RustSafari 3.0 op jouw computer of USB-stick
+
+Pak het ZIP-bestand volledig uit.
+Kopieer de hele map RustSafari-USB naar jouw computer of USB-stick.
+Open de map en dubbelklik op index.html.
+Laat de overige bestanden en de map assets bij elkaar staan.
+
+Internet en installatie zijn niet nodig voor de timer, dieren en muziek.
+Zet muziek zelf aan via de schakelaar.
+De klok verdwijnt na zes seconden rust. Beweeg je muis, tik of gebruik een toets om hem te tonen.
+Kies Stilte volgen en geef jouw browser toegang tot de microfoon.
+Bij aanhoudend lawaai zoeken de dieren beschutting. Bij rust komen ze terug.
+Jouw browser bewaart vondsten op de gebruikte computer.
+Sommige browsers beperken opslag of microfoontoegang bij lokale bestanden.
+De vrije timer werkt zonder microfoon.
+
+Versie: 19 november 2026
