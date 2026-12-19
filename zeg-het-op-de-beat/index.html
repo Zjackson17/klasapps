@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeg het op de beat</title>
+<meta name="claude:search" content="Een digibordspel voor het eerste leerjaar: een raster van acht prenten met een beat eronder, en de klas zegt elk woord op de tel terwijl een rode bal van prent naar prent springt. Je kiest een woordreeks per klank, rijm of thema (ook de steunwoorden van de leesmethode Mol en Beer), het tempo en het aantal rondes, en kunt er een videobestand van maken. Lijkt op de bekende 'say the word on beat'-challenge, als hersenpauze en leesoefening.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sun:light-dark(#ffd23f,#2b2306);--bg:light-dark(#ffffff,#15130c);--ink:light-dark(#1d1d1b,#fbf3d5);--mute:light-dark(#57534a,#c4bb9f);--line:light-dark(#1d1d1b,#fbf3d5);--blue:light-dark(#1d6fd8,#5aa2ff);--red:#e63946}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Andika,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--sun)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fredoka,"Trebuchet MS",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}
+h2{font-size:26px;font-weight:600;margin-bottom:14px}
+h3{font-size:16px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.lead{margin:6px 0 18px;max-width:62ch;font-size:17px}
+#stage{position:relative;background:#ffd23f;border:3px solid #1d1d1b;border-radius:18px;overflow:hidden;aspect-ratio:16/9}
+#stage canvas{display:block;width:100%;height:100%;object-fit:contain}
+#stage:fullscreen{border:0;border-radius:0}
+#big{position:absolute;inset:0;margin:auto;width:clamp(84px,14vw,150px);height:clamp(84px,14vw,150px);padding:0;border-radius:50%;border:5px solid #1d1d1b;background:var(--red);color:#fff;font:700 clamp(20px,2.6vw,32px) Fredoka,sans-serif;box-shadow:0 8px 0 #1d1d1b}
+#big[hidden],[hidden]{display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button{font:600 17px Fredoka,"Trebuchet MS",sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--red);color:#fff;border-color:#1d1d1b;min-width:120px}
+button:focus-visible,input:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+#status{flex:1 1 240px;font-size:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.grp{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;flex-wrap:wrap;column-gap:8px;align-items:baseline;border-width:2px;font-weight:500;padding:6px 14px;text-align:left}
+.chip b{font-weight:700}
+.chip span{font:400 16px Andika,"Trebuchet MS",sans-serif}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.own{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.own input{flex:1 1 220px;font:16px Andika,"Trebuchet MS",sans-serif;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bank button{min-height:36px;padding:0 10px;border-width:2px;font:400 16px Andika,"Trebuchet MS",sans-serif}
+.bank i{font-style:normal;font-family:"Noto Color Emoji","Segoe UI Emoji","Apple Color Emoji",sans-serif;margin-right:4px}
+details{margin-top:12px}
+summary{cursor:pointer;font:600 17px Fredoka,"Trebuchet MS",sans-serif;min-height:44px;display:flex;align-items:center}
+.set{margin-bottom:22px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:12px;font:600 17px Fredoka,"Trebuchet MS",sans-serif}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--red)}
+#bpmv{font:700 22px Fredoka,sans-serif;min-width:3ch}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--red)}
+.how p{margin:0 0 10px;max-width:60ch}
+.small{font-size:15px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <h1>Zeg het op de beat</h1>
+  <p class="lead">Een woordenbeat voor het eerste leerjaar. De bal springt op elke tel naar de volgende prent en de klas zegt dat woord, vijf rondes lang, telkens wat moeilijker.</p>
+  <div id="stage">
+   <canvas id="cv" width="1920" height="1080" role="img" aria-label="Raster met acht prenten"></canvas>
+   <button id="big" type="button" aria-label="Start de beat">Start</button>
+  </div>
+  <div class="bar">
+   <button id="play" class="main" type="button">Start</button>
+   <button id="shuffle" type="button">Husselen</button>
+   <button id="full" type="button">Volledig scherm</button>
+   <button id="rec" type="button" hidden>Video maken</button>
+   <button id="save" type="button" hidden>Bewaar video</button>
+   <span id="status" role="status"></span>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap cols">
+  <section>
+   <h2>Woordreeks</h2>
+   <div id="sets"></div>
+   <div class="grp">
+    <h3>Eigen woorden</h3>
+    <div class="own">
+     <input id="own" type="text" autocomplete="off" placeholder="bv. maan, vis, roos, ik">
+     <button id="useown" type="button">Gebruik</button>
+    </div>
+    <p class="small">Typ 2 tot 4 woorden. Woorden uit de woordenbank krijgen een prent; andere woorden verschijnen als geschreven woord.</p>
+    <details>
+     <summary>Woordenbank met prenten</summary>
+     <div id="bank" class="bank"></div>
+    </details>
+   </div>
+  </section>
+
+  <section>
+   <h2>Instellingen</h2>
+   <div class="set">
+    <h3>Wat staat er op de kaartjes?</h3>
+    <div class="seg">
+     <label><input type="radio" name="mode" id="m-pw" value="pw"><span>Prent + woord</span></label>
+     <label><input type="radio" name="mode" id="m-p" value="p"><span>Prent</span></label>
+     <label><input type="radio" name="mode" id="m-w" value="w"><span>Woord</span></label>
+    </div>
+   </div>
+   <div class="set">
+    <h3>Tempo (slagen per minuut)</h3>
+    <div class="row">
+     <input id="bpm" type="range" min="60" max="120" step="5" aria-label="Tempo">
+     <output id="bpmv" for="bpm">80</output>
+    </div>
+    <label class="check"><input id="faster" type="checkbox"> Elke ronde een beetje sneller</label>
+   </div>
+   <div class="set">
+    <h3>Aantal rondes</h3>
+    <div class="seg">
+     <label><input type="radio" name="rounds" id="r-3" value="3"><span>3 rondes</span></label>
+     <label><input type="radio" name="rounds" id="r-5" value="5"><span>5 rondes</span></label>
+    </div>
+   </div>
+   <div class="how">
+    <h3>Zo werkt het</h3>
+    <p>Eerst tellen we af: "Klaar? 1, 2, 3, 4". Ondertussen verschijnen de acht prenten. Daarna springt de bal op elke tel naar de volgende prent, en de klas zegt dat woord.</p>
+    <p>Ronde 1 begint met twee woorden in vaste paren. In de latere rondes komen er meer woorden bij en wisselen ze vaker, zoals in de challenge.</p>
+    <p>Tip: in het voorbeeldfilmpje draaide de beat op 0,75× snelheid. Begin rond 70 à 80 en versnel als het vlot loopt. Met <b>Woord</b> wordt het een snelleesoefening.</p>
+   </div>
+  </section>
+ </div>
+</main>
+
+<script>
+{
+const BANK={
+ maan:'🌙',aap:'🐒',kaas:'🧀',raam:'🪟',haan:'🐓',kraan:'🚰',
+ boom:'🌳',roos:'🌹',boot:'⛵',doos:'📦',
+ beer:'🐻',peer:'🍐',zeep:'🧼',been:'🦵',veer:'🪶',
+ mier:'🐜',fiets:'🚲',tien:'🔟',
+ koe:'🐄',hoed:'🎩',voet:'🦶',boek:'📖',
+ muis:'🐭',huis:'🏠',ui:'🧅',duif:'🕊️',
+ ei:'🥚',geit:'🐐',bij:'🐝',ijs:'🍦',
+ neus:'👃',deur:'🚪',oor:'👂',hand:'✋',
+ kat:'🐱',bal:'⚽',jas:'🧥',tas:'👜',rat:'🐀',bad:'🛁',
+ pen:'🖊️',bed:'🛏️',pet:'🧢',tent:'⛺',
+ vis:'🐟',kip:'🐔',ring:'💍',pil:'💊',
+ sok:'🧦',vos:'🦊',zon:'☀️',kok:'🧑‍🍳',klok:'🕰️',
+ bus:'🚌',mug:'🦟',hut:'🛖',vuur:'🔥',
+ ster:'⭐',slee:'🛷',sjaal:'🧣',sneeuwman:'⛄',
+ appel:'🍎',banaan:'🍌',auto:'🚗',melk:'🥛',brood:'🍞',trein:'🚆',
+ mus:'🐦',poes:'🐈',weg:'🛣️',muur:'🧱',school:'🏫',vier:'4️⃣',touw:'🪢',lam:'🐑',schip:'🚢'
+};
+const DRAWN=['mol'];
+const MB=['ik','mol','beer','an','tom','pen','jas','mus','vis','poes','haan','boom','weg','muur','deur','ijs','school','vier','touw','duif','zon'];
+const NOTES={'Mol en Beer · extra leeswoorden':'Deze woorden koos ik zelf, alleen met letters uit de steunwoorden tot dat thema. Kijk ze even na met jullie leesboek.'};
+const SETS=[
+ {g:'Mol en Beer · steunwoorden',id:'mb-1',n:'Thema 1 · Welkom',w:['ik','mol','beer','an']},
+ {g:'Mol en Beer · steunwoorden',id:'mb-2',n:'Thema 2 · Mijn klas',w:['tom','pen','jas']},
+ {g:'Mol en Beer · steunwoorden',id:'mb-3',n:'Thema 3 · Mijn lievelingsdier',w:['mus','vis','poes','haan']},
+ {g:'Mol en Beer · steunwoorden',id:'mb-4',n:'Thema 4 · Werk, werk, werk',w:['boom','weg','muur','deur']},
+ {g:'Mol en Beer · steunwoorden',id:'mb-5',n:'Thema 5 · Speel je mee?',w:['ijs','school','vier','touw']},
+ {g:'Mol en Beer · steunwoorden',id:'mb-6',n:'Thema 6 · Ik kijk en ik luister',w:['duif','zon']},
+ {g:'Mol en Beer · steunwoorden',id:'mb-all',n:'Alle steunwoorden (thema 1 tot 6)',w:MB,mix:true},
+ {g:'Mol en Beer · extra leeswoorden',id:'mbx-1',n:'Na thema 1',w:['bal','been','kok','lam']},
+ {g:'Mol en Beer · extra leeswoorden',id:'mbx-2',n:'Na thema 2',w:['pet','tent','kat','sok','kip','tas'],mix:true},
+ {g:'Mol en Beer · extra leeswoorden',id:'mbx-3',n:'Na thema 3',w:['maan','aap','koe','voet','bus','boek'],mix:true},
+ {g:'Mol en Beer · extra leeswoorden',id:'mbx-4',n:'Na thema 4',w:['roos','boot','neus','mug','bed','hoed','doos','vuur'],mix:true},
+ {g:'Mol en Beer · extra leeswoorden',id:'mbx-5',n:'Na thema 5',w:['bij','mier','tien','schip']},
+ {g:'Mol en Beer · extra leeswoorden',id:'mbx-6',n:'Na thema 6',w:['muis','huis','fiets','zeep']},
+ {g:'Lange klanken',id:'aa',n:'aa',w:['maan','aap','kaas','raam']},
+ {g:'Lange klanken',id:'oo',n:'oo',w:['boom','roos','boot','doos']},
+ {g:'Lange klanken',id:'ee',n:'ee',w:['beer','peer','zeep','been']},
+ {g:'Tweeklanken',id:'ie',n:'ie',w:['mier','fiets','tien']},
+ {g:'Tweeklanken',id:'oe',n:'oe',w:['koe','hoed','voet','boek']},
+ {g:'Tweeklanken',id:'ui',n:'ui',w:['muis','huis','ui','duif']},
+ {g:'Tweeklanken',id:'ei',n:'ei / ij',w:['ei','geit','bij','ijs']},
+ {g:'Tweeklanken',id:'eu',n:'eu',w:['neus','deur']},
+ {g:'Korte klanken',id:'a',n:'a',w:['kat','bal','jas','tas']},
+ {g:'Korte klanken',id:'e',n:'e',w:['pen','bed','pet','tent']},
+ {g:'Korte klanken',id:'i',n:'i',w:['vis','kip','ring','pil']},
+ {g:'Korte klanken',id:'o',n:'o',w:['sok','vos','zon','kok']},
+ {g:'Korte klanken',id:'u',n:'u',w:['bus','mug','hut']},
+ {g:'Rijmwoorden',id:'r-eer',n:'-eer',w:['beer','peer','veer']},
+ {g:'Rijmwoorden',id:'r-ok',n:'-ok',w:['sok','kok','klok']},
+ {g:'Rijmwoorden',id:'r-aan',n:'-aan',w:['maan','haan','kraan']},
+ {g:'Rijmwoorden',id:'r-at',n:'-at',w:['kat','rat','bad']},
+ {g:'Rijmwoorden',id:'r-uis',n:'-uis',w:['muis','huis']},
+ {g:'Rijmwoorden',id:'r-oos',n:'-oos',w:['roos','doos']},
+ {g:'Rijmwoorden',id:'r-oet',n:'-oet',w:['hoed','voet']},
+ {g:'Rijmwoorden',id:'r-ei',n:'-ei',w:['ei','bij']},
+ {g:'Thema',id:'t-dier',n:'Dieren',w:['koe','vis','aap','beer']},
+ {g:'Thema',id:'t-lijf',n:'Lichaam',w:['neus','oor','hand','voet']},
+ {g:'Thema',id:'t-wint',n:'Winter',w:['ster','slee','sjaal','sneeuwman']}
+];
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d'),W=1920,H=1080;
+const C={sun:'#ffd23f',sun2:'#ffe27a',ink:'#1d1d1b',red:'#e63946',blue:'#1d6fd8',card:'#fffaf0',hi:'#fff1b8'};
+const FR='Fredoka,"Trebuchet MS",sans-serif',AN='Andika,"Trebuchet MS",sans-serif',EMO='"Noto Color Emoji","Segoe UI Emoji","Apple Color Emoji",sans-serif';
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const HOSTED=!(window.claude&&window.claude.use);
+const S={set:'r-eer',mode:'pw',bpm:80,rounds:5,faster:false,own:'',seed:7};
+let plan=[],run=null,ac=null,master=null,out=null,noiseBuf=null,dl=null,lastVid=null,recording=false;
+
+/* ---------- woorden en patronen ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ownList(txt){return [...new Set(String(txt||'').toLowerCase().split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))].slice(0,4)}
+const item=w=>({w,e:BANK[w]||'',d:DRAWN.includes(w)});
+function curSet(){return S.set==='own'&&ownList(S.own).length>=2?null:(SETS.find(x=>x.id===S.set)||SETS.find(x=>x.id==='r-eer'))}
+function words(){const s=curSet();return (s?s.w:ownList(S.own)).map(item)}
+function label(){const s=curSet(),l=words().map(x=>x.w);return s&&s.mix?s.n:l.join(' · ')}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const KUSE=[2,3,3,4,4];
+const TPL=[{2:'AABBAABB',3:'AABBAABB',4:'AABBAABB'},{2:'AABBBBAA',3:'AABBCCAA'},{2:'ABBAABBA',3:'ABBCCAAB'}];
+const switches=s=>[...s].reduce((n,c,i)=>n+(i&&c!==s[i-1]?1:0),0);
+function grid(ri,list,r){
+ const k=Math.min(list.length,KUSE[ri]),L='ABCD'.slice(0,k);
+ let pat=TPL[ri]&&TPL[ri][k];
+ if(!pat){
+  const need=ri===3?4:6;
+  for(let n=0;n<800&&!pat;n++){let s='';for(let i=0;i<8;i++)s+=L[Math.floor(r()*k)];if([...L].every(c=>s.includes(c))&&!/(.)\1\1/.test(s)&&switches(s)>=need)pat=s}
+  pat=pat||'ABABBABA';
+ }
+ const pick=shuffle(list,r).slice(0,k);
+ return [...pat].map(c=>pick[c.charCodeAt(0)-65]);
+}
+function makePlan(){const r=rng(S.seed*9973+17),list=words();return (S.rounds===3?[0,2,4]:[0,1,2,3,4]).map(ri=>grid(ri,list,r))}
+function bpmFor(r){return S.bpm+(S.faster?r*6:0)}
+function makeBeats(){
+ const b=[];let t=0;
+ const push=(n,ph,r)=>{const d=60/bpmFor(r);for(let i=0;i<n;i++){b.push({t,d,ph,r,i});t+=d}};
+ push(4,'intro',0);
+ plan.forEach((_,r)=>{push(4,'count',r);push(8,'say',r)});
+ push(4,'outro',plan.length-1);
+ return {b,total:t};
+}
+
+/* ---------- geluid ---------- */
+function audio(){
+ if(ac)return ac;
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ master=ac.createGain();master.gain.value=.8;
+ out=ac.createDynamicsCompressor();
+ master.connect(out);out.connect(ac.destination);
+ noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+ const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ return ac;
+}
+function env(v,t,a,peak,dec){v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(peak,t+a);v.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function kick(bus,t){const o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);env(v,t,.003,1,.35);o.connect(v).connect(bus);o.start(t);o.stop(t+.45)}
+function noise(bus,t,type,f,q,peak,dec){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),v=ac.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.value=f;fl.Q.value=q;env(v,t,.002,peak,dec);s.connect(fl).connect(v).connect(bus);s.start(t);s.stop(t+dec+.06)}
+function clap(bus,t){[0,.012,.024].forEach((o,k)=>noise(bus,t+o,'bandpass',1400,.9,k===2?.8:.4,k===2?.16:.02))}
+function hat(bus,t,p){noise(bus,t,'highpass',7500,.7,p,.045)}
+function tone(bus,t,f,type,peak,dec,lp){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;env(v,t,.005,peak,dec);let n=o;if(lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(v).connect(bus);o.start(t);o.stop(t+dec+.06)}
+const hz=m=>440*2**((m-69)/12);
+const ROOTS=[48,45,41,43];
+function sound(bus,b,k,t){
+ const q=b.i%4,d=b.d,root=ROOTS[Math.floor(k/4)%4];
+ if(b.ph==='outro'){
+  if(b.i===0){kick(bus,t);clap(bus,t);[72,76,79,84].forEach((m,j)=>tone(bus,t+j*d/4,hz(m),'triangle',.32,.7))}
+  if(b.i===1)tone(bus,t,hz(48),'sawtooth',.3,d*2.5,500);
+  return;
+ }
+ if(q===0||q===2)kick(bus,t);
+ if(q===1||q===3)clap(bus,t);
+ hat(bus,t,.18);hat(bus,t+d/2,.09);
+ if(b.ph!=='intro'){
+  if(q===0||q===2)tone(bus,t,hz(root),'sawtooth',.32,d*.8,420);
+  if(q===3)tone(bus,t+d/2,hz(root+7),'sawtooth',.26,d*.4,420);
+ }
+ if(b.ph==='count')tone(bus,t,b.i===0?1760:1320,'sine',.3,.09);
+}
+
+/* ---------- afspelen ---------- */
+function start(){
+ audio();if(ac.state!=='running')ac.resume().catch(()=>{});
+ halt();
+ plan=makePlan();
+ const {b,total}=makeBeats();
+ const bus=ac.createGain();bus.connect(master);
+ run={t0:ac.currentTime+.25,b,total,next:0,bus,rec:null};
+ run.timer=setInterval(tick,25);tick();ui();requestAnimationFrame(frame);
+}
+function tick(){
+ if(!run)return;
+ const now=ac.currentTime;
+ while(run.next<run.b.length&&run.t0+run.b[run.next].t<now+.2){const k=run.next,x=run.b[k];sound(run.bus,x,k,Math.max(now,run.t0+x.t));run.next++}
+ if(now>run.t0+run.total+.5)finish();
+}
+function halt(){
+ if(!run)return null;
+ const r=run;run=null;clearInterval(r.timer);
+ r.bus.gain.setTargetAtTime(0,ac.currentTime,.02);setTimeout(()=>r.bus.disconnect(),400);
+ return r;
+}
+function finish(){const r=halt();if(r&&r.rec&&r.rec.state!=='inactive')r.rec.stop();ui();draw()}
+function stopByUser(){const r=halt();if(r&&r.rec){r.aborted=true;if(r.rec.state!=='inactive')r.rec.stop()}ui();draw()}
+function frame(){if(!run)return;draw();requestAnimationFrame(frame)}
+
+/* ---------- tekenen ---------- */
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else{g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}}
+function font(wt,size,fam){g.font=wt+' '+size+'px '+fam}
+function fitFont(text,maxW,size,wt,fam){font(wt,size,fam);const w=g.measureText(text).width;if(w>maxW){size=Math.floor(size*maxW/w);font(wt,size,fam)}return size}
+function text(t,x,y,color){g.fillStyle=color;g.fillText(t,x,y)}
+const easeBack=p=>{const c=1.7;return 1+(c+1)*(p-1)**3+c*(p-1)**2};
+const CW=408,CH=368,GX=96,GY=196,GAP=32;
+const cell=c=>({x:GX+(c%4)*(CW+GAP),y:GY+Math.floor(c/4)*(CH+GAP),w:CW,h:CH});
+
+function bolt(x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.beginPath();g.moveTo(0,0);g.lineTo(26,0);g.lineTo(14,26);g.lineTo(32,26);g.lineTo(-4,70);g.lineTo(8,36);g.lineTo(-10,36);g.closePath();g.fillStyle=C.red;g.fill();g.restore()}
+function background(){
+ g.fillStyle=C.sun;g.fillRect(0,0,W,H);
+ g.fillStyle=C.sun2;
+ g.beginPath();g.arc(1880,40,260,0,Math.PI*2);g.fill();
+ g.beginPath();g.arc(60,1060,220,0,Math.PI*2);g.fill();
+}
+function topbar(st){
+ const N=plan.length;
+ if(st.r!=null){
+  let s=1;if(st.ph==='count'&&st.i===0&&!RM.matches)s=1+.14*(1-st.p);
+  g.save();g.translate(235,88);g.scale(s,s);
+  rr(-165,-48,330,96,48);g.fillStyle=C.blue;g.fill();g.lineWidth=6;g.strokeStyle=C.ink;g.stroke();
+  g.textAlign='center';g.textBaseline='middle';font(600,52,FR);text('Ronde '+(st.r+1)+'/'+N,0,3,'#fff');
+  g.restore();
+ }
+ g.textAlign='center';g.textBaseline='middle';
+ font(700,68,FR);const tw=g.measureText('Zeg het op de beat!').width;
+ text('Zeg het op de beat!',960,90,C.ink);
+ bolt(960-tw/2-70,52,.95);bolt(960+tw/2+40,52,.95);
+ const q=st.beat==null?-1:st.beat%4;
+ for(let i=0;i<4;i++){
+  const x=1560+i*82,y=88,on=i===q;
+  const r=on&&!RM.matches?22+8*Math.exp(-st.p*6):22;
+  g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=on?C.red:'#fff';g.fill();g.lineWidth=5;g.strokeStyle=C.ink;g.stroke();
+ }
+}
+function board(){rr(56,160,1808,840,44);g.fillStyle='#fff';g.fill();g.lineWidth=8;g.strokeStyle=C.ink;g.stroke()}
+function mole(x,y,size){
+ g.save();g.translate(x,y);const k=size/200;g.scale(k,k);
+ g.fillStyle='#4b3f3a';g.beginPath();g.ellipse(0,-6,64,74,0,0,Math.PI*2);g.fill();
+ g.fillStyle='#6e615a';g.beginPath();g.ellipse(0,22,40,44,0,0,Math.PI*2);g.fill();
+ g.strokeStyle='#1d1d1b';g.lineWidth=6;g.lineCap='round';
+ [-24,24].forEach(ex=>{g.beginPath();g.arc(ex,-30,9,Math.PI*1.15,Math.PI*1.85);g.stroke()});
+ g.fillStyle='#f28cb1';g.beginPath();g.ellipse(0,-8,20,14,0,0,Math.PI*2);g.fill();
+ g.fillStyle='#8a5a2b';g.beginPath();g.ellipse(0,82,100,34,0,0,Math.PI*2);g.fill();
+ g.fillStyle='#a8743f';g.beginPath();g.ellipse(-30,70,26,10,0,0,Math.PI*2);g.ellipse(40,74,20,8,0,0,Math.PI*2);g.fill();
+ [-1,1].forEach(sx=>{
+  g.fillStyle='#f28cb1';g.beginPath();g.ellipse(sx*50,50,24,16,sx*.35,0,Math.PI*2);g.fill();
+  g.strokeStyle='#fff';g.lineWidth=4;
+  [-10,0,10].forEach(o=>{g.beginPath();g.moveTo(sx*50+o,56);g.lineTo(sx*50+o*1.2,68);g.stroke()});
+ });
+ g.restore();
+}
+function pic(item,x,y,size){if(item.e){font(400,size,EMO);text(item.e,x,y,C.ink)}else if(item.d&&item.w==='mol')mole(x,y,size)}
+function drawCell(c,item,s,active){
+ const r=cell(c);
+ g.save();g.translate(r.x+r.w/2,r.y+r.h/2);g.scale(s,s);
+ rr(-r.w/2,-r.h/2,r.w,r.h,30);g.fillStyle=active?C.hi:C.card;g.fill();
+ g.lineWidth=active?14:6;g.strokeStyle=active?C.red:C.ink;g.stroke();
+ g.textAlign='center';g.textBaseline='middle';
+ const m=(item.e||item.d)?S.mode:'w';
+ if(m==='pw'){pic(item,0,-42,178);fitFont(item.w,r.w-48,78,700,AN);text(item.w,0,122,C.ink)}
+ else if(m==='p'){pic(item,0,8,232)}
+ else{fitFont(item.w,r.w-56,128,700,AN);text(item.w,0,6,C.ink)}
+ g.restore();
+}
+function cells(st,poster){
+ const row=plan[st.r]||[];
+ row.forEach((it,c)=>{
+  let s=1,active=false;
+  if(!poster&&st.ph==='count'){const at=Math.floor(c/2);if(st.i<at)return;if(st.i===at)s=RM.matches?1:Math.max(.01,easeBack(Math.min(1,st.p*2.5)))}
+  if(!poster&&st.ph==='say'&&c===st.i){active=true;s=1.03+(RM.matches?0:.07*Math.exp(-st.p*5))}
+  drawCell(c,it,s,active);
+ });
+}
+function banner(st,poster){
+ g.textBaseline='middle';const y=1042;
+ if(poster){g.textAlign='center';font(600,44,FR);text('Druk op Start en zeg elk woord op de beat',960,y,C.ink);return}
+ if(st.ph!=='count')return;
+ font(600,46,FR);const a='Klaar?',wa=g.measureText(a).width;
+ const nums=['1','2','3','4'],gap=70,total=wa+40+gap*3+40;
+ let x=960-total/2;g.textAlign='left';text(a,x,y,C.ink);x+=wa+60;
+ g.textAlign='center';
+ nums.forEach((n,i)=>{const on=i===st.i;font(on?700:600,on?66:46,FR);text(n,x+i*gap,y,on?C.red:C.ink)});
+}
+function ball(st){
+ if(RM.matches)return;
+ let a,b;
+ if(st.ph==='count'&&st.i===3){const r0=cell(0);a={x:-70,y:r0.y};b={x:r0.x+r0.w/2,y:r0.y}}
+ else if(st.ph==='say'){const r1=cell(st.i);a={x:r1.x+r1.w/2,y:r1.y};if(st.i<7){const r2=cell(st.i+1);b={x:r2.x+r2.w/2,y:r2.y}}else b={x:W+90,y:r1.y}}
+ else return;
+ const p=st.p,x=a.x+(b.x-a.x)*p,y=a.y+(b.y-a.y)*p-Math.sin(Math.PI*p)*58-22;
+ const sq=p<.12?.75+.25*(p/.12):1;
+ g.save();g.translate(x,y+30*(1-sq));g.scale(1/sq**.5,sq);
+ g.beginPath();g.arc(0,0,34,0,Math.PI*2);g.fillStyle=C.red;g.fill();g.lineWidth=6;g.strokeStyle=C.ink;g.stroke();
+ g.beginPath();g.arc(-11,-12,9,0,Math.PI*2);g.fillStyle='#fff';g.fill();
+ g.restore();
+}
+function intro(st){
+ board();g.textAlign='center';g.textBaseline='middle';
+ const s=RM.matches?1:1+.04*Math.exp(-st.p*6);
+ g.save();g.translate(960,420);g.scale(s,s);fitFont('Zeg het op de beat!',1600,124,700,FR);text('Zeg het op de beat!',0,0,C.ink);g.restore();
+ fitFont(label(),1500,72,600,FR);text(label(),960,560,C.blue);
+ font(400,46,AN);text('Luister naar de beat …',960,670,C.ink);
+ for(let i=0;i<4;i++){const on=i===st.i;g.beginPath();g.arc(840+i*80,800,on?30:22,0,Math.PI*2);g.fillStyle=on?C.red:'#fff';g.fill();g.lineWidth=5;g.strokeStyle=C.ink;g.stroke()}
+}
+const CONF=(()=>{const r=rng(42),cols=[C.red,C.blue,'#2a9d8f','#ff8c42','#9b5de5'];return Array.from({length:70},()=>({x:r()*W,y:r()*H,v:180+r()*260,c:cols[Math.floor(r()*5)],a:r()*6,s:14+r()*16}))})();
+function outro(st,e){
+ board();
+ if(!RM.matches)CONF.forEach(k=>{const y=(k.y+e*k.v)%1100-20;g.save();g.translate(k.x,y);g.rotate(k.a+e*3);g.fillStyle=k.c;g.fillRect(-k.s/2,-k.s/4,k.s,k.s/2);g.restore()});
+ g.textAlign='center';g.textBaseline='middle';
+ const s=RM.matches?1:1+.06*Math.exp(-st.p*5);
+ g.save();g.translate(960,500);g.scale(s,s);font(700,150,FR);text('Super gedaan!',0,0,C.ink);g.restore();
+ font(400,48,AN);text(label(),960,650,C.blue);
+}
+function draw(){
+ background();
+ if(!run){
+  const st={r:0,ph:'poster',i:-1,p:0,beat:null};
+  topbar(st);board();cells(st,true);banner(st,true);return;
+ }
+ const e=ac.currentTime-run.t0,b=run.b;
+ let k=0;
+ if(e>=run.total)k=b.length-1;else if(e>0){while(k<b.length-1&&b[k+1].t<=e)k++}
+ const x=b[k],p=Math.max(0,Math.min(1,(e-x.t)/x.d));
+ const st={r:x.r,ph:x.ph,i:x.i,p,beat:x.i};
+ if(x.ph==='intro'){topbar({r:null,ph:'intro',i:x.i,p,beat:x.i});intro(st);return}
+ if(x.ph==='outro'){topbar({r:null,ph:'outro',i:x.i,p,beat:x.i});outro(st,Math.max(0,e-(x.t-x.i*x.d)));return}
+ topbar(st);board();cells(st,false);banner(st,false);ball(st);
+}
+
+/* ---------- interface ---------- */
+function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function status(t){$('status').textContent=t}
+function info(){plan.length||(plan=makePlan());const {total}=makeBeats();status('Reeks: '+label()+' · duur '+fmt(total))}
+function ui(){
+ const on=!!run;
+ $('play').textContent=on?'Stop':'Start';
+ $('big').hidden=on;
+ $('rec').disabled=on;
+ $('rec').textContent=recording?'Bezig met opnemen …':'Video maken';
+}
+function save(){try{localStorage.setItem('zhodb',JSON.stringify(S))}catch(e){}}
+function refresh(){if(run)stopByUser();plan=makePlan();renderSets();cv.setAttribute('aria-label','Raster met acht prenten: '+label());info();draw();save()}
+function renderSets(){
+ const groups=[...new Set(SETS.map(s=>s.g))];
+ $('sets').innerHTML=groups.map(name=>'<div class="grp"><h3>'+esc(name)+'</h3>'+(NOTES[name]?'<p class="small">'+esc(NOTES[name])+'</p>':'')+'<div class="chips">'+SETS.filter(s=>s.g===name).map(s=>'<button type="button" class="chip" data-id="'+esc(s.id)+'" aria-pressed="'+(S.set===s.id)+'"><b>'+esc(s.n)+'</b><span>'+esc(s.w.length>8?s.w.length+' woorden, elke ronde andere':s.w.join(' · '))+'</span></button>').join('')+'</div></div>').join('');
+}
+function renderBank(){
+ $('bank').innerHTML=Object.keys(BANK).sort((a,b)=>a.localeCompare(b,'nl')).map(w=>'<button type="button" data-w="'+esc(w)+'"><i>'+BANK[w]+'</i>'+esc(w)+'</button>').join('');
+}
+async function record(){
+ if(!window.MediaRecorder||!cv.captureStream){status('Video maken lukt niet in deze browser. Probeer Chrome of Edge.');return}
+ audio();try{await ac.resume()}catch(e){}
+ const dest=ac.createMediaStreamDestination();out.connect(dest);
+ const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+ const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+ const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ let rec;
+ try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6,audioBitsPerSecond:160000}:{})}
+ catch(e){out.disconnect(dest);status('Video maken lukt niet in deze browser.');return}
+ const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const stopped=new Promise(r=>rec.onstop=r);
+ lastVid=null;$('save').hidden=true;recording=true;
+ rec.start(500);start();const mine=run;mine.rec=rec;ui();
+ const tm=setInterval(()=>{if(run===mine)status('Opnemen … '+fmt(ac.currentTime-mine.t0)+' / '+fmt(mine.total)+' · laat deze pagina zichtbaar open')},250);
+ await stopped;clearInterval(tm);recording=false;
+ try{out.disconnect(dest)}catch(e){}
+ stream.getTracks().forEach(t=>t.stop());ui();
+ if(mine.aborted){status('Opname gestopt. Er is geen video bewaard.');return}
+ const type=((rec.mimeType||mime||'video/webm').split(';')[0])||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+ const blob=new Blob(chunks,{type});
+ const slug=label().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+ lastVid={blob,name:'zeg-het-op-de-beat-'+slug+'.'+ext};
+ $('save').hidden=false;$('save').textContent='Bewaar video ('+(blob.size/1e6).toFixed(1)+' MB)';
+ status('Video klaar ('+ext.toUpperCase()+'). Klik op "Bewaar video".');
+}
+async function saveVid(){
+ if(!lastVid)return;
+ if(!dl){
+  if(!HOSTED){status('Bewaren lukt hier niet. Open de pagina op een computer.');return}
+  const a=document.createElement('a'),u=URL.createObjectURL(lastVid.blob);
+  a.href=u;a.download=lastVid.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+  status('Video gedownload: '+lastVid.name);return;
+ }
+ try{await dl.save({filename:lastVid.name,data:lastVid.blob});status('Video bewaard: '+lastVid.name)}
+ catch(e){const c=e&&e.code;status(c==='declined'?'Niet bewaard.':c==='rate_limited'?'Even wachten en opnieuw proberen.':'Bewaren lukte niet hier. Open de pagina op een computer.')}
+}
+function init(){
+ $('m-'+S.mode).checked=true;$('bpm').value=S.bpm;$('bpmv').textContent=S.bpm;
+ $('r-'+S.rounds).checked=true;$('faster').checked=S.faster;$('own').value=S.own;
+ renderBank();refresh();ui();
+ $('play').onclick=()=>run?stopByUser():start();
+ $('big').onclick=()=>start();
+ $('shuffle').onclick=()=>{S.seed=1+Math.floor(Math.random()*1e6);refresh()};
+ $('full').onclick=()=>{const el=$('stage');if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(!el.requestFullscreen){status('Volledig scherm kan hier niet.');return}el.requestFullscreen().catch(()=>status('Volledig scherm kan hier niet. Open de pagina in een eigen venster.'))};
+ $('rec').onclick=()=>{if(!recording)record()};
+ $('save').onclick=saveVid;
+ $('sets').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.set=b.dataset.id;refresh()};
+ $('useown').onclick=()=>{const l=ownList($('own').value);if(l.length<2){status('Typ minstens 2 woorden, gescheiden door een komma.');return}S.own=l.join(', ');$('own').value=S.own;S.set='own';refresh()};
+ $('own').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('useown').click()}};
+ $('bank').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=ownList($('own').value);if(!l.includes(b.dataset.w))l.push(b.dataset.w);$('own').value=l.slice(-4).join(', ')};
+ document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{S.mode=r.value;save();if(!run)draw()});
+ document.querySelectorAll('input[name=rounds]').forEach(r=>r.onchange=()=>{S.rounds=+r.value;refresh()});
+ $('bpm').oninput=()=>{$('bpmv').textContent=$('bpm').value};
+ $('bpm').onchange=()=>{S.bpm=+$('bpm').value;refresh()};
+ $('faster').onchange=()=>{S.faster=$('faster').checked;refresh()};
+ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON|SELECT|SUMMARY/.test(document.activeElement.tagName)){e.preventDefault();run?stopByUser():start()}});
+ document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Venster':'Volledig scherm'});
+ RM.addEventListener&&RM.addEventListener('change',()=>{if(!run)draw()});
+ const fams=['700 80px Fredoka','600 80px Fredoka','700 80px Andika','400 80px Andika'].map(f=>document.fonts.load(f));
+ fams.push(document.fonts.load('100px "Noto Color Emoji"',Object.values(BANK).join('')));
+ Promise.allSettled(fams).then(()=>{if(!run)draw()});
+ if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{if(!run)draw()});
+ (async()=>{try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){dl=null}if(dl||HOSTED)$('rec').hidden=false})();
+ if(HOSTED)$('rec').hidden=false;
+}
+function boot(d){
+ if(d&&typeof d==='object'&&d.set)Object.assign(S,d);
+ else{try{const v=JSON.parse(localStorage.getItem('zhodb')||'null');if(v&&v.set)Object.assign(S,v)}catch(e){}}
+ if(!['pw','p','w'].includes(S.mode))S.mode='pw';
+ if(![3,5].includes(S.rounds))S.rounds=5;
+ S.bpm=Math.min(120,Math.max(60,+S.bpm||80));
+ init();
+}
+window.claude?.hot?.snapshot?.(()=>({...S}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
