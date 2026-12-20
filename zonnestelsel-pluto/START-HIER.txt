@@ -4,7 +4,9 @@ Pak eerst de hele zip uit. Beide onderdelen werken zonder internet.
 
 De interactieve les
 Open index.html in Chrome of Edge. Kies Volledig scherm.
-Tik op een planeet of op Pluto. Sleep met je vinger of muis om de bol te draaien.
+In het overzicht draaien de planeten in 3D rond de zon. Sleep om alles te kantelen.
+Tik op een planeet of op Pluto: je vliegt erheen en ziet de buren verder draaien.
+Sleep met je vinger of muis om rond de bol te vliegen. De zon verlicht één kant.
 Zoom met twee vingers, het muiswiel of de plusknop. Kies Overzicht om terug te keren.
 Tik op Luister voor de uitleg bij elk weetje.
 
