@@ -1372,14 +1372,14 @@ function bouwWereld() {
   const kleurGeo = (geo, k) => { const n = geo.attributes.position.count, c = new Float32Array(n * 3), q = new T.Color(k); for (let i = 0; i < n; i++) c.set([q.r, q.g, q.b], i * 3); geo.setAttribute('color', new T.BufferAttribute(c, 3)); return geo; };
   const lijfGeo = samen([
     kleurGeo(deel(new T.BoxGeometry(.3, .8, .3), .17, .4, 0), '#2b3040'), kleurGeo(deel(new T.BoxGeometry(.3, .8, .3), -.17, .4, 0), '#2b3040'),   // benen
-    kleurGeo(deel(new T.CylinderGeometry(.34, .4, .85, 8), 0, 1.22, 0), '#ffffff'),                                                               // trui
+    kleurGeo(deel(new T.CylinderGeometry(.34, .4, .85, 6), 0, 1.22, 0), '#ffffff'),                                                               // trui
     kleurGeo(deel(new T.BoxGeometry(.17, .75, .17), .47, 1.85, 0, 0, 0, -.22), '#ffffff'), kleurGeo(deel(new T.BoxGeometry(.17, .75, .17), -.47, 1.85, 0, 0, 0, .22), '#ffffff'), // armen omhoog
     kleurGeo(deel(new T.BoxGeometry(.74, .14, .44), 0, 1.6, 0), '#f4f4f4'),                                                                         // sjaal
   ]);
   const hoofdGeo = samen([
-    kleurGeo(deel(new T.SphereGeometry(.27, 10, 8), 0, 0, 0), '#ffffff'),
-    kleurGeo(deel(new T.SphereGeometry(.285, 10, 6, 0, Math.PI * 2, 0, Math.PI * .5), 0, .03, -.03), '#4a3526'),                                    // haar
-    kleurGeo(deel(new T.SphereGeometry(.2, 8, 6), .56, .42, 0), '#ffffff'), kleurGeo(deel(new T.SphereGeometry(.2, 8, 6), -.56, .42, 0), '#ffffff'), // handen
+    kleurGeo(deel(new T.SphereGeometry(.27, 7, 5), 0, 0, 0), '#ffffff'),
+    kleurGeo(deel(new T.SphereGeometry(.285, 7, 3, 0, Math.PI * 2, 0, Math.PI * .5), 0, .03, -.03), '#4a3526'),                                    // haar
+    kleurGeo(deel(new T.BoxGeometry(.26, .28, .26), .56, .42, 0), '#ffffff'), kleurGeo(deel(new T.BoxGeometry(.26, .28, .26), -.56, .42, 0), '#ffffff'), // handen
   ]);
   const vlagGeo = samen([kleurGeo(deel(new T.CylinderGeometry(.04, .04, 2.6, 5), 0, 1.3, 0), '#d9d9d9'), kleurGeo(deel(new T.PlaneGeometry(1.5, .9), .78, 2.1, 0), '#ffffff')]);
   const totaal = N_P * 4 * RIJEN;
