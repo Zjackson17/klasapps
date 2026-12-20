@@ -343,19 +343,32 @@ const vrijVanPoort = (x, y, m) => PLEKKEN.every(([px, py]) => Math.hypot(x - px,
 let schansen = [], boosts = [], pylonen = [], tonnen = [], muntPlekken = [];
 function bouwArena() {
   schansen = []; boosts = []; pylonen = []; tonnen = []; muntPlekken = [];
-  for (const [x, y, r] of [[25, 65, 0], [68, 62, Math.PI / 2], [100, 85, Math.PI], [70, 100, 0], [100, 12, Math.PI / 2], [20, 105, Math.PI / 2], [65, 20, 0]])
-    if (vrijVanPoort(x, y, 12)) schansen.push({ x, y, r, w: 7, l: 9 });
-  for (let rij = 0; rij < 4; rij++) for (let k = 0; k < 9; k++) {
-    const x = -22 - k * 11, y = 25 + rij * 25 + (k % 2 ? 6 : -6);
-    if (x > -115 && y < 115 && vrijVanPoort(x, y, 9)) pylonen.push({ x, y, x0: x, y0: y, vx: 0, vy: 0, om: 0 });
-  }
-  // turbostroken: wie erover rijdt, krijgt een duw vooruit
+  // alles ligt verspreid over de hele arena, niet meer per vak. Vast patroon: elk toestel heeft dezelfde arena.
+  let zaadA = 2026;
+  const lot = () => (zaadA = (zaadA * 16807) % 2147483647) / 2147483647;
+  const bezet = [];
+  const plek = (straal, rand = 106) => {
+    for (let i = 0; i < 300; i++) {
+      const x = Math.round((lot() * 2 - 1) * rand), y = Math.round((lot() * 2 - 1) * rand);
+      if (Math.hypot(x, y) < 22 + straal || !vrijVanPoort(x, y, 9 + straal) || bezet.some(q => Math.hypot(q[0] - x, q[1] - y) < q[2] + straal + 5)) continue;
+      bezet.push([x, y, straal]); return [x, y];
+    }
+    return null;
+  };
   const Q = Math.PI / 4;
-  for (const [x, y, r] of [[-65, -28, Math.PI], [-25, -75, -2 * Q], [-62, -68, -3 * Q], [-106, -72, -2 * Q], [-55, -106, Math.PI], [-26, -28, -3 * Q]])
-    if (vrijVanPoort(x, y, 10)) boosts.push({ x, y, r, w: 5, l: 9 });
-  for (let gx = 0; gx < 9; gx++) for (let gy = 0; gy < 9; gy++) {
-    const x = 26 + gx * 11 + (gy % 2) * 5, y = -26 - gy * 11;
-    if (x < 115 && y > -115 && vrijVanPoort(x, y, 10) && (gx + gy) % 3 !== 0) tonnen.push({ x, y, vx: 0, vy: 0 });
+  for (let i = 0; i < 8; i++) { const p = plek(7, 100); if (p) schansen.push({ x: p[0], y: p[1], r: Math.floor(lot() * 4) * 2 * Q, w: 7, l: 9 }); }
+  // turbostroken: wie erover rijdt, krijgt een duw vooruit
+  for (let i = 0; i < 10; i++) { const p = plek(6); if (p) boosts.push({ x: p[0], y: p[1], r: Math.floor(lot() * 8) * Q, w: 5, l: 9 }); }
+  // korte rijen slalompalen
+  for (let i = 0; i < 9; i++) {
+    const p = plek(17, 96); if (!p) continue;
+    const h = Math.floor(lot() * 4) * Q, dx = Math.cos(h), dy = Math.sin(h);
+    for (let k = -1.5; k <= 1.5; k++) { const x = p[0] + dx * k * 10, y = p[1] + dy * k * 10; pylonen.push({ x, y, x0: x, y0: y, vx: 0, vy: 0, om: 0 }); }
+  }
+  // groepjes tonnen
+  for (let i = 0; i < 10; i++) {
+    const p = plek(9, 100); if (!p) continue;
+    for (let gx = -1; gx <= 1; gx++) for (let gy = -1; gy <= 1; gy++) if (lot() < .72) tonnen.push({ x: p[0] + gx * 5.5, y: p[1] + gy * 5.5, vx: 0, vy: 0 });
   }
   // losse gele kegels, zoals in het origineel: vast patroon, dus elk toestel heeft dezelfde arena
   let zaad = 7;
@@ -457,6 +470,7 @@ function ev(e) {
 const flitsen = new Map(); // per eigen speler: een korte gekleurde rand na een goed of een fout antwoord
 function toonEv(e) {
   if (e.s && (!e.zacht || !(toastTimer > 0))) zeg(e.s, e.k, e.d);
+  if (e.g === 'som') juichTijd = 2.2;
   if (e.g === 'som' && isEigen(e.w)) flitsen.set(e.w, { k: '82,224,110', t: .7, d: .7 });
   if (e.g === 'fout' && isEigen(e.alleen)) { flitsen.set(e.alleen, { k: '255,70,55', t: .6, d: .6 }); animeer($('som'), 'mis'); }
   if (e.schok && rit) rit.schok = Math.max(rit.schok, e.schok);
@@ -1313,6 +1327,28 @@ function chevronTex(kleur, achter) {
 
 let wereld = null, arenaVersie = 0, wereldVersie = -1;
 const MUUR_H = 6, TON_H = 1.5, TON_R = .9;
+let publiek = null, juichTijd = 0;
+const PM = new T.Matrix4(), PQ = new T.Quaternion(), PV = new T.Vector3(), PS = new T.Vector3(), PAS = new T.Vector3(0, 1, 0), PE = new T.Euler(0, 0, 0, 'YZX');
+function beweegPubliek(dt) {
+  if (!publiek) return;
+  juichTijd = Math.max(0, juichTijd - dt);
+  const t = performance.now() / 1000, feest = juichTijd > 0;
+  publiek.mensen.forEach((m, i) => {
+    // gewoon: wiegen en af en toe een sprongetje. Na een gewonnen som: iedereen springt, met een golf door de tribune
+    const sprong = feest ? Math.abs(Math.sin(t * 7 + m.langs * .08)) * .85 : Math.max(0, Math.sin(t * m.tempo * .5 + m.fase) - .72) * 1.1;
+    const y = m.voet + sprong, wieg = Math.sin(t * 2 + m.fase) * .12;
+    m.y = y;
+    PQ.setFromAxisAngle(PAS, m.draai + wieg); PS.setScalar(m.maat);
+    publiek.lijf.setMatrixAt(i, PM.compose(PV.set(m.x, y, m.z), PQ, PS));
+    publiek.hoofd.setMatrixAt(i, PM.compose(PV.set(m.x, y + 1.95 * m.maat, m.z), PQ, PS));
+  });
+  publiek.vlaggen.forEach((m, i) => {
+    PE.set(0, m.draai, Math.sin(t * (feest ? 6 : 2.6) + m.fase) * .5); PQ.setFromEuler(PE); PS.setScalar(1);
+    publiek.vlag.setMatrixAt(i, PM.compose(PV.set(m.x, (m.y || m.voet) + 1.5, m.z), PQ, PS));
+  });
+  publiek.vlag.instanceMatrix.needsUpdate = true;
+  publiek.lijf.instanceMatrix.needsUpdate = publiek.hoofd.instanceMatrix.needsUpdate = true;
+}
 function bouwWereld() {
   if (!vloer) maakVloer();
   const g = new T.Group(), kl = new T.Color();
@@ -1331,6 +1367,53 @@ function bouwWereld() {
     // gele lichtrand boven op de muur
     const rand = new T.Mesh(new T.BoxGeometry(HALF * 2 + 4.3, .45, 2.3), randMat); rand.position.copy(m.position); rand.position.y = MUUR_H + .22; rand.rotation.y = m.rotation.y; g.add(rand);
   }
+  // tribune achter de muur met supporters zoals in een voetbalstadion: drie rijen, armen omhoog, sjaals en vlaggen
+  const N_P = 60, RIJEN = 3;
+  const kleurGeo = (geo, k) => { const n = geo.attributes.position.count, c = new Float32Array(n * 3), q = new T.Color(k); for (let i = 0; i < n; i++) c.set([q.r, q.g, q.b], i * 3); geo.setAttribute('color', new T.BufferAttribute(c, 3)); return geo; };
+  const lijfGeo = samen([
+    kleurGeo(deel(new T.BoxGeometry(.3, .8, .3), .17, .4, 0), '#2b3040'), kleurGeo(deel(new T.BoxGeometry(.3, .8, .3), -.17, .4, 0), '#2b3040'),   // benen
+    kleurGeo(deel(new T.CylinderGeometry(.34, .4, .85, 8), 0, 1.22, 0), '#ffffff'),                                                               // trui
+    kleurGeo(deel(new T.BoxGeometry(.17, .75, .17), .47, 1.85, 0, 0, 0, -.22), '#ffffff'), kleurGeo(deel(new T.BoxGeometry(.17, .75, .17), -.47, 1.85, 0, 0, 0, .22), '#ffffff'), // armen omhoog
+    kleurGeo(deel(new T.BoxGeometry(.74, .14, .44), 0, 1.6, 0), '#f4f4f4'),                                                                         // sjaal
+  ]);
+  const hoofdGeo = samen([
+    kleurGeo(deel(new T.SphereGeometry(.27, 10, 8), 0, 0, 0), '#ffffff'),
+    kleurGeo(deel(new T.SphereGeometry(.285, 10, 6, 0, Math.PI * 2, 0, Math.PI * .5), 0, .03, -.03), '#4a3526'),                                    // haar
+    kleurGeo(deel(new T.SphereGeometry(.2, 8, 6), .56, .42, 0), '#ffffff'), kleurGeo(deel(new T.SphereGeometry(.2, 8, 6), -.56, .42, 0), '#ffffff'), // handen
+  ]);
+  const vlagGeo = samen([kleurGeo(deel(new T.CylinderGeometry(.04, .04, 2.6, 5), 0, 1.3, 0), '#d9d9d9'), kleurGeo(deel(new T.PlaneGeometry(1.5, .9), .78, 2.1, 0), '#ffffff')]);
+  const totaal = N_P * 4 * RIJEN;
+  const lijf = new T.InstancedMesh(lijfGeo, new T.MeshStandardMaterial({ roughness: .85, vertexColors: true }), totaal), hoofd = new T.InstancedMesh(hoofdGeo, new T.MeshStandardMaterial({ roughness: .7, vertexColors: true }), totaal);
+  const vlag = new T.InstancedMesh(vlagGeo, new T.MeshStandardMaterial({ roughness: .8, vertexColors: true, side: T.DoubleSide }), 48);
+  const mensen = [], vlaggen = [], TRUI = ['#e8251a', '#1d6fe0', '#ffd21f', '#1f9d55', '#8b3fd9', '#ff7a1a', '#f1f1f1', '#12b5c9', '#e8251a', '#1d6fe0'], HUID = ['#f2c9a0', '#e3b088', '#c98d5c', '#9a643a', '#6f4526'];
+  let zp = 11; const rp = () => (zp = (zp * 16807) % 2147483647) / 2147483647;
+  const trapMat = std('#33414f', .95);
+  for (let zijde = 0; zijde < 4; zijde++) {
+    const staand = zijde > 1, teken1 = zijde % 2 ? 1 : -1, draai = staand ? (teken1 > 0 ? -Math.PI / 2 : Math.PI / 2) : (teken1 > 0 ? Math.PI : 0);
+    for (let rij = 0; rij < RIJEN; rij++) {
+      const dwars = teken1 * (HALF + 1.4 + rij * 1.5), voet = MUUR_H + .45 + rij * 1.05;
+      if (rij) { const trap = new T.Mesh(new T.BoxGeometry(HALF * 2 + 8, voet, 1.5), trapMat); trap.position.set(staand ? dwars : 0, voet / 2, staand ? 0 : dwars); trap.rotation.y = staand ? Math.PI / 2 : 0; g.add(trap); }
+      for (let i = 0; i < N_P; i++) {
+        if (rp() < .08) continue; // hier en daar een lege plek
+        const langs = -HALF + 3 + (i + (rij % 2) * .5 + rp() * .4) * (HALF * 2 - 6) / N_P, n = mensen.length;
+        const m = { x: staand ? dwars : langs, z: staand ? langs : dwars, voet, langs: langs + zijde * 240, fase: rp() * 7, tempo: 4 + rp() * 3, maat: .92 + rp() * .28, draai: draai + (rp() - .5) * .5 };
+        mensen.push(m);
+        lijf.setColorAt(n, kl.set(TRUI[Math.floor(rp() * TRUI.length)])); hoofd.setColorAt(n, kl.set(HUID[Math.floor(rp() * HUID.length)]));
+        if (vlaggen.length < 48 && rp() < .08) { vlag.setColorAt(vlaggen.length, kl.set(TRUI[Math.floor(rp() * TRUI.length)])); vlaggen.push(m); }
+      }
+    }
+  }
+  lijf.count = hoofd.count = mensen.length; vlag.count = vlaggen.length; vlag.frustumCulled = false; g.add(vlag);
+  lijf.frustumCulled = hoofd.frustumCulled = false; g.add(lijf, hoofd);
+  // spandoeken met aanmoedigingen tegen de muur
+  const ROEP = ['HUP! HUP! HUP!', 'GOED ZO!', 'KOM OP!', 'REKEN MAAR!', 'JIJ BENT TOP!', 'ZET HEM OP!', 'BLIJF REKENEN!', 'SUPER GEREDEN!'];
+  ROEP.forEach((t, i) => {
+    const [c, v] = doek(512, 96); v.fillStyle = i % 2 ? '#ffd21a' : '#ffffff'; v.fillRect(0, 0, 512, 96); v.fillStyle = '#16181d'; v.font = '800 60px "Baloo 2",system-ui,sans-serif'; v.textAlign = 'center'; v.textBaseline = 'middle'; v.fillText(t, 256, 52, 480);
+    const zijde = i % 4, staand = zijde > 1, dwars = (zijde % 2 ? 1 : -1) * (HALF - .08), langs = (i < 4 ? -1 : 1) * 52;
+    const b = new T.Mesh(new T.PlaneGeometry(26, 4.6), new T.MeshBasicMaterial({ map: canvasTex(c) }));
+    b.position.set(staand ? dwars : langs, 3.2, staand ? langs : dwars); b.rotation.y = staand ? (dwars > 0 ? -Math.PI / 2 : Math.PI / 2) : (dwars > 0 ? Math.PI : 0); g.add(b);
+  });
+  publiek = { lijf, hoofd, mensen, vlag, vlaggen };
   // schansen: effen gele wiggen
   const schansMat = std('#e8c02c', .72);
   for (const s of schansen) {
@@ -1438,6 +1521,7 @@ function zetTonnen(dt) {
 
 const REMROOD = new T.Color('#ff1208');
 function werkWereldBij(dt) {
+  beweegPubliek(dt);
   if (!wereld) bouwWereld();
   if (wereldVersie !== arenaVersie) {
     // nieuwe rit: vloer opnieuw tekenen (lettertype), sporen, tonnen en auto's wissen
