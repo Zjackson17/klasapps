@@ -78,15 +78,15 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
 /* smal scherm: alles onder elkaar, speler 2 komt na de keuze wie meerijdt */
 #menu .velden{display:flex;flex-direction:column}
 #menu .rechterkant{display:contents}
-.ka{order:1}.kb{order:2}.kc{order:3}.kd{order:4}.ke{order:5}
+.ka{order:1}.kb{order:2}.kc{order:3}.kd{order:4}.ke{order:5}.kf{order:6}
 @media(min-width:1180px){
   #menu .card{width:min(800px,60vw);padding:14px 22px 18px}
   #menu .titel{display:flex;align-items:center;gap:18px;margin-bottom:2px}
   #menu .titel h1{flex:none}
   #menu .titel .sub{margin:0;font-size:15px;line-height:1.3;flex:1}
   #menu .velden{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
-  #menu .ka,#menu .kc,#menu .kd{grid-column:1}
-  #menu .rechterkant{display:block;grid-column:2;grid-row:1 / span 3}
+  #menu .ka,#menu .kc,#menu .kd,#menu .kf{grid-column:1}
+  #menu .rechterkant{display:block;grid-column:2;grid-row:1 / span 4}
   #menu h1{font-size:46px}
   #menu .row3 .kies{font-size:14.5px}
   #menu label,#menu .lab{margin:8px 0 3px}
@@ -100,6 +100,12 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
   #menu .kleur{height:42px}
   #menu .go{margin-top:10px;min-height:52px;font-size:24px}
   #menu .vk img{aspect-ratio:17/9}
+  #menu #modi .kies{font-size:13px;min-height:44px;padding:2px 6px}
+  #menu #bewerkingen .kies{min-height:44px;padding:2px}
+  #menu #bewerkingen .kies b{font-size:19px}
+  #menu #groottes .kies{min-height:40px;padding:2px}
+  #menu #jaarTekst{margin:2px 0 0;font-size:14px}
+  #menu #jaren .kies,#menu #duren .kies{min-height:42px}
 }
 @media(min-width:1180px) and (min-height:560px){
   #menu{justify-items:end;padding-right:max(24px,5vw);background:linear-gradient(90deg,rgba(22,24,29,0) 0%,rgba(22,24,29,.12) 45%,rgba(22,24,29,.62) 100%)}
@@ -107,6 +113,8 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
   #toonNaam small{display:block;font-size:.3em;font-weight:700;letter-spacing:3px;color:#ffd21a;margin-bottom:8px}
 }
 .row4 .kies b{display:block;font-size:24px;line-height:1}
+#groottes .kies{font-size:12px;min-height:44px}
+#groottes .kies b{font-size:17px;white-space:nowrap}
 .kleur{height:48px;border-radius:50%;border:4px solid transparent;padding:0}
 .kleur[aria-pressed=true]{border-color:#16181d;box-shadow:0 0 0 3px var(--yel)}
 #jaarTekst{font-size:15px;margin:4px 0 0;opacity:.85}
@@ -185,6 +193,10 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
         <div class="codeRij"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><button class="kies" id="doeMee">Meedoen</button></div>
         <p class="hint">Of maak zelf een nieuw spel. Kies dan het leerjaar en de duur.</p>
       </div>
+      <div class="kol kf">
+      <span class="lab">Duur van een rit</span>
+      <div class="row3" id="duren"></div>
+      </div>
       <div class="rechterkant">
       <div class="kol kb">
       <span class="lab">Wie rijdt er mee</span>
@@ -195,9 +207,9 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
       <div class="row" id="jaren"></div>
       <span class="lab">Welke sommen</span>
       <div class="row4" id="bewerkingen"></div>
+      <span class="lab">Hoe groot zijn de getallen</span>
+      <div class="row4" id="groottes"></div>
       <p id="jaarTekst"></p>
-      <span class="lab">Duur van een rit</span>
-      <div class="row3" id="duren"></div>
       </div>
       </div>
       </div>
@@ -267,16 +279,27 @@ const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 // de vier soorten sommen; elk leerjaar heeft een standaardkeuze, de leerkracht kiest zelf bij
 const BEWERKINGEN = { '+': 'plus', '-': 'min', '×': 'maal', ':': 'gedeeld door' };
 const standaardOps = jaar => { const [, , mulMax, , , , deel] = LEVELS[jaar - 1]; return mulMax === 0 ? ['+', '-'] : deel ? ['+', '-', '×', ':'] : ['+', '-', '×']; };
-function maakSom(jaar, ops) {
+// de leerkracht kiest ook hoe groot de getallen worden; 0 = zoals het leerjaar
+const GROOTTES = [0, 10, 20, 100, 1000, 10000, 100000, 1000000];
+// grote getallen blijven rond, zodat je ze uit het hoofd rekent: tot 10 000 per tiental, tot 100 000 per honderdtal, tot een miljoen per duizendtal
+const stapVoor = max => max <= 1000 ? 1 : max / 1000;
+function maakSom(jaar, ops, tot = 0) {
   let [addMax, addStep, mulMax, fMin, fMax, fStep] = LEVELS[jaar - 1];
   if (mulMax === 0) { mulMax = 5; fMin = 1; fMax = 5; fStep = 1; } // leerjaar 1 met maal of delen: tafels tot 5
   const lijst = ops && ops.length ? ops : standaardOps(jaar);
   const kind = ['×', ':', '+', '-'].indexOf(lijst[R(0, lijst.length - 1)]);
-  const factor = fStep * R(fMin / fStep, fMax / fStep);
+  let factor;
+  if (tot) {
+    // eigen grootte: plus en min met getallen tot 'tot', maal en delen met een uitkomst of deeltal tot 'tot'
+    addMax = tot; addStep = fStep = stapVoor(tot); mulMax = Math.min(10, Math.floor(tot / 2));
+    const a0 = R(2, mulMax), ruimte = Math.max(fStep * 2, Math.floor(tot / a0 / fStep) * fStep);
+    factor = fStep * R(Math.max(1, Math.ceil(2 / fStep)), ruimte / fStep);
+    mulMax = a0; fMin = 0;
+  } else factor = fStep * R(fMin / fStep, fMax / fStep);
   const units = addMax / addStep;
   let step = fStep, a, b, op, ant;
-  if (kind === 0) { op = '×'; a = R(2, mulMax); b = factor; ant = a * b; }
-  else if (kind === 1) { op = ':'; b = R(2, mulMax); ant = factor; a = b * ant; }
+  if (kind === 0) { op = '×'; a = tot ? mulMax : R(2, mulMax); b = factor; ant = a * b; }
+  else if (kind === 1) { op = ':'; b = tot ? mulMax : R(2, mulMax); ant = factor; a = b * ant; }
   else if (kind === 2) { step = addStep; op = '+'; a = R(1, units - 1); b = step * R(1, units - a); a *= step; ant = a + b; }
   else { step = addStep; op = '-'; a = R(2, units); b = step * R(1, a - 1); a *= step; ant = a - b; }
   const juist = R(0, 3), opties = [];
@@ -285,9 +308,9 @@ function maakSom(jaar, ops) {
     while (i !== juist) { o = ant + step * R(-10, 10); if (o >= 0 && o !== ant && !opties.includes(o)) break; }
     opties.push(o);
   }
-  return { q: `${a} ${op} ${b}`, a: ant, opties, goed: juist };
+  return { q: `${getal(a)} ${op} ${getal(b)}`, a: ant, opties, goed: juist };
 }
-const getal = n => n >= 10000 ? n.toLocaleString('nl-BE') : String(n);
+function getal(n) { return n >= 10000 ? n.toLocaleString('nl-BE') : String(n); }
 
 /* ================= opslag en geluid ================= */
 const opslag = {
@@ -396,10 +419,18 @@ const st = {
 };
 st.ops = [].concat(opslag.get('ops', []) || []).filter(o => o in BEWERKINGEN);
 if (!st.ops.length) st.ops = standaardOps(st.jaar);
+st.tot = GROOTTES.includes(opslag.get('tot', 0)) ? opslag.get('tot', 0) : 0;
+const totTekst = t => t >= 1000000 ? '1 miljoen' : getal(t);
+// korte beschrijving van de gekozen sommen, voor het menu, de wachtkamer en de beste ritten
+function somKeuze() {
+  if (isStandaard() && !st.tot) return '';
+  const o = opsTekst(st.ops);
+  return st.tot ? `${o} tot ${totTekst(st.tot)}` : `alleen ${o}`;
+}
 const opsTekst = ops => { const w = Object.keys(BEWERKINGEN).filter(o => ops.includes(o)).map(o => BEWERKINGEN[o]); return w.length > 1 ? w.slice(0, -1).join(', ') + ' en ' + w[w.length - 1] : w[0]; };
 const isStandaard = () => standaardOps(st.jaar).join() === Object.keys(BEWERKINGEN).filter(o => st.ops.includes(o)).join();
 // scores apart per leerjaar, en apart als de leerkracht zelf de soort sommen koos
-const scoreSleutel = () => isStandaard() ? String(st.jaar) : `${st.jaar} ${Object.keys(BEWERKINGEN).filter(o => st.ops.includes(o)).join('')}`;
+const scoreSleutel = () => (isStandaard() ? String(st.jaar) : `${st.jaar} ${Object.keys(BEWERKINGEN).filter(o => st.ops.includes(o)).join('')}`) + (st.tot ? ` tot${st.tot}` : '');
 const MODI = { alleen: 'Alleen tegen 4 rivalen', duo: 'Met twee op één toestel', samen: 'Samen online' };
 const DUREN = { 120: '2 minuten', 180: '3 minuten', 300: '5 minuten' };
 let rit = null, net = null;
@@ -440,7 +471,7 @@ function nieuweRit(spelers) {
 
 function nieuweSom() {
   const oudJuist = rit.som ? rit.som.goed : -1;
-  let s; do s = maakSom(st.jaar, st.ops); while (s.goed === oudJuist);
+  let s; do s = maakSom(st.jaar, st.ops, st.tot); while (s.goed === oudJuist);
   rit.som = s; rit.open = 15;
   // elke poort blijft in haar zone, maar nooit op dezelfde plek als de vorige keer
   rit.spots = rit.spots.map((old, z) => {
@@ -2055,7 +2086,7 @@ function gastWeg(mijn, id) {
 }
 function lobby() {
   if (!net || net.rol !== 'maker') return;
-  const info = { t: 'lobby', spelers: net.spelers, jaar: st.jaar, soms: opsTekst(st.ops), duur: st.duur, maker: st.naam };
+  const info = { t: 'lobby', spelers: net.spelers, jaar: st.jaar, soms: st.tot ? `${opsTekst(st.ops)} tot ${totTekst(st.tot)}` : opsTekst(st.ops), duur: st.duur, maker: st.naam };
   stuurAlle(info);
   if (net.inLobby) toonLobby(info);
 }
@@ -2079,7 +2110,7 @@ function netStart() {
   if (!net || net.rol !== 'maker' || net.spelers.length < 2) return;
   net.inLobby = false;
   nieuweRit(net.spelers);
-  stuurAlle({ t: 'start', jaar: st.jaar, ops: st.ops, autos: rit.autos.map(a => ({ id: a.id, naam: a.naam, kleur: a.kleur, type: a.type })) });
+  stuurAlle({ t: 'start', jaar: st.jaar, ops: st.ops, tot: st.tot, autos: rit.autos.map(a => ({ id: a.id, naam: a.naam, kleur: a.kleur, type: a.type })) });
   toonScherm('play'); hud();
 }
 
@@ -2137,7 +2168,7 @@ function vanMaker(mijn, d) {
   else if (d.t === 'vol') netFout('Dit spel is al bezig of zit vol.');
   else if (d.t === 'lobby') { net.lobby = d; if (st.fase === 'wacht' || st.fase === 'menu') toonLobby(d); }
   else if (d.t === 'start') {
-    bouwArena(); vloer = null; arenaVersie++; st.jaar = d.jaar; if (Array.isArray(d.ops) && d.ops.length) st.ops = d.ops.filter(o => o in BEWERKINGEN);
+    bouwArena(); vloer = null; arenaVersie++; st.jaar = d.jaar; if (Array.isArray(d.ops) && d.ops.length) st.ops = d.ops.filter(o => o in BEWERKINGEN); st.tot = GROOTTES.includes(d.tot) ? d.tot : 0;
     const autos = d.autos.map((a, i) => Object.assign(maakAuto(a.id, schoon(String(a.naam)), String(a.kleur), true, i, d.autos.length, String(a.type)), { tx: 0, ty: 0, tdir: 0, nieuw: true }));
     rit = { autos, volg: [net.ikId], tijd: 0, tel: 3, som: null, spots: [0, 3, 6, 9], open: 15, munten: [], schok: 0 };
     telVorig = 0;
@@ -2201,10 +2232,16 @@ function vulMenu() {
   $('toonNaam').innerHTML = `<small>JOUW VOERTUIG</small>${VOERTUIGEN[st.voertuig].naam}`;
   knoppenRij($('jaren'), { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }, st.jaar, 'j');
   $('bewerkingen').innerHTML = Object.entries(BEWERKINGEN).map(([o, w]) => `<button class="kies" data-o="${o}" aria-pressed="${st.ops.includes(o)}"><b>${o === '-' ? '−' : o}</b>${w}</button>`).join('');
-  $('jaarTekst').textContent = isStandaard() ? `Leerjaar ${st.jaar}: ${LEVELS[st.jaar - 1][7]}.` : `Leerjaar ${st.jaar}, alleen ${opsTekst(st.ops)}.`;
+  if (!GROOTTES.includes(st.tot)) st.tot = 0;
+  $('groottes').innerHTML = GROOTTES.map(t => `<button class="kies" data-g="${t}" aria-pressed="${t === st.tot}">${t ? `tot<b>${totTekst(t)}</b>` : `zoals<b>leerjaar</b>`}</button>`).join('');
+  const keuze = somKeuze();
+  $('jaarTekst').textContent = keuze ? `Leerjaar ${st.jaar}, ${keuze}.` : `Leerjaar ${st.jaar}: ${LEVELS[st.jaar - 1][7]}.`;
   knoppenRij($('modi'), MODI, st.modus, 'm');
   knoppenRij($('duren'), DUREN, st.duur, 'd');
   $('tweede').hidden = st.modus !== 'duo';
+  // met twee of online staat er links meer: de duur schuift dan naar de rechterkolom
+  const kf = document.querySelector('#menu .kf'), rk = document.querySelector('#menu .rechterkant');
+  if (st.modus !== 'alleen') { if (kf.parentNode !== rk) rk.append(kf); } else if (kf.parentNode === rk) rk.before(kf);
   $('meedoenBlok').hidden = st.modus !== 'samen';
   $('start').textContent = st.modus === 'samen' ? 'Nieuw spel maken' : 'Rijden!';
   $('uitleg').textContent = {
@@ -2219,7 +2256,7 @@ function vulTop(ol) {
   const lijst = (opslag.get('scores', {})[scoreSleutel()] || []).slice(0, 5);
   ol.replaceChildren();
   if (!lijst.length) return;
-  const kop = document.createElement('li'); kop.className = 'kop'; kop.textContent = `Beste ritten leerjaar ${st.jaar}${isStandaard() ? '' : ', ' + opsTekst(st.ops)} op dit toestel`; ol.append(kop);
+  const kop = document.createElement('li'); kop.className = 'kop'; kop.textContent = `Beste ritten leerjaar ${st.jaar}${somKeuze() ? ', ' + somKeuze() : ''} op dit toestel`; ol.append(kop);
   lijst.forEach((r, i) => {
     const li = document.createElement('li');
     const n = document.createElement('span'); n.textContent = `${i + 1}. ${r.naam}`;
@@ -2230,7 +2267,7 @@ function vulTop(ol) {
 }
 // zoals in de Unreal-versie: hoofdletters, letters, cijfers en spaties, hoogstens 12 tekens
 const schoon = t => t.toUpperCase().replace(/[^A-Z0-9À-Ý ]/g, '').replace(/ +/g, ' ').trim().slice(0, 12);
-function bewaarMenu() { for (const k of ['naam', 'naam2', 'kleur', 'jaar', 'modus', 'duur', 'ops', 'voertuig', 'voertuig2']) opslag.set(k, st[k]); }
+function bewaarMenu() { for (const k of ['naam', 'naam2', 'kleur', 'jaar', 'modus', 'duur', 'ops', 'tot', 'voertuig', 'voertuig2']) opslag.set(k, st[k]); }
 
 function start() {
   st.naam = schoon($('naam').value);
@@ -2290,7 +2327,8 @@ function naarBegin() { verlaat(); toonScherm('menu'); vulMenu(); }
 $('kleuren').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { st.kleur = b.dataset.k; vulMenu(); bewaarHot(); } });
 $('voertuigen').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { st.voertuig = b.dataset.v; vulMenu(); bewaarHot(); } });
 $('voertuigen2').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { st.voertuig2 = b.dataset.w; vulMenu(); bewaarHot(); } });
-$('jaren').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) { st.jaar = +b.dataset.j; st.ops = standaardOps(st.jaar); vulMenu(); bewaarHot(); } });
+$('jaren').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) { st.jaar = +b.dataset.j; st.ops = standaardOps(st.jaar); st.tot = 0; vulMenu(); bewaarHot(); } });
+$('groottes').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { st.tot = +b.dataset.g; vulMenu(); bewaarHot(); } });
 $('bewerkingen').addEventListener('click', e => {
   const b = e.target.closest('[data-o]'); if (!b) return;
   const o = b.dataset.o, aan = st.ops.includes(o);
@@ -2320,7 +2358,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && st.
 document.fonts?.ready?.then(() => { vloer = null; arenaVersie++; });
 
 /* ================= herladen ================= */
-function bewaarHot() { window.claude?.hot?.snapshot?.(() => ({ naam: st.naam, naam2: st.naam2, jaar: st.jaar, ops: st.ops, kleur: st.kleur, modus: st.modus, duur: st.duur, voertuig: st.voertuig, voertuig2: st.voertuig2 })); }
+function bewaarHot() { window.claude?.hot?.snapshot?.(() => ({ naam: st.naam, naam2: st.naam2, jaar: st.jaar, ops: st.ops, tot: st.tot, kleur: st.kleur, modus: st.modus, duur: st.duur, voertuig: st.voertuig, voertuig2: st.voertuig2 })); }
 function boot(d) {
   if (d && d.jaar) Object.assign(st, d, { fase: 'menu' });
   vulMenu(); toonScherm('menu');
