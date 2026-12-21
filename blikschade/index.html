@@ -1795,7 +1795,9 @@ function minikaart() {
   for (let p = 0; p < 4; p++) {
     const [px, py] = P(...padPos(p)), open = rit.open & (1 << p);
     cx.fillStyle = open ? '#ffd21a' : '#ff6b5e'; cx.beginPath(); cx.arc(px, py, 3.5, 0, 7); cx.fill();
-    hudTekst(getal(rit.som.opties[p]), clamp(px, x0 + fs * 1.6, x0 + z - fs * 1.6), py + (py - y0 < fs * 1.6 ? fs * 1.15 : -fs * .45), fs, open ? '#ffe98a' : '#ff8d84', 'center', 800);
+    // het getal blijft altijd binnen het kaartje, ook een lang getal zoals 707.000 bij de rand
+    const lbl = getal(rit.som.opties[p]); cx.font = `800 ${fs}px "Baloo 2",system-ui,sans-serif`; const half = cx.measureText(lbl).width / 2 + 4;
+    hudTekst(lbl, clamp(px, x0 + half, x0 + z - half), py + (py - y0 < fs * 1.6 ? fs * 1.15 : -fs * .45), fs, open ? '#ffe98a' : '#ff8d84', 'center', 800);
   }
   for (const a of rit.autos) {
     const [ax, ay] = P(a.x, a.y), ik = isEigen(a.id), r = ik ? 5 : 3.5;
