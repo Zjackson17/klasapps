@@ -20,7 +20,7 @@
      Proefexamen     20 vragen voor voetgangers of fietsers, score per leerstofdeel en een oefenbrevet
      Leerlingen      sterren en fouten blijven bewaard per leerling, in de browser van deze computer
      Klasoverzicht   waar gaat het vaakst mis, per klas of per leerling; gegevens bewaren en laden
-     Officiële borden  de borden zijn de officiële Belgische borden (wegcode, publiek domein), met de wegcode erbij; 6 zijn geheel of deels getekend (BORD_GETEKEND)
+     Officiële borden  de borden zijn de officiële Belgische borden (wegcode, publiek domein), met de wegcode erbij; 5 zijn geheel of deels getekend (BORD_GETEKEND)
      Meer inhoud     3 nieuwe borden, 3 nieuwe situaties te voet en 6 nieuwe situaties met de fiets
      Nieuwe situaties en borden voeg je altijd ACHTERAAN toe, zo blijven de bewaarde gegevens kloppen.
 
@@ -350,10 +350,10 @@ const SPEL = {
       betekenis: 'Kijk, een woonerf. Auto’s rijden hoogstens 20 km per uur.',
       vorm: 'Een ‘Kijk, hier is’-bord: blauw en rechthoekig. Het wijst je iets aan.',
       praatvraag: 'Wat is er anders in een woonerf dan in een gewone straat?' },
-    'fietszone': { naam: 'Fietszone', familie: 'aanwijzing',
-      betekenis: 'Kijk, een fietszone. Auto’s halen fietsers hier niet in.',
-      vorm: 'Een ‘Kijk, hier is’-bord: blauw en rechthoekig, met het woord ‘Fietszone’ en een fietser vlak voor een auto. Op oude borden staat nog ‘Fietsstraat’.',
-      praatvraag: 'Wat is er anders in een fietszone dan in een gewone straat?' },
+    'fietszone': { naam: 'Fietsstraat', familie: 'aanwijzing',
+      betekenis: 'Kijk, een fietsstraat. Auto’s halen fietsers hier niet in.',
+      vorm: 'Een ‘Kijk, hier is’-bord: blauw en rechthoekig, met het woord ‘Fietsstraat’ en een fietser vlak voor een auto. Op nieuwe borden staat ‘Fietszone’.',
+      praatvraag: 'Wat is er anders in een fietsstraat dan in een gewone straat?' },
 
     /* zonebord */
     'zone30': { naam: 'Zone 30', familie: 'zone',
@@ -383,10 +383,10 @@ const SPEL = {
       betekenis: 'Kijk, hier is een vak vooraan aan het verkeerslicht. Fietsers en bromfietsers mogen daar wachten, vóór de auto’s.',
       vorm: 'Een ‘Kijk, hier is’-bord: blauw en vierkant, met een fiets tussen twee witte strepen.',
       praatvraag: 'Waarom is het veiliger om voor de auto’s te wachten aan het licht?' },
-    'einde-fietszone': { naam: 'Einde fietszone', familie: 'aanwijzing',
-      betekenis: 'Kijk, hier eindigt de fietszone. Auto’s mogen je nu weer inhalen.',
-      vorm: 'Hetzelfde blauwe bord als ‘Fietszone’, maar met een rode schuine balk erover.',
-      praatvraag: 'Wat verandert er voor jou als de fietszone stopt?' },
+    'einde-fietszone': { naam: 'Einde fietsstraat', familie: 'aanwijzing',
+      betekenis: 'Kijk, hier eindigt de fietsstraat. Auto’s mogen je nu weer inhalen.',
+      vorm: 'Hetzelfde blauwe bord als ‘Fietsstraat’, maar met een rode schuine balk erover.',
+      praatvraag: 'Wat verandert er voor jou als de fietsstraat stopt?' },
     'eenrichting-fiets': { naam: 'Eenrichtingsstraat, behalve fietsers', familie: 'aanwijzing',
       betekenis: 'Kijk, auto’s rijden hier maar in één richting. Fietsers en sommige bromfietsers mogen ook de andere kant op.',
       vorm: 'Een ‘Kijk, hier is’-bord: blauw met een witte pijl. Het onderbord met een fiets, een bromfiets en twee pijlen zegt dat zij in twee richtingen mogen.',
@@ -2999,15 +2999,13 @@ function bordSVG(id) {
   if (c[0].includes('+')) { const [bord, onder] = c[0].split('+'); return bordImg(bord, 42, 2, 116, 116) + bordImg(onder, 20, 122, 160, 76)
     /* op de afbeelding van M2 staat het Franse woord, bij ons staat er UITGEZONDERD */
     + (onder === 'M2' ? '<rect x="58" y="131" width="84" height="16" fill="#fff"/><text x="100" y="144.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" textLength="102" lengthAdjust="spacingAndGlyphs">UITGEZONDERD</text>' : ''); }
-  /* fietszone: op de afbeelding staat nog ‘Fietsstraat’, het bord heet nu ‘Fietszone’. Einde (F113): hetzelfde bord met een rode schuine balk */
-  if (id === 'fietszone' || id === 'einde-fietszone') return bordImg('F111_nl', 4, 4, 192, 192) + '<rect x="50" y="28" width="101" height="22" fill="#0071b3"/>'
-    + '<text x="100" y="47" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" textLength="92" lengthAdjust="spacingAndGlyphs" fill="#fff">Fietszone</text>'
-    + (id === 'einde-fietszone' ? '<path d="M50 178 L150 22" stroke="#E4322B" stroke-width="13"/>' : '');
+  /* einde fietsstraat (F113): het begin-bord met een rode schuine balk erover, zelf getekend */
+  if (c[0] === 'F113') return bordImg('F111_nl', 4, 4, 192, 192) + '<path d="M50 178 L150 22" stroke="#E4322B" stroke-width="13"/>';
   return bordImg(c[0], 4, 4, 192, 192);
 }
 function bordCode(id) { return BORD_CODE[id] ? BORD_CODE[id][1] : ''; }
 /* deze borden zijn voor dit spel getekend, geheel of deels: het Bordenboek zegt dat erbij */
-const BORD_GETEKEND = ['overweg-sporen', 'opstelvak', 'fietszone', 'einde-fietszone', 'eenrichting-fiets', 'verboden-richting-fiets'];
+const BORD_GETEKEND = ['overweg-sporen', 'opstelvak', 'einde-fietszone', 'eenrichting-fiets', 'verboden-richting-fiets'];
 
 /* ---------- Bo en andere mensen (rechtop, zoals een pion op de kaart) */
 function hoofdSVG(helm) {
