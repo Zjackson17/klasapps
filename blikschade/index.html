@@ -345,7 +345,9 @@ const geluiden = {
 
 /* ===== achtergrond: zacht geroezemoes van het publiek en een licht muziekje (eigen knop) ===== */
 let muziek = opslag.get('muziek', true), achter = null;
-const MUZIEK_VOL = .045, PUBLIEK_VOL = .08;
+const MUZIEK_VOL = .045, PUBLIEK_VOL = .08, JUICH_VOL = .25, JUICH_DUUR = 3.4;
+const MENG = { massa: 1.3, roepen: .4, klappen: .5, fluiten: .03, galm: .5 }; // hoe luid elke laag van het gejuich is
+let juichKlank = [], juichVorig = -1;
 // akkoorden (midi): C, G, Am, F, C, G, F, G. Rustig tempo, zachte klanken
 const AKKOORD = { C: [60, 64, 67, 72], G: [55, 59, 62, 67], Am: [57, 60, 64, 69], F: [53, 57, 60, 65] };
 const SCHEMA = ['C', 'G', 'Am', 'F', 'C', 'G', 'F', 'G'], ARP = [0, 2, 1, 2, 3, 2, 1, 2], ACHTSTE = 60 / 96 / 2;
@@ -357,8 +359,9 @@ function startAchtergrond() {
     // publiek: ruis door een bandfilter klinkt als een volle tribune in de verte
     const n = ac.sampleRate * 3, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
     let l = 0; for (let i = 0; i < n; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; }
-    for (let i = 0; i < 2000; i++) { const f = i / 2000; d[i] *= f; d[n - 1 - i] *= f; } // geen tik bij de lus
-    const bron = ac.createBufferSource(); bron.buffer = buf; bron.loop = true;
+    // geen tik en geen gat bij de lus: het begin vloeit over uit het stuk na het eindpunt
+    const over = 4000; for (let i = 0; i < over; i++) { const f = i / over; d[i] = d[i] * Math.sqrt(f) + d[n - over + i] * Math.sqrt(1 - f); }
+    const bron = ac.createBufferSource(); bron.buffer = buf; bron.loop = true; bron.loopEnd = (n - over) / ac.sampleRate;
     const band = ac.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 520; band.Q.value = .7;
     const pg = ac.createGain(); pg.gain.value = 0;
     bron.connect(band).connect(pg).connect(ac.destination); bron.start();
@@ -366,8 +369,11 @@ function startAchtergrond() {
     const mg = ac.createGain(); mg.gain.value = 0;
     const zacht = ac.createBiquadFilter(); zacht.type = 'lowpass'; zacht.frequency.value = 1700;
     mg.connect(zacht).connect(ac.destination);
-    achter = { pg, band, mg, pNu: -1, mNu: -1, volgende: ac.currentTime + .2, stap: 0 };
+    const jg = ac.createGain(); jg.gain.value = 0; jg.connect(ac.destination);
+    achter = { pg, band, mg, jg, pNu: -1, mNu: -1, jNu: -1, volgende: ac.currentTime + .2, stap: 0 };
     setInterval(planMuziek, 150);
+    // het gejuich: drie varianten, na elkaar berekend en pas even na de klik, zodat het spel er niet van hapert
+    [11, 23, 37].reduce((p, z) => p.then(() => maakGejuich(z)).then(b => { juichKlank.push(b); }), new Promise(k => setTimeout(k, 300))).catch(() => {});
   } catch {}
 }
 function noot(m, t, d, type, vol, uit, aanslag = .012) {
@@ -393,11 +399,101 @@ function planMuziek() {
 function achtergrondBij() {
   if (!achter) return;
   const spel = st.fase === 'play' || st.fase === 'end', pauze = st.fase === 'pause';
-  const p = geluid && (spel || pauze) ? PUBLIEK_VOL * (pauze ? .4 : 1) * (juichTijd > 0 ? 2.6 : 1) : 0;
+  const zwel = juichTijd > 0 && !juichKlank.length; // noodoplossing zolang het echte gejuich niet berekend is: het geroezemoes zwelt aan
+  const p = geluid && (spel || pauze) ? PUBLIEK_VOL * (pauze ? .4 : 1) * (zwel ? 2.6 : 1) : 0;
   const m = muziek && (spel || pauze) ? MUZIEK_VOL * (pauze ? .5 : 1) : 0;
+  const j = geluid && (spel || pauze) ? JUICH_VOL * (pauze ? .4 : 1) : 0;
   const t = ac.currentTime;
-  if (Math.abs(p - achter.pNu) > .001) { achter.pg.gain.setTargetAtTime(p, t, juichTijd > 0 ? .15 : .6); achter.band.frequency.setTargetAtTime(juichTijd > 0 ? 820 : 520, t, .3); achter.pNu = p; }
+  if (Math.abs(p - achter.pNu) > .001) { achter.pg.gain.setTargetAtTime(p, t, zwel ? .15 : .6); achter.band.frequency.setTargetAtTime(zwel ? 820 : 520, t, .3); achter.pNu = p; }
   if (Math.abs(m - achter.mNu) > .001) { achter.mg.gain.setTargetAtTime(m, t, .8); achter.mNu = m; }
+  if (j !== achter.jNu) { achter.jg.gain.setTargetAtTime(j, t, .1); achter.jNu = j; }
+}
+
+/* ===== gejuich bij een juiste som: een tribune vol mensen die roepen, klappen en fluiten =====
+   Het wordt één keer vooraf berekend, daarna speelt het spel alleen een opname af. */
+function maakGejuich(zaad) {
+  const sr = 32000, n = Math.ceil(sr * JUICH_DUUR), oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, n, sr); // 32 kHz volstaat en rekent een derde sneller
+  let z = zaad; const r = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  const golf = t => Math.min(1, t / .3) ** 1.5 * Math.exp(-Math.max(0, t - 1) / .7); // de tribune: zwelt aan, een seconde vol, traag weg
+  const droog = oc.createGain(), nat = oc.createConvolver(), natG = oc.createGain(), laag = oc.createBiquadFilter(), dof = oc.createBiquadFilter(), pers = oc.createDynamicsCompressor();
+  // stadiongalm: ruis die uitsterft en doffer wordt, na een korte stilte
+  const gn = Math.ceil(sr * 1.5), ir = oc.createBuffer(2, gn, sr);
+  for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let l = 0; for (let i = 0; i < gn; i++) { const x = i / gn; l += (Math.random() * 2 - 1 - l) * (.7 - .5 * x); d[i] = i < sr * .02 ? 0 : l * (1 - x) ** 3; } }
+  nat.buffer = ir; natG.gain.value = MENG.galm; laag.type = 'highpass'; laag.frequency.value = 170;
+  pers.threshold.value = -20; pers.knee.value = 10; pers.ratio.value = 3; pers.attack.value = .01; pers.release.value = .25;
+  dof.type = 'highshelf'; dof.frequency.value = 3000; dof.gain.value = -5; // het hoogste wat getemperd: anders sist het handgeklap
+  droog.connect(laag); nat.connect(natG).connect(laag); laag.connect(dof); dof.connect(pers).connect(oc.destination);
+  const wit = oc.createBuffer(1, sr * 2, sr), wd = wit.getChannelData(0); for (let i = 0; i < wd.length; i++) wd[i] = Math.random() * 2 - 1;
+  const ruis = (t, tempo) => { const b = oc.createBufferSource(); b.buffer = wit; b.loop = true; b.playbackRate.value = tempo; b.start(t, r() * 1.5); return b; };
+  const plaats = (knoop, sterk, ver) => { // een plek links of rechts in de tribune, met meer of minder galm
+    const p = oc.createStereoPanner(), g = oc.createGain(), v = oc.createGain();
+    p.pan.value = r() * 1.6 - .8; g.gain.value = sterk; v.gain.value = ver;
+    knoop.connect(g).connect(p); p.connect(droog); p.connect(v).connect(nat);
+  };
+  const stem = (t, d, f0) => { // één stem: de toon gaat omhoog en zakt weer, met een bibber erop (anders klinkt het als een orgel)
+    const o = oc.createOscillator(), g = oc.createGain(), c = new Float32Array(20); let w = 0;
+    for (let i = 0; i < 20; i++) { const x = i / 19; w = w * .9 + (r() - .5) * 40; c[i] = (x < .25 ? 2000 * x - 300 : 200 - 450 * (x - .25)) + w; }
+    o.type = 'sawtooth'; o.frequency.value = f0; o.detune.setValueCurveAtTime(c, t, d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .05); g.gain.linearRampToValueAtTime(.5, t + d * .6); g.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(g); o.start(t); o.stop(t + d + .01);
+    return g;
+  };
+  const KLANK = [[350, 850, 2300, 1350], [350, 650, 2300, 1800], [380, 420, 800, 900], [600, 750, 1700, 1500]]; // jaaa, jeee, woee, hééé: waar de twee klankbanden beginnen en eindigen
+  const klinker = (bron, t, k, maat) => { // de mond: klankbanden die verschuiven maken van een toon een roep
+    const uit = oc.createGain();
+    [[k[0], k[1], 4, .6], [k[2], k[3], 7, 1], [2900, 2900, 6, .6]].forEach(([a, b, q, sterk]) => { // de hoge banden het sterkst: wie roept klinkt scherp, niet dof
+      const f = oc.createBiquadFilter(), g = oc.createGain();
+      f.type = 'bandpass'; f.Q.value = q; g.gain.value = sterk;
+      f.frequency.setValueAtTime(a * maat, t); f.frequency.exponentialRampToValueAtTime(b * maat, t + .18);
+      bron.connect(f).connect(g).connect(uit);
+    });
+    return uit;
+  };
+  for (let i = 0; i < 6; i++) { // de massa: zes groepen, elk met een eigen klank en een eigen golf
+    const t = r() * .12, d = JUICH_DUUR - t - .02, groep = oc.createGain(), deining = oc.createGain(), adem = oc.createGain(), c = new Float32Array(32);
+    adem.gain.value = .9; ruis(t, .8 + r() * .4).connect(adem).connect(groep);
+    for (let v = 0; v < 7; v++) { const tv = t + r() * r() * 1.8; stem(tv, Math.min(d - (tv - t), .6 + r() * 1.2), 230 + r() * 330).connect(groep); }
+    for (let j = 0; j < 32; j++) c[j] = golf(d * j / 31) * (.55 + .45 * r());
+    deining.gain.setValueCurveAtTime(c, t, d);
+    plaats(klinker(groep, t, KLANK[[0, 1, 3, 0, 1, 2][i]], .95 + r() * .3).connect(deining), MENG.massa / 6, .5);
+  }
+  for (let i = 0; i < 14; i++) { // dichtbij: losse roepers
+    const t = .03 + r() * r() * 1.5, d = .45 + r() * .9, f0 = 240 + r() * 360, s = stem(t, d, f0), rauw = oc.createBiquadFilter(), rg = oc.createGain();
+    rauw.type = 'lowpass'; rauw.frequency.value = 70; rg.gain.value = 6; ruis(t, 1).connect(rauw).connect(rg).connect(s.gain); // een rauwe keel: wie roept, klinkt niet zuiver
+    plaats(klinker(s, t, KLANK[Math.floor(r() * 4)], .95 + (f0 - 240) / 900), MENG.roepen * golf(t + d / 2) * (.4 + .6 * r()), .35);
+  }
+  for (let i = 0; i < 18; i++) { // handgeklap: achttien mensen, elk met een eigen tempo en een eigen klank
+    const g = oc.createGain(), f = oc.createBiquadFilter(), tempo = .19 + r() * .1, luid = .3 + .7 * r();
+    f.type = 'bandpass'; f.frequency.value = 1000 + r() * 1700; f.Q.value = 1.1; g.gain.setValueAtTime(0, 0);
+    for (let t = .2 + r() * .5; t < JUICH_DUUR - .15; t += tempo * (.9 + .2 * r())) { g.gain.setValueAtTime(luid * Math.exp(-Math.max(0, t - 1.4) / .8), t); g.gain.exponentialRampToValueAtTime(.0005, t + .02 + r() * .01); }
+    ruis(0, .7 + r() * .6).connect(g).connect(f); plaats(f, MENG.klappen, .3);
+  }
+  for (let i = 0; i < 2; i++) { // de rest van het stadion klapt mee: een zachte ruis in de verte
+    const g = oc.createGain(), f = oc.createBiquadFilter(), c = new Float32Array(32);
+    f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = .5;
+    for (let j = 0; j < 32; j++) { const t = JUICH_DUUR * j / 31; c[j] = Math.min(1, t / .5) * Math.exp(-Math.max(0, t - 1.4) / .8) * (.7 + .3 * r()); }
+    g.gain.setValueCurveAtTime(c, 0, JUICH_DUUR - .01); ruis(0, 1).connect(f).connect(g); plaats(g, MENG.klappen * .25, .6);
+  }
+  for (let i = 0; i < 2; i++) { // twee fluitjes op de vingers, na elkaar: eerst omhoog, dan bibberend aanhouden, op het eind wat zakken
+    const o = oc.createOscillator(), g = oc.createGain(), t = .3 + i * .8 + r() * .6, d = .35 + r() * .3, c = new Float32Array(16); let w = 0;
+    for (let j = 0; j < 16; j++) { w = w * .7 + (r() - .5) * 60; c[j] = (j < 4 ? j * 125 - 500 : j > 12 ? (12 - j) * 80 : 0) + w; }
+    o.frequency.value = 2200 + r() * 900; o.detune.setValueCurveAtTime(c, t, d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .04); g.gain.linearRampToValueAtTime(.7, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(g); o.start(t); o.stop(t + d + .01); plaats(g, MENG.fluiten, 1.2);
+  }
+  return oc.startRendering().then(b => {
+    const k = [b.getChannelData(0), b.getChannelData(1)]; let top = 1e-9;
+    for (const d of k) for (let i = 0; i < n; i++) top = Math.max(top, Math.abs(d[i]));
+    for (const d of k) for (let i = 0; i < n; i++) d[i] *= Math.min(1, (n - i) / (sr * .5)) / top; // elke variant even luid, en de laatste halve seconde dooft uit
+    return b;
+  });
+}
+function juichGeluid(eigen) { // nooit twee keer dezelfde na elkaar, telkens een tikje anders; voor een rivaal zachter
+  if (!geluid || !achter || !juichKlank.length) return;
+  let i = Math.floor(Math.random() * juichKlank.length); if (i === juichVorig) i = (i + 1) % juichKlank.length; juichVorig = i;
+  const b = ac.createBufferSource(), g = ac.createGain();
+  b.buffer = juichKlank[i]; b.playbackRate.value = .95 + Math.random() * .1; g.gain.value = (eigen ? 1 : .5) * (.85 + Math.random() * .3);
+  b.connect(g).connect(achter.jg); b.start();
 }
 
 /* ================= de arena ================= */
@@ -576,7 +672,7 @@ function toonEv(e) {
   if (e.g === 'som' && isEigen(e.w)) flitsen.set(e.w, { k: '82,224,110', t: .7, d: .7 });
   if (e.g === 'fout' && isEigen(e.alleen)) { flitsen.set(e.alleen, { k: '255,70,55', t: .6, d: .6 }); animeer($('som'), 'mis'); }
   if (e.schok && rit) rit.schok = Math.max(rit.schok, e.schok);
-  if (e.g === 'som') { (isEigen(e.w) ? geluiden.goed : geluiden.ander)(); juich(e.px, e.py, e.k); }
+  if (e.g === 'som') { (isEigen(e.w) ? geluiden.goed : geluiden.ander)(); juichGeluid(isEigen(e.w)); juich(e.px, e.py, e.k); }
   if (e.g === 'fout' && e.px !== undefined) fx.vonken(e.px, 1.2, -e.py, 36, '#ff3b30');
   else if (e.g && geluiden[e.g]) geluiden[e.g]();
 }
@@ -2632,7 +2728,7 @@ function boot(d) {
   Promise.race([document.fonts.load('800 16px "Baloo 2"'), new Promise(r => setTimeout(r, 2000))]).then(begin, begin);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-window.__blik = { get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, get d3() { return { scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
+window.__blik = { get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, get juichKlank() { return juichKlank; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, get d3() { return { scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
 }
 </script>
 </body>
