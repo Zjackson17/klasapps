@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wat hoort de Sint?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="sint-tekenfilm/lettertypes.css" rel="stylesheet">
 <style>
   /* Een 3D-tekenfilm bij nacht op de daken. De interface ligt als stevige cartoonknoppen bovenop de scène. */
   :root {
@@ -19,8 +17,8 @@
     --room-d: #E8D7B4;
     --inkt: #2A2238;
     --inkt-zacht: #6A5F78;
-    --goed: #2FA463;
-    --goed-d: #1E7444;
+    --goed: #24824D;
+    --goed-d: #165C35;
     --maan: #FFF3C4;
     --kop: "Fredoka", "Baloo 2", ui-rounded, system-ui, sans-serif;
     --lees: "Andika", "Comic Sans MS", system-ui, sans-serif;
@@ -48,7 +46,7 @@
     user-select: none;
     cursor: pointer;
   }
-  button:focus-visible { outline: 5px solid #5BC0EB; outline-offset: 4px; }
+  button:focus-visible, a:focus-visible { outline: 5px solid #5BC0EB; outline-offset: 4px; }
   .emoji { font-family: var(--emoji); font-style: normal; line-height: 1; display: inline-block; }
 
   .ui {
@@ -72,6 +70,7 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
+    text-decoration: none;
     font-family: var(--kop);
     font-weight: 600;
     font-size: clamp(1.35rem, 2.3vw, 1.85rem);
@@ -344,7 +343,7 @@
     box-shadow: 0 8px 0 var(--room-d), 0 18px 40px rgba(0, 0, 0, .35);
     overflow-y: auto;
   }
-  #les .stap { margin: 0; font-family: var(--kop); font-weight: 600; font-size: .95rem; letter-spacing: .1em; text-transform: uppercase; color: var(--goud-d); }
+  #les .stap { margin: 0; font-family: var(--kop); font-weight: 600; font-size: .95rem; letter-spacing: .1em; text-transform: uppercase; color: #86600F; }
   #les h2 { margin: 0; font-family: var(--kop); font-weight: 700; font-size: clamp(1.8rem, 3vw, 2.5rem); color: var(--mantel); text-wrap: balance; }
   #les p.tekst { margin: 0; font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.4; }
   #les .proef { margin: 0; font-family: var(--kop); font-weight: 700; font-size: clamp(2.6rem, 5vw, 3.6rem); text-align: center; color: var(--mantel); min-height: 1.2em; }
@@ -427,6 +426,53 @@
     #film-dock .btn { min-width: 84px; padding: 0 20px; }
     #film-dock .tekst { display: none; }
   }
+  /* Gsm: op de leskaart staan de knoppen naast elkaar, zo past alles zonder scrollen */
+  @media (max-width: 560px), (max-height: 500px) {
+    #les { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; max-height: 62vh; }
+    #les > * { grid-column: 1 / -1; }
+    #les .nav { display: contents; }
+    #les .dots { display: none; }
+    #les .zegt, #les .proef { min-height: 0; }
+    #les .stap, #les h2 { grid-column: 1 / 3; }
+    #les .proef { grid-area: 1 / 3 / 3; font-size: 2.4rem; }
+    #les-vorige { grid-area: 6 / 1; }
+    #les-actie { grid-area: 6 / 2; min-height: 70px; padding: 0 12px; }
+    #les-volgende { grid-area: 6 / 3; }
+    #carrots { top: calc(88px + env(safe-area-inset-top, 0px)); bottom: auto; left: 12px; right: auto; transform: none; gap: 2px; padding: 8px 10px; font-size: 1.4rem; }
+    #ogen { top: calc(88px + env(safe-area-inset-top, 0px)); right: 12px; flex-direction: row; padding: 5px 12px; border-radius: 22px; }
+    #ogen .emoji { font-size: 1.8rem; }
+    #ogen b { font-size: 1.1rem; }
+  }
+  @media (max-width: 360px) {
+    .icon-btn { width: 60px; height: 60px; min-width: 60px; }
+    .huis { min-width: 130px; padding: 0 12px; }
+    #carrots, #ogen { top: calc(78px + env(safe-area-inset-top, 0px)); }
+    #carrots { gap: 0; padding: 8px; font-size: 1.1rem; }
+    .tip-lk { font-size: .8rem; }
+    #les { max-height: 68vh; }
+    #les p.tekst { font-size: 1.1rem; }
+    #les-actie { padding: 0 6px; gap: 6px; font-size: 1.15rem; }
+  }
+  /* Gsm die ligt */
+  @media (max-height: 500px) {
+    .icon-btn { width: 56px; height: 56px; min-width: 56px; font-size: 1.6rem; }
+    .btn { min-height: 60px; padding: 0 20px; }
+    .dock { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    #raad-dock { top: calc(82px + env(safe-area-inset-top, 0px)); bottom: auto; }
+    #menu { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+    .tile small { display: none; }
+    #les { max-height: calc(100vh - 84px); padding: 12px 16px; gap: 6px 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+    #les h2 { font-size: 1.5rem; }
+    #les p.tekst { font-size: 1.15rem; line-height: 1.3; }
+    #les-actie { min-height: 56px; }
+    #carrots { top: calc(14px + env(safe-area-inset-top, 0px)); right: calc(max(16px, env(safe-area-inset-right, 0px)) + 204px); left: auto; font-size: 1.7rem; }
+    #ogen { top: calc(82px + env(safe-area-inset-top, 0px)); flex-direction: column; padding: 8px 16px; }
+    #ogen .emoji { font-size: 2.6rem; }
+    .huis { min-width: 130px; min-height: 60px; }
+    .tip-lk { max-width: calc(100% - 420px); padding: 6px 10px; font-size: .75rem; }
+    #film .scherm { left: 50%; right: auto; top: calc(80px + env(safe-area-inset-top, 0px)); width: calc((100vh - 210px) * 16 / 9); transform: translateX(-50%); }
+    .film-sub { padding: 6px 12px; font-size: .95rem; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
@@ -436,7 +482,7 @@
 
 <div id="scene" aria-hidden="true"></div>
 
-<div class="ui" id="ui">
+<main class="ui" id="ui">
   <div id="laden">De tekenfilm laadt...</div>
 
   <!-- Start -->
@@ -521,9 +567,10 @@
   </section>
 
   <div id="tip" hidden role="status"><span class="emoji" aria-hidden="true">💡</span><p id="tip-tekst"></p><button id="tip-close" aria-label="Tip sluiten"><span class="emoji" aria-hidden="true">✖️</span></button></div>
-</div>
+</main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- three.js r128, MIT License, zie sint-tekenfilm/three-LICENSE.txt -->
+<script src="sint-tekenfilm/three.min.js"></script>
 <script>
 (function () {
   'use strict';
@@ -612,6 +659,8 @@
 
   function initAudio() {
     if (actx || !AC) return;
+    // iPad: laat het geluid ook horen als de stille stand aan staat
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
     actx = new AC();
     const comp = actx.createDynamicsCompressor();
     comp.threshold.value = -12;
@@ -632,8 +681,10 @@
   }
   function resumeAudio() {
     initAudio();
-    if (actx && actx.state === 'suspended') actx.resume();
+    if (actx && actx.state !== 'running') actx.resume();
   }
+  // Na een pauze van de iPad (scherm uit, andere app) start het geluid weer bij de volgende tik
+  document.addEventListener('pointerdown', resumeAudio);
 
   async function loadOne(key, url) {
     try {
@@ -641,9 +692,7 @@
       if (!res.ok) throw new Error(res.status);
       const ab = await res.arrayBuffer();
       buffers[key] = await new Promise((ok, no) => actx.decodeAudioData(ab, ok, no));
-    } catch (e) {
-      fallbackUrl[key] = url; // wordt dan met een gewoon audio-element gespeeld
-    }
+    } catch (e) { /* wordt met een gewoon audio-element gespeeld */ }
   }
   async function loadAll(onProgress) {
     initAudio();
@@ -651,7 +700,9 @@
     Object.keys(LINES).forEach(id => jobs.push(['stem:' + id, BASE + 'stem/' + id + '.mp3']));
     SFX.forEach(id => jobs.push(['sfx:' + id, BASE + 'sfx/' + id + '.mp3']));
     let done = 0;
-    if (!actx) { jobs.forEach(([k, u]) => { fallbackUrl[k] = u; }); onProgress(1); return; }
+    jobs.forEach(([k, u]) => { fallbackUrl[k] = u; });
+    // Vanaf een USB-stick (file://) mag fetch niet: dan speelt alles met gewone audio-elementen
+    if (!actx || location.protocol === 'file:') { onProgress(1); return; }
     await Promise.all(jobs.map(([k, u]) => loadOne(k, u).then(() => { done++; onProgress(done / jobs.length); })));
   }
 
@@ -660,6 +711,7 @@
 
   let voiceSrc = null;
   let voiceEl = null;
+  let voiceDone = null;
   let talkLevel = 0;
   let talkFake = false;
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -669,6 +721,8 @@
     if (voiceEl) { voiceEl.pause(); voiceEl = null; }
     if (synth) synth.cancel();
     talkFake = false;
+    // Wie op de zin wacht, hoeft niet langer te wachten
+    if (voiceDone) voiceDone();
   }
 
   // De Sint zegt een zin. Belofte is klaar als de zin gedaan is.
@@ -678,7 +732,13 @@
     stopVoice();
     return new Promise(resolve => {
       let finished = false;
-      const finish = () => { if (finished) return; finished = true; talkFake = false; resolve(); };
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        if (voiceDone === finish) { voiceDone = null; talkFake = false; }
+        resolve();
+      };
+      voiceDone = finish;
       if (!voiceOn) { setTimeout(finish, Math.max(1200, text.length * 55)); return; }
       const buf = buffers['stem:' + id];
       if (buf && actx) {
@@ -695,10 +755,12 @@
         const el = new Audio(fallbackUrl['stem:' + id]);
         voiceEl = el;
         talkFake = true;
+        // Een bestand dat niet speelt: één keer met de computerstem, tenzij de zin al gestopt is
+        const tts = () => { if (voiceEl === el) { voiceEl = null; speakTTS(text, finish); } };
         el.onended = finish;
-        el.onerror = () => speakTTS(text, finish);
-        el.play().catch(() => speakTTS(text, finish));
-        setTimeout(finish, Math.max(3000, text.length * 120));
+        el.onerror = tts;
+        el.play().catch(tts);
+        setTimeout(finish, Math.max(6000, text.length * 200)); // enkel als 'ended' nooit komt
         return;
       }
       speakTTS(text, finish);
@@ -720,6 +782,9 @@
   }
 
   let curSfx = [];
+  let sfxEnd = Promise.resolve();
+  // Wacht tot het laatste geluid gedaan is, en dan nog even
+  const afterSfx = ms => sfxEnd.then(() => wait(ms));
   function stopSfx() {
     curSfx.forEach(s => { try { s.stop(); } catch (e) { /* al gestopt */ } });
     curSfx = [];
@@ -743,6 +808,7 @@
       }
       last.connect(sfxGain);
       src.start();
+      sfxEnd = wait(buf.duration * 1000);
       const rec = { stop: () => src.stop() };
       curSfx.push(rec);
       src.onended = () => { curSfx = curSfx.filter(x => x !== rec); };
@@ -751,10 +817,14 @@
     if (fallbackUrl['sfx:' + id]) {
       const el = new Audio(fallbackUrl['sfx:' + id]);
       el.volume = Math.min(1, o.vol == null ? 1 : o.vol);
-      el.play().catch(() => { /* geblokkeerd */ });
-      const rec = { stop: () => el.pause() };
+      let klaar;
+      sfxEnd = new Promise(r => { klaar = r; });
+      el.onended = el.onerror = klaar;
+      el.play().catch(() => klaar());
+      setTimeout(klaar, 8000); // enkel als 'ended' nooit komt
+      const rec = { stop: () => { el.pause(); klaar(); } };
       curSfx.push(rec);
-      return 3;
+      return 3; // schatting: de echte duur is hier nog niet bekend, wachten doe je met afterSfx
     }
     return 0;
   }
@@ -831,15 +901,19 @@
 
   /* ======================= 3D: basis ======================= */
 
+  // Zonder 3D is er nog de oudere versie met gewone tekeningen
+  function geen3D(tekst) {
+    $('laden').innerHTML = `<div><p>${tekst}</p><a class="btn gold" href="wat-hoort-de-sint.html">Speel de versie zonder 3D</a></div>`;
+  }
   if (!window.THREE) {
-    $('laden').textContent = 'De 3D-tekenfilm kan niet laden. Controleer de internetverbinding en laad de pagina opnieuw.';
+    geen3D('De 3D-tekenfilm kan niet laden. Pak de zip volledig uit en open de pagina opnieuw.');
     return;
   }
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   } catch (e) {
-    $('laden').textContent = 'Deze computer kan geen 3D tonen. Open de app in Microsoft Edge of Google Chrome.';
+    geen3D('Deze computer kan geen 3D tonen.');
     return;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
@@ -1653,11 +1727,17 @@
     pos.copy(look).add(dir.multiplyScalar(f));
     return { pos, look };
   }
+  let shotNr = 0;
   function goShot(name, dur) {
     cam.shot = name;
+    const nr = ++shotNr; // een vorige beweging die nog bezig is, stopt
     const from = { pos: cam.pos.clone(), look: cam.look.clone() };
     const to = shotFor(name);
-    return tween(dur == null ? 1.4 : dur, p => { cam.pos.lerpVectors(from.pos, to.pos, p); cam.look.lerpVectors(from.look, to.look, p); });
+    return tween(dur == null ? 1.4 : dur, p => {
+      if (nr !== shotNr) return;
+      cam.pos.lerpVectors(from.pos, to.pos, p);
+      cam.look.lerpVectors(from.look, to.look, p);
+    });
   }
   function applyCamera() {
     const off = cam.pos.clone().sub(cam.look);
@@ -1671,6 +1751,7 @@
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    shotNr++;
     const to = shotFor(cam.shot);
     cam.pos.copy(to.pos); cam.look.copy(to.look);
     capCache.clear();
@@ -1732,6 +1813,8 @@
     if (av >= 230) { const w = Math.min(470, av); const h = capHeight(w); cands.push({ x: S.l - T - w, y: clampY(S.my - h * 0.55, h), w, h, tail: 'rechts', pen: 0 }); }
     av = vw - S.r - T - M;
     if (av >= 230) { const w = Math.min(470, av); const h = capHeight(w); cands.push({ x: S.r + T, y: clampY(S.my - h * 0.55, h), w, h, tail: 'links', pen: 400 }); }
+    // Past de ballon daar niet vrij, dan mag hij naast de Sint ook hoger staan
+    cands.slice().forEach(c => cands.push(Object.assign({}, c, { y: topMin, pen: c.pen + 200 })));
     const wA = Math.min(620, vw - 2 * M);
     const hA = capHeight(wA);
     const yA = S.t - T - hA;
@@ -1790,8 +1873,11 @@
     else if (hitHorse) tapHorse();
   });
 
+  window.addEventListener('pointercancel', () => { drag = null; });
+
   let tapBusy = false;
-  function canTap() { return !tapBusy && (screen === 'menu' || screen === 'les' || screen === 'einde'); }
+  let slotFlow = 0; // tijdens het slot van Raad het geluid mag een tik op de Sint het verhaal niet afbreken
+  function canTap() { return !tapBusy && flow !== slotFlow && (screen === 'menu' || screen === 'les' || screen === 'einde'); }
   async function tapSint() {
     if (!canTap()) return;
     tapBusy = true;
@@ -1898,7 +1984,7 @@
     { id: 'wind', woord: 'wind', juist: 'juist_wind', tip: 'hint_wind', niveau: 3 }
   ];
   const ROUNDS = 6;
-  const raad = { rounds: [], i: 0, score: 0, tries: 0, locked: true, last: new Set(), heard: false };
+  const raad = { rounds: [], i: 0, score: 0, tries: 0, locked: true, last: new Set(), heard: false, tapAt: 0 };
   const BUBBLE_POS = [[-1.55, 0.95, 2.0], [0, 0.85, 2.35], [1.55, 0.95, 2.0]];
   let bubbles = [];
   let stageProps = [];
@@ -2017,7 +2103,7 @@
     const d = playSfx(it.id);
     const ear = earPos(1);
     waves(ear.clone().add(new THREE.Vector3(1.8, 0.4, 1.4)), ear, Math.max(3, Math.round(d * 2)), 330);
-    await wait(d * 1000 + 250);
+    await afterSfx(250);
     if (alive(t)) setPose('idle');
   }
 
@@ -2030,6 +2116,10 @@
 
   async function answer(it, b) {
     if (raad.locked || b.popped) return;
+    // Een dubbele tik telt maar één keer
+    const now = Date.now();
+    if (now - raad.tapAt < 500) return;
+    raad.tapAt = now;
     const target = raad.rounds[raad.i];
     if (it.id === target.id) {
       raad.locked = true;
@@ -2056,13 +2146,13 @@
       await tween(0.6, p => { b.group.position.lerpVectors(startPos, center, p); b.group.scale.setScalar(1 + p * 1.1); }, ease.back);
       if (!alive(t)) return;
       // Het voorwerp speelt zijn geluid na
-      const d = playSfx(target.id, { vol: 0.85 });
+      playSfx(target.id, { vol: 0.85 });
       setPose('juich');
       hop(0.45, 0.55);
       let tt = 0;
       const actU = dt => { tt += dt; prop.act(tt, dt); };
       updaters.add(actU);
-      await wait(Math.min(d, 3) * 1000);
+      await Promise.race([sfxEnd, wait(3000)]);
       updaters.delete(actU);
       if (!alive(t)) return;
       setPose('praat');
@@ -2078,6 +2168,7 @@
       setPose('gooi');
       await tween(0.9, p => { pn.position.lerpVectors(a, z, p); pn.position.y += Math.sin(p * Math.PI) * 1.4; pn.rotation.x = p * 8; }, ease.lin);
       scene.remove(pn);
+      if (!alive(t)) return;
       slot.visible = true;
       raad.score += 1;
       ui.plof();
@@ -2117,6 +2208,7 @@
 
   async function endRaad() {
     const t = newFlow();
+    slotFlow = t;
     showUI('einde');
     clearBubbles();
     clearProps();
@@ -2151,6 +2243,7 @@
     hop(0.5, 0.6).then(() => hop(0.4, 0.5));
     tween(1.2, p => { sint.spin = p * Math.PI * 2; }).then(() => { sint.spin = 0; });
     await say('raad_einde');
+    slotFlow = 0;
     if (alive(t)) setPose('zwaai');
   }
   $('end-again').addEventListener('click', () => {
@@ -2205,7 +2298,8 @@
       const p = toScreen(new THREE.Vector3(h.position.x, h.position.y + 0.2, h.position.z + 1.4));
       const btn = $('huis-' + side);
       btn.style.left = Math.max(90, Math.min(window.innerWidth - 90, p.x)) + 'px';
-      btn.style.top = Math.min(window.innerHeight - 220, Math.max(160, p.y)) + 'px';
+      // Op een gsm die ligt staan de knoppen naast de onderbalk
+      btn.style.top = (window.innerHeight <= 500 ? window.innerHeight - 78 : Math.min(window.innerHeight - 220, Math.max(160, p.y))) + 'px';
     });
   }
   function setEyes(open, show) {
@@ -2233,8 +2327,8 @@
       let tt = 0;
       const u = dt => { tt += dt; bell.act(tt); };
       updaters.add(u);
-      const d = richSfx('bel', side);
-      await wait(d * 1000 + 200);
+      richSfx('bel', side);
+      await afterSfx(200);
       updaters.delete(u);
       bell.group.visible = false;
       btn.classList.remove('gloei');
@@ -2289,8 +2383,8 @@
     setEyes(false, true);
     setPose('luister');
     for (let k = 0; k < 2; k++) {
-      const d = richSfx(r.obj, r.side);
-      await wait(d * 1000 + (k ? 300 : 500));
+      richSfx(r.obj, r.side);
+      await afterSfx(k ? 300 : 500);
       if (!alive(t)) return;
     }
     setEyes(true, true);
@@ -2311,6 +2405,7 @@
     if (side === r.side) {
       rich.locked = true;
       const t = newFlow();
+      $('rich-listen').hidden = true;
       setEyes(true, false);
       ui.juist();
       const hp = houses[side].position;
@@ -2322,13 +2417,15 @@
         const start = end.clone().add(new THREE.Vector3(0, 0, -2.6));
         horse.mode = 'draf';
         richSfx('paard', side, 0.7);
-        await tween(1.2, p => { horse.group.position.lerpVectors(start, end, p); }, ease.out);
+        await tween(1.2, p => { if (alive(t)) horse.group.position.lerpVectors(start, end, p); }, ease.out);
+        if (!alive(t)) return;
         horse.mode = 'idle';
       } else {
         const bell = richBells.find(b => b.side === side);
         bell.group.visible = true;
         bell.group.scale.setScalar(0.01);
         await tween(0.4, p => bell.group.scale.setScalar(Math.max(0.01, p * 1.1)), ease.back);
+        if (!alive(t)) return;
         richSfx('bel', side, 0.7);
         let tt = 0;
         const u = dt => { tt += dt; bell.act(tt); };
@@ -2345,14 +2442,12 @@
       if (!alive(t)) return;
       setPose('idle');
       if (rich.score >= RICH_ROUNDS) {
-        $('rich-listen').hidden = true;
         ui.feest();
         rain(50);
         setPose('juich');
         await say('rich_einde');
         if (alive(t)) { setPose('zwaai'); showUI('einde'); }
       } else {
-        $('rich-listen').hidden = true;
         $('rich-next').hidden = false;
       }
     } else {
@@ -2431,18 +2526,18 @@
     const t = newFlow();
     if (i === 0) {
       setPose('luister');
-      const d = playSfx('handbel');
+      playSfx('handbel');
       waves(earPos(1).add(new THREE.Vector3(2, 0.5, 1.5)), earPos(1), 4, 300);
       waves(earPos(-1).add(new THREE.Vector3(-2, 0.5, 1.5)), earPos(-1), 4, 300);
-      await wait(d * 1000 + 300);
+      await afterSfx(300);
     } else if (i === 1) {
       setPose('idle');
-      const d = playSfx('handbel');
+      playSfx('handbel');
       let tt = 0;
       const u = dt => { tt += dt; lesBell.act(tt); };
       updaters.add(u);
       waves(lesBell.group.position.clone(), earPos(-1), 5, 300);
-      await wait(d * 1000 + 200);
+      await afterSfx(200);
       updaters.delete(u);
       lesBell.group.children[0].rotation.z = 0;
     } else if (i === 2) {
@@ -2451,8 +2546,8 @@
       await say('proef_handen');
       if (!(await countdown(t, 3))) return;
       $('les-proef').textContent = '🔔';
-      let d = playSfx('handbel');
-      await wait(d * 1000 + 300);
+      playSfx('handbel');
+      await afterSfx(300);
       if (!alive(t)) return;
       setPose('juich');
       $('les-proef').textContent = '👐';
@@ -2460,8 +2555,8 @@
       if (!(await countdown(t, 2))) return;
       setPose('luister');
       $('les-proef').textContent = '🔔';
-      d = playSfx('handbel');
-      await wait(d * 1000 + 300);
+      playSfx('handbel');
+      await afterSfx(300);
       if (!alive(t)) return;
       $('les-proef').textContent = '👂';
       setPose('praat');
@@ -2470,9 +2565,9 @@
       setPose('luister');
       for (let k = 0; k < 3; k++) {
         if (!alive(t)) return;
-        const d = playSfx('handbel', { vol: 0.15 });
+        playSfx('handbel', { vol: 0.15 });
         waves(earPos(1).add(new THREE.Vector3(1.6, 0.3, 1.2)), earPos(1), 3, 300);
-        await wait(d * 1000 + 900);
+        await afterSfx(900);
       }
     } else if (i === 4) {
       boat.group.position.set(16, -2.45, -46);
@@ -2481,7 +2576,7 @@
       let tt = 0;
       const u = dt => { tt += dt; boat.act(tt); };
       updaters.add(u);
-      tween(5.2, p => boat.group.position.lerpVectors(from, to, p), ease.inOut);
+      tween(5.2, p => { if (alive(t)) boat.group.position.lerpVectors(from, to, p); }, ease.inOut);
       const vols = [0.12, 0.4, 1];
       for (let k = 0; k < 3; k++) {
         if (!alive(t)) { updaters.delete(u); return; }
@@ -2530,6 +2625,7 @@
     try {
       await vid.play();
     } catch (e) {
+      if (vid.error) { filmFout(); return; }
       $('film-sub').textContent = 'Tik op het filmpje om het te starten.';
     }
     setFilmKnop();
@@ -2548,11 +2644,12 @@
     if (!alive(t)) return;
     setPose('zwaai');
   });
-  vid.addEventListener('error', () => {
-    $('film-sub').textContent = 'Het filmpje laadt niet. Controleer de internetverbinding en probeer opnieuw.';
+  function filmFout() {
+    $('film-sub').textContent = 'Het filmpje laadt niet. Controleer de internetverbinding en laad de pagina opnieuw.';
     $('film-pauze').hidden = true;
     $('film-dock').hidden = false;
-  });
+  }
+  vid.addEventListener('error', filmFout);
   $('film-pauze').addEventListener('click', () => {
     ui.tap();
     if (vid.paused) vid.play().catch(() => { /* geblokkeerd */ });
@@ -2666,7 +2763,10 @@
   setPose('zwaai');
   setTimeout(() => { if (screen === 'start') setPose('idle'); }, 2600);
 
-  loadAll(p => { $('start-label').textContent = p >= 1 ? 'Start' : `Laden... ${Math.round(p * 100)}%`; }).then(() => {
+  // Bij een trage verbinding kan het spel na 20 seconden toch starten
+  Promise.race([loadAll(p => {
+    if ($('start-btn').disabled) $('start-label').textContent = p >= 1 ? 'Start' : `Laden... ${Math.round(p * 100)}%`;
+  }), wait(20000)]).then(() => {
     $('start-label').textContent = 'Start';
     $('start-btn').disabled = false;
   });

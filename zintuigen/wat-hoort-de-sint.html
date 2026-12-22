@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wat hoort de Sint?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="sint-tekenfilm/lettertypes.css" rel="stylesheet">
 <style>
   /* Daken bij nacht, met in het midden het Grote Boek van de Sint als speelveld */
   :root {
@@ -340,7 +338,7 @@
     font-size: 1rem;
     letter-spacing: .08em;
     text-transform: uppercase;
-    color: var(--goud-donker);
+    color: #86600F;
   }
   .les-text h2 {
     margin: 0;
@@ -1190,6 +1188,11 @@
 
   /* ================= Spraak ================= */
 
+  // Staan hier omdat pickVoice() ze bij het laden al nodig heeft
+  const tips = new Map();
+  let tipsClosed = false;
+  let tipTimer = null;
+
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
   const badVoices = new Set();
   let voice = null;
@@ -1224,7 +1227,10 @@
     else synth.onvoiceschanged = pickVoice;
   }
 
+  let speakTimer = null;
   function stopSpeech() {
+    clearTimeout(speakTimer);
+    speakTimer = null;
     if (synth) synth.cancel();
     document.querySelectorAll('.sint.talking').forEach(s => s.classList.remove('talking'));
   }
@@ -1270,14 +1276,19 @@
         };
         synth.speak(u);
       };
-      const busy = synth.speaking || synth.pending;
+      const busy = speakTimer || synth.speaking || synth.pending;
+      clearTimeout(speakTimer);
+      speakTimer = null;
       if (busy) synth.cancel();
       synth.resume();
       timer = setTimeout(finish, Math.max(2500, text.length * 110));
-      if (busy) setTimeout(() => speakOnce(false), 80);
+      if (busy) speakTimer = setTimeout(() => { speakTimer = null; speakOnce(false); }, 80);
       else speakOnce(false);
     });
   }
+
+  // De stem stopt als je de pagina verlaat
+  window.addEventListener('pagehide', stopSpeech);
 
   // Elke nieuwe actie start een nieuwe 'flow'. Oude stappen die nog wachten, stoppen dan.
   let flow = 0;
@@ -1291,9 +1302,6 @@
 
   /* ================= Tip voor de leerkracht ================= */
 
-  const tips = new Map();
-  let tipsClosed = false;
-  let tipTimer = null;
   function renderTips() {
     const holder = $('tip-text');
     holder.innerHTML = '';
@@ -1820,7 +1828,8 @@
     const s = raad.rounds[raad.i];
     if (o.id === s.id) {
       raad.locked = true;
-      newFlow();
+      const t = newFlow();
+      $('raad-listen').hidden = true;
       btn.classList.remove('dim', 'hint');
       btn.classList.add('correct');
       optBox.querySelectorAll('.option').forEach(b => b.classList.remove('hint'));
@@ -1833,10 +1842,10 @@
       say(s.sint, { who: 'sint', caption: $('raad-caption') });
       const slot = $('raad-shoe').querySelectorAll('.pn-slot')[raad.score];
       flyTo(win, slot, '', 'pn', null, () => {
+        if (!alive(t)) return;
         raad.score += 1;
         if (slot) slot.classList.add('on');
         sfx.plop();
-        $('raad-listen').hidden = true;
         $('raad-next').hidden = false;
         popIn($('raad-next'));
       });
@@ -1986,8 +1995,8 @@
   }
 
   $('rich-listen').addEventListener('click', () => {
+    if (rich.locked) return;
     sfx.tap();
-    if (rich.locked && !$('rich-end').hidden) return;
     const t = newFlow();
     playRich(t);
   });
@@ -1998,7 +2007,7 @@
     const side = h.dataset.side;
     if (side === r.side) {
       rich.locked = true;
-      newFlow();
+      const t = newFlow();
       setEyes(true);
       h.classList.add('correct');
       const g = h.querySelector('.guest');
@@ -2010,9 +2019,9 @@
       const c = carrotBox.children[rich.score];
       rich.score += 1;
       if (c) c.classList.add('on');
-      say(r.obj.found(side), { caption: $('rich-caption') });
+      const said = say(r.obj.found(side), { caption: $('rich-caption') });
       if (rich.score >= RICH_ROUNDS) {
-        setTimeout(() => endRichting(), 1600);
+        Promise.all([said, wait(1600)]).then(() => { if (alive(t)) endRichting(); });
       } else {
         $('rich-listen').hidden = true;
         $('rich-next').hidden = false;

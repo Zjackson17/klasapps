@@ -8,7 +8,7 @@ Een interactieve les over de vijf zintuigen voor het eerste leerjaar. De app wer
 2. Tik op de grote groene knop Start. Daarna werken spraak en geluid.
 3. Kies bovenaan Ontdek of Spel.
 
-Het toestel heeft internet nodig voor de opmaak en het lettertype.
+De app werkt zonder internet, ook vanaf een USB-stick. Pak de zip eerst volledig uit.
 
 ## Ontdek
 
@@ -20,9 +20,11 @@ De app toont een voorwerp. De leerling tikt op het zintuig dat past. Een juist a
 
 ## Stem
 
-De app kiest zelf een Vlaamse stem en anders een Nederlandse stem. Vindt de app geen Nederlandse stem, dan verschijnt onderaan een tip. Edge heeft vaak al een Vlaamse stem. In Windows voeg je een stem toe via Instellingen, Tijd en taal, Spraak. Op een iPad ga je naar Instellingen, Toegankelijkheid, Gesproken materiaal, Stemmen.
+Een Vlaamse stem (Katleen, gemaakt met ElevenLabs) spreekt elke zin uit. De 74 opnames staan in de map `stem/` en werken zonder internet. Verander je een zin in de app, dan bestaat daar geen opname van. Voor die zin gebruikt de app de stem van het toestel. Heeft het toestel geen Nederlandse stem, dan verschijnt onderaan een tip.
 
-# Wat hoort de Sint?
+# Wat hoort de Sint? De versie zonder 3D
+
+Dit is de oudere versie met gewone tekeningen. Ze is er voor toestellen die geen 3D kunnen tonen: de tekenfilm hieronder toont dan een knop naar deze versie.
 
 Een luisterspel over het oor in de sfeer van Sinterklaas. Open `wat-hoort-de-sint.html`. De Sint is zijn bril kwijt en ziet bijna niets. De kinderen helpen hem met hun oren.
 
@@ -42,7 +44,7 @@ Alle geluiden maakt de app zelf met de Web Audio API. Met de knop met het gezich
 
 # Wat hoort de Sint? De tekenfilm
 
-Open `sint-tekenfilm.html` via een webserver of de link op claude.ai. De bestanden in de map `sint-tekenfilm/` horen erbij.
+Open `sint-tekenfilm.html`. Dat werkt ook zonder internet en vanaf een USB-stick. De bestanden in de map `sint-tekenfilm/` horen erbij.
 
 Dit is een 3D-tekenfilm. De Sint staat op een dak bij nacht, naast zijn paard Slecht Weer Vandaag. Hij beweegt, knippert met zijn ogen en zijn mond beweegt mee met zijn stem. Tik op de Sint of op zijn paard en ze reageren. Sleep over het scherm om rond te kijken.
 
@@ -83,3 +85,14 @@ Deze opnames komen van Wikimedia Commons en Freesound. Ze zijn ingekort, ontdaan
 | `sint-tekenfilm/sfx/snurken.mp3` | [Male Snore 1.wav](https://freesound.org/people/mattyharm/sounds/432997) | mattyharm | CC0 1.0 |
 | `sint-tekenfilm/sfx/kloppen.mp3` | [Knocking on Door](https://freesound.org/people/Fabrizio84/sounds/458007) | Fabrizio84 | CC0 1.0 |
 | `sint-tekenfilm/sfx/trommel.mp3` | [Marching drum 02.wav](https://freesound.org/people/LG/sounds/34133) | LG | CC BY 3.0 |
+
+## Lettertypes en code van anderen
+
+Alles staat in deze map, zodat de apps niets van andere servers halen.
+
+| Onderdeel | Waar | Licentie |
+| --- | --- | --- |
+| [three.js](https://threejs.org) r128 | `sint-tekenfilm/three.min.js` | MIT, zie `sint-tekenfilm/three-LICENSE.txt` |
+| Lettertypes [Andika](https://fonts.google.com/specimen/Andika) en [Fredoka](https://fonts.google.com/specimen/Fredoka) | `sint-tekenfilm/lettertypes.css` | SIL Open Font License 1.1 |
+| Lettertype [Quicksand](https://fonts.google.com/specimen/Quicksand) | in `index.html` | SIL Open Font License 1.1 |
+| Opmaak gemaakt met [Tailwind CSS](https://tailwindcss.com) 3.4.17 | in `index.html` | MIT |
