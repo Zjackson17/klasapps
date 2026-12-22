@@ -17,7 +17,7 @@
 
   function analyse(pw) {
     var lengte = pw.length;
-    var woorden = pw.replace(/([a-zà-ÿ])([A-ZÀ-Þ])/g, '$1 $2').split(/[^A-Za-zÀ-ÿ]+/).filter(function (w) { return w.length >= 3; }).length;
+    var woorden = pw.replace(/([a-zà-ÿ])([A-ZÀ-Þ])/g, '$1 $2').split(/[^A-Za-zÀ-ÿ]+/).filter(function (w) { return w.length >= 2; }).length;
     var cijfer = /\d/.test(pw);
     var teken = /[^A-Za-zÀ-ÿ0-9\s]/.test(pw);
     var mix = /[a-zà-ÿ]/.test(pw) && /[A-ZÀ-Þ]/.test(pw);
@@ -38,15 +38,17 @@
     else if (punten === 3) niveau = 2;
     else if (punten === 4) niveau = 3;
     else niveau = 4;
-    return {
-      niveau: niveau,
-      checks: [
-        { tekst: 'Minstens 12 tekens', ok: lengte >= 12 },
-        { tekst: 'Minstens 3 woorden', ok: woorden >= 3 },
-        { tekst: 'Een cijfer of een leesteken', ok: cijfer || teken },
-        { tekst: 'Geen bekend wachtwoord en geen jaartal', ok: lengte > 0 && !bekend && !jaartal }
-      ]
-    };
+    var checks = [
+      { tekst: 'Minstens 12 tekens', ok: lengte >= 12 },
+      { tekst: 'Minstens 4 woorden', ok: woorden >= 4 },
+      { tekst: 'Hoofdletters en kleine letters', ok: mix },
+      { tekst: 'Een cijfer', ok: cijfer },
+      { tekst: 'Een teken, zoals ! of ?', ok: teken },
+      { tekst: 'Geen bekend wachtwoord en geen jaartal', ok: lengte > 0 && !bekend && !jaartal }
+    ];
+    /* Zeer sterk is hetzelfde als alles op de lijst in orde. */
+    if (niveau === 4 && !checks.every(function (c) { return c.ok; })) niveau = 3;
+    return { niveau: niveau, checks: checks };
   }
   WW.analyseWachtwoord = analyse;
 
@@ -83,11 +85,13 @@
           el('span', { klas: 'vh', tekst: c.ok ? ': in orde' : ': nog niet' })
         ]));
       });
-      if (a.niveau >= doelNiveau && !gelukt) {
+      var dicht = a.niveau >= doelNiveau;
+      kluis.classList.toggle('dicht', dicht);
+      kluis.firstChild.textContent = dicht ? '🔐' : '🔓';
+      kluisTekst.textContent = dicht ? 'De kluis is vergrendeld. Je wachtwoord is ' + NIVEAUS[a.niveau].toLowerCase() + '!' : 'De kluis staat nog open.';
+      fb.hidden = !dicht;
+      if (dicht && !gelukt) {
         gelukt = true;
-        kluis.classList.add('dicht');
-        kluis.firstChild.textContent = '🔐';
-        kluisTekst.textContent = 'De kluis is vergrendeld. Je wachtwoord is ' + NIVEAUS[a.niveau].toLowerCase() + '!';
         WW.feedback(fb, 'goed', o.goed || 'Sterk wachtwoord!', o.uitleg, { focus: false });
         ctx.klaar();
       }

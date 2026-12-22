@@ -44,8 +44,8 @@ window.WW_CONFIG = {
   },
 
   /*
-    TODO: controleer deze hulplijnen vóór publicatie (nummer, website en omschrijving).
-    Laatst ingevuld bij de bouw van de app.
+    Nagekeken op 22 december 2026 op awel.be en childfocus.be: nummer, website en omschrijving kloppen.
+    Kijk ze elk schooljaar opnieuw na.
   */
   hulplijnen: [
     {

@@ -61,6 +61,9 @@
     return a;
   };
 
+  /* Een tweede tik binnen deze tijd (ms) is een dubbele tik, geen nieuwe keuze. */
+  WW.DUBBELTIK = 350;
+
   WW.letter = function (i) { return 'ABCDEFGH'.charAt(i); };
 
   /* ------------------------------------------------------------------ */
@@ -125,6 +128,7 @@
     for (var i = 0; i < lijst.length; i++) { if (lijst[i].naam === naam) return true; }
     return false;
   }
+  function isObject(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   function laadStaat() {
     var s = null;
     try {
@@ -132,10 +136,13 @@
       if (ruw) s = JSON.parse(ruw);
     } catch (e) { s = null; }
     var d = standaardStaat();
-    if (!s || typeof s !== 'object') return d;
+    if (!isObject(s)) return d;
     if (s.niveau !== 'junior' && s.niveau !== 'senior') s.niveau = d.niveau;
-    if (!s.agenten || typeof s.agenten !== 'object') s.agenten = {};
-    Object.keys(s.agenten).forEach(function (n) { if (!geldigeAgent(n)) delete s.agenten[n]; });
+    if (!isObject(s.agenten)) s.agenten = {};
+    Object.keys(s.agenten).forEach(function (n) {
+      if (!geldigeAgent(n) || !isObject(s.agenten[n])) delete s.agenten[n];
+      else if (!isObject(s.agenten[n].missies)) s.agenten[n].missies = {};
+    });
     if (s.agent && !geldigeAgent(s.agent)) s.agent = null;
     if (typeof s.geluid !== 'boolean') s.geluid = true;
     if (typeof s.autoLees !== 'boolean') s.autoLees = false;
@@ -536,8 +543,8 @@
     var isGeluid = soort === 'geluid';
     var naam = isGeluid ? 'Geluid' : 'Automatisch voorlezen';
     var icoon = el('span', { klas: 'schakel-icoon' });
-    var stand = metTekst ? el('span', { klas: 'schakel-stand' }) : null;
-    var knop = el('button', { type: 'button', klas: 'kop-schakel' + (metTekst ? ' met-tekst' : ''), 'aria-label': naam }, [
+    var stand = metTekst ? el('span', { klas: 'schakel-stand', 'aria-hidden': 'true' }) : null;
+    var knop = el('button', { type: 'button', klas: 'kop-schakel' + (metTekst ? ' met-tekst' : ''), 'aria-label': metTekst ? null : naam }, [
       icoon, metTekst ? el('span', { klas: 'schakel-naam', tekst: naam }) : null, stand
     ]);
     function teken() {
@@ -581,7 +588,7 @@
     }
     rechts.appendChild(el('div', { klas: 'kop-schakelaars', role: 'group', 'aria-label': 'Geluid en voorlezen' }, [schakelKnop('geluid'), schakelKnop('lees')]));
     if (modus !== 'start') {
-      rechts.appendChild(el('a', { href: '#/', klas: 'knop knop-kop' }, [
+      rechts.appendChild(el('a', { href: '#/', klas: 'knop knop-kop', 'aria-label': 'Startscherm' }, [
         el('span', { html: ICONEN.huis }), el('span', { klas: 'kop-knop-tekst', tekst: 'Startscherm' })
       ]));
     }
@@ -888,10 +895,10 @@
   function toonLeerkracht() {
     scherm('leerkracht', 'Leerkrachtenhoek', function (m) {
       var niveauMelding = el('p', { klas: 'opgeslagen', 'aria-live': 'polite' });
-      var niveaus = el('div', { klas: 'niveau-keuze', role: 'radiogroup', 'aria-label': 'Niveau' }, ['junior', 'senior'].map(function (n) {
+      var niveaus = el('div', { klas: 'niveau-keuze', role: 'group', 'aria-label': 'Niveau' }, ['junior', 'senior'].map(function (n) {
         var aan = staat.niveau === n;
         return el('button', {
-          type: 'button', role: 'radio', 'aria-checked': aan ? 'true' : 'false',
+          type: 'button', 'aria-pressed': aan ? 'true' : 'false',
           klas: 'niveau-knop' + (aan ? ' gekozen' : ''),
           bij: {
             click: function () {
@@ -899,7 +906,7 @@
               Array.prototype.forEach.call(niveaus.children, function (k) {
                 var ja = k === this;
                 k.classList.toggle('gekozen', ja);
-                k.setAttribute('aria-checked', ja ? 'true' : 'false');
+                k.setAttribute('aria-pressed', ja ? 'true' : 'false');
               }, this);
               niveauMelding.textContent = 'Opgeslagen: niveau ' + niveauNaam(n) + '.';
             }
@@ -997,11 +1004,35 @@
   }
   WW.stemVan = stemVan;
 
+  /* Husselt de antwoorden, zodat het juiste niet altijd op dezelfde plaats staat. Hints en juist verhuizen mee. */
+  function husselAntwoorden(v) {
+    var volgorde = WW.husselen(v.opties.map(function (_, i) { return i; }));
+    return Object.assign({}, v, {
+      opties: volgorde.map(function (i) { return v.opties[i]; }),
+      hints: v.hints && volgorde.map(function (i) { return v.hints[i]; }),
+      juist: volgorde.indexOf(v.juist)
+    });
+  }
+  function husselOpdracht(o) {
+    if (o.opties) o = husselAntwoorden(o);
+    if (o.stem) o = Object.assign({}, o, { stem: husselAntwoorden(o.stem) });
+    if (o.scenes) {
+      var scenes = {};
+      Object.keys(o.scenes).forEach(function (id) {
+        var sc = o.scenes[id];
+        scenes[id] = sc.keuzes ? Object.assign({}, sc, { keuzes: WW.husselen(sc.keuzes) }) : sc;
+      });
+      o = Object.assign({}, o, { scenes: scenes });
+    }
+    return o;
+  }
+
   function bouwStappen(data, modus) {
     var stappen = [{ soort: 'briefing' }];
     var echte = (data.opdrachten || []).filter(function (o) { return o.type !== 'kaart'; });
     var nr = 0;
     function voegOpdrachtToe(o, uitdaging) {
+      o = husselOpdracht(o);
       var basis = { o: o, nr: nr, totaal: echte.length, uitdaging: !!uitdaging };
       stappen.push(Object.assign({ soort: 'opdracht' }, basis));
       if (modus === 'klas') {
@@ -1044,6 +1075,7 @@
     var huidige = 0;
     var ctx = null;
     var token = 0;
+    var laatsteStap = Date.now();
     var score = {};   // stapnummer -> verdiende sterren (leerlingmodus)
     var missers = 0;  // foute pogingen in de huidige opdracht
     var reeks = 0;    // juiste antwoorden op rij
@@ -1120,6 +1152,8 @@
       }
 
       function naar(richting) {
+        if (Date.now() - laatsteStap < WW.DUBBELTIK) return;
+        laatsteStap = Date.now();
         if (richting > 0) {
           if (ctx && typeof ctx.bijVolgende === 'function' && ctx.bijVolgende()) return;
           if (stappen[huidige].soort === 'einde') { gaNaar(terugHash); return; }
@@ -1378,8 +1412,8 @@
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); speler.volgende(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); speler.vorige(); }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); if (!e.repeat) speler.volgende(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); if (!e.repeat) speler.vorige(); }
   });
 
   /* ------------------------------------------------------------------ */

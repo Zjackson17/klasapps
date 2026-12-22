@@ -53,6 +53,7 @@
     var woorden = [];
     var staart = '';
     var bezig = false;
+    var sinds = 0;
     var afgelopen = false;
 
     /* ---------- Baan met Kraakbot en de kluis ---------- */
@@ -155,6 +156,7 @@
     function toonRonde() {
       var r = rondes[nr];
       bezig = false;
+      sinds = Date.now();
       fb.hidden = true;
       volgendeKnop.hidden = true;
       rondeLabel.textContent = 'Beurt ' + (nr + 1) + ' van ' + rondes.length;
@@ -176,7 +178,7 @@
     }
 
     function kies(s, knop) {
-      if (bezig || afgelopen || knop.disabled) return;
+      if (bezig || afgelopen || knop.disabled || Date.now() - sinds < WW.DUBBELTIK) return;
       if (s.juist) {
         bezig = true;
         Array.prototype.forEach.call(keuzes.querySelectorAll('.keuze'), function (k) { k.disabled = true; if (k !== knop) k.classList.add('gedimd'); });

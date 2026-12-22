@@ -17,6 +17,7 @@
     var behaald = {};
     var kaart = el('section', { klas: 'verhaal-kaart', 'aria-live': 'polite' });
     var stappen = 0;
+    var sinds = 0;
     var doelLijst = null;
     var doelItems = {};
 
@@ -47,6 +48,7 @@
       if (!sc) return;
       WW.spraak.stop();
       stappen++;
+      sinds = Date.now();
       if (sc.soort === 'bijna' && WW.teller) WW.teller.misser();
       if (sc.soort === 'bijna' && WW.geluid) WW.geluid.speel('bijna');
       if (sc.soort === 'goed' && WW.geluid) WW.geluid.speel('goed');
@@ -73,7 +75,7 @@
         delen.push(el('div', { klas: 'keuzes' }, sc.keuzes.map(function (k, i) {
           return el('button', {
             type: 'button', klas: 'keuze',
-            bij: { click: function () { if (k.doel) markeer(k.doel); toonScene(k.naar); focusKaart(); } }
+            bij: { click: function () { if (Date.now() - sinds < WW.DUBBELTIK) return; if (k.doel) markeer(k.doel); toonScene(k.naar); focusKaart(); } }
           }, [
             el('span', { klas: 'keuze-letter', 'aria-hidden': 'true', tekst: WW.letter(i) }),
             el('span', { klas: 'keuze-tekst', tekst: k.tekst })

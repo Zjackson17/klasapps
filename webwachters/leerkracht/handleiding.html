@@ -84,6 +84,10 @@
       .twee-kol { grid-template-columns: 1fr; }
       .inhoudstafel ol { columns: 1; }
       table { font-size: .8rem; }
+      .code { white-space: normal; }
+    }
+    @media (pointer: coarse) {
+      .inhoudstafel a { display: inline-block; padding: .65rem 0; }
     }
 
     /* ---------------- Afdrukken (A4) ---------------- */
@@ -242,7 +246,7 @@
 
     <section id="hulplijnen">
       <h2>Hulplijnen</h2>
-      <!-- TODO: de hulplijnen komen uit data/config.js. Controleer ze vóór publicatie. -->
+      <!-- De hulplijnen komen uit data/config.js. Nagekeken op 22 december 2026. -->
       <ul id="hulplijn-lijst"></ul>
     </section>
 

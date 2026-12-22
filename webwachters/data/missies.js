@@ -868,7 +868,7 @@ window.WW_MISSIES = [
               { icoon: '🚫', tekst: 'Gamer_99 blokkeren', verdacht: true, waarom: 'Na het blokkeren stuurt Gamer_99 je niets meer.' },
               { icoon: '📤', tekst: 'Doorsturen', verdacht: false, waarom: 'Doorsturen laat nog meer mensen het bericht zien.' },
               { icoon: '🚩', tekst: 'Melden', verdacht: true, waarom: 'Met melden laat je de makers van de app weten wat er gebeurt.' },
-              { icoon: '👍', tekst: 'Duimpje geven', verdacht: false, waarom: 'Een duimpje lijkt alsof je het goed vindt.' },
+              { icoon: '👍', tekst: 'Duimpje geven', verdacht: false, waarom: 'Met een duimpje lijkt het alsof je het goed vindt.' },
               { icoon: '🗑️', tekst: 'Meteen verwijderen', verdacht: false, waarom: 'Maak eerst een screenshot. Pas daarna wis je het.' }
             ],
             uitleg: 'Je koos de drie slimme knoppen: screenshot, blokkeren en melden. Vertel het daarna ook aan een volwassene.',
@@ -1308,7 +1308,7 @@ window.WW_MISSIES = [
         'Agent, jouw account is een kluis.',
         'Je wachtwoord is de sleutel.',
         'Een zwakke sleutel is snel geraden.',
-        'Jouw missie: bouw een sterke sleutel en deel ze met niemand.'
+        'Jouw missie: bouw een sterke sleutel en deel hem met niemand.'
       ],
       senior: [
         'Agent, elk account is een kluis vol persoonlijke spullen: berichten, foto’s en je spelvoortgang.',
@@ -1511,7 +1511,7 @@ window.WW_MISSIES = [
               { id: 'sterk', naam: 'Sterk', icoon: '🔐', tekst: 'Lang en uniek' }
             ],
             kaartjes: [
-              { icoon: '🔢', tekst: '123456789', lees: '1 2 3 4 5 6 7 8 9', categorie: 'zwak', hint: 'Het meest gebruikte wachtwoord ter wereld.' },
+              { icoon: '🔢', tekst: '123456789', lees: '1 2 3 4 5 6 7 8 9', categorie: 'zwak', hint: 'Een van de meest gebruikte wachtwoorden ter wereld.' },
               { icoon: '📝', tekst: 'Wachtwoord1!', lees: 'Wachtwoord 1 uitroepteken', categorie: 'zwak', hint: 'Dit staat in elke lijst met bekende wachtwoorden.' },
               { icoon: '🧒', tekst: 'Senne2013', lees: 'Senne 2013', categorie: 'zwak', hint: 'Een naam en een geboortejaar zijn snel gevonden.' },
               { icoon: '⚽', tekst: 'FC Kruisstraat', categorie: 'zwak', hint: 'Je club staat vaak op je profiel.' },
@@ -1754,7 +1754,7 @@ window.WW_MISSIES = [
         uitdaging: {
           type: 'wachtwoord',
           titel: 'Superkluis',
-          opdracht: 'Extra uitdaging voor topspeurders. Bouw een wachtwoordzin die zeer sterk is: lang, minstens 4 woorden, met hoofdletters, een cijfer en een teken.',
+          opdracht: 'Extra uitdaging voor topspeurders. Bouw een wachtwoordzin die zeer sterk is: lang, minstens 4 woorden, met hoofdletters, een cijfer en een teken. Gebruik geen jaartal.',
           tegels: [
             { tekst: 'Vliegende', icoon: '🛸' },
             { tekst: 'Taart', icoon: '🎂' },
@@ -2494,13 +2494,13 @@ window.WW_MISSIES = [
               { icoon: '🌅', tekst: 'Een foto van een zonsondergang', categorie: 'delen', hint: 'Geen huis, geen naam, geen school: oké.' },
               { icoon: '🆔', tekst: 'Je volledige naam met je geboortedatum', categorie: 'prive', hint: 'Samen een belangrijk puzzelstuk voor oplichters.' },
               { icoon: '🏠', tekst: 'Een foto van je huis met huisnummer', categorie: 'prive', hint: 'Zo vindt iemand je huis.' },
-              { icoon: '✈️', tekst: 'Je locatie terwijl je op vakantie bent', categorie: 'prive', hint: 'Iedereen weet dan dat je huis leeg staat.' },
+              { icoon: '✈️', tekst: 'Je locatie terwijl je op vakantie bent', categorie: 'prive', hint: 'Iedereen weet dan dat je huis leegstaat.' },
               { icoon: '🗓️', tekst: 'Het rooster van je sportclub met plaats en uur', categorie: 'prive', hint: 'Dan weet iemand wanneer je waar bent.' }
             ],
             uitleg: 'Goed gesorteerd! Interesses delen is oké. Info over wie je bent, waar je bent of wanneer je ergens bent, hou je privé.',
             stem: {
               vraag: 'Waarom post je vakantiefoto’s beter na je vakantie?',
-              opties: ['Omdat ze dan mooier zijn', 'Omdat iedereen anders weet dat je huis leeg staat en waar je bent', 'Omdat het verboden is'],
+              opties: ['Omdat ze dan mooier zijn', 'Omdat iedereen anders weet dat je huis leegstaat en waar je bent', 'Omdat het verboden is'],
               juist: 1,
               uitleg: 'Achteraf posten verraadt niet waar je nu bent.'
             },
@@ -2548,7 +2548,7 @@ window.WW_MISSIES = [
             vraag: 'Wat doe je met de foto?',
             opties: ['Nu posten met locatie aan, voor iedereen', 'Na de vakantie posten, zonder locatie en alleen voor vrienden', 'De naam van de camping en ons adres erbij zetten'],
             juist: 1,
-            hints: ['Nu posten toont waar je bent en dat je huis leeg staat.', null, 'Een campingnaam en een adres zijn twee lekken.'],
+            hints: ['Nu posten toont waar je bent en dat je huis leegstaat.', null, 'Een campingnaam en een adres zijn twee lekken.'],
             uitleg: 'Slim! Na de vakantie posten, zonder locatie en voor vrienden, houdt je familie veilig.',
             gesprek: [
               'Waarom wacht je beter met posten?',
@@ -3174,7 +3174,7 @@ window.WW_MISSIES = [
               { prop: 'koptelefoon', x: 74, y: 22, b: 8, tekst: 'Koptelefoon aan de haak', verdacht: false, waarom: 'Een koptelefoon is geen gevaar.' },
               { prop: 'printer', x: 91, y: 54.5, b: 13, tekst: 'Printer in de hoek', verdacht: false, waarom: 'Een printer is geen gevaar.' }
             ],
-            uitleg: 'Alles gevonden! Geen briefjes, altijd uitloggen, niet klikken en niemand laat je meekijken.',
+            uitleg: 'Alles gevonden! Geen briefjes, altijd uitloggen, niet klikken en niemand laten meekijken.',
             stem: {
               vraag: 'Je bent klaar op de computer van de klas. Wat doe je?',
               opties: ['Ik laat alles openstaan', 'Ik log uit', 'Ik schrijf mijn wachtwoord op een briefje'],
@@ -3582,7 +3582,7 @@ window.WW_LESFICHES = {
       { fase: 'Instructie', doel: 'De vijf stappen kennen en begrijpen waarom ze helpen.', werkvorm: 'Speurderskaart bespreken. Bij elke stap: wat gebeurt er als je het niet doet?', klasschikking: 'Klassikaal.', media: 'Digibord: speurderskaart het stappenplan.', duur: '10 min' },
       { fase: 'Inoefening', doel: 'De stappen toepassen in keuzeverhalen.', werkvorm: 'De klas stemt bij elke keuze in het verhaal. Bespreek ook de gevolgen van een minder goede keuze.', klasschikking: 'Klassikaal, kaartjes A, B en C.', media: 'Digibord: keuzeverhalen en stemrondes.', duur: '20 min' },
       { fase: 'Verwerking', doel: 'Een persoonlijk stappenplan maken.', werkvorm: 'Elke leerling tekent zijn eigen stappenplan-kaart met vijf stappen en de naam van een vertrouwde volwassene.', klasschikking: 'Individueel aan de bank.', media: 'Papier, kleurpotloden.', duur: '10 min' },
-      { fase: 'Afronding', doel: 'De kernzin onthouden.', werkvorm: 'Kernzin samen luidop zeggen met een gebaar per stap.', klasschikking: 'Klassikaal, recht staan.', media: 'Digibord: kernzin en hulplijnen.', duur: '5 min' }
+      { fase: 'Afronding', doel: 'De kernzin onthouden.', werkvorm: 'Kernzin samen luidop zeggen met een gebaar per stap.', klasschikking: 'Klassikaal, rechtstaand.', media: 'Digibord: kernzin en hulplijnen.', duur: '5 min' }
     ],
     differentiatie: {
       ondersteuning: ['Laat de speurderskaart zichtbaar hangen tijdens de inoefening.', 'Geef zwakke lezers een voorgedrukt stappenplan met pictogrammen.'],
@@ -3693,7 +3693,7 @@ window.WW_LESFICHES = {
       ondersteuning: ['Speel de missie op niveau Junior.', 'Geef de vertrouwenshand mee naar huis.'],
       uitdaging: ['Laat sterke leerlingen de extra uitdaging Vind alle rode vlaggen spelen.', 'Bespreek hoe je een vriend helpt om iets te vertellen.']
     },
-    aandachtspunt: 'Blijf bij algemene signalen en ga niet in op details of angstige verhalen. Benadruk dat een kind nooit schuld heeft. Volg het meldkader als een leerling iets persoonlijks vertelt.'
+    aandachtspunt: 'Blijf bij algemene signalen en ga niet in op details of beangstigende verhalen. Benadruk dat een kind nooit schuld heeft. Volg het meldkader als een leerling iets persoonlijks vertelt.'
   },
 
   8: {
