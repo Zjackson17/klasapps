@@ -330,7 +330,25 @@ function toon(f, d, type = 'sine', vol = .12, f2) {
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
   } catch {}
 }
+// een kort melodietje: noten (midi) na elkaar, op de klok van de geluidskaart; glans = een zacht octaaf erboven
+function wijsje(noten, stap, vol, glans = 0) {
+  if (!geluid) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + .01;
+    noten.forEach((m, i) => {
+      const slot = i === noten.length - 1, d = slot ? stap * 5 : stap * 1.8, v = vol * (slot ? 1.2 : 1); // de laatste noot is iets sterker en klinkt uit
+      noot(m, t + i * stap, d, 'triangle', v, ac.destination, .008);
+      if (glans) noot(m + 12, t + i * stap, d, 'sine', v * glans, ac.destination, .008);
+    });
+  } catch {}
+}
+// juiste poort: drie vrolijke stijgende wijsjes in do groot (zoals het muziekje), nooit twee keer hetzelfde na elkaar
+const JUIST = [[72, 76, 79, 84], [67, 72, 76, 79], [79, 76, 79, 84]]; let juistVorig = -1;
 const geluiden = {
+  goed: () => { let i = Math.floor(Math.random() * JUIST.length); if (i === juistVorig) i = (i + 1) % JUIST.length; juistVorig = i; wijsje(JUIST[i], .1, .12, .35); },
+  ander: () => toon(330, .2, 'triangle', .08, 250),
+  fout: () => wijsje([67, 63, 60], .13, .12, .5), // foute poort: drie dalende noten in mineur, geen zoemer; het octaaf erboven houdt ze hoorbaar op een tablet
   munt: () => { toon(1300, .08, 'square', .05); setTimeout(() => toon(1750, .12, 'square', .05), 70); },
   bots: () => toon(110, .18, 'square', .08, 60),
   pyl: () => toon(500, .08, 'triangle', .06, 300),
@@ -339,45 +357,6 @@ const geluiden = {
   tel: () => toon(520, .15, 'square', .06),
   start: () => toon(1040, .4, 'square', .06),
 };
-
-/* ===== korte melodietjes bij een poort: vrolijk bij een juiste, zacht bij een foute =====
-   Ze passen bij de akkoorden van het achtergrondmuziekje (C groot). Een klokjesklank met een zachte echo. */
-const MELODIE = {
-  juist: { vol: .16, noten: [[72, 0, .3], [76, .075, .3], [79, .15, .3], [84, .225, .75], [76, .225, .6, .35], [79, .225, .6, .35]] }, // do mi sol do, met een akkoord eronder
-  reeks: { vol: .16, noten: [[72, 0, .25], [76, .07, .25], [79, .14, .25], [84, .21, .3], [79, .28, .25], [84, .35, .3], [88, .42, .9], [79, .42, .8, .35], [84, .42, .8, .35]] }, // een paar op rij: langer en hoger
-  ander: { vol: .07, noten: [[79, 0, .25], [84, .09, .45]] }, // een rivaal was eerst: kort en stil
-  fout: { vol: .11, zacht: true, noten: [[67, 0, .3], [63, .17, .6]] }, // sol en dan een lagere toon: oei
-};
-const ECHO = new WeakMap(); // één echo per geluidskanaal, gedeeld door alle melodietjes
-function echoVoor(c, uit) {
-  let droog = ECHO.get(c);
-  if (!droog) {
-    const echo = c.createDelay(.5), terug = c.createGain(), nat = c.createGain(); droog = c.createGain();
-    echo.delayTime.value = .13; terug.gain.value = .28; nat.gain.value = .22;
-    droog.connect(uit); droog.connect(echo); echo.connect(terug).connect(echo); echo.connect(nat).connect(uit);
-    ECHO.set(c, droog);
-  }
-  return droog;
-}
-function speelMelodie(c, uit, naam, t0) {
-  const M = MELODIE[naam]; if (!M) return;
-  const droog = echoVoor(c, uit);
-  for (const [m, t, d, v = 1] of M.noten) {
-    const f = 440 * 2 ** ((m - 69) / 12), s = t0 + t;
-    // klokje: grondtoon plus twee zachte boventonen die sneller uitdoven. Bij fout zonder boventonen en met een lichte buiging omlaag
-    for (const [mul, deel, type] of M.zacht ? [[1, 1, 'sine'], [2, .12, 'sine']] : [[1, 1, 'triangle'], [2, .3, 'sine'], [3, .1, 'sine']]) {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = type; o.frequency.setValueAtTime(f * mul, s);
-      if (M.zacht && t > 0) o.frequency.exponentialRampToValueAtTime(f * mul * .97, s + d);
-      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(M.vol * v * deel, s + (M.zacht ? .02 : .006)); g.gain.exponentialRampToValueAtTime(.0004, s + d / Math.sqrt(mul));
-      o.connect(g).connect(droog); o.start(s); o.stop(s + d + .05);
-    }
-  }
-}
-function melodie(naam) {
-  if (!geluid) return;
-  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); speelMelodie(ac, ac.destination, naam, ac.currentTime + .01); } catch {}
-}
 
 /* ===== achtergrond: zacht geroezemoes van het publiek en een licht muziekje (eigen knop) ===== */
 let muziek = opslag.get('muziek', true), achter = null;
@@ -430,7 +409,7 @@ function planMuziek() {
 function achtergrondBij() {
   if (!achter) return;
   const spel = st.fase === 'play' || st.fase === 'end', pauze = st.fase === 'pause';
-  const p = geluid && (spel || pauze) ? PUBLIEK_VOL * (pauze ? .4 : 1) : 0;
+  const p = geluid && (spel || pauze) ? PUBLIEK_VOL * (pauze ? .4 : 1) : 0; // het publiek blijft zacht op de achtergrond; een juist antwoord krijgt een melodietje, geen gejuich
   const m = muziek && (spel || pauze) ? MUZIEK_VOL * (pauze ? .5 : 1) : 0;
   const t = ac.currentTime;
   if (Math.abs(p - achter.pNu) > .001) { achter.pg.gain.setTargetAtTime(p, t, .6); achter.pNu = p; }
@@ -613,9 +592,9 @@ function toonEv(e) {
   if (e.g === 'som' && isEigen(e.w)) flitsen.set(e.w, { k: '82,224,110', t: .7, d: .7 });
   if (e.g === 'fout' && isEigen(e.alleen)) { flitsen.set(e.alleen, { k: '255,70,55', t: .6, d: .6 }); animeer($('som'), 'mis'); }
   if (e.schok && rit) rit.schok = Math.max(rit.schok, e.schok);
-  if (e.g === 'som') { melodie(isEigen(e.w) ? (e.r ? 'reeks' : 'juist') : 'ander'); juich(e.px, e.py, e.k); }
-  else if (e.g === 'fout') { melodie('fout'); if (e.px !== undefined) fx.vonken(e.px, 1.2, -e.py, 36, '#ff3b30'); }
-  else if (e.g && geluiden[e.g]) geluiden[e.g]();
+  if (e.g === 'som') { (isEigen(e.w) ? geluiden.goed : geluiden.ander)(); juich(e.px, e.py, e.k); }
+  if (e.g === 'fout' && e.px !== undefined) fx.vonken(e.px, 1.2, -e.py, 36, '#ff3b30');
+  if (e.g && geluiden[e.g]) geluiden[e.g](); // ook bij een foute poort: vroeger kwamen daar alleen vonken, zonder klank
 }
 const persoonlijk = (a, g, schok = 0) => { if (a.mens) ev({ g, schok, alleen: a.id }); };
 
@@ -808,7 +787,7 @@ function regels() {
       if (a.mens) { a.turbo = TURBOV; a.v = Math.min(TURBOMAX, Math.max(a.v, 0) + TURBOV); }
       const tekst = bonus ? `${a.naam}: ${a.reeks} op rij! ${opl}` : a.mens ? `${a.naam} was eerst: ${opl}` : `${a.naam} was sneller: ${opl}`;
       const [gx, gy] = padPos(pad);
-      ev({ s: tekst, k: a.kleur, d: 2.2, g: 'som', w: a.id, r: bonus ? 1 : 0, px: r1(gx), py: r1(gy) });
+      ev({ s: tekst, k: a.kleur, d: 2.2, g: 'som', w: a.id, px: r1(gx), py: r1(gy) });
       nieuweSom();
       return;
     }
@@ -2669,7 +2648,7 @@ function boot(d) {
   Promise.race([document.fonts.load('800 16px "Baloo 2"'), new Promise(r => setTimeout(r, 2000))]).then(begin, begin);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-window.__blik = { get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, speelMelodie, MELODIE, juich(t) { juichTijd = t; }, get fx() { return fx; }, get d3() { return { scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
+window.__blik = { get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, get d3() { return { scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
 }
 </script>
 </body>
