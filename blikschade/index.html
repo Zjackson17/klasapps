@@ -204,6 +204,18 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
   #einde .big{margin:6px 0;gap:6px}#einde .big div{padding:2px;font-size:12px}#einde .big b{font-size:20px}
   .onder{padding:6px 14px 10px}.onder .go,.onder .alt{min-height:44px}
 }
+/* knoppen met een plaatje: geluid, muziek, commentator, volledig scherm */
+.knoppen button{display:grid;place-items:center}.knoppen svg,.schakel svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.knoppen #pauzeKnop{font-size:18px}
+.knoppen button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+svg .streep{display:none;stroke:#ff5d4d;stroke-width:3}[aria-pressed=false]>svg .streep{display:block}[aria-pressed=false]>svg .golf{display:none}[aria-pressed=false]>svg{opacity:.85}
+@media(max-width:420px){.knoppen button{min-width:38px;padding:0}.knoppen svg{width:22px;height:22px}}
+.schakel{display:flex;gap:8px;flex:none}.schakel button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;font-size:16px;font-weight:700;background:var(--soft)}.schakel button[hidden]{display:none}
+@media(min-width:1000px) and (min-height:560px){.titel .schakel{position:fixed;left:18px;top:18px}.titel .schakel button{background:rgba(14,18,26,.82);color:#fff}}
+@media(min-width:1000px) and (max-width:1180px) and (min-height:560px){.titel .schakel{flex-direction:column}}
+@media(max-width:999px),(max-height:559px){.titel .schakel button{padding:0;width:46px;justify-content:center}.titel .schakel button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:759px){#menu .titel{display:grid;grid-template-columns:1fr auto;align-items:center}#menu .titel .sub{grid-column:1/-1;grid-row:2}}
+#pauze .schakel{margin:12px 0 14px;flex-wrap:wrap}#pauze .schakel button{flex:1 1 auto;justify-content:center}
 </style>
 </head>
 <body>
@@ -220,7 +232,7 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
     </div>
     <div id="som" aria-live="polite">7 + 5</div>
     <div class="rechts">
-      <div class="knoppen"><button id="pauzeKnop" aria-label="Pauze">II</button><button id="geluidKnop">geluid aan</button><button id="muziekKnop">muziek aan</button></div>
+      <div class="knoppen"><button id="pauzeKnop" aria-label="Pauze">II</button><button id="geluidKnop"></button><button id="muziekKnop"></button><button id="stemKnop"></button><button id="schermKnop"></button></div>
       <div class="hl" id="rivaal" hidden>BESTE RIVAAL 0</div>
       <ol id="stand"></ol>
     </div>
@@ -233,7 +245,7 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
     <div id="toonNaam" aria-hidden="true"></div>
     <div class="card">
       <div class="titel"><h1>Blikschade</h1>
-      <p class="sub">Een som staat in beeld. Vier poorten in de arena tonen een antwoord. Wie eerst door de juiste poort rijdt, wint de som.</p></div>
+      <p class="sub">Een som staat in beeld. Vier poorten in de arena tonen een antwoord. Wie eerst door de juiste poort rijdt, wint de som.</p><div class="schakel"><button id="stemMenu"></button><button id="schermMenu"></button></div></div>
       <div class="velden">
       <div class="kol ka">
       <label for="naam">Jouw naam</label>
@@ -296,6 +308,7 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
       <h2>Pauze</h2>
       <p class="sub" id="pauzeTekst" hidden>Bij samen spelen rijdt de rest gewoon verder.</p>
       <div class="toetsen"><b>Rijden</b><span id="pauzeRijden">pijltjes of Z Q S D</span><b>Turbo</b><span>rij over een blauwe strook of door de juiste poort</span><b>Munten</b><span>drie munten sluiten een foute poort</span></div>
+      <div class="schakel"><button id="stemPauze"></button><button id="schermPauze"></button></div>
       <button class="go" id="verder">Verder rijden</button>
       <button class="alt" id="stop">Stoppen</button>
     </div>
@@ -427,6 +440,7 @@ const geluiden = {
   munt: () => { toon(1319, .1, 'triangle', .09); setTimeout(() => toon(1760, .22, 'triangle', .09), 75); },
   bots: blikKlap,
   pyl: () => metRuis(() => { toon(430, .1, 'sine', .11, 190); ruisStoot(1900, 900, .07, .05); }),
+  bal: () => metRuis(() => { const b = 150 + Math.random() * 50; toon(b, .09, 'sine', .16, b * .6); toon(b * 1.3, .26, 'sine', .09, b * 2.5); }), // rubberen boing
   boost: () => metRuis(() => { ruisStoot(380, 2600, .5, .1, 1.4); toon(220, .4, 'triangle', .07, 660); }),
   schans: () => metRuis(() => { ruisStoot(500, 1500, .42, .06, 1.2); toon(260, .4, 'triangle', .05, 620); }),
   tel: () => toon(523, .16, 'triangle', .12),
@@ -484,11 +498,11 @@ function planMuziek() {
 function achtergrondBij() {
   if (!achter) return;
   const spel = st.fase === 'play' || st.fase === 'end', pauze = st.fase === 'pause';
-  const p = geluid && (spel || pauze) ? PUBLIEK_VOL * (pauze ? .4 : 1) : 0; // het publiek blijft zacht op de achtergrond; een juist antwoord krijgt een melodietje, geen gejuich
-  const m = muziek && (spel || pauze) ? MUZIEK_VOL * (pauze ? .5 : 1) : 0;
-  const t = ac.currentTime;
-  if (Math.abs(p - achter.pNu) > .001) { achter.pg.gain.setTargetAtTime(p, t, .6); achter.pNu = p; }
-  if (Math.abs(m - achter.mNu) > .001) { achter.mg.gain.setTargetAtTime(m, t, .8); achter.mNu = m; }
+  let p = geluid && (spel || pauze) ? PUBLIEK_VOL * (pauze ? .4 : 1) : 0; // het publiek blijft zacht op de achtergrond; een juist antwoord krijgt een melodietje, geen gejuich
+  let m = muziek && (spel || pauze) ? MUZIEK_VOL * (pauze ? .5 : 1) : 0;
+  const t = ac.currentTime, demp = praatBezig() ? .45 : 1; p *= demp; m *= demp;
+  if (Math.abs(p - achter.pNu) > .001) { achter.pg.gain.setTargetAtTime(p, t, .35); achter.pNu = p; }
+  if (Math.abs(m - achter.mNu) > .001) { achter.mg.gain.setTargetAtTime(m, t, .4); achter.mNu = m; }
 }
 
 /* ================= de arena ================= */
@@ -511,6 +525,97 @@ const PLEKKEN = [
 const PAD_R = 5;
 const vrijVanPoort = (x, y, m) => PLEKKEN.every(([px, py]) => Math.hypot(x - px, y - py) > m);
 
+/* ================= ballen ================= */
+// licht speelgoed in de arena: een auto schopt een bal de lucht in. Ballen houden niemand tegen en geven geen punten.
+// r = straal, e = hoe hard hij terugveert, op = hoe hoog hij springt, lucht = hoeveel de lucht hem afremt
+const BALLEN = [
+  { naam: 'voetbal', r: 1.15, e: .64, op: 1, lucht: .22 }, { naam: 'strandbal', r: 1.75, e: .7, op: 1.25, lucht: .75 }, { naam: 'basketbal', r: 1.2, e: .76, op: 1, lucht: .24 },
+  { naam: 'lachbal', r: 1.45, e: .78, op: 1.2, lucht: .34 }, { naam: 'rekenbal', r: 2, e: .6, op: .95, lucht: .42 }, { naam: 'tennisbal', r: .95, e: .74, op: 1.1, lucht: .3 },
+];
+const BALZW = 17, BALMUUR = 6; // zwaartekracht (rustig, zo zie je de bal vliegen) en hoogte van de muur
+let ballen = [];
+function zetBallen(plek) {
+  ballen = [];
+  const vrij = (x, y, r) => Math.abs(x) < HALF - 6 && Math.abs(y) < HALF - 6 && vrijVanPoort(x, y, 8 + r) && grond(x, y) === 0 && !schansen.some(q => Math.hypot(q.x - x, q.y - y) < 11 + r) && !boosts.some(q => Math.hypot(q.x - x, q.y - y) < 5 + r) &&
+    !tonnen.some(q => Math.hypot(q.x - x, q.y - y) < 1.6 + r) && !pylonen.some(q => Math.hypot(q.x - x, q.y - y) < 1.2 + r) && !ballen.some(q => Math.hypot(q.x - x, q.y - y) < BALLEN[q.s].r + r + .3);
+  const leg = (s, x, y) => { const r = BALLEN[s].r; if (vrij(x, y, r)) { ballen.push({ s, x, y, h: r, x0: x, y0: y, vx: 0, vy: 0, vh: 0, vl: r, thuis: true, slaap: true, stil: 0, klok: 0, terug: 0 }); return true; } return false; };
+  // vier ballen rond het middenplein: die zie je meteen bij de start
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 24; k++) { const h = i * Math.PI / 2 + .45 + (k % 8) * .12, d = 22 + Math.floor(k / 8) * 3; if (leg([0, 1, 3, 2][i], Math.cos(h) * d, Math.sin(h) * d)) break; }
+  // groepjes verspreid over de arena: een driehoek, een rij of één grote rekenbal
+  const GROEP = [[[4, 0, 0]], [[0, 0, 0], [0, 3, 1.7], [0, 3, -1.7]], [[1, 0, 0], [3, 4, 0]], [[2, 0, 0], [2, 3.2, 0], [2, 6.4, 0]], [[5, 0, 0], [5, 2.6, 1.5], [5, 2.6, -1.5]], [[4, 0, 0]], [[3, 0, 0], [1, 4, 0]], [[0, 0, 0], [2, 3.2, 0], [5, 6, 0]]];
+  let zaad = 41; const lot = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647, plekken = [];
+  for (const g of GROEP) for (let i = 0; i < 260; i++) {
+    const x = (lot() * 2 - 1) * 104, y = (lot() * 2 - 1) * 104, h = Math.floor(lot() * 8) * Math.PI / 4, c = Math.cos(h), s = Math.sin(h), P = g.map(([k, u, v]) => [k, x + u * c - v * s, y + u * s + v * c]);
+    if (Math.hypot(x, y) < 34 || plekken.some(q => Math.hypot(q[0] - x, q[1] - y) < 46) || !P.every(([k, u, v]) => vrij(u, v, BALLEN[k].r))) continue;
+    plekken.push([x, y]); P.forEach(p => leg(...p)); break;
+  }
+}
+const wekBal = b => { b.slaap = b.thuis = false; b.stil = 0; };
+// hoogte van de onderkant van een auto: op de vloer, op een schans of midden in een sprong
+function autoHoogte(a) { if (a.lucht > 0) { const p = clamp(1 - a.lucht / (a.l0 || .8), 0, 1); return SCHANS_H * (1 - p) + Math.sin(Math.PI * p) * 2.8; } return grond(a.x, a.y); }
+function raakBal(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) > 5.5 || Math.abs(dy) > 5.5) return;
+  // de auto is een lange capsule: de neus raakt dus even precies als de flank
+  const S = BALLEN[b.s], c = Math.cos(a.dir), s = Math.sin(a.dir), u = clamp(dx * c + dy * s, -1.35, 1.35), z = autoHoogte(a);
+  let nx = dx - c * u, ny = dy - s * u, nz = b.h - clamp(b.h, z + .5, z + 1.3); const d = Math.hypot(nx, ny, nz), min = 1.12 + S.r;
+  if (d >= min) return;
+  if (d < .01) { nx = c; ny = s; nz = 0; } else { nx /= d; ny /= d; nz /= d; }
+  const vax = c * a.v + a.px, vay = s * a.v + a.py, rel = (vax - b.vx) * nx + (vay - b.vy) * ny - b.vh * nz;
+  b.x += nx * (min - d); b.y += ny * (min - d); b.h += nz * (min - d);
+  if (rel <= .2) return;
+  wekBal(b); b.terug = 0;
+  b.vx += nx * rel * 1.2 + (rel > 5 ? (Math.random() - .5) * 3 : 0); b.vy += ny * rel * 1.2 + (rel > 5 ? (Math.random() - .5) * 3 : 0); b.vh += nz * rel * 1.12;
+  if (rel > 2.5) b.vh = Math.max(b.vh, Math.min(19, (3.2 + rel * .6) * S.op)); // de neus schept de bal de lucht in
+  if (u > 1 && a.v > 6) a.v *= .985;
+  if (rel > 4 && !(b.klok > 0)) { b.klok = .7; if (a.mens) ev({ g: 'bal', alleen: a.id, s: rel > 13 ? 'BOING!' : undefined, d: .8, zacht: 1 }); }
+}
+function balStap(dt) {
+  const lim = HALF;
+  for (const b of ballen) {
+    const S = BALLEN[b.s]; if (b.klok > 0) b.klok -= dt;
+    for (const a of rit.autos) raakBal(a, b);
+    if (b.slaap) { if (!b.thuis && (b.stil += dt) > 16 && !rit.autos.some(a => Math.hypot(a.x - b.x, a.y - b.y) < 16)) naarHuis(b); continue; }
+    b.vh -= BALZW * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.h += b.vh * dt;
+    if (b.terug > 0) { if ((b.terug -= dt) <= 0) { b.x = b.x0; b.y = b.y0; b.vx = b.vy = 0; } continue; }
+    const f = Math.exp(-S.lucht * dt); b.vx *= f; b.vy *= f;
+    const vl = grond(b.x, b.y) + S.r;
+    if (b.h <= vl) {
+      const stijgt = clamp((vl - b.vl) / dt, 0, 12); b.h = vl;
+      if (b.vh < -2.4) { b.vh = -b.vh * S.e; b.vx *= .92; b.vy *= .92; } else b.vh = stijgt * .9;
+      if (vl > S.r) { const hx = (grond(b.x + .3, b.y) - grond(b.x - .3, b.y)) / .6, hy = (grond(b.x, b.y + .3) - grond(b.x, b.y - .3)) / .6; b.vx -= hx * BALZW * .7 * dt; b.vy -= hy * BALZW * .7 * dt; }
+      const g = Math.exp(-.7 * dt); b.vx *= g; b.vy *= g;
+      if (Math.hypot(b.vx, b.vy) < .35 && b.vh < .5 && vl === S.r) { b.vx = b.vy = b.vh = 0; b.slaap = true; b.stil = 0; if (Math.hypot(b.x - b.x0, b.y - b.y0) < .5) b.thuis = true; }
+    }
+    b.vl = vl;
+    // muur: hij kaatst terug. Vliegt hij erboven, dan tikt het publiek hem terug het veld in
+    const m = lim - S.r;
+    for (const [q, v] of [['x', 'vx'], ['y', 'vy']]) if (Math.abs(b[q]) > m) { b[q] = Math.sign(b[q]) * m; if (b[q] * b[v] > 0) { b[v] *= -.72; if (b.h > BALMUUR) b.vh = Math.max(b.vh, 5); } }
+    if (b.h < 4) {
+      for (const t of tonnen) {
+        const dx = b.x - t.x, dy = b.y - t.y, min = S.r + .95; if (Math.abs(dx) > min || Math.abs(dy) > min || b.h - S.r > 1.4) continue;
+        const d = Math.hypot(dx, dy); if (d >= min || !d) continue;
+        const nx = dx / d, ny = dy / d, rel = (t.vx - b.vx) * nx + (t.vy - b.vy) * ny; b.x += nx * (min - d); b.y += ny * (min - d);
+        if (rel > 0) { b.vx += nx * rel * 1.5; b.vy += ny * rel * 1.5; t.vx -= nx * rel * .3; t.vy -= ny * rel * .3; }
+      }
+      const snel = Math.hypot(b.vx, b.vy);
+      if (snel > 5) for (const p of pylonen) if (!p.om && b.h - S.r < (p.klein ? 1 : 3) && Math.abs(p.x - b.x) < 3 && Math.hypot(p.x - b.x, p.y - b.y) < S.r + .3) { p.vx = b.vx * .8; p.vy = b.vy * .8; p.om = 12; b.vx *= .8; b.vy *= .8; }
+    }
+  }
+  for (let i = 0; i < ballen.length; i++) for (let j = i + 1; j < ballen.length; j++) {
+    const a = ballen[i], b = ballen[j]; if ((a.slaap && b.slaap) || a.terug > 0 || b.terug > 0) continue;
+    const min = BALLEN[a.s].r + BALLEN[b.s].r, dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) > min || Math.abs(dy) > min) continue;
+    const dh = b.h - a.h, d = Math.hypot(dx, dy, dh); if (d >= min || !d) continue;
+    const nx = dx / d, ny = dy / d, nh = dh / d, o = (min - d) / 2, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny + (a.vh - b.vh) * nh;
+    a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+    if (rel > .1) { const k = rel * .88; a.vx -= nx * k; a.vy -= ny * k; a.vh -= nh * k; b.vx += nx * k; b.vy += ny * k; b.vh += nh * k + (rel > 5 ? rel * .2 : 0); wekBal(a); wekBal(b); }
+  }
+}
+// ligt een bal lang stil, dan springt hij met een boog terug naar zijn plek. Zo liggen er altijd ballen verspreid
+function naarHuis(b) {
+  const d = Math.hypot(b.x0 - b.x, b.y0 - b.y); if (ballen.some(q => q !== b && Math.hypot(q.x - b.x0, q.y - b.y0) < 4) || rit.autos.some(a => Math.hypot(a.x - b.x0, a.y - b.y0) < 14)) { b.stil = 10; return; }
+  if (d < 3) { b.thuis = true; return; }
+  const T = clamp(d / 40, 1.7, 3); b.terug = T; b.slaap = false; b.vx = (b.x0 - b.x) / T; b.vy = (b.y0 - b.y) / T; b.vh = BALZW * T / 2;
+}
 // de arena ligt vast, zodat iedereen bij samen spelen dezelfde arena heeft
 let schansen = [], boosts = [], pylonen = [], tonnen = [], muntPlekken = [];
 const SCHANS_T = 2.6, SCHANS_L = 5.2, SCHANS_H = 1.9;
@@ -564,7 +669,9 @@ function bouwArena() {
     if (tonnen.some(t => Math.hypot(t.x - x, t.y - y) < 3.5) || pylonen.some(q => Math.hypot(q.x - x, q.y - y) < 4)) continue;
     pylonen.push({ x, y, x0: x, y0: y, vx: 0, vy: 0, om: 0, klein: 1 }); n++;
   }
+  zetBallen();
   for (let x = -105; x <= 105; x += 15) for (let y = -105; y <= 105; y += 15) {
+    if (ballen.some(q => Math.hypot(q.x - x, q.y - y) < 4)) continue;
     if (Math.hypot(x, y) < 18 || !vrijVanPoort(x, y, 9)) continue;
     if (tonnen.some(t => Math.hypot(t.x - x, t.y - y) < 4) || pylonen.some(p => Math.hypot(p.x - x, p.y - y) < 3)) continue;
     if (grond(x, y) > 0) continue; // geen munten op een schans
@@ -634,7 +741,8 @@ function nieuweRit(spelers) {
 
 function nieuweSom() {
   const oudJuist = rit.som ? rit.som.goed : -1;
-  let s; do s = maakSom(st.jaar, st.ops, st.tot); while (s.goed === oudJuist);
+  let s, i = 0; const net8 = rit.net8 || (rit.net8 = []); do s = maakSom(st.jaar, st.ops, st.tot); while (s.goed === oudJuist || (net8.includes(s.q) && i++ < 60));
+  net8.push(s.q); if (net8.length > 8) net8.shift();
   rit.som = s; rit.open = 15;
   // elke poort blijft in haar zone, maar nooit op dezelfde plek als de vorige keer
   rit.spots = rit.spots.map((old, z) => {
@@ -655,6 +763,141 @@ function zetMunt(i) {
   }
 }
 
+/* ================= commentator ================= */
+// Vertelt live wat er gebeurt met een opgenomen stem (stem.js: één geluidsbestand met alle zinnen en getallen).
+// Sommen worden samengesteld uit losse opnames. De naam van een kind wordt nooit uitgesproken: jij, of de kleur van de wagen.
+// STEM = { b64, knip: { id: [begin, duur] }, tik } komt uit stem.js en laadt pas als het spel klaar staat
+let praat = opslag.get('stem', true), praatGast = false, stemBuf = null, stemStaat = 0, stemSchuif = 0;
+// bij samen online praat enkel het toestel van de maker, anders praat een hele klas door elkaar. Met de knop zet je haar op jouw toestel ook aan
+const praatNu = () => net && net.rol === 'gast' ? praatGast : praat;
+const STEM_VOL = .95;
+function laadStem() {
+  if (stemStaat) return; stemStaat = 1;
+  const s = document.createElement('script'); s.src = 'stem.js'; s.async = true; s.onload = pakStem; s.onerror = () => { stemStaat = 0; }; document.head.append(s);
+}
+// uitpakken gebeurt al in het menu, los van de luidspreker: dan is de eerste zin meteen klaar
+async function pakStem() {
+  if (stemBuf || !window.STEM || stemStaat === 2) return; stemStaat = 2;
+  try {
+    const t = atob(window.STEM.b64), d = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) d[i] = t.charCodeAt(i);
+    const buf = await new Promise((ja, nee) => { const p = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100).decodeAudioData(d.buffer, ja, nee); p?.catch?.(nee); });
+    // elke browser zet het begin van een mp3 een tikje anders: de tik vooraan zegt hoeveel
+    const x = buf.getChannelData(0); let i = 0; const eind = buf.sampleRate * .4; while (i < eind && Math.abs(x[i]) < .25) i++;
+    stemSchuif = i < eind ? i / buf.sampleRate - window.STEM.tik : 0; stemBuf = buf; window.STEM.b64 = '';
+  } catch { stemStaat = 1; }
+}
+const kleurId = a => { const q = a && Object.entries(KLEUREN).find(([, h]) => h === a.kleur); return q ? q[0] : null; };
+// "jij" als er op dit toestel één speler rijdt en hij het is, anders de kleur
+const ikke = a => !!a && isEigen(a.id) && rit.autos.filter(x => isEigen(x.id)).length === 1;
+const getalNr = g => +String(g).replace(/\D/g, '');
+function telWoorden(n, slot) {
+  if (n <= 20) return [(slot ? 'u' : 'm') + n]; if (n < 100) return ['u' + n];
+  if (n >= 1e6) return ['miljoen'];
+  if (n >= 1000) { const d = Math.floor(n / 1000), r = n % 1000; return [...(d > 1 ? telWoorden(d) : []), 'duizend', ...(r ? telWoorden(r, slot) : [])]; }
+  const h = Math.floor(n / 100), r = n % 100; return [...(h > 1 ? ['m' + h] : []), 'honderd', ...(r ? telWoorden(r, slot) : [])];
+}
+const somWoorden = (q, slot) => { const m = String(q).match(/^(.+?) ([×:+-]) (.+)$/); return m ? [...telWoorden(getalNr(m[1])), { '×': 'maal', ':': 'gedeeld', '+': 'plus', '-': 'min' }[m[2]], ...telWoorden(getalNr(m[3]), slot)] : []; };
+const verteller = { nu: null, oud: null, tot: 0, laatst: 0, straks: null, vorige: {}, rust: {}, leider: null, tijd: 0, nr: 0, log: null };
+const kiesZin = (soort, L) => { let i = Math.floor(Math.random() * L.length); if (i === verteller.vorige[soort] && L.length > 1) i = (i + 1) % L.length; verteller.vorige[soort] = i; return L[i]; };
+const praatBezig = () => performance.now() < verteller.tot;
+// belang 3 = uitslag van een som, onderbreekt alles. 2 = wacht zijn beurt af. 1 = vulling, enkel als het stil is
+// een zin is een rij opnames, een getal in de rij is een pauze in seconden
+function vertel(rij, belang = 1) {
+  if (!praatNu() || document.hidden || !stemBuf) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { return; }
+  const v = verteller, nu = performance.now();
+  if (praatBezig() && belang < 3) { if (belang === 2) v.straks = { rij, t: nu }; return; }
+  // onderbreken: het stukje dat nu klinkt mag nog uitspreken als het bijna klaar is, een half woord klinkt lelijk
+  const wacht = v.nu ? rondAf() : 0; const g = ac.createGain(); g.gain.value = STEM_VOL; g.connect(ac.destination);
+  let t = ac.currentTime + .06 + wacht; const begin = t - wacht, bronnen = [];
+  for (const id of rij) {
+    if (typeof id === 'number') { t += id; continue; } const k = window.STEM.knip[id]; if (!k) continue;
+    const b = ac.createBufferSource(); b.buffer = stemBuf; b.connect(g); b.start(t, Math.max(0, k[0] + stemSchuif), k[1]); bronnen.push({ b, van: t, tot: t + k[1] }); t += k[1];
+  }
+  v.nu = { g, bronnen }; v.tot = nu + (t - begin + .06) * 1000; v.laatst = v.tot; if (belang === 3) v.straks = null; v.log?.push([nu, rij.join(' ')]);
+}
+function stopStem(uit = .08) {
+  const n = verteller.nu; if (!n) return; verteller.nu = null;
+  try { const t = ac.currentTime; n.g.gain.setValueAtTime(STEM_VOL, t); n.g.gain.linearRampToValueAtTime(0, t + uit); for (const { b } of n.bronnen) b.stop(t + uit + .01); } catch {}
+}
+function rondAf() {
+  const n = verteller.nu, t = ac.currentTime, i = n.bronnen.findIndex(q => q.van <= t && q.tot > t), q = n.bronnen[i];
+  if (!q || q.tot - t > 1.6) { stopStem(.06); return 0; }
+  verteller.nu = null; verteller.oud = n.g; try { for (const { b, van } of n.bronnen) if (van > t) b.stop(); } catch {}
+  return q.tot - t + .04;
+}
+function zwijg() { stopStem(); if (verteller.oud) { verteller.oud.gain.value = 0; verteller.oud = null; } verteller.straks = null; verteller.tot = 0; }
+// een kleine gebeurtenis: niet te vaak hetzelfde
+function tussendoor(soort, zinnen, rust = 12, kans = .6) { const nu = performance.now(), v = verteller; if (praatBezig() || nu < (v.rust[soort] || 0) || Math.random() > kans) return; v.rust[soort] = nu + rust * 1000; vertel([kiesZin(soort, zinnen)], 1); }
+const wie = id => rit && rit.autos.find(a => a.id === id);
+function vertelStart() {
+  const v = verteller; v.leider = null; v.tijd = 0; v.rust = {}; v.laatst = performance.now(); laadStem();
+  vertel([kiesZin('start', ['start-1', 'start-2', 'start-3'])], 3);
+}
+function vertelEv(e) {
+  if (!rit || !praatNu()) return;
+  if (e.g === 'som' && e.q) {
+    const a = wie(e.w), k = kleurId(a), ik = ikke(a), rij = ik ? [kiesZin('jij', ['jij-1', 'jij-2', 'jij-3', 'jij-4', 'jij-5'])] : k ? [kiesZin('kleur', ['eerst-', 'snel-']) + k] : [];
+    rij.push(.12, ...somWoorden(e.q), 'is', ...telWoorden(e.a, true)); if (e.n >= 3) rij.push(.15, e.n === 3 ? 'rij-1' : 'rij-2');
+    const nr = ++verteller.nr;
+    // even wachten: dan staat de nieuwe som in beeld en klopt de stand
+    setTimeout(() => {
+      if (!rit || st.fase !== 'play' || nr !== verteller.nr) return; const [l, m] = [...rit.autos].sort(rangOrde);
+      if (l && l.juist > 1 && m && l.juist > m.juist && verteller.leider !== l.id) { const kl = kleurId(l); if ((verteller.leider !== null || l.juist > 2) && !e.n) rij.push(.15, ikke(l) ? 'jij-kop' : 'kop-' + kl); verteller.leider = l.id; }
+      // de tijd meldt ze op het juiste moment, ook als ze net een som aan het vertellen is
+      const T0 = rit.tijd, v = verteller, meld = v.tijd < 2 && T0 > 30 && T0 < 35.5 ? 2 : v.tijd < 3 && T0 > 11 && T0 < 15 ? 3 : 0;
+      if (meld) { v.tijd = meld; rij.push(.2, meld === 2 ? 't30' : 't10'); }
+      else if (rit.som && rit.som.q !== e.q && T0 > 4) rij.push(.25, kiesZin('volgende', ['nu-1', 'nu-2', 'nu-3']), .05, ...somWoorden(rit.som.q, true)); vertel(rij, 3);
+    }, 220);
+  } else if (e.g === 'fout') vertel([kiesZin('fout', ['fout-1', 'fout-2', 'fout-3'])], 3);
+  else if (e.g === 'munt' && e.x !== undefined) vertel(['munt-1'], 2);
+  else if (e.g === 'schans') tussendoor('schans', ['schans-1', 'schans-2']);
+  else if (e.g === 'boost') tussendoor('boost', ['boost-1'], 20);
+  else if (e.g === 'bal' && e.s) tussendoor('bal', ['bal-1', 'bal-2']);
+  else if (e.g === 'bots') tussendoor('bots', ['bots-1', 'bots-2', 'bots-3'], 20, .5);
+}
+// elk beeld: wat stond er te wachten, hoeveel tijd is er nog, en is het al even stil
+function vertelBij(dt) {
+  if (!rit || st.fase !== 'play' || !praatNu() || !stemBuf) return;
+  const v = verteller, nu = performance.now(); if (praatBezig()) return;
+  if (v.straks) { const s = v.straks; v.straks = null; if (nu - s.t < 4000) return vertel(s.rij, 2); }
+  if (rit.tel > 0 || !rit.som) return;
+  const T0 = rit.tijd, merk = T0 < 11 ? 3 : T0 < 31 ? 2 : 1;
+  if (merk > v.tijd) { const was = v.tijd; v.tijd = merk; if (merk === 1) return vertel(['eerste', .05, ...somWoorden(rit.som.q, true)], 3); if (was && (merk === 2 ? T0 > 28 : T0 > 8)) return vertel([merk === 2 ? 't30' : 't10'], 2); }
+  if (nu - v.laatst < 9000 || T0 < 12) return;
+  const [l, m] = [...rit.autos].sort(rangOrde), L = [['stil-1'], ['stil-2'], ['stil-3'], ['nu-2', .05, ...somWoorden(rit.som.q, true)]];
+  if (l && m && l.juist > 0) L.push(l.juist === m.juist ? ['gelijk'] : [ikke(l) ? 'jij-kop' : 'kop-' + kleurId(l)]);
+  vertel(kiesZin('stil', L), 1);
+}
+function vertelEinde(rang) {
+  const [w, t] = rang; if (!w) return; const gelijk = t && !rangOrde(w, t), ik = w.juist && !gelijk && ikke(rit && rit.autos.find(a => a.naam === w.naam && a.kleur === w.kleur)), k = kleurId(w);
+  setTimeout(() => { if (st.fase === 'end') vertel(['einde', .15, ...(!w.juist ? ['einde-2'] : gelijk ? ['gelijk', .15, 'einde-1'] : ik ? ['jij-wint'] : [k ? 'wint-' + k : 0, .15, 'einde-1'])], 3); }, 900);
+}
+
+/* ================= knoppen: geluid, muziek, commentator en volledig scherm ================= */
+const PLAATJE = {
+  geluid: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="golf" d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.4a8 8 0 0 1 0 11.2"/>',
+  muziek: '<path d="M9 17.5V6l10-2v11.5"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2.1" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2.1" fill="currentColor"/>',
+  stem: '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>',
+  groot: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', klein: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+};
+const icoon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${PLAATJE[n]}<path class="streep" d="M4 4l16 16"/></svg>`;
+const schermNu = () => !!(document.fullscreenElement || document.webkitFullscreenElement), schermMag = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+function wisselScherm() {
+  const D = document, E = D.documentElement;
+  try { const r = schermNu() ? (D.exitFullscreen || D.webkitExitFullscreen).call(D) : (E.requestFullscreen ? E.requestFullscreen({ navigationUI: 'hide' }) : E.webkitRequestFullscreen()); r?.catch?.(() => {}); } catch {}
+}
+function zetKnop(id, plaat, aan, tekst, uit) { const b = $(id); if (!b) return; const s = `${plaat}|${aan}|${tekst}|${uit}`; if (b.dataset.s === s) return; b.dataset.s = s; b.innerHTML = `${icoon(plaat)}<span>${tekst}</span>`; b.setAttribute('aria-pressed', aan); b.title = tekst; b.disabled = !!uit; }
+function knoppenBij() {
+  zetKnop('geluidKnop', 'geluid', geluid, geluid ? 'geluid aan' : 'geluid uit'); zetKnop('muziekKnop', 'muziek', muziek, muziek ? 'muziek aan' : 'muziek uit');
+  const p = praatNu(), t = p ? 'commentator aan' : 'commentator uit', g = schermNu();
+  for (const id of ['stemKnop', 'stemMenu', 'stemPauze']) zetKnop(id, 'stem', p, t);
+  for (const id of ['schermKnop', 'schermMenu', 'schermPauze']) { const b = $(id); b.hidden = !schermMag; zetKnop(id, g ? 'klein' : 'groot', true, g ? 'gewoon scherm' : 'volledig scherm'); }
+}
+function wisselStem() {
+  if (net && net.rol === 'gast') praatGast = !praatGast; else { praat = !praat; opslag.set('stem', praat); }
+  zwijg(); knoppenBij(); if (praatNu()) { laadStem(); vertel(['aan'], 3); }
+}
 /* ================= meldingen (ook naar de andere toestellen) ================= */
 const isEigen = id => !!rit && rit.volg.includes(id);
 function ev(e) {
@@ -663,6 +906,7 @@ function ev(e) {
 }
 const flitsen = new Map(); // per eigen speler: een korte gekleurde rand na een goed of een fout antwoord
 function toonEv(e) {
+  vertelEv(e);
   if (e.s && (!e.zacht || !(toastTimer > 0))) zeg(e.s, e.k, e.d);
   if (e.g === 'som') juichTijd = 2.2;
   if (e.g === 'som' && isEigen(e.w)) flitsen.set(e.w, { k: '82,224,110', t: .7, d: .7 });
@@ -754,7 +998,7 @@ function rij(a, dt) {
   // schans: wie snel genoeg bovenaan de oprit komt, vliegt over de top. Langzaam rij je er gewoon over.
   const gNu = grond(a.x, a.y), gVoor = a.gh || 0; a.gh = gNu;
   if (a.lucht > 0) return;
-  if (gNu >= SCHANS_H - .01 && gVoor < SCHANS_H - .01 && a.v > 8) { a.lucht = .45 + a.v * .02; persoonlijk(a, 'schans'); }
+  if (gNu >= SCHANS_H - .01 && gVoor < SCHANS_H - .01 && a.v > 8) { a.lucht = a.l0 = .45 + a.v * .02; persoonlijk(a, 'schans'); }
   const op = boosts.some(b => binnenRecht(a, b, .5));
   if (op && !a.opBoost) { a.turbo = Math.max(a.turbo, BOOSTV); a.v = Math.min(TURBOMAX, Math.max(a.v, 4) + BOOSTV); persoonlijk(a, 'boost', .4); }
   a.opBoost = op;
@@ -866,7 +1110,7 @@ function regels() {
       if (a.mens) { a.turbo = TURBOV; a.v = Math.min(TURBOMAX, Math.max(a.v, 0) + TURBOV); }
       const tekst = bonus ? `${a.naam}: ${a.reeks} op rij! ${opl}` : a.mens ? `${a.naam} was eerst: ${opl}` : `${a.naam} was sneller: ${opl}`;
       const [gx, gy] = padPos(pad);
-      ev({ s: tekst, k: a.kleur, d: 2.2, g: 'som', w: a.id, px: r1(gx), py: r1(gy) });
+      ev({ s: tekst, k: a.kleur, d: 2.2, g: 'som', w: a.id, q: s.q, a: getal(s.a), n: bonus ? a.reeks : 0, px: r1(gx), py: r1(gy) });
       nieuweSom();
       return;
     }
@@ -876,7 +1120,7 @@ function regels() {
       a.fouten.push({ q: s.q, a: s.a, jij: s.opties[pad] });
       rit.open &= ~(1 << pad);
       const [fx0, fy0] = padPos(pad);
-      ev({ s: `${a.naam}: ${getal(s.opties[pad])} is fout. Die poort gaat dicht.`, k: '#d62d20', d: 1.8, g: 'fout', alleen: a.id, px: r1(fx0), py: r1(fy0) });
+      ev({ s: `${a.naam}: ${getal(s.opties[pad])} is fout. Die poort gaat dicht.`, k: '#d62d20', d: 1.8, g: 'fout', x: getal(s.opties[pad]), alleen: a.id, px: r1(fx0), py: r1(fy0) });
     } else a.doel = s.goed;
   }
   rit.munten.forEach((m, i) => {
@@ -890,7 +1134,7 @@ function regels() {
     if (fout.length < 2) continue; // er blijft altijd één foute poort open: je moet de som zelf oplossen
     const p = fout[R(0, fout.length - 1)], [hx, hy] = padPos(p);
     a.muntTel -= 3; rit.open &= ~(1 << p);
-    ev({ s: `${a.naam}: 3 munten! Poort ${getal(rit.som.opties[p])} gaat dicht.`, k: '#ffd21a', d: 2, g: 'munt', px: r1(hx), py: r1(hy) });
+    ev({ s: `${a.naam}: 3 munten! Poort ${getal(rit.som.opties[p])} gaat dicht.`, k: '#ffd21a', d: 2, g: 'munt', w: a.id, x: getal(rit.som.opties[p]), px: r1(hx), py: r1(hy) });
   }
 }
 
@@ -1716,7 +1960,7 @@ const VOERTUIGEN = {
       return [g, v.plak('zij', -.32, .62, .56, .8, S.merk2, 1), v.plak('zij', .62, -.32, .56, .8, S.merk2, -1), plaatVlak(-2.445, .485, .27, .068, S.plaat, false), plaatVlak(2.405, .485, .27, .068, S.plaat, true)]; },
   },
   truck: {
-    naam: 'Monstertruck', WIEL_R: .68, AS: 1.5, SPOOR: 1.0, KAST_R: .74, hoog: 2.2, vlam: [-.98, 2.36, .8], vlamOp: true,
+    naam: 'Monstertruck', WIEL_R: .68, AS: 1.5, SPOOR: 1.0, KAST_R: .74, hoog: 2.2, vlam: [-.98, 2.36, .8], vlamOp: true, monster: { oog: [-2.37, 1.69, .33], r: .235, tong: [-2.455, 1.17, .16] },
     wiel: { R: .68, b: .52, velg: .5, soort: 'truck' }, zit: [-.06, 1.86, -.36], stuurwiel: [.42, 1.66, -.36],
     romp: { XV: 2.4, XA: -2.42, nV: 5, nA: 8, rond: .05, spat: .05, spatB: .16,
       half: [[-2.42, .88], [-2.15, .92], [2.05, .92], [2.4, .88]], onder: [[-2.42, 1.0], [-2.1, .92], [2.1, .92], [2.4, 1.0]], boven: [[-2.42, 1.53], [-1, 1.53], [.7, 1.53], [1.2, 1.54], [2.1, 1.5], [2.4, 1.42]],
@@ -1770,7 +2014,7 @@ const VOERTUIGEN = {
       D.push(verf(deel(blok(4.0, .1, .8, .02), 0, 1.02, 0), ...DONKER), v.wielkast(PLASTIC, .05, .075, .4));
       return D;
     },
-    stickers: ({ v, S }) => [v.plak('zij', .12, .5, 1.04, 1.4, S.nummer, 1), v.plak('zij', .5, .12, 1.04, 1.4, S.nummer, -1), v.plak('achter', -.46, .46, 1.17, 1.41, S.merk3, 1, .01), plaatVlak(-2.618, .985, .3, .072, S.plaat, false, -.52), plaatVlak(2.588, .985, .28, .068, S.plaat, true, .42)],
+    stickers: ({ v, S }) => [v.plak('zij', .12, .5, 1.04, 1.4, S.nummer, 1), v.plak('zij', .5, .12, 1.04, 1.4, S.nummer, -1), v.plak('achter', -.71, .71, 1.075, 1.475, S.muil, 1, .012), plaatVlak(-2.618, .985, .3, .072, S.plaat, false, -.52), plaatVlak(2.588, .985, .28, .068, S.plaat, true, .42)],
   },
 };
 const lijnSportDip = lijn([[-2.4, .02], [-1.2, 0], [-.6, 0], [.9, .02], [1.42, .1], [1.8, .075], [2.12, .035], [2.4, .0]]);
@@ -1789,7 +2033,7 @@ function plaatVlak(x, y, hb, hh, uv, voor, z = 0) {
 const VOERTUIGNAMEN = Object.keys(VOERTUIGEN);
 
 /* stickers: nummerplaat met je naam, startnummer en reclame van de arena */
-const STICKERS = { plaat: [0, 0, 256, 64], nummer: [256, 0, 384, 128], lach: [384, 0, 512, 128], merk1: [0, 64, 256, 128], merk2: [0, 128, 256, 192], merk3: [0, 192, 256, 256], ruit: [256, 128, 384, 256], gezin: [256, 256, 512, 320], leeg: [2, 300, 4, 302] };
+const STICKERS = { plaat: [0, 0, 256, 64], nummer: [256, 0, 384, 128], lach: [384, 0, 512, 128], merk1: [0, 64, 256, 128], merk2: [0, 128, 256, 192], merk3: [0, 192, 256, 256], ruit: [256, 128, 384, 256], gezin: [256, 256, 512, 320], muil: [0, 256, 256, 320], leeg: [386, 130, 388, 132] };
 const STICKER_UV = Object.fromEntries(Object.entries(STICKERS).map(([k, [x0, y0, x1, y1]]) => [k, [x0 / 512, 1 - y1 / 320, x1 / 512, 1 - y0 / 320]]));
 const startNummer = naam => naam.trim() ? [...naam].reduce((s, l) => s + l.charCodeAt(0) * 7, 0) % 99 + 1 : 1;
 function tekenStickers(cv, naam, kleur, kleur2) {
@@ -1807,6 +2051,12 @@ function tekenStickers(cv, naam, kleur, kleur2) {
   // reclame
   const merk = (y, t, bg, fg, tk) => { vak(3, y + 3, 250, 58, 12, bg, fg, 4); F(38); g.fillStyle = fg; g.fillText(tk, 28, y + 35); pas(t, 34, 196); g.fillText(t, 146, y + 36); };
   merk(64, 'BANDEN BOEM', '#16181d', '#ffd21a', '★'); merk(128, 'SOMMENSAP', '#ff7a1a', '#ffffff', '+'); pas('BLIKSCHADE', 52, 244); g.lineWidth = 9; g.strokeStyle = '#16181d'; g.strokeText('BLIKSCHADE', 128, 226); g.fillStyle = '#ffd21a'; g.fillText('BLIKSCHADE', 128, 226);
+  // monstermuil op de laadklep: donkere keel, twee rijen tanden en een wiebeltand
+  g.save(); g.beginPath(); g.moveTo(5, 273); g.quadraticCurveTo(128, 251, 251, 273); g.quadraticCurveTo(250, 318, 190, 317); g.quadraticCurveTo(128, 322, 66, 317); g.quadraticCurveTo(6, 318, 5, 273); g.closePath(); g.fillStyle = '#3c0710'; g.fill(); g.clip();
+  g.fillStyle = '#7d1220'; g.beginPath(); g.ellipse(128, 326, 74, 26, 0, 0, 7); g.fill(); g.fillStyle = '#fffdf2'; g.strokeStyle = '#16181d'; g.lineWidth = 2;
+  for (let i = 0; i < 9; i++) { const x = 14 + i * 25.4, l = [17, 24, 20, 27, 19, 27, 20, 24, 17][i], y = 262 + Math.abs(i - 4) * 1.6 - 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 24, y); g.quadraticCurveTo(x + 20, y + l * .7, x + 12, y + l + 5); g.quadraticCurveTo(x + 4, y + l * .7, x, y); g.closePath(); g.fill(); g.stroke(); }
+  for (let i = 0; i < 8; i++) { if (i === 3 || i === 4) continue; const x = 27 + i * 25.4, l = [12, 16, 14, 0, 0, 14, 16, 12][i]; g.beginPath(); g.moveTo(x, 324); g.lineTo(x + 24, 324); g.quadraticCurveTo(x + 19, 318 - l * .5, x + 12, 314 - l); g.quadraticCurveTo(x + 5, 318 - l * .5, x, 324); g.closePath(); g.fill(); g.stroke(); }
+  g.restore(); g.strokeStyle = '#16181d'; g.lineWidth = 6; g.beginPath(); g.moveTo(5, 273); g.quadraticCurveTo(128, 251, 251, 273); g.quadraticCurveTo(250, 318, 190, 317); g.quadraticCurveTo(128, 322, 66, 317); g.quadraticCurveTo(6, 318, 5, 273); g.closePath(); g.stroke();
   // ruitvormig bord op de achterruit
   g.save(); g.translate(320, 192); g.rotate(Math.PI / 4); vak(-42, -42, 84, 84, 8, '#ffd21a', '#16181d', 5); g.restore(); g.fillStyle = '#16181d'; F(17); g.fillText('REKENAARS', 320, 181); F(14); g.fillText('AAN BOORD', 320, 200);
   // gezinnetje van stokfiguren
@@ -1892,6 +2142,10 @@ const voetTex = (() => {
   const [c, g] = doek(256, 128); g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 24; g.shadowOffsetX = 1000; g.fillStyle = '#fff'; g.fillRect(-1000 + 38, 34, 180, 60); g.shadowBlur = 40; g.fillRect(-1000 + 34, 30, 188, 68);
   g.shadowBlur = 12; g.shadowColor = 'rgba(255,255,255,.8)'; for (const x of [52, 176]) for (const y of [30, 82]) g.fillRect(-1000 + x, y, 30, 16); return canvasTex(c);
 })();
+// monstertruck: ogen boven de laadklep en een tong die flappert
+function oogGeo(r) { const kap = (q, t, k, gl) => verf(new T.SphereGeometry(q, 22, 10, 0, Math.PI * 2, 0, t).rotateZ(HP), k, gl); return smeed([verf(new T.SphereGeometry(r, 26, 18), '#ffffff', .12), kap(r + .004, .66, '#2f8f1e', .15), kap(r + .007, .44, '#050607', .1), verf(new T.SphereGeometry(r + .011, 12, 8, 0, Math.PI * 2, 0, .17).rotateZ(HP - .3).rotateX(.5), '#ffffff', .1, 0, .6)]); }
+const lidGeo = r => smeed([verf(new T.SphereGeometry(r * 1.07, 26, 12, 0, Math.PI * 2, 0, 1.25), ...LAK), verf(new T.TorusGeometry(r * 1.02, r * .07, 8, 30).rotateX(HP).translate(0, r * .33, 0), '#16181d', .5)]);
+function tongGeo() { const g = new T.SphereGeometry(1, 30, 20), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = clamp((1 - p.getX(i)) / 2, 0, 1), z = p.getZ(i), y = p.getY(i), gleuf = Math.exp(-z * z * 40) * .014 * Math.sin(Math.PI * u); p.setXYZ(i, .04 - u * .5, y * .034 - (y > 0 ? gleuf : 0) - u * u * .24, z * (.16 + .03 * u)); } g.computeVertexNormals(); return smeed([verf(g, '#ff4d70', .3)]); }
 const voertuigCache = new Map();
 const vasteBeelden = new Set([voetTex]); // blijven op de videokaart, ook als een auto verdwijnt
 // een voertuig bouwen gaat in stappen: tussen twee stappen krijgt het menu even de tijd om te reageren
@@ -1903,7 +2157,8 @@ function* bouwVoertuig(c) {
   const stickers = T.mergeGeometries(c.stickers({ v, c, S: STICKER_UV }).map(g => { const q = g.index ? g.toNonIndexed() : g; for (const a of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(a)) q.deleteAttribute(a); return q; }));
   const helm = helmGeo(), ring = smeed([verf(new T.TorusGeometry(.165, .02, 8, 26).rotateY(HP), '#17191d', .6), verf(doos(.02, .035, .32), '#2b2f36', .5), verf(deel(buis(.045, .045, .03, 12), 0, 0, 0, 0, 0, HP), '#ffd21a', .5)]);
   delen.computeBoundingSphere(); wiel.rol.computeBoundingSphere(); vasteBeelden.add(druk); yield;
-  return { c, koets, glas, druk, wiel, delen, stickers, helm, ring, delenVer: grofDeel(delen), rolVer: grofDeel(wiel.rol),
+  const monster = c.monster && { oog: oogGeo(c.monster.r), lid: lidGeo(c.monster.r), tong: tongGeo() };
+  return { c, monster, koets, glas, druk, wiel, delen, stickers, helm, ring, delenVer: grofDeel(delen), rolVer: grofDeel(wiel.rol),
     kast: new T.Vector4(c.AS, c.WIEL_R, c.KAST_R, .3), gat: new T.Vector4((k.voet.XV + k.voet.XA) / 2, 0, (k.voet.XV - k.voet.XA) / 2 - .1, k.voet.half - .07), bak: new T.Vector4(...(c.bak || [0, 0, 0, 0])) };
 }
 const inBouw = new Map(); // soorten waaraan nog gewerkt wordt
@@ -1946,6 +2201,11 @@ function autoMesh(a) {
   // hoofd van de bestuurder en stuurwiel bewegen mee
   const helm = new T.Mesh(V.helm, ding); helm.position.set(...c.zit); body.add(helm);
   const kolom = new T.Group(); kolom.position.set(...c.stuurwiel); kolom.rotation.z = .42; const stuur = new T.Mesh(V.ring, ding); kolom.add(stuur); body.add(kolom);
+  const ogen = []; let tong = null;
+  if (V.monster) {
+    const [ox, oy, oz] = c.monster.oog; for (const z of [oz, -oz]) { const o = new T.Group(); o.position.set(ox, oy, z); const bal = new T.Mesh(V.monster.oog, ding), lid = new T.Mesh(V.monster.lid, ding); o.add(bal, lid); body.add(o); ogen.push({ o, bal, lid }); }
+    tong = new T.Mesh(V.monster.tong, ding); tong.position.set(...c.monster.tong); body.add(tong);
+  }
   const wielen = [];
   for (const [x, z] of [[c.AS, c.SPOOR], [c.AS, -c.SPOOR], [-c.AS, c.SPOOR], [-c.AS, -c.SPOOR]]) {
     const draai = new T.Group(); draai.position.set(x, c.WIEL_R, z);
@@ -1961,7 +2221,7 @@ function autoMesh(a) {
   for (const m of [koets, delen, ...wielen.map(w => w.rol)]) m.castShadow = true; for (const m of [koets, delen]) m.receiveShadow = false;
   scene.add(g);
   // eigen: vormen die alleen deze auto heeft en die mee weg moeten als de auto verdwijnt
-  const m = { V, delen, verNu: false, details: [helm, stuur, plak, ...wielen.map(w => w.klauw)], g, body, wielen, vlam, label, neon, c, U, helm, stuurM: stuur, schaduw, naamNu: a.naam, eigen: [schaduw.geometry, neon.geometry, vlamG], deukNr: 0, deukKlok: 0, vorigeLucht: 0, l0: 1, vorigeDir: a.dir, vorigeV: 0, stuur: 0, duik: 0, veer: 0, veerV: 0, spoor: [null, null], rookKlok: 0, opBoost: false };
+  const m = { V, delen, verNu: false, details: [helm, stuur, plak, ...wielen.map(w => w.klauw), ...ogen.map(q => q.o), ...(tong ? [tong] : [])], ogen, tong, knip: 2, g, body, wielen, vlam, label, neon, c, U, helm, stuurM: stuur, schaduw, naamNu: a.naam, eigen: [schaduw.geometry, neon.geometry, vlamG], deukNr: 0, deukKlok: 0, vorigeLucht: 0, l0: 1, vorigeDir: a.dir, vorigeV: 0, stuur: 0, duik: 0, veer: 0, veerV: 0, spoor: [null, null], rookKlok: 0, opBoost: false };
   m.zetNaam = naam => { if (naam === m.naamNu) return; m.naamNu = naam; beeld.bezet--; beeld = plakBeeld(naam, a.kleur, kleur2); beeld.bezet++; plak.material.map = beeld.tex; };
   m.los = () => { beeld.bezet--; };
   return m;
@@ -1983,6 +2243,11 @@ function autoLeeft(m, a, dt, nu, { vers, draai, klap, hoog, turbo, autos, geland
   const c = m.c, U = m.U;
   for (const w of m.wielen) { w.draai.position.y = c.WIEL_R + hoog; w.rol.rotation.z -= w.zin * a.v * dt / c.WIEL_R; w.draai.rotation.y = w.voor ? m.stuur : 0; }
   m.stuurM.rotation.x = -m.stuur * 3.2; m.helm.rotation.y = clamp(m.stuur * 1.3, -.6, .6); m.helm.rotation.x = clamp(-draai * .06, -.16, .16); m.helm.rotation.z = m.duik * 1.6;
+  if (m.tong) { // ogen kijken mee in de bocht, knipperen en worden groot bij een sprong of turbo; de tong wappert
+    m.knip -= dt; if (m.knip < -.16) m.knip = 1.6 + Math.random() * 3.2; const dicht = m.knip < 0 ? Math.sin(Math.PI * clamp(-m.knip / .16, 0, 1)) : 0, wijd = hoog > .4 || turbo ? 1 : 0; m.wijd = (m.wijd || 0) + (wijd - (m.wijd || 0)) * Math.min(1, dt * 9);
+    m.ogen.forEach((q, i) => { q.bal.rotation.y = -m.stuur * 1.5 + Math.sin(nu * .7) * .12; q.bal.rotation.z = -.28 + Math.sin(nu * .9) * .06 - m.wijd * .15; q.lid.rotation.z = -.42 - m.wijd * .5 + dicht * 1.55; q.lid.rotation.x = (i ? -1 : 1) * .16; q.o.scale.setScalar(1 + m.wijd * .14); });
+    const v = Math.min(1, Math.abs(a.v) / 22); m.tong.rotation.z = -.25 - v * .55 + Math.sin(nu * (6 + v * 16)) * (.05 + v * .13); m.tong.rotation.y = Math.sin(nu * (4 + v * 9)) * v * .2 - m.stuur * .6;
+  }
   U.rem.value = vers < -9 && a.v > 1 ? 4.2 : 1.25; U.achteruit.value = a.v < -.4 ? 2.4 : 0;
   m.vlam.visible = turbo; if (turbo) m.vlam.scale.set(.75 + Math.random() * .4 + clamp(a.turbo / 12, 0, .6), 1, 1);
   m.schaduw.material.opacity = .8 * clamp(1 - hoog / 3, .15, 1);
@@ -2999,7 +3264,7 @@ function bouwWereld() {
   });
   const zeppelin = bouwZeppelin(g), spin = bouwSpincam(g), mascottes = bouwLangsDeKant(g, stadion.kanten);
   scene.add(g);
-  wereld = { groep: g, tex, tonI, pylI, kegelI, muntM, poortM, boostTex, lampjes, zeppelin, spin, mascottes, vuurTijd: 0, vuurwerk: 0, tonStand: [], muntVorig: [], autos: new Map() };
+  wereld = { groep: g, tex, tonI, pylI, kegelI, muntM, poortM, boostTex, lampjes, zeppelin, spin, mascottes, vuurTijd: 0, vuurwerk: 0, tonStand: [], paalStand: [], ballen: bouwBallen(g), muntVorig: [], autos: new Map() };
   // van elk voertuig staat er één verborgen klaar: zo blijven hun programma's op de videokaart, ook tussen twee ritten
   for (const type of Object.keys(VOERTUIGEN)) { const stap = () => { if (voertuigStap(type)) autoMesh({ id: 'reserve', naam: 'A', kleur: '#d62d20', type, dir: 0 }).g.visible = false; else detailWerk.unshift(stap); }; detailWerk.push(stap); }
 }
@@ -3038,44 +3303,146 @@ function werkSfeerBij(dt, nu) {
   if (a) w.spin.c.rotation.y = Math.atan2(a.x - p.x, -a.y - p.z);
   const L = w.spin.lijn.geometry.attributes.position; for (let i = 0; i < 4; i++) { L.setXYZ(i * 2, p.x, p.y + .7, p.z); L.setXYZ(i * 2 + 1, (i & 1 ? 1 : -1) * DAK_IN, BH + 7, (i & 2 ? 1 : -1) * DAK_IN); } L.needsUpdate = true;
 }
-// tonnen die hard geraakt worden, vallen om en rollen verder (alleen om te zien, de regels blijven gelijk)
-const TQ1 = new T.Quaternion(), TQ2 = new T.Quaternion(), XAS = new T.Vector3(1, 0, 0);
+/* ---------- obstakels die wegvliegen: tonnen, palen, kegels en ballen ---------- */
+// alles hier is alleen om te zien, de regels rekenen op de vloer
+const TQ1 = new T.Quaternion(), TQ2 = new T.Quaternion(), XAS = new T.Vector3(1, 0, 0), ZAS = new T.Vector3(0, 0, 1), V9 = new T.Vector3(), V8 = new T.Vector3(), M9 = new T.Matrix4(), OBZW = 20;
+// tonnen: een harde klap gooit ze omhoog met een salto, daarna rollen ze verder
 function zetTonnen(dt) {
   const st = wereld.tonStand;
   tonnen.forEach((t, i) => {
-    const s = st[i] ??= { kantel: 0, rol: i * 2.4, hoek: 0, om: false };
+    const s = st[i] ??= { kantel: 0, rol: i * 2.4, hoek: 0, om: false, h: 0, vh: 0, salto: 0, sv: 0, v: 0 };
     const v = Math.hypot(t.vx, t.vy);
     if (v > 5 && !s.om) { s.om = true; s.hoek = Math.atan2(t.vy, t.vx); }
+    if (v - s.v > 5 && v > 8 && s.h <= 0) { s.vh = Math.min(9.5, 2 + v * .32); s.salto = 0; s.sv = Math.PI * OBZW / s.vh; }
+    s.v = v;
+    if (s.h > 0 || s.vh > 0) {
+      s.vh -= OBZW * dt; s.h += s.vh * dt; s.salto += s.sv * dt;
+      if (s.h <= 0) { if (s.vh < -5) stofWolk(t.x, t.y, 4); s.h = 0; s.salto = s.sv = 0; s.vh = s.vh < -3.5 ? -s.vh * .32 : 0; }
+    }
     if (s.om) { s.kantel = Math.min(Math.PI / 2, s.kantel + dt * 7); s.rol += v * dt / TON_R; if (v > 1) s.hoek += hoekVerschil(s.hoek, Math.atan2(t.vy, t.vx)) * Math.min(1, dt * 4); }
     const f = s.kantel / (Math.PI / 2);
-    Q.setFromAxisAngle(Y, s.hoek); TQ1.setFromAxisAngle(XAS, s.kantel); TQ2.setFromAxisAngle(Y, s.rol);
+    Q.setFromAxisAngle(Y, s.hoek); TQ1.setFromAxisAngle(XAS, s.kantel + s.salto); TQ2.setFromAxisAngle(Y, s.rol);
     Q.multiply(TQ1).multiply(TQ2);
-    M4.compose(V1.set(t.x, TON_H / 2 + (TON_R - TON_H / 2) * f, -t.y), Q, EEN); wereld.tonI.setMatrixAt(i, M4);
+    M4.compose(V1.set(t.x, TON_H / 2 + (TON_R - TON_H / 2) * f + s.h, -t.y), Q, EEN); wereld.tonI.setMatrixAt(i, M4);
   });
   wereld.tonI.count = tonnen.length; wereld.tonI.instanceMatrix.needsUpdate = true;
 }
-
+const stofWolk = (x, y, n) => { if (!cams.size) return; for (let i = 0; i < n; i++) fx.rook(x + fx.rnd(-.8, .8), .25 + grond(x, y), -y + fx.rnd(-.8, .8), stofKleur(x, y), .8); };
+// palen en kegels: tuimelen door de lucht, stuiteren, blijven liggen en springen later terug uit de grond
+function zetPalen(dt) {
+  const st = wereld.paalStand; let np = 0, nk = 0;
+  pylonen.forEach((p, i) => {
+    const s = st[i] ??= { om: false, h: 0, vh: 0, kantel: 0, kv: 0, hoek: 0, op: 1, rol: 0 }, mid = p.klein ? .45 : 1.65, laag = p.klein ? .3 : .36;
+    if (p.om && !s.om) { const v = Math.hypot(p.vx, p.vy) || 16; s.om = true; s.hoek = p.vx || p.vy ? Math.atan2(p.vy, p.vx) : Math.atan2(p.y - p.y0, p.x - p.x0); s.vh = Math.min(p.klein ? 13 : 10, (p.klein ? 3 : 2) + v * (p.klein ? .36 : .27)); s.h = 0; s.kantel = 0; s.kv = (p.klein ? 11 : 6.5) * (i % 2 ? 1 : .8); s.rol = 0; }
+    if (!p.om && s.om) { s.om = false; s.op = 0; s.h = s.vh = s.kantel = 0; }
+    let schaal = 1;
+    if (s.om) {
+      if (s.h > 0 || s.vh > 0) {
+        s.vh -= OBZW * dt; s.h += s.vh * dt; s.kantel += s.kv * dt;
+        if (s.h <= 0) { if (s.vh < -5) stofWolk(p.x, p.y, 2); s.h = 0; s.kv *= .5; s.vh = s.vh < -3 ? -s.vh * .38 : 0; }
+      } else { // uitrollen tot hij plat ligt
+        const doel = Math.round((s.kantel - Math.PI / 2) / Math.PI) * Math.PI + Math.PI / 2; s.kantel += (doel - s.kantel) * Math.min(1, dt * 9); s.rol += Math.hypot(p.vx, p.vy) * dt * .8;
+      }
+      Q.setFromAxisAngle(Y, s.hoek); TQ1.setFromAxisAngle(ZAS, -s.kantel); TQ2.setFromAxisAngle(Y, s.rol); Q.multiply(TQ1).multiply(TQ2);
+      const plat = Math.abs(Math.sin(s.kantel)); V9.set(0, -mid, 0).applyQuaternion(Q);
+      V1.set(p.x + V9.x, mid + (laag - mid) * plat + s.h + V9.y + grond(p.x, p.y), -p.y + V9.z);
+    } else {
+      if (s.op < 1) { s.op = Math.min(1, s.op + dt * 1.8); const u = s.op; schaal = 1 - Math.pow(1 - u, 3) * Math.cos(u * 11); }
+      Q.identity(); V1.set(p.x, 0, -p.y);
+    }
+    M4.compose(V1, Q, V8.setScalar(Math.max(.01, schaal)));
+    if (p.klein) wereld.kegelI.setMatrixAt(nk++, M4); else wereld.pylI.setMatrixAt(np++, M4);
+  });
+  wereld.pylI.count = np; wereld.pylI.instanceMatrix.needsUpdate = true; wereld.kegelI.count = nk; wereld.kegelI.instanceMatrix.needsUpdate = true;
+}
+// zes soorten ballen, helemaal in de shader getekend: haarfijn van dichtbij en rustig van ver
+const BAL_F = `
+  vec3 n = normalize(vB); float aa = length(fwidth(n)) * .7 + .0004, d; balGl = .5; balH = 0.0; vec3 k = vec3(.9);
+  if (vSoort < .5) { // voetbal: twaalf vijfhoeken en twintig zeshoeken
+    vec3 a = abs(n); float p = max(dot(a, vec3(.0, .52573, .85065)), max(dot(a, vec3(.85065, .0, .52573)), dot(a, vec3(.52573, .85065, .0)))) / 2.32744, h1 = -1.0, h2 = -1.0, q;
+    q = (a.x + a.y + a.z) * .57735; h1 = q;
+    q = .93417 * a.z + .35682 * a.x; if (q > h1) { h2 = h1; h1 = q; } else h2 = max(h2, q); q = .93417 * a.z - .35682 * a.x; if (q > h1) { h2 = h1; h1 = q; } else h2 = max(h2, q);
+    q = .93417 * a.x + .35682 * a.y; if (q > h1) { h2 = h1; h1 = q; } else h2 = max(h2, q); q = .93417 * a.x - .35682 * a.y; if (q > h1) { h2 = h1; h1 = q; } else h2 = max(h2, q);
+    q = .93417 * a.y + .35682 * a.z; if (q > h1) { h2 = h1; h1 = q; } else h2 = max(h2, q); q = .93417 * a.y - .35682 * a.z; if (q > h1) { h2 = h1; h1 = q; } else h2 = max(h2, q);
+    h1 /= 2.26728; h2 /= 2.26728; float s = (p - h1) / .28; d = min(abs(s), s > 0.0 ? 9.0 : (h1 - h2) / .315);
+    k = mix(vec3(.88, .89, .9), vec3(.012, .013, .018), smoothstep(-aa, aa, s)); k *= mix(.3, 1.0, smoothstep(.012 - aa, .012 + aa, d)); balH = smoothstep(.0, .06, d) * .035; balGl = .38;
+  } else if (vSoort < 1.5) { // strandbal: zes banen en witte doppen
+    float g = atan(n.z, n.x) * .95493 + 6.0, i = mod(floor(g), 6.0), f = fract(g), r = length(n.xz); d = min(f, 1.0 - f) * 1.0472 * r;
+    k = i < .5 ? vec3(.82, .02, .03) : i < 1.5 ? vec3(.95, .95, .95) : i < 2.5 ? vec3(.02, .2, .8) : i < 3.5 ? vec3(1.0, .62, .01) : i < 4.5 ? vec3(.95, .95, .95) : vec3(.02, .5, .12);
+    k *= mix(.55, 1.0, smoothstep(.006 - aa, .006 + aa, d)); k = mix(k, vec3(.93), smoothstep(.27 + aa, .27 - aa, r)); k = mix(k, vec3(.5), smoothstep(.05 + aa, .05 - aa, r) * step(.0, n.y)); balH = smoothstep(.0, .05, min(d, abs(r - .27))) * .02; balGl = .2;
+  } else if (vSoort < 2.5) { // basketbal: oranje leer met noppen en zwarte naden
+    d = min(min(abs(n.x), abs(n.y)), abs(abs(n.z) - .64) * 1.3); float m = smoothstep(.02 - aa, .02 + aa, d);
+    k = mix(vec3(.02, .016, .014), vec3(.74, .17, .02), m); vec3 u = n * 46.0; balH = smoothstep(.0, .045, d) * .04 + m * sin(u.x) * sin(u.y) * sin(u.z) * .006 * smoothstep(.03, .008, aa); balGl = .72;
+  } else if (vSoort < 3.5) { // lachbal: een lach aan twee kanten
+    vec2 p = vec2(n.z * sign(n.x), n.y); float kant = step(.12, abs(n.x)); k = mix(vec3(1.0, .56, .01), vec3(1.0, .68, .03), n.y * .5 + .5); balGl = .24;
+    k = mix(k, vec3(1.0, .22, .12), (1.0 - smoothstep(.06, .16, length(vec2(abs(p.x) - .6, p.y + .02)))) * kant * .8);
+    d = (length((vec2(abs(p.x) - .27, p.y - .27)) / vec2(.115, .18)) - 1.0) * .115; k = mix(k, vec3(.012), smoothstep(aa, -aa, d) * kant); k = mix(k, vec3(1.0), smoothstep(aa, -aa, length(vec2(abs(p.x) - .245, p.y - .34)) - .042) * kant);
+    d = max(length(p - vec2(.0, -.06)) - .5, p.y + .1); k = mix(k, vec3(.012), smoothstep(aa, -aa, d - .025) * kant); float in_ = smoothstep(aa, -aa, d + .015) * kant; k = mix(k, vec3(.3, .01, .02), in_); k = mix(k, vec3(1.0), in_ * smoothstep(-.19 - aa, -.19 + aa, p.y)); k = mix(k, vec3(.95, .12, .14), in_ * smoothstep(aa, -aa, length((p - vec2(.0, -.52)) / vec2(1.0, .7)) - .2));
+  } else if (vSoort < 4.5) { // rekenbal: plus, min, maal en gedeeld door
+    vec3 a = abs(n); vec2 p; float id; if (a.x > a.y && a.x > a.z) { p = n.zy; id = n.x > 0.0 ? 0.0 : 2.0; } else if (a.y > a.z) { p = n.xz; id = n.y > 0.0 ? 1.0 : 3.0; } else { p = n.xy; id = n.z > 0.0 ? 3.0 : 1.0; }
+    float r = length(p); k = vec3(.2, .035, .62); vec3 t = id < .5 ? vec3(.01, .42, .08) : id < 1.5 ? vec3(.01, .16, .75) : id < 2.5 ? vec3(.8, .015, .02) : vec3(.9, .2, .0);
+    k = mix(k, vec3(1.0, .6, .01), smoothstep(.62 + aa, .62 - aa, r)); k = mix(k, vec3(.94), smoothstep(.55 + aa, .55 - aa, r));
+    vec2 b = id > 1.5 && id < 2.5 ? vec2(p.x + p.y, p.x - p.y) * .70711 : p; b = abs(b); float h = max(b.x - .34, b.y - .075), v = max(b.x - .075, b.y - .34); d = id < .5 || (id > 1.5 && id < 2.5) ? min(h, v) : id < 1.5 ? h : min(h, length(vec2(p.x, abs(p.y) - .25)) - .085);
+    k = mix(k, t, smoothstep(aa, -aa, d)); balH = smoothstep(.0, .04, abs(r - .59)) * .03; balGl = .28;
+  } else { // tennisbal: geelgroen vilt met een witte naad
+    float f = n.x * n.x - n.y * n.y - .75 * n.z; vec3 g = vec3(2.0 * n.x, -2.0 * n.y, -.75); d = abs(f) / length(g - n * dot(g, n)); float m = smoothstep(.045 + aa, .045 - aa, d); vec3 u = n * 70.0;
+    k = mix(vec3(.5, .8, .03) * (.86 + .14 * sin(u.x + sin(u.y)) * sin(u.z + sin(u.x * 1.3))), vec3(.92), m); balH = (1.0 - m) * .02; balGl = mix(.95, .6, m);
+  }
+  diffuseColor.rgb = k;`;
+function balStof() {
+  const m = new T.MeshStandardMaterial({ roughness: .5, envMapIntensity: .75 });
+  m.customProgramCacheKey = () => 'ballen';
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float soort; varying float vSoort; varying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = position; vSoort = soort;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSoort; varying vec3 vB; float balH, balGl;').replace('#include <color_fragment>', '#include <color_fragment>\n{' + BAL_F + '}')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = balGl;')
+      .replace('#include <normal_fragment_maps>', 'vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition), R1 = cross(sY, normal), R2 = cross(normal, sX); float bd = dot(sX, R1); normal = normalize(abs(bd) * normal - sign(bd) * (dFdx(balH) * R1 + dFdy(balH) * R2));')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * .1;');
+  };
+  return m;
+}
+function bouwBallen(g) {
+  const n = 40, geo = new T.SphereGeometry(1, 40, 26), soort = new T.InstancedBufferAttribute(new Float32Array(n), 1); soort.setUsage?.(35048); geo.setAttribute('soort', soort);
+  const balI = new T.InstancedMesh(geo, balStof(), n); balI.castShadow = balI.receiveShadow = true; balI.frustumCulled = false; g.add(balI);
+  // donkere vlek op de vloer onder elke bal: zo zie je hoe hoog hij vliegt
+  const vlek = new T.InstancedMesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: zachtTex, color: '#080503', transparent: true, opacity: .62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), n);
+  vlek.frustumCulled = false; vlek.renderOrder = 1; g.add(vlek); return { balI, vlek, stand: [] };
+}
+function zetBalBeeld(dt) {
+  const { balI, vlek, stand } = wereld.ballen, K = balI.geometry.attributes.soort; let anders = false;
+  ballen.forEach((b, i) => {
+    const S = BALLEN[b.s], r = S.r; let s = stand[i];
+    if (!s) s = stand[i] = { q: b.s === 3 || b.s === 4 ? new T.Quaternion().setFromAxisAngle(Y, Math.atan2(b.y, b.x) + i * .4) : new T.Quaternion().setFromAxisAngle(V9.set(Math.sin(i * 7), Math.cos(i * 3), Math.sin(i * 5)).normalize(), i * 1.7), w: new T.Vector3(), plat: 0, pv: 0, x: b.x, y: b.y, h: b.h, vh: 0 };
+    if (K.array[i] !== b.s) { K.array[i] = b.s; anders = true; }
+    const vloerH = grond(b.x, b.y); if (dt > 0) {
+      const dx = b.x - s.x, dy = b.y - s.y, vh = (b.h - s.h) / dt, laag = b.h <= vloerH + r + .07;
+      if (Math.hypot(dx, dy) < 9) {
+        if (laag) s.w.set(-dy / dt / r, 0, -dx / dt / r); else if (vh - s.vh > 5) s.w.set(-dy / dt / r * 1.4, 0, -dx / dt / r * 1.4);
+        if (vh - s.vh > 4.5) { s.pv -= Math.min(9, (vh - s.vh) * .42); if (s.vh < -7) stofWolk(b.x, b.y, 3); }
+      }
+      s.x = b.x; s.y = b.y; s.h = b.h; s.vh = vh; const w = s.w.length(); if (w > .01) s.q.premultiply(TQ1.setFromAxisAngle(V9.copy(s.w).multiplyScalar(1 / w), w * dt));
+      s.pv += (-s.plat * 340 - s.pv * 13) * Math.min(dt, .03); s.plat = clamp(s.plat + s.pv * Math.min(dt, .03), -.36, .3);
+    }
+    M4.compose(V1.set(b.x, b.h + r * Math.min(0, s.plat), -b.y), Q.identity(), V8.set(r * (1 - s.plat * .5), r * (1 + s.plat), r * (1 - s.plat * .5))).multiply(M9.makeRotationFromQuaternion(s.q)); balI.setMatrixAt(i, M4);
+    const hoog = b.h - vloerH - r, helt = vloerH > .02 && vloerH < SCHANS_H - .02 ? 0 : 1;
+    M4.compose(V1.set(b.x, vloerH + .035, -b.y), Q.identity(), V8.setScalar(Math.max(.01, helt * r * 1.25 * (1 - clamp(hoog / 14, 0, .7))))); vlek.setMatrixAt(i, M4);
+  });
+  balI.count = vlek.count = ballen.length; balI.instanceMatrix.needsUpdate = vlek.instanceMatrix.needsUpdate = true; if (anders) K.needsUpdate = true;
+}
 function werkWereldBij(dt) {
   beweegPubliek(dt);
   if (!wereld) bouwWereld();
   if (wereldVersie !== arenaVersie) {
     // nieuwe rit: sporen, tonnen en auto's wissen
     wereldVersie = arenaVersie;
-    sporen.count = 0; spoorNr = 0; fx.leeg(); wereld.tonStand = [];
+    sporen.count = 0; spoorNr = 0; fx.leeg(); wereld.tonStand = []; wereld.paalStand = []; wereld.ballen.stand.length = 0;
     for (const m of wereld.autos.values()) weg(m);
     wereld.autos.clear();
   }
   const nu = performance.now() / 1000;
   zetTonnen(dt);
   vlamTijd.value = nu % 1000; werkSfeerBij(dt, nu); luchtMat.uniforms.tijd.value = nu % 5000;
-  let np = 0, nk = 0;
-  for (const p of pylonen) {
-    Q.setFromEuler(EU.set(p.om ? Math.PI / 2 : 0, p.om ? p.vx : 0, 0, 'YXZ'));
-    M4.compose(V1.set(p.x, p.om ? (p.klein ? .3 : .36) : 0, -p.y), Q, EEN);
-    if (p.klein) wereld.kegelI.setMatrixAt(nk++, M4); else wereld.pylI.setMatrixAt(np++, M4);
-  }
-  wereld.pylI.count = np; wereld.pylI.instanceMatrix.needsUpdate = true;
-  wereld.kegelI.count = nk; wereld.kegelI.instanceMatrix.needsUpdate = true;
+  zetPalen(dt); zetBalBeeld(dt);
   wereld.boostTex.offset.x = (wereld.boostTex.offset.x - dt * 1.4) % 1;
   wereld.muntM.forEach((m, i) => {
     const p = rit && rit.munten[i], oud = wereld.muntVorig[i];
@@ -3098,7 +3465,7 @@ function werkWereldBij(dt) {
   });
   const inMenu = !rit && st.fase === 'menu', opPodium = st.fase === 'end' && !!ere, autos = opPodium ? ere.autos : rit ? rit.autos : inMenu && voertuigStap(toonAuto().type) ? [zaalAuto] : [];
   podium.g.visible = inMenu; if (ereWereld) ereWereld.g.visible = opPodium;
-  wereld.tonI.visible = wereld.pylI.visible = wereld.kegelI.visible = !opPodium;
+  wereld.tonI.visible = wereld.pylI.visible = wereld.kegelI.visible = wereld.ballen.balI.visible = wereld.ballen.vlek.visible = !opPodium;
   if (inMenu) { podium.ring.material.color.set(zaalAuto.kleur).multiplyScalar(1.6); podium.gloedje.material.color.set(zaalAuto.kleur); }
   const sleutels = new Set(autos.map(sleutel));
   for (const [k, m] of wereld.autos) if (!sleutels.has(k)) { weg(m); wereld.autos.delete(k); }
@@ -3644,7 +4011,7 @@ function stap(dt) {
   else eigenInvoer(rit.autos[0].inp, [SET_ZQSD, SET_PIJL]);
   for (const a of rit.autos) if (!a.mens) rivaal(a, dt);
   for (const a of rit.autos) rij(a, dt);
-  botsAutos(); props(dt); regels();
+  botsAutos(); props(dt); balStap(dt); regels();
   if ((hudKlok -= dt) <= 0) { hudKlok = .25; hud(); }
   if (rit.tijd <= 0) einde();
 }
@@ -3652,7 +4019,7 @@ function lus(t) {
   const dt = Math.min(.1, (t - vorig) / 1000); vorig = t;
   if (toastTimer > 0 && (toastTimer -= dt) <= 0) $('toast').classList.remove('on');
   const n = renderer && rit && !net && klaar[kwaliteit] !== 'ja' ? 0 : Math.ceil(dt / .017); for (let i = 0; i < n; i++) stap(dt / n);
-  netLus(t);
+  netLus(t); vertelBij(dt);
   const laadt = !!(renderer && rit && st.fase === 'play' && klaar[kwaliteit] !== 'ja'); if ($('laadt').hidden === laadt) $('laadt').hidden = !laadt;
   if ((plaatRij.length || plaatNu) && renderer && !rit && st.fase === 'menu' && klaar[kwaliteit] === 'ja') verwerkPlaatje();
   else if (renderer && !rit && st.fase === 'menu' && klaar[kwaliteit] === 'ja' && !(voorTel++ % 10)) { if (!warmTeller() && st.modus === 'alleen') plakVooraf(rivalenLijst()); }
@@ -3770,7 +4137,7 @@ function netStart() {
   net.inLobby = false;
   nieuweRit(net.spelers);
   stuurAlle({ t: 'start', jaar: st.jaar, ops: st.ops, tot: st.tot, autos: rit.autos.map(a => ({ id: a.id, naam: a.naam, kleur: a.kleur, type: a.type })) });
-  toonScherm('play'); hud();
+  toonScherm('play'); hud(); vertelStart();
 }
 
 let netKlok = 0;
@@ -3782,7 +4149,7 @@ function netLus(t) {
     stuurAlle({
       t: 'st', tijd: r1(rit.tijd), tel: r2(rit.tel), q: rit.som.q, o: rit.som.opties, sp: rit.spots, op: rit.open, m: rit.munten,
       a: rit.autos.map(a => [a.id, r1(a.x), r1(a.y), r2(a.dir), r1(a.v), r1(a.turbo), r2(a.lucht), a.juist, a.punten, a.fout, a.munten, a.muntTel || 0]),
-      to: tonnen.map(x => [r1(x.x), r1(x.y)]), py: pylonen.map(p => p.om ? [r1(p.x), r1(p.y)] : 0),
+      to: tonnen.map(x => [r1(x.x), r1(x.y)]), py: pylonen.map(p => p.om ? [r1(p.x), r1(p.y)] : 0), ba: ballen.map(b => b.thuis ? 0 : [r1(b.x), r1(b.y), r1(b.h)]),
     });
   }
   if (net.rol === 'gast' && t - netKlok > 50 && st.fase !== 'end') {
@@ -3843,7 +4210,8 @@ function vanMaker(mijn, d) {
       if (a.nieuw) { a.x = x; a.y = y; a.dir = dir; a.nieuw = false; }
     }
     rit.autos = rit.autos.filter(a => ids.has(a.id));
-    d.to.forEach((p, i) => { if (tonnen[i]) { tonnen[i].x = p[0]; tonnen[i].y = p[1]; } });
+    d.to.forEach((p, i) => { const t = tonnen[i]; if (t) { t.vx = (p[0] - (t.tx ?? t.x)) / .07; t.vy = (p[1] - (t.ty ?? t.y)) / .07; t.tx = p[0]; t.ty = p[1]; } });
+    d.ba?.forEach((p, i) => { const b = ballen[i]; if (b) { [b.tx, b.ty, b.th] = p || [b.x0, b.y0, BALLEN[b.s].r]; } });
     d.py.forEach((p, i) => { const q = pylonen[i]; if (!q) return; if (p) { q.x = p[0]; q.y = p[1]; q.om = 1; } else { q.x = q.x0; q.y = q.y0; q.om = 0; } });
   }
   else if (d.t === 'ev') toonEv(d);
@@ -3855,13 +4223,15 @@ function gastStap(dt) {
   telScherm(rit.tel);
   const f = Math.min(1, dt * 15);
   for (const a of rit.autos) { a.x += (a.tx - a.x) * f; a.y += (a.ty - a.y) * f; a.dir += hoekVerschil(a.dir, a.tdir) * f; }
+  for (const t of tonnen) if (t.tx !== undefined) { t.x += (t.tx - t.x) * f; t.y += (t.ty - t.y) * f; }
+  for (const b of ballen) if (b.tx !== undefined) { const q = Math.hypot(b.tx - b.x, b.ty - b.y) > 14 ? 1 : f; b.x += (b.tx - b.x) * q; b.y += (b.ty - b.y) * q; b.h += (b.th - b.h) * q; }
   rit.schok = Math.max(0, rit.schok - dt * 2.5);
   if ((hudKlok -= dt) <= 0) { hudKlok = .25; hud(); }
 }
 
 /* ================= schermen ================= */
 function toonScherm(f) {
-  st.fase = f;
+  st.fase = f; if ((f === 'pause' && !net) || f === 'menu' || f === 'wacht' || f === 'end') zwijg(); knoppenBij();
   for (const id of ['menu', 'wacht', 'pauze', 'einde']) $(id).hidden = f !== { menu: 'menu', wacht: 'wacht', pauze: 'pause', einde: 'end' }[id];
   const spel = f === 'play' || f === 'pause';
   $('hud').hidden = !spel; $('stick').hidden = !(spel && TOUCH && st.modus !== 'duo'); // met twee rijdt elk met toetsen: de stuurknop doet dan niets
@@ -3938,7 +4308,7 @@ function start() {
   st.naam2 = schoon($('naam2').value);
   if (st.modus === 'duo' && !st.naam2) { $('naam2').focus(); $('naam2').placeholder = 'Typ de tweede naam'; return; }
   bewaarMenu();
-  nieuweRit(); toonScherm('play'); hud();
+  nieuweRit(); toonScherm('play'); hud(); vertelStart();
   document.activeElement?.blur?.();
 }
 
@@ -3953,7 +4323,7 @@ function einde() {
   toonEinde(rang, rit.autos.filter(a => isEigen(a.id)).map(pers));
 }
 function toonEinde(rang, ik) {
-  zetEre(rang); toonScherm('end');
+  zetEre(rang); toonScherm('end'); vertelEinde(rang, ik);
   const [win = { naam: '', mens: true }, tweede] = rang, gelijk = tweede && !rangOrde(win, tweede), ikWin = !gelijk && ik.some(a => a.naam === win.naam) && win.mens !== false;
   $('eindTitel').textContent = !win.juist ? 'Nog geen juiste poort' : gelijk ? 'Gelijke stand!' : win.mens === false ? `${win.naam} wint deze keer` : `${win.naam} wint!`;
   ere.leeg = !win.juist; // zonder juiste poort geen beker en geen snippers
@@ -4021,10 +4391,13 @@ $('terug').addEventListener('click', naarBegin);
 $('verder').addEventListener('click', () => toonScherm('play'));
 $('stop').addEventListener('click', naarBegin);
 $('pauzeKnop').addEventListener('click', () => toonScherm('pause'));
-const zetGeluid = () => { $('geluidKnop').textContent = geluid ? 'geluid aan' : 'geluid uit'; };
-$('geluidKnop').addEventListener('click', () => { geluid = !geluid; opslag.set('geluid', geluid); zetGeluid(); }); zetGeluid();
-const zetMuziek = () => { $('muziekKnop').textContent = muziek ? 'muziek aan' : 'muziek uit'; };
-$('muziekKnop').addEventListener('click', () => { muziek = !muziek; opslag.set('muziek', muziek); zetMuziek(); startAchtergrond(); }); zetMuziek();
+$('geluidKnop').addEventListener('click', () => { geluid = !geluid; opslag.set('geluid', geluid); knoppenBij(); });
+$('muziekKnop').addEventListener('click', () => { muziek = !muziek; opslag.set('muziek', muziek); knoppenBij(); startAchtergrond(); });
+for (const id of ['stemKnop', 'stemMenu', 'stemPauze']) $(id).addEventListener('click', wisselStem);
+for (const id of ['schermKnop', 'schermMenu', 'schermPauze']) $(id).addEventListener('click', () => { wisselScherm(); $(id).blur(); });
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, knoppenBij);
+addEventListener('pagehide', zwijg); document.addEventListener('visibilitychange', () => { if (document.hidden) zwijg(); });
+knoppenBij();
 document.addEventListener('visibilitychange', () => { if (document.hidden && st.fase === 'play' && !net) toonScherm('pause'); });
 document.fonts?.ready?.then(() => { arenaVersie++; });
 
@@ -4037,12 +4410,13 @@ function boot(d) {
   $('start').onclick = null; $('start').textContent = 'Rijden!';
   vulMenu(); toonScherm('menu');
   if (window.vroegStart) start();
+  if (praat) setTimeout(laadStem, 1500);
   // eerst het lettertype (hoogstens 2 seconden wachten): de borden in de arena worden maar één keer getekend
   const begin = () => requestAnimationFrame(lus);
   Promise.race([document.fonts.load('800 16px "Baloo 2"'), new Promise(r => setTimeout(r, 2000))]).then(begin, begin);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-window.__blik = { get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, deukBij, wisDeuken, voertuig, voertuigCache, autoMesh, werkWereldBij, get volk() { return { VOLK, publiek, volkAfstand, juich, werkSfeerBij, beweegPubliek }; }, get d3() { return { klaar, scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
+window.__blik = { padPos, verteller, get stem() { return { stemBuf, stemSchuif, stemStaat }; }, telWoorden, somWoorden, get ballen() { return ballen; }, get pylonen() { return pylonen; }, BALLEN, get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, deukBij, wisDeuken, voertuig, voertuigCache, autoMesh, werkWereldBij, get volk() { return { VOLK, publiek, volkAfstand, juich, werkSfeerBij, beweegPubliek }; }, get d3() { return { klaar, scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
 }
 </script>
 </body>
