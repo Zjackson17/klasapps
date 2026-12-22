@@ -29,8 +29,8 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 const figuur = (rol) => CONFIG.figuren[CONFIG.rollen[rol]];
 const willekeur = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
-const minderBeweging = window.matchMedia('(prefers-reduced-motion: reduce)');
-const wacht = (ms) => new Promise((klaar) => setTimeout(klaar, minderBeweging.matches ? Math.min(ms, 150) : ms));
+// Ook met 'minder beweging' (staat op veel schoolcomputers aan) blijft dit even lang: het is het tempo waarin de klas meetelt.
+const wacht = (ms) => new Promise((klaar) => setTimeout(klaar, ms));
 
 const el = {
   getallen: $('getallen'),
@@ -108,7 +108,7 @@ const geluid = {
       if (!AC) return;
       this.ctx = new AC();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume(); // op een iPad ook 'interrupted', bv. na een oproep
   },
   noot(freq, begin, duur, { type = 'sine', vol = 0.18, naar = null } = {}) {
     if (this.gedempt || !this.ctx) return;
@@ -139,7 +139,8 @@ const geluid = {
   },
 };
 
-document.addEventListener('pointerdown', () => geluid.start(), { capture: true });
+// Een iPad laat geluid pas toe bij het loslaten (click), niet bij het neerzetten van de vinger; keydown is voor het toetsenbord.
+['pointerdown', 'click', 'keydown'].forEach((soort) => document.addEventListener(soort, () => geluid.start(), { capture: true }));
 
 el.demp.addEventListener('click', () => {
   geluid.gedempt = !geluid.gedempt;
@@ -197,10 +198,12 @@ function bouwBlokjes(n) {
   staat.kant = [];
   staat.rang = [];
   staat.thuis = [];
-  sleep = null; // een blokje dat nog werd vastgehouden bestaat niet meer
+  slepen.clear(); // een blokje dat nog werd vastgehouden bestaat niet meer
   for (let i = 0; i < n; i++) {
     const b = document.createElement('div');
     b.className = 'blokje weg';
+    b.tabIndex = 0;
+    b.setAttribute('role', 'button');
     el.huis.append(b);
     staat.blokjes.push(b);
     staat.kant.push('d');
@@ -240,6 +243,7 @@ function verplaats(i, k) {
 
 // Het midden van het dak en van elke kamer, in % van de breedte van het huis.
 const MIDDEN = { d: 50, l: 25, r: 75 };
+const PLEKNAAM = { d: 'op het dak', l: 'in de linkerkamer', r: 'in de rechterkamer' };
 
 // Zet elk blokje op zijn plek: rijen van vijf op het dak (CONFIG.blokjesPerRij.dak) en in de kamers (.kamer).
 // De vijf plekken van een rij liggen vast in het midden van het dak of de kamer; een rij vult altijd van links, dus het
@@ -259,6 +263,7 @@ function plaats() {
     // op het dak staan de rijen in het midden; in de kamers beginnen ze bovenaan, zodat het raam vrij blijft
     b.style.setProperty('--dy', k === 'd' ? rij - (dakRijen - 1) / 2 : rij - 1);
     b.dataset.groep = k === 'd' ? 'samen' : k;
+    b.setAttribute('aria-label', `Blokje ${PLEKNAAM[k]}`);
   });
 }
 
@@ -346,7 +351,7 @@ async function kiesGetal(n) {
   el.figPresenteert.classList.remove('spring');
   staat.geteld = true;
   staat.actief = true;
-  zeg(`Dit zijn er ${n}! Sleep of tik blokjes naar de kamers.`);
+  zeg(n === 1 ? 'Dit is er 1! Sleep of tik het blokje naar een kamer.' : `Dit zijn er ${n}! Sleep of tik blokjes naar de kamers.`);
   werkBij();
 }
 
@@ -403,7 +408,8 @@ async function splitsNaar(a) {
 // De klas zegt hoeveel er naar de andere kamer gaan. Daarna toont dezelfde knop de rest, of je sleept of tikt de blokjes
 // zelf naar die kamer (een tik op het dak gaat er dan meteen heen).
 async function toonSplitsing() {
-  if (!staat.geteld || staat.modus !== 'splitsen') return;
+  // Zolang er blokjes onderweg zijn doet de knop niets: anders wist een dubbeltik op 'Toon de rest' de splitsing meteen weer.
+  if (!staat.actief || staat.modus !== 'splitsen') return;
   const n = staat.n;
   if (wachtOpRest()) {
     const run = ++staat.run;
@@ -427,6 +433,8 @@ async function toonSplitsing() {
   zeg(wachtOpRest() ? 'Hoeveel blokjes gaan er naar de andere kamer?' : `${n} is ${tel().l} en ${tel().r}!`);
 }
 
+const samenIs = (n) => (n === 1 ? 'Samen is het' : 'Samen zijn het');
+
 function voegSamen() {
   const { l, r } = tel();
   if (l + r === 0) return;
@@ -437,7 +445,7 @@ function voegSamen() {
   staat.actief = true;
   werkBij();
   geluid.samen();
-  zeg(`Samen zijn het weer ${staat.n}.`);
+  zeg(`${samenIs(staat.n)} weer ${staat.n}.`);
 }
 
 // Tik of sleep van één blokje naar een andere plek.
@@ -461,7 +469,7 @@ function zetKant(i, k) {
     zeg(`${n} is ${l} en ${r}!`);
   } else if (l + r === 0) {
     geluid.samen();
-    zeg(`Samen zijn het ${n}.`);
+    zeg(`${samenIs(n)} ${n}.`);
   } else {
     geluid.pop();
     zeg('Hoeveel blokjes liggen er nog op het dak?'); // de kinderen tellen zelf
@@ -482,13 +490,22 @@ function bouwOverzicht() {
   }
 }
 
+// Zolang het paneel open is, kan het toetsenbord niet bij de rest van de pagina.
+function zetPaneel(open) {
+  el.paneel.hidden = !open;
+  document.querySelectorAll('body > :not(#paneel)').forEach((deel) => { deel.inert = open; });
+}
+
 function openPaneel() {
   if (!staat.geteld) return;
-  el.paneel.hidden = false;
+  zetPaneel(true);
+  el.btnSluit.focus();
 }
 
 function sluitPaneel() {
-  el.paneel.hidden = true;
+  if (el.paneel.hidden) return;
+  zetPaneel(false);
+  el.btnOverzicht.focus();
 }
 
 el.btnOverzicht.addEventListener('click', openPaneel);
@@ -599,11 +616,19 @@ el.pad.addEventListener('click', (e) => {
 /* ---------- versleep- en tikbediening (Pointer Events) ---------- */
 const SLEEPDREMPEL = 10; // px; minder dan dit is een tik
 const VOLGENDE = { d: 'l', l: 'r', r: 'd' }; // een tik: dak, linkerkamer, rechterkamer, weer dak
-let sleep = null;
+const slepen = new Map(); // per vinger het blokje dat hij vasthoudt: aan het bord slepen soms twee kinderen tegelijk
 
 // Bij Zoek het geheel hoort elk blokje in zijn eigen kamer: het gaat naar het dak of terug naar die kamer.
 function zoekPlek(i, plek) {
   return plek === 'd' ? 'd' : staat.thuis[i];
+}
+
+// Waar gaat blokje i heen na een tik (of Enter en spatie op het toetsenbord).
+function tikPlek(i) {
+  const k = staat.kant[i];
+  if (staat.modus === 'zoek') return zoekPlek(i, k === 'd' ? 'thuis' : 'd');
+  // na Toon een splitsing gaat een tik op het dak meteen naar de kamer waar de rest heen moet
+  return (k === 'd' && staat.andere) || VOLGENDE[k];
 }
 
 // Waar laat je het blokje los: boven de onderkant van het dak, of in de linker- of rechterkamer.
@@ -617,13 +642,15 @@ el.huis.addEventListener('pointerdown', (e) => {
   const b = e.target.closest('.blokje');
   if (!b || !staat.actief) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if ([...slepen.values()].some((s) => s.b === b)) return; // een tweede vinger op hetzelfde blokje telt niet mee
   e.preventDefault();
   b.setPointerCapture(e.pointerId);
-  sleep = { b, id: e.pointerId, x: e.clientX, y: e.clientY, bewogen: false };
+  slepen.set(e.pointerId, { b, x: e.clientX, y: e.clientY, bewogen: false });
 });
 
 el.huis.addEventListener('pointermove', (e) => {
-  if (!sleep || e.pointerId !== sleep.id) return;
+  const sleep = slepen.get(e.pointerId);
+  if (!sleep) return;
   if (!sleep.bewogen && Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) < SLEEPDREMPEL) return;
   sleep.bewogen = true;
   const r = el.huis.getBoundingClientRect();
@@ -633,25 +660,33 @@ el.huis.addEventListener('pointermove', (e) => {
 });
 
 function laatLos(e, geannuleerd) {
-  if (!sleep || e.pointerId !== sleep.id) return;
+  const sleep = slepen.get(e.pointerId);
+  if (!sleep) return;
   const { b, bewogen } = sleep;
-  sleep = null;
+  slepen.delete(e.pointerId);
   const i = staat.blokjes.indexOf(b);
   b.classList.remove('sleept');
   b.style.left = '';
   b.style.top = '';
   if (i < 0) return; // de opgave is ondertussen vervangen
   let nieuw = staat.kant[i];
-  if (!geannuleerd) {
-    if (staat.modus === 'zoek') nieuw = zoekPlek(i, bewogen ? plekBij(e.clientX, e.clientY) : (nieuw === 'd' ? 'thuis' : 'd'));
-    // na Toon een splitsing gaat een tik op het dak meteen naar de kamer waar de rest heen moet
-    else nieuw = bewogen ? plekBij(e.clientX, e.clientY) : (nieuw === 'd' && staat.andere) || VOLGENDE[nieuw];
+  // begon er tijdens het slepen een splitsing te lopen, dan gaat het blokje gewoon terug: anders klopt die splitsing niet meer
+  if (!geannuleerd && staat.actief) {
+    if (!bewogen) nieuw = tikPlek(i);
+    else nieuw = staat.modus === 'zoek' ? zoekPlek(i, plekBij(e.clientX, e.clientY)) : plekBij(e.clientX, e.clientY);
   }
   zetKant(i, nieuw);
 }
 
 el.huis.addEventListener('pointerup', (e) => laatLos(e, false));
 el.huis.addEventListener('pointercancel', (e) => laatLos(e, true));
+el.huis.addEventListener('keydown', (e) => {
+  const i = staat.blokjes.indexOf(e.target);
+  if (i < 0 || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); // spatie schuift anders de pagina
+  if (!staat.actief || e.repeat) return;
+  zetKant(i, tikPlek(i));
+});
 
 /* ---------- knoppen, modus en opstart ---------- */
 function bouwGetallen() {
