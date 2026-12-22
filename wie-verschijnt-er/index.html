@@ -9,12 +9,15 @@
   html, body { height: 100%; margin: 0; }
   body { display: flex; flex-direction: column; background: #2b2d31; color: #fff; font: 18px/1.4 system-ui, sans-serif; }
   #bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: #1e1f22; }
-  button, select { font: inherit; padding: 8px 16px; border: 0; border-radius: 6px; background: #4a4d55; color: #fff; cursor: pointer; }
+  button, select { font: inherit; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 6px; background: #4a4d55; color: #fff; cursor: pointer; }
   button:hover:enabled { background: #5d616b; }
   button:disabled { opacity: .4; cursor: default; }
-  #pick { background: #2f6fed; }
+  button:focus-visible, select:focus-visible { outline: 3px solid #ffd43b; outline-offset: 2px; }
+  #pick { background: #2463e0; }
   #count { margin-left: auto; font-variant-numeric: tabular-nums; }
   #stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center; }
+  h1 { margin: 0 0 .3em; font-size: clamp(32px, 5vw, 72px); }
+  #msg { font-size: clamp(18px, 1.6vw, 30px); }
   canvas { max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 4px 24px #0008; }
 </style>
 </head>
@@ -36,11 +39,15 @@
   <button id="again" disabled>Opnieuw</button>
   <button id="next" disabled>Volgende</button>
   <span id="count"></span>
+  <button id="full">Volledig scherm</button>
 </div>
-<div id="stage">
-  <p id="msg" role="status">Kies foto's om te beginnen. De foto's blijven op deze computer.</p>
+<main id="stage">
+  <div id="start">
+    <h1>Wie verschijnt er?</h1>
+    <p id="msg" role="status">Kies foto's om te beginnen. De foto's blijven op deze computer.</p>
+  </div>
   <canvas id="c" hidden></canvas>
-</div>
+</main>
 <script>
 const $ = id => document.getElementById(id);
 const canvas = $('c'), ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -75,10 +82,11 @@ function show(i) {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     img = im; p = 0; acc = 0; running = true;
-    canvas.hidden = false; $('msg').hidden = true; ui();
+    canvas.hidden = false; $('start').hidden = true; ui();
   };
   im.onerror = () => {
-    canvas.hidden = true; $('msg').hidden = false;
+    if (i !== idx) return;
+    canvas.hidden = true; $('start').hidden = false;
     $('msg').textContent = 'Deze foto kan niet geopend worden (bv. HEIC van een iPhone). Gebruik JPG of PNG.';
   };
   im.src = photos[i];
@@ -100,9 +108,11 @@ function tick(t) {
     ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy); ctx.stroke();
   }
   p += dt / T;
-  if (p >= 1) { running = false; ui(); }
+  if (p >= 1) onthul(); // tijd om: de hele foto, zonder kwaststrepen
 }
 requestAnimationFrame(tick);
+
+function onthul() { running = false; p = 1; ctx.drawImage(img, 0, 0, canvas.width, canvas.height); ui(); }
 
 $('pick').onclick = () => $('file').click();
 $('file').onchange = e => {
@@ -112,9 +122,12 @@ $('file').onchange = e => {
   show(0);
 };
 $('pause').onclick = () => { running = !running; ui(); };
-$('reveal').onclick = () => { running = false; p = 1; ctx.drawImage(img, 0, 0, canvas.width, canvas.height); ui(); };
+$('reveal').onclick = onthul;
 $('again').onclick = () => show(idx);
 $('next').onclick = () => show((idx + 1) % photos.length);
+$('full').hidden = !document.fullscreenEnabled;
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.onfullscreenchange = () => $('full').textContent = document.fullscreenElement ? 'Venster' : 'Volledig scherm';
 </script>
 </body>
 </html>
