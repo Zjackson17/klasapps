@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blikschade</title>
 <meta name="claude:search" content="Blikschade is een rekenrace in een arena voor de lagere school. Je rijdt met een auto door een open arena met schansen, slalom, turbostroken en tonnen en zoekt de poort met het juiste antwoord op de som. Wie eerst door de juiste poort rijdt, wint de som. Je speelt tegen rivalen van de computer, met twee op één toestel of samen online met een klascode. Er zijn munten, een minikaart en niveaus voor leerjaar 1 tot 6.">
-<!-- lettertype Baloo 2 zit mee in de map (SIL Open Font License, zie baloo2-OFL.txt): werkt ook zonder internet -->
-<link rel="preload" href="baloo2.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;src:url(baloo2.woff2) format('woff2')}</style>
 <style>
+/* Het lettertype zit in de map zelf: het spel vraagt niets op bij Google en werkt ook zonder internet.
+   Baloo 2, © The Baloo 2 Project Authors, SIL Open Font License 1.1 (https://openfontlicense.org) */
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(baloo2.woff2) format('woff2')}
 :root{color-scheme:light dark;--ink:#16181d;--card:#fff;--soft:#eef0f3;--yel:#ffd400;--red:#e8251a;--blue:#1d6fe0}
 :root[data-theme=dark]{--card:#1f232b;--soft:#2a2f39;--ink:#f4f5f7}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--card:#1f232b;--soft:#2a2f39;--ink:#f4f5f7}}
@@ -1559,8 +1559,8 @@ function bouwWereld() {
   const VAK = (() => { // wie waar staat: in de drie beelden dezelfde supporters
     let z = 7; const r = () => (z = (z * 16807) % 2147483647) / 2147483647, kies = a => a[Math.floor(r() * a.length)];
     return Array.from({ length: 32 }, (_, j) => Array.from({ length: 60 }, (_, i) => {
-      const fan = j >= 4 && j < 13 && i >= 5 && i < 25 && r() < .8; // supportersvak in geel en zwart
-      return { leeg: r() < .04, dx: (r() - .5) * .12, trui: fan ? '#ffd21f' : kies(TRUI), huid: kies(HUID), haar: kies(HAAR), sjaal: fan ? '#16181d' : kies(TRUI), arm: r(), ding: r(), wip: r(), pet: r() < .18, kop: r() < .3 };
+      // geen vak in één kleur: van op het veld wordt dat een egaal vlak dat op lege stoelen lijkt
+      return { leeg: r() < .04, dx: (r() - .5) * .12, trui: kies(TRUI), huid: kies(HUID), haar: kies(HAAR), sjaal: kies(TRUI), arm: r(), ding: r(), wip: r(), pet: r() < .18, kop: r() < .3 };
     }));
   })();
   // Tekent het blok met plaatsen van c beeldpunten breed: vanaf 16 als tekening, daaronder als blokjes op hele beeldpunten.
@@ -2627,7 +2627,9 @@ function bewaarHot() { window.claude?.hot?.snapshot?.(() => ({ naam: st.naam, na
 function boot(d) {
   if (d && d.jaar) Object.assign(st, d, { fase: 'menu' });
   vulMenu(); toonScherm('menu');
-  requestAnimationFrame(lus);
+  // eerst het lettertype (hoogstens 2 seconden wachten): de borden in de arena worden maar één keer getekend
+  const begin = () => requestAnimationFrame(lus);
+  Promise.race([document.fonts.load('800 16px "Baloo 2"'), new Promise(r => setTimeout(r, 2000))]).then(begin, begin);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 window.__blik = { get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, get d3() { return { scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
