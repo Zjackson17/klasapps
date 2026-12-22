@@ -310,7 +310,7 @@ svg .streep{display:none;stroke:#ff5d4d;stroke-width:3}[aria-pressed=false]>svg 
     <div class="card">
       <h2>Pauze</h2>
       <p class="sub" id="pauzeTekst" hidden>Bij samen spelen rijdt de rest gewoon verder.</p>
-      <div class="toetsen"><b>Rijden</b><span id="pauzeRijden">pijltjes of Z Q S D</span><b>Turbo</b><span>rij over een blauwe strook of door de juiste poort</span><b>Munten</b><span>drie munten sluiten een foute poort</span><b>Uitdagingen</b><span>olie uit rode vaten, muurtjes, ballen en donker</span></div>
+      <div class="toetsen"><b>Rijden</b><span id="pauzeRijden">pijltjes of Z Q S D</span><b>Turbo</b><span>rij over een blauwe strook of door de juiste poort</span><b>Munten</b><span>drie munten sluiten een foute poort</span><b>Uitdagingen</b><span>olie, muurtjes, ballen, munten, turbo, krimpen, storm en donker</span></div>
       <div class="schakel"><button id="stemPauze"></button><button id="extraPauze"></button><button id="schermPauze"></button></div>
       <button class="go" id="verder">Verder rijden</button>
       <button class="alt" id="stop">Stoppen</button>
@@ -462,6 +462,8 @@ const geluiden = {
   bots: blikKlap,
   olie: () => metRuis(() => { ruisStoot(900, 260, .55, .1, 2.2); toon(300, .5, 'sine', .07, 130); toon(520, .16, 'triangle', .04, 300); }), // nat geslip
   muur: () => metRuis(() => { ruisStoot(300, 1500, .2, .13, 1.1); toon(90, .26, 'sine', .17, 190); toon(392, .16, 'triangle', .05, 415); }),
+  wind: () => metRuis(() => { const t = ac.currentTime, b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); if (!ruisje) ruisStoot(400, 500, .1, .001); b.buffer = ruisje; b.loop = true; f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(520 + Math.random() * 260, t + .9); f.frequency.linearRampToValueAtTime(280, t + 2); g.gain.setValueAtTime(.0005, t); g.gain.linearRampToValueAtTime(.075, t + .8); g.gain.linearRampToValueAtTime(.0005, t + 2); b.connect(f).connect(g).connect(ac.destination); b.start(t, Math.random() * .3, 2.05); }), // een vlaag wind
+  krimp: () => toon(1100, .55, 'triangle', .08, 280), groei: () => toon(280, .55, 'triangle', .08, 1100),
   uitd: () => { toon(587, .16, 'triangle', .1); setTimeout(() => toon(587, .16, 'triangle', .1), 200); setTimeout(() => toon(784, .3, 'triangle', .1), 400); }, // drie tonen: let op
   pyl: () => metRuis(() => { toon(430, .1, 'sine', .11, 190); ruisStoot(1900, 900, .07, .05); }),
   bal: () => metRuis(() => { const b = 150 + Math.random() * 50; toon(b, .09, 'sine', .16, b * .6); toon(b * 1.3, .26, 'sine', .09, b * 2.5); }), // rubberen boing
@@ -581,8 +583,8 @@ function autoHoogte(a) { if (a.lucht > 0) { const p = clamp(1 - a.lucht / (a.l0 
 function raakBal(a, b) {
   const dx = b.x - a.x, dy = b.y - a.y, ver = b.s === 6 ? 8 : 5.5; if (Math.abs(dx) > ver || Math.abs(dy) > ver) return;
   // de auto is een lange capsule: de neus raakt dus even precies als de flank
-  const S = BALLEN[b.s], c = Math.cos(a.dir), s = Math.sin(a.dir), u = clamp(dx * c + dy * s, -1.35, 1.35), z = autoHoogte(a);
-  let nx = dx - c * u, ny = dy - s * u, nz = b.h - clamp(b.h, z + .5, z + 1.3); const d = Math.hypot(nx, ny, nz), min = 1.12 + S.r;
+  const S = BALLEN[b.s], c = Math.cos(a.dir), s = Math.sin(a.dir), u = clamp(dx * c + dy * s, -1.35 * krimp, 1.35 * krimp), z = autoHoogte(a);
+  let nx = dx - c * u, ny = dy - s * u, nz = b.h - clamp(b.h, z + .5 * krimp, z + 1.3 * krimp); const d = Math.hypot(nx, ny, nz), min = 1.12 * krimp + S.r;
   if (d >= min) return;
   if (b.s === 6) { // de reuzenbal is zwaar: niet hij, maar de auto gaat opzij
     const h = Math.hypot(nx, ny), hx = h > .05 ? nx / h : c, hy = h > .05 ? ny / h : s, over = Math.sqrt(Math.max(0, min * min - nz * nz)) - h, bots = (c * a.v + a.px - b.vx) * hx + (s * a.v + a.py - b.vy) * hy;
@@ -648,12 +650,16 @@ function naarHuis(b) {
   const T = clamp(d / 40, 1.7, 3); b.terug = T; b.slaap = false; b.vx = (b.x0 - b.x) / T; b.vy = (b.y0 - b.y) / T; b.vh = BALZW * T / 2;
 }
 /* ================= uitdagingen ================= */
-// Met de knop aan lekt een omgereden olievat en gebeurt er af en toe iets in het stadion: muurtjes, ballen uit de lucht, een reuzenbal of het wordt donker.
+// Met de knop aan lekt een omgereden olievat en gebeurt er af en toe iets in het stadion:
+// muurtjes, ballen of munten uit de lucht, een reuzenbal, donker, turbo voor iedereen, alle wagens krimpen of een storm.
 // Niemand verliest er punten mee. Het maakt het rijden alleen wat spannender.
 const OLIEDUUR = 17, OLIEMAX = 12, MUUR_L = 9.6, MUUR_D = 1.3, MUUR_OP = 1.95, MUUR_T = [1.5, 1.68, 8.2, 8.9], MUREN = 8, DONKERDUUR = 10;
-const UITD = { muur: 'Pas op, muurtjes!', regen: 'Het regent ballen!', reus: 'Pas op, een reuzenbal!', donker: 'Het wordt donker!' };
+const UITD = { muur: 'Pas op, muurtjes!', regen: 'Het regent ballen!', reus: 'Pas op, een reuzenbal!', donker: 'Het wordt donker!', munten: 'Het regent munten!', turbo: 'Turbo voor iedereen!', klein: 'Iedereen krimpt!', storm: 'Er steekt een storm op!' };
+const REGENMUNT = 14, MUNTDUUR = 15, KLEIN = .46, KLEINDUUR = 11, VOLDUUR = 5.5, STORMDUUR = 9.5;
+// hoe groot de wagens nu zijn: 1 = gewoon. AUTO_R groeit en krimpt mee
+let muntregen = [], krimp = 1;
 let olie = [], muurtjes = [];
-function wisUitdaging() { olie = []; muurtjes = Array.from({ length: MUREN }, () => ({ t: -1, x: 0, y: 0, r: 0, h: 0 })); }
+function wisUitdaging() { olie = []; krimp = 1; AUTO_R = AUTO_R1; muntregen = Array.from({ length: REGENMUNT }, () => ({ t: 0, x: 0, y: 0, h: 0, vh: 0 })); muurtjes = Array.from({ length: MUREN }, () => ({ t: -1, x: 0, y: 0, r: 0, h: 0 })); }
 const isOlieTon = i => i % 5 === 0 || i % 5 === 2; // de rode tonnen
 // straal van een plas: loopt snel open en droogt op het einde op
 const olieR = o => o.R * Math.min(1, Math.sqrt(o.t / .7), (OLIEDUUR - o.t) / 1.6);
@@ -737,12 +743,43 @@ const haalWeg = b => { Object.assign(b, { weg: true, slaap: true, h: -60, vx: 0,
 const laatVallen = (b, x, y, h, vx, vy, leeft) => Object.assign(b, { weg: false, slaap: false, x: clamp(x, 8 - HALF, HALF - 8), y: clamp(y, 8 - HALF, HALF - 8), h, vx, vy, vh: -4, vl: BALLEN[b.s].r, leeft, klok: 0 });
 // de reuzenbal rolt vanzelf verder en is te zwaar om weg te schoppen: hij duwt jou opzij
 function reusStap(b, dt) { const v = Math.hypot(b.vx, b.vy) || 1, wil = 13, k = Math.min(1, dt * 1.5) * (wil - v) / v; b.vx += b.vx * k; b.vy += b.vy * k; }
+/* munten uit de lucht: ze vallen rond de spelers en blijven even liggen. Drie munten sluiten een foute poort, net als de andere */
+function strooiMunten(mensen) {
+  muntregen.forEach((m, i) => {
+    const a = mensen[i % mensen.length] || rit.autos[0]; m.t = 0;
+    for (let k = 0; k < 30; k++) {
+      const h = a.dir + (Math.random() - .5) * (1.6 + k * .16), d = 13 + Math.random() * 36, x = clamp(a.x + Math.cos(h) * d, 7 - HALF, HALF - 7), y = clamp(a.y + Math.sin(h) * d, 7 - HALF, HALF - 7);
+      if (grond(x, y) > 0 || !vrijVanPoort(x, y, 8) || muntregen.some(q => q !== m && q.t > 0 && Math.hypot(q.x - x, q.y - y) < 5)) continue;
+      Object.assign(m, { x, y, h: 20 + i * 2.6, vh: 0, t: MUNTDUUR + i * .15 }); break;
+    }
+  });
+  return muntregen.some(m => m.t > 0);
+}
+function muntregenStap(dt) {
+  for (const m of muntregen) {
+    if (m.t <= 0) continue; m.t -= dt; m.vh = Math.max(-17, m.vh - 26 * dt); m.h += m.vh * dt; if (m.h < 1.4) { m.h = 1.4; m.vh = m.vh < -4 ? -m.vh * .38 : 0; }
+    for (const a of rit.autos) if (a.mens && m.h < 4 && Math.hypot(a.x - m.x, a.y - m.y) < 2.8) { m.t = 0; a.munten++; a.muntTel = Math.min(5, (a.muntTel || 0) + 1); persoonlijk(a, 'munt'); break; }
+  }
+}
+/* storm: de wind duwt alles wat rijdt of rolt opzij, in vlagen. Wie stilstaat, blijft staan */
+const windKracht = w => Math.max(0, Math.min(1, w.t / 1.2, (STORMDUUR - w.t) / 1)) * (.7 + .3 * Math.sin(w.t * 2.3));
+function stormStap(dt) {
+  const w = rit.storm; if (!w) return; if ((w.t -= dt) <= 0) { rit.storm = null; return; }
+  const k = w.k = windKracht(w), c = Math.cos(w.r) * k * dt, s = Math.sin(w.r) * k * dt;
+  for (const a of rit.autos) { const f = 38 * clamp((Math.abs(a.v) - 2) / 8, 0, 1); a.px += c * f; a.py += s * f; }
+  for (const t of tonnen) { t.vx += c * 9; t.vy += s * 9; }
+  for (const b of ballen) if (!b.weg && b.s !== 6 && Math.abs(b.x) < HALF - 6 && Math.abs(b.y) < HALF - 6) { if (b.slaap) wekBal(b); b.vx += c * 9; b.vy += s * 9; }
+}
 /* wat gebeurt er wanneer: na 12 seconden iets, daarna om de 13 tot 18 seconden, en niets meer op het einde */
 function startUitdaging(soort) {
   const mensen = rit.autos.filter(a => a.mens), kies = L => L[Math.floor(Math.random() * L.length)], m = kies(mensen) || rit.autos[0];
   if (soort === 'muur') { let n = 0; for (const a of mensen) n += muurVoor(a); for (let i = 0; i < 60 && n < Math.min(MUREN, mensen.length + 3); i++) { const a = kies(rit.autos), h = Math.random() * 6.3, d = 26 + Math.random() * 40; n += zetMuurtje(a.x + Math.cos(h) * d, a.y + Math.sin(h) * d, Math.random() * Math.PI); } if (!n) return false; }
   else if (soort === 'regen') { const cx0 = m.x + Math.cos(m.dir) * 20, cy0 = m.y + Math.sin(m.dir) * 20; ballen.filter(b => b.gast && b.s !== 6).forEach((b, i) => laatVallen(b, cx0 + (Math.random() - .5) * 62, cy0 + (Math.random() - .5) * 62, 34 + i * 4.5 + Math.random() * 4, (Math.random() - .5) * 7, (Math.random() - .5) * 7, 21 + Math.random() * 3)); }
   else if (soort === 'reus') { const b = ballen.find(b => b.s === 6), h = Math.random() * 6.3, x = clamp(m.x + Math.cos(h) * 62, 10 - HALF, HALF - 10), y = clamp(m.y + Math.sin(h) * 62, 10 - HALF, HALF - 10), d = Math.hypot(m.x - x, m.y - y) || 1; laatVallen(b, x, y, 26, (m.x - x) / d * 13, (m.y - y) / d * 13, 17); }
+  else if (soort === 'munten') { if (!strooiMunten(mensen)) return false; }
+  else if (soort === 'turbo') { rit.vol = VOLDUUR; for (const a of rit.autos) a.v = Math.min(TURBOMAX, Math.max(a.v, 3) + 7); }
+  else if (soort === 'klein') rit.klein = KLEINDUUR;
+  else if (soort === 'storm') rit.storm = { r: r2(Math.random() * 6.28), t: STORMDUUR, k: 0 };
   else rit.donker = DONKERDUUR;
   ev({ g: 'uitd', u: soort, s: UITD[soort], k: '#ff7a1a', d: 1.7, zacht: 1 }); return true;
 }
@@ -750,22 +787,24 @@ function uitdagingStap(dt) {
   for (const o of olie) { o.t += dt; o.nu = Math.max(0, olieR(o)); } olie = olie.filter(o => o.t < OLIEDUUR);
   tonnen.forEach(t => { if (t.leeg > 0) t.leeg -= dt; if (t.lek > 0 && (t.lek -= dt) <= 0) maakPlas(t.x, t.y); });
   for (const a of rit.autos) inOlie(a);
-  muurStap(dt); if (rit.donker > 0) rit.donker -= dt;
+  muurStap(dt); muntregenStap(dt); stormStap(dt); if (rit.donker > 0) rit.donker -= dt; if (rit.klein > 0) rit.klein -= dt;
+  if (rit.vol > 0) { rit.vol -= dt; for (const a of rit.autos) a.turbo = Math.max(a.turbo, 6.5); }
   for (const b of ballen) if (b.gast && !b.weg && (b.leeft -= dt) <= 0) haalWeg(b);
   if (!rit.extra || rit.tijd < 11) return;
   const u = rit.uitd; if ((u.klok -= dt) > 0) return;
-  if (!u.zak.length) { u.zak = ['muur', 'regen', 'reus', 'muur', 'donker']; for (let i = u.zak.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [u.zak[i], u.zak[j]] = [u.zak[j], u.zak[i]]; } if (u.zak.at?.(-1) === u.vorige) u.zak.unshift(u.zak.pop()); }
+  if (!u.zak.length) { u.zak = Object.keys(UITD); for (let i = u.zak.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [u.zak[i], u.zak[j]] = [u.zak[j], u.zak[i]]; } if (u.zak.at?.(-1) === u.vorige) u.zak.unshift(u.zak.pop()); }
   const s = u.zak.pop(); if (startUitdaging(s)) { u.vorige = s; u.klok = 13 + Math.random() * 5; } else u.klok = 2;
 }
 // de knop in de pauze: zet je de uitdagingen uit, dan is alles meteen weg
 function zetExtra(aan) {
-  st.extra = aan; opslag.set('extra', aan); if (rit && !(net && net.rol === 'gast')) { rit.extra = aan; if (!aan) { olie = []; for (const w of muurtjes) { w.t = -1; w.h = 0; } for (const b of ballen) if (b.gast) haalWeg(b); rit.donker = 0; for (const a of rit.autos) a.glij = 0; } }
+  st.extra = aan; opslag.set('extra', aan); if (rit && !(net && net.rol === 'gast')) { rit.extra = aan; if (!aan) { olie = []; for (const w of muurtjes) { w.t = -1; w.h = 0; } for (const b of ballen) if (b.gast) haalWeg(b); rit.donker = rit.klein = rit.vol = 0; rit.storm = null; for (const m of muntregen) m.t = 0; for (const a of rit.autos) a.glij = 0; } }
   knoppenBij();
 }
 // voor de andere toestellen bij samen online
-const uitdagingData = () => ({ o: olie.map(o => [r1(o.x), r1(o.y), r2(o.nu), o.z]), m: muurtjes.map(w => w.t < 0 ? 0 : [r1(w.x), r1(w.y), r2(w.r), r2(w.h), w.t < MUUR_T[0] ? 1 : 0]), d: rit.donker > 0 ? 1 : 0 });
+const uitdagingData = () => ({ o: olie.map(o => [r1(o.x), r1(o.y), r2(o.nu), o.z]), m: muurtjes.map(w => w.t < 0 ? 0 : [r1(w.x), r1(w.y), r2(w.r), r2(w.h), w.t < MUUR_T[0] ? 1 : 0]), d: rit.donker > 0 ? 1 : 0, k: rit.klein > 0 ? 1 : 0, w: rit.storm ? [rit.storm.r, r2(rit.storm.k)] : 0, g: muntregen.some(m => m.t > 0) ? muntregen.map(m => m.t > 0 ? [r1(m.x), r1(m.y), r1(m.h)] : 0) : 0 });
 function uitdagingVan(d) {
-  olie = (d.o || []).map(([x, y, nu, z]) => ({ x, y, nu, z })); rit.donker = d.d ? 1 : 0;
+  olie = (d.o || []).map(([x, y, nu, z]) => ({ x, y, nu, z })); rit.donker = d.d ? 1 : 0; rit.klein = d.k ? 1 : 0; rit.storm = d.w ? { r: d.w[0], k: d.w[1] } : null;
+  muntregen.forEach((m, i) => { const q = d.g && d.g[i]; if (q) { m.t = 1; m.x = q[0]; m.y = q[1]; m.h = q[2]; } else m.t = 0; });
   (d.m || []).forEach((p, i) => { const w = muurtjes[i]; if (w) { if (p) Object.assign(w, { x: p[0], y: p[1], r: p[2], h: p[3], t: p[4] ? .1 : MUUR_T[1] }); else { w.t = -1; w.h = 0; } } });
 }
 // de arena ligt vast, zodat iedereen bij samen spelen dezelfde arena heeft
@@ -886,7 +925,7 @@ function nieuweRit(spelers) {
     }
     volg = autos.filter(a => a.mens).map(a => a.id);
   }
-  rit = { autos, volg, tijd: st.duur, tel: 3.2, som: null, spots: [-1, -1, -1, -1], open: 15, munten: [], schok: 0, extra: st.extra, donker: 0, uitd: { klok: 12, zak: [], vorige: '' } };
+  rit = { autos, volg, tijd: st.duur, tel: 3.2, som: null, spots: [-1, -1, -1, -1], open: 15, munten: [], schok: 0, extra: st.extra, donker: 0, klein: 0, vol: 0, storm: null, uitd: { klok: 12, zak: [], vorige: '' } };
   for (let i = 0; i < 5; i++) zetMunt(i);
   nieuweSom();
 }
@@ -916,12 +955,13 @@ function zetMunt(i) {
 }
 
 /* ================= commentator ================= */
-// Twee Vlaamse commentators vertellen live wat er gebeurt: Petra (stem-petra.js) en Sammy (stem-sammy.js), met opgenomen stemmen (ElevenLabs).
+// Twee Vlaamse commentators vertellen live wat er gebeurt: Petra (stem-petra-2.js) en Sammy (stem-sammy-2.js), met opgenomen stemmen (ElevenLabs).
+// Andere opnames krijgen een ander nummer in de naam: browsers onthouden een oud bestand nog even.
 // Elk bestand is één geluidsbestand met alle zinnen en getallen: { b64, knip: { id: [begin, duur] }, tik }.
 // Sommen worden samengesteld uit losse opnames. De naam van een kind wordt nooit uitgesproken: jij, of de kleur van de wagen.
 // Ze laden pas als het spel klaar staat, na elkaar. Is er maar één stem geladen, dan vertelt die alles.
 let praat = opslag.get('stem', true);
-const STEMMEN = [['stem-petra.js', 'STEM'], ['stem-sammy.js', 'STEM2']].map(([src, naam]) => ({ src, naam, buf: null, schuif: 0, knip: {}, staat: 0, mis: 0 }));
+const STEMMEN = [['stem-petra-2.js', 'STEM'], ['stem-sammy-2.js', 'STEM2']].map(([src, naam]) => ({ src, naam, buf: null, schuif: 0, knip: {}, staat: 0, mis: 0 }));
 // bij samen online praat enkel het toestel van de maker, anders praat een hele klas door elkaar. De andere toestellen hebben de knop niet
 const isGast = () => !!net && net.rol === 'gast', praatNu = () => praat && !isGast();
 const STEM_VOL = .95, stemKlaar = () => STEMMEN.some(q => q.buf);
@@ -964,44 +1004,59 @@ function somStukken(id, knip) {
   const [a, op, b, u] = id.slice(1).split(' '), A = `a${a}${op}`, B = (u === undefined ? 'v' : 'b') + b;
   return [...(knip[A] ? [A] : [...telWoorden(+a), op]), ...(knip[B] ? [B] : u === undefined ? telWoorden(+b, true) : [...telWoorden(+b), 'is']), ...(u === undefined ? [] : telWoorden(+u, true))];
 }
-const verteller = { nu: null, oud: null, tot: 0, laatst: 0, straks: null, vorige: {}, rust: {}, leider: null, tijd: 0, nr: 0, beurt: 0, log: null };
+const verteller = { nu: null, oud: null, tot: 0, laatst: 0, straks: null, vrij: 0, vorige: {}, rust: {}, leider: null, tijd: 0, nr: 0, beurt: 0, log: null };
 const kiesZin = (soort, L) => { let i = Math.floor(Math.random() * L.length); if (i === verteller.vorige[soort] && L.length > 1) i = (i + 1) % L.length; verteller.vorige[soort] = i; return L[i]; };
 const praatBezig = () => performance.now() < verteller.tot;
-// belang 3 = uitslag van een som, onderbreekt alles. 2 = wacht zijn beurt af. 1 = vulling, enkel als het stil is
+// belang 3 = uitslag van een som, onderbreekt alles behalve een waarschuwing. 2 = wacht zijn beurt af. 1 = vulling, enkel als het stil is
 // een zin is een rij opnames, een getal in de rij is een pauze in seconden, WISSEL geeft het woord aan de andere stem.
 // Om de beurt: na elke zin is de andere aan de beurt. Wie een som voorleest, zegt ook wie hem wint en geeft dan het woord door voor de volgende som
 const WISSEL = '>';
-function wieSprak() { const n = verteller.nu; if (n && ac) { const t = ac.currentTime, q = n.bronnen.filter(q => q.van <= t).pop(); if (q) verteller.beurt = q.w; } return verteller.beurt; }
-function vertel(rij, belang = 1) {
+// een waarschuwing (uitd-...) wordt nooit afgekapt: wat daarna komt, wacht tot ze klaar is
+const isMelding = id => typeof id === 'string' && id.startsWith('uitd-');
+function wieSprak() { const n = verteller.nu; if (n && ac) { const t = ac.currentTime, q = n.bronnen.filter(q => q.van <= t && !isMelding(q.id)).pop(); if (q) verteller.beurt = q.w; } return verteller.beurt; }
+function vertel(rij, belang = 1, naGroep = null) {
   if (!praatNu() || document.hidden || !stemKlaar()) return;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { return; }
   const v = verteller, nu = performance.now();
   if (praatBezig() && belang < 3) { if (belang === 2) v.straks = { rij, t: nu }; return; }
   // onderbreken: het stukje dat nu klinkt mag nog uitspreken als het bijna klaar is, een half woord klinkt lelijk
-  let w = wieSprak(); if (!rij.includes(WISSEL)) w = 1 - w;
-  const wacht = v.nu ? rondAf() : 0; const g = ac.createGain(); g.gain.value = STEM_VOL; g.connect(ac.destination);
-  let t = ac.currentTime + .06 + wacht; const begin = t - wacht, bronnen = [];
+  let w = wieSprak(); if (naGroep) w = 1 - naGroep.w; else if (!rij.includes(WISSEL)) w = 1 - w;
+  const wacht = Math.max(v.nu ? rondAf(naGroep?.tot) : 0, v.vrij - ac.currentTime, 0); const g = ac.createGain(); g.gain.value = STEM_VOL; g.connect(ac.destination);
+  let t = ac.currentTime + .06 + wacht; const begin = t - wacht, bronnen = []; let deel = 0;
   const speel = id => {
+    if (isMelding(id) && !STEMMEN[w]?.knip[id]) id = id.replace(/-2$/, ''); // heeft deze stem geen tweede zin, dan zegt ze de eerste
     const i = STEMMEN[w]?.knip[id] ? w : 1 - w, q = STEMMEN[i], k = q?.knip[id]; if (!k) return;
-    const b = ac.createBufferSource(); b.buffer = q.buf; b.connect(g); b.start(t, Math.max(0, k[0] + q.schuif), k[1]); bronnen.push({ b, w: i, id, van: t, tot: t + k[1] }); t += k[1];
+    const b = ac.createBufferSource(); b.buffer = q.buf; b.connect(g); b.start(t, Math.max(0, k[0] + q.schuif), k[1]); bronnen.push({ b, w: i, id, deel, van: t, tot: t + k[1] }); t += k[1];
   };
-  for (const id of rij) {
-    if (typeof id === 'number') t += id; else if (id === WISSEL) w = 1 - w;
+  // een pauze vanaf .15 s scheidt twee mededelingen. "deel" zegt waar de volgende begint in de rij
+  for (const [i, id] of rij.entries()) {
+    if (typeof id === 'number') { t += id; if (id >= .15) deel = i; } else if (id === WISSEL) w = 1 - w;
     else if (id[0] === '=') { const q = STEMMEN[w]?.buf ? STEMMEN[w] : STEMMEN[1 - w]; somStukken(id, q.knip).forEach(speel); } else speel(id);
   }
-  v.nu = { g, bronnen }; v.beurt = w; v.tot = nu + (t - begin + .06) * 1000; v.laatst = v.tot; if (belang === 3) v.straks = null; v.log?.push([nu, rij.join(' '), bronnen.map(q => q.w).join(''), bronnen.map(q => q.id).join(' ')]);
+  v.nu = { g, bronnen, rij }; v.beurt = w; v.tot = nu + (t - begin + .06) * 1000; v.laatst = v.tot; if (belang === 3) v.straks = null; v.log?.push([nu, rij.join(' '), bronnen.map(q => q.w).join(''), bronnen.map(q => q.id).join(' ')]);
 }
 function stopStem(uit = .08) {
   const n = verteller.nu; if (!n) return; verteller.nu = null;
   try { const t = ac.currentTime; n.g.gain.setValueAtTime(STEM_VOL, t); n.g.gain.linearRampToValueAtTime(0, t + uit); for (const { b } of n.bronnen) b.stop(t + uit + .01); } catch {}
 }
-function rondAf() {
-  const n = verteller.nu, t = ac.currentTime, i = n.bronnen.findIndex(q => q.van <= t && q.tot > t), q = n.bronnen[i];
-  if (!q || q.tot - t > 1.9) { stopStem(.06); return 0; }
-  verteller.nu = null; verteller.oud = n.g; try { for (const { b, van } of n.bronnen) if (van > t) b.stop(); } catch {}
-  return q.tot - t + .04;
+// wat nu bezig is stoppen op een mooie plek: na dit stukje, na de lopende waarschuwing, of op het gevraagde moment. Geeft terug hoelang het nog duurt
+function rondAf(tot = 0) {
+  const n = verteller.nu, t = ac.currentTime, q = n.bronnen.find(q => q.van <= t && q.tot > t), m = n.bronnen.find(q => isMelding(q.id) && q.tot > t);
+  const eind = Math.max(tot, m ? m.tot : 0, q && q.tot - t <= 1.9 ? q.tot : 0);
+  if (eind <= t) { stopStem(.06); return 0; }
+  verteller.nu = null; verteller.oud = n.g; verteller.vrij = eind + .04; try { for (const { b, van } of n.bronnen) if (van > eind - .01) b.stop(); } catch {}
+  return eind - t + .04;
 }
-function zwijg() { stopStem(); if (verteller.oud) { verteller.oud.gain.value = 0; verteller.oud = null; } verteller.straks = null; verteller.tot = 0; }
+// een waarschuwing voor een uitdaging komt er altijd door. Is de ene commentator bezig, dan maakt hij zijn zin af, roept de andere de waarschuwing
+// en daarna volgt de rest: de nieuwe som of hoeveel tijd er nog is
+function waarschuw(soort) {
+  const zinnen = [soort, soort + '-2'].filter(heeftZin); if (!praatNu() || document.hidden || !stemKlaar() || !zinnen.length) return; const id = kiesZin(soort, zinnen);
+  const n = verteller.nu, t = ac ? ac.currentTime : 0, nu = praatBezig() && n && n.bronnen.find(q => q.tot > t); if (!nu) return vertel([id], 3);
+  const groep = n.bronnen.filter(q => q.deel === nu.deel), volgend = n.bronnen.find(q => q.deel > nu.deel);
+  const rest = volgend ? n.rij.slice(volgend.deel).filter(x => typeof x === 'number' || !/^(rij-|kop-|jij-kop|uitd-)/.test(x)) : [];
+  vertel([id, ...(rest.some(x => typeof x === 'string' && x !== WISSEL) ? rest : [])], 3, groep.at(-1));
+}
+function zwijg() { stopStem(); verteller.vrij = 0; if (verteller.oud) { verteller.oud.gain.value = 0; verteller.oud = null; } verteller.straks = null; verteller.tot = 0; }
 // een kleine gebeurtenis: niet te vaak hetzelfde
 const heeftZin = id => STEMMEN.some(q => q.knip[id]);
 function tussendoor(soort, zinnen, rust = 12, kans = .6) { if (!(zinnen = zinnen.filter(heeftZin)).length) return; const nu = performance.now(), v = verteller; if (praatBezig() || nu < (v.rust[soort] || 0) || Math.random() > kans) return; v.rust[soort] = nu + rust * 1000; vertel([kiesZin(soort, zinnen)], 1); }
@@ -1031,7 +1086,7 @@ function vertelEv(e) {
   else if (e.g === 'boost') tussendoor('boost', ['boost-1'], 20);
   else if (e.g === 'bal' && e.s) tussendoor('bal', ['bal-1', 'bal-2']);
   else if (e.g === 'olie') tussendoor('olie', ['olie-1', 'olie-2'], 14, .8);
-  else if (e.g === 'uitd') { const z = 'uitd-' + e.u; if (heeftZin(z)) vertel([z], 2); }
+  else if (e.g === 'uitd') waarschuw('uitd-' + e.u);
   else if (e.g === 'bots') tussendoor('bots', ['bots-1', 'bots-2', 'bots-3'], 20, .5);
 }
 // elk beeld: wat stond er te wachten, hoeveel tijd is er nog, en is het al even stil
@@ -1144,7 +1199,7 @@ function eigenInvoer(inp, sets) {
 }
 
 /* ================= rijden en botsen ================= */
-const MAXV = 24, RIVAALV = 15, TURBOV = 10, TURBOMAX = 30, AUTO_R = 1.9;
+const MAXV = 24, RIVAALV = 15, TURBOV = 10, TURBOMAX = 30, AUTO_R1 = 1.9; let AUTO_R = AUTO_R1;
 const hoekVerschil = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const binnenRecht = (a, s, extra = 0) => {
   const dx = a.x - s.x, dy = a.y - s.y, c = Math.cos(-s.r), sn = Math.sin(-s.r);
@@ -2630,6 +2685,7 @@ const fx = (() => {
     rook(x, y, z, k = '#e9edf2', s = 1) { stoot(rook, x, y, z, rnd(-.8, .8), rnd(.6, 1.6), rnd(-.8, .8), rnd(.9, 1.5), .7 * s, 3.2 * s, .5, k, -.3, 1.4); },
     vonken(x, y, z, n = 18, k = '#ffb347') { for (let i = 0; i < n; i++) stoot(licht, x, y, z, rnd(-7, 7), rnd(2, 8), rnd(-7, 7), rnd(.3, .7), .22, .05, 1, i % 3 ? k : '#fff3b0', 18, .6); },
     spat(x, y, z, vx, vy, vz) { stoot(rook, x, y, z, vx, vy, vz, rnd(.45, .85), rnd(.16, .34), .1, 1.6, '#07070a', 14, .4); },
+    waai(x, y, z, vx, vz) { const v = Math.random(); if (v < .62) stoot(snipper, x, y, z, vx + rnd(-3, 3), rnd(-1.5, 2.5), vz + rnd(-3, 3), rnd(1, 1.9), .66, .56, 1.3, ['#ffffff', '#f4ecd8', '#ffffff', '#8fbf5a', '#d9a441'][Math.floor(Math.random() * 5)], 1.5, .15); else stoot(rook, x, y * .45, z, vx, rnd(-.2, .8), vz, rnd(.7, 1.2), 1.2, 4.2, .3, '#efe9da', 0, .2); },
     vlam(x, y, z, vx, vz) { stoot(licht, x, y, z, vx + rnd(-.6, .6), rnd(0, .6), vz + rnd(-.6, .6), rnd(.12, .25), .55, .1, .9, Math.random() < .5 ? '#ff8a1f' : '#ffd36b', 0, 2); },
     confetti(x, z, kleur, mx = 0, mz = 0, koers = null) {
       for (let i = 0; i < 260; i++) { const los = koers === null, kant = i % 2 ? 1 : -1, h = los ? rnd(0, 6.3) : koers + kant * rnd(.5, 1.9), s = los ? rnd(2, 13) : rnd(1, 9), op = los ? 0 : 5.5 * kant, mee = los ? 1 : rnd(1, 2.5); stoot(snipper, x - Math.sin(koers || 0) * op, rnd(.5, 3), z + Math.cos(koers || 0) * op, mx * mee + Math.cos(h) * s, rnd(8, 17), mz * mee + Math.sin(h) * s, rnd(2.2, 3.8), .46, .42, 1, Math.random() < .75 ? KONFETTI[Math.floor(Math.random() * KONFETTI.length)] : kleur, 9, 1.1); }
@@ -3448,7 +3504,7 @@ function bouwWereld() {
   });
   const zeppelin = bouwZeppelin(g), spin = bouwSpincam(g), mascottes = bouwLangsDeKant(g, stadion.kanten);
   scene.add(g);
-  wereld = { groep: g, tex, tonI, pylI, kegelI, muntM, poortM, boostTex, lampjes, zeppelin, spin, mascottes, vuurTijd: 0, vuurwerk: 0, tonStand: [], paalStand: [], ballen: bouwBallen(g), uitdaging: bouwUitdaging(g), muntVorig: [], autos: new Map() };
+  wereld = { groep: g, tex, tonI, pylI, kegelI, muntM, poortM, boostTex, lampjes, zeppelin, spin, mascottes, vuurTijd: 0, vuurwerk: 0, tonStand: [], paalStand: [], ballen: bouwBallen(g), uitdaging: bouwUitdaging(g, ster), muntVorig: [], autos: new Map() };
   // van elk voertuig staat er één verborgen klaar: zo blijven hun programma's op de videokaart, ook tussen twee ritten
   for (const type of Object.keys(VOERTUIGEN)) { const stap = () => { if (voertuigStap(type)) autoMesh({ id: 'reserve', naam: 'A', kleur: '#d62d20', type, dir: 0 }).g.visible = false; else detailWerk.unshift(stap); }; detailWerk.push(stap); }
 }
@@ -3645,7 +3701,7 @@ function muurtjeTex() {
   for (let i = 0; i < 60; i++) { v.strokeStyle = `rgba(${r() < .5 ? '255,255,255' : '10,12,16'},${r() * .25})`; v.lineWidth = 1 + r() * 2; const x = r() * 1024, y = r() * 256; v.beginPath(); v.moveTo(x, y); v.lineTo(x + (r() - .5) * 90, y + (r() - .5) * 20); v.stroke(); }
   return [scherpTex(c, false), streep];
 }
-function bouwUitdaging(g) {
+function bouwUitdaging(g, ster) {
   const plat = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), zaad = new T.InstancedBufferAttribute(new Float32Array(OLIEMAX), 1); plat.setAttribute('zaad', zaad);
   const inst = (geo, mat, n, vol = 0) => { const m = new T.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.renderOrder = vol; g.add(m); return m; };
   const olieI = inst(plat, olieStof(), OLIEMAX, 1); olieI.receiveShadow = true;
@@ -3663,8 +3719,13 @@ function bouwUitdaging(g) {
   // koplampen: twee lichtvlekken op de vloer voor de auto, enkel als het donker is
   const [lc, lv] = doek(128, 256); lv.filter = 'blur(7px)'; for (const x of [42, 86]) { const q = lv.createLinearGradient(0, 250, 0, 6); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(.45, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); lv.fillStyle = q; lv.beginPath(); lv.moveTo(x - 6, 246); lv.lineTo(x + 6, 246); lv.lineTo(x + (x > 64 ? 34 : 22), 12); lv.lineTo(x - (x > 64 ? 22 : 34), 12); lv.fill(); }
   const lampI = inst(new T.PlaneGeometry(13, 25).translate(0, 12.5, 0).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), new T.MeshBasicMaterial({ map: canvasTex(lc), color: '#ffe9b8', transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), 10, 2);
+  // munten uit de lucht: rand en twee zijden met de ster, en een gouden vlek op de vloer waar ze vallen
+  const goud = { metalness: 1, roughness: .2, emissive: '#6a4800', emissiveIntensity: .7 }, zonderUv = q => { q = q.index ? q.toNonIndexed() : q; q.deleteAttribute('uv'); return q; };
+  const randI = inst(T.mergeGeometries([new T.CylinderGeometry(1, 1, .22, 32, 1, true).rotateX(Math.PI / 2), ...[-.09, .09].map(z => new T.TorusGeometry(.97, .09, 8, 32).translate(0, 0, z))].map(zonderUv)), new T.MeshStandardMaterial({ color: '#ffc62e', ...goud }), REGENMUNT);
+  const sterI = inst(T.mergeGeometries([new T.CircleGeometry(1, 32).translate(0, 0, .112), new T.CircleGeometry(1, 32).rotateY(Math.PI).translate(0, 0, -.112)]), new T.MeshStandardMaterial({ map: ster, metalness: .75, roughness: .5, emissive: '#6a4a00', emissiveIntensity: .8, emissiveMap: ster }), REGENMUNT); randI.castShadow = true;
+  const muntvlekI = inst(vlak(5.6, 5.6), new T.MeshBasicMaterial({ map: zachtTex, color: '#ffc21a', transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), REGENMUNT, 2);
   for (const m of [lichtI, vakI, gloedI]) for (let i = 0; i < MUREN; i++) m.setColorAt(i, new T.Color(1, 1, 1));
-  return { olieI, zaad, muurI, lichtI, vakI, gloedI, lampI, stand: [], plassen: new Set(), nacht: 0, sterk: 1 };
+  return { olieI, zaad, muurI, lichtI, vakI, gloedI, lampI, randI, sterI, muntvlekI, muntStand: [], klein: false, vol: false, vlaag: 0, stand: [], plassen: new Set(), nacht: 0, sterk: 1 };
 }
 const UK = new T.Color();
 // in het donker blijven de poorten even helder: hun licht gaat omhoog zoveel als het beeld donkerder wordt
@@ -3693,6 +3754,23 @@ function zetUitdaging(dt, nu, autos) {
   });
   u.muurI.count = u.lichtI.count = m; u.vakI.count = u.gloedI.count = w1;
   if (w1) for (const q of [u.vakI, u.gloedI]) { q.instanceMatrix.needsUpdate = true; q.instanceColor.needsUpdate = true; } if (m) { u.muurI.instanceMatrix.needsUpdate = u.lichtI.instanceMatrix.needsUpdate = u.lichtI.instanceColor.needsUpdate = true; }
+  // munten uit de lucht
+  let g = 0; muntregen.forEach((q, i) => {
+    const s = u.muntStand[i] ??= { t: 0, x: 0, y: 0, h: 0 }, op = spel && q.t > 0;
+    if (s.t && (!op || s.x !== q.x || s.y !== q.y)) { if (spel) fx.glinster(s.x, s.h, -s.y); s.t = 0; } if (!op) return;
+    s.h = s.t && net && net.rol === 'gast' ? s.h + (q.h - s.h) * Math.min(1, dt * 14) : q.h; s.t = 1; s.x = q.x; s.y = q.y;
+    M4.compose(V1.set(q.x, s.h, -q.y), Q.setFromAxisAngle(Y, nu * 3 + i), EEN); u.randI.setMatrixAt(g, M4); u.sterI.setMatrixAt(g, M4);
+    const k = 1 - clamp((s.h - 1.4) / 30, 0, .75); M4.compose(V1.set(q.x, .06, -q.y), Q.identity(), V8.set(k, 1, k)); u.muntvlekI.setMatrixAt(g++, M4);
+  });
+  u.randI.count = u.sterI.count = u.muntvlekI.count = g; if (g) for (const q of [u.randI, u.sterI, u.muntvlekI]) q.instanceMatrix.needsUpdate = true;
+  // krimpen en weer groeien, met een fluitje omlaag en omhoog
+  const klein = spel && rit.klein > 0; if (klein !== u.klein) { if (spel) { geluiden[klein ? 'krimp' : 'groei'](); for (const a of autos) for (let i = 0; i < 9; i++) fx.rook(a.x + fx.rnd(-1.6, 1.6), .5, -a.y + fx.rnd(-1.6, 1.6), '#ffffff', 1.2); } u.klein = klein; }
+  krimp = spel ? krimp + ((klein ? KLEIN : 1) - krimp) * Math.min(1, dt * 5) : 1; if (Math.abs(krimp - (klein ? KLEIN : 1)) < .004) krimp = klein ? KLEIN : 1; AUTO_R = AUTO_R1 * krimp;
+  // storm: papier, bladeren en stof waaien voorbij, met een suizende wind
+  const w = spel && rit.storm; if (w && w.k > .05) {
+    if ((u.vlaag -= dt) <= 0) { u.vlaag = 1.25; geluiden.wind(); } const c = Math.cos(w.r), s = Math.sin(w.r);
+    for (const a of autos) if (isEigen(a.id)) for (let n = dt * w.k * (kwaliteit ? 330 : 110); n > Math.random(); n--) { const l = fx.rnd(-26, 8), z = fx.rnd(-24, 24), v = fx.rnd(20, 34); fx.waai(a.x + Math.cos(a.dir) * 14 + c * l - s * z, fx.rnd(.4, 8), -(a.y + Math.sin(a.dir) * 14 + s * l + c * z), c * v, -s * v); }
+  }
   // donker: het hele beeld gaat zachtjes uit. Wat licht geeft, blijft even helder
   const wil = spel && rit.donker > 0 ? 1 : 0; u.nacht = clamp(u.nacht + Math.sign(wil - u.nacht) * dt * .9, 0, 1); if (Math.abs(wil - u.nacht) < dt) u.nacht = wil;
   const z = u.nacht * u.nacht * (3 - 2 * u.nacht), was = u.sterk; renderer.toneMappingExposure = .96 * (1 - .83 * z); u.sterk = kwaliteit >= 2 ? 1 / (1 - .83 * z) : 1;
@@ -3754,7 +3832,7 @@ function werkWereldBij(dt) {
     const pr = a.lucht > 0 ? clamp(1 - a.lucht / m.l0, 0, 1) : 1;
     const hoog = a.lucht > 0 ? Math.max(0, (m.h0 || 0) * (1 - pr) + Math.sin(Math.PI * pr) * 2.8 - gr) : 0;
     m.helling = (m.helling || 0) + ((a.lucht > 0 ? .3 * Math.cos(Math.PI * pr) : Math.atan2(gV - gA, 2.8)) - (m.helling || 0)) * Math.min(1, dt * 12);
-    m.g.position.set(a.x, gr, -a.y); m.g.rotation.set(0, a.dir, m.helling); m.hTot = gr + hoog;
+    m.g.position.set(a.x, gr, -a.y); m.g.rotation.set(0, a.dir, m.helling); m.g.scale.setScalar(krimp); m.hTot = gr + hoog;
     const draai = dt > 0 ? hoekVerschil(m.vorigeDir, a.dir) / dt : 0; m.vorigeDir = a.dir;
     const vers = dt > 0 ? (Math.abs(a.v) - Math.abs(m.vorigeV)) / dt : 0, klap = Math.abs(m.vorigeV) - Math.abs(a.v); m.vorigeV = a.v;
     m.stuur += (clamp(draai * .25, -.45, .45) - m.stuur) * Math.min(1, dt * 10);
@@ -3762,7 +3840,7 @@ function werkWereldBij(dt) {
     m.duik += (clamp(-vers * .004, -.05, .06) - m.duik) * Math.min(1, dt * 6);
     if (geland) { m.veerV = -2.2; if (isEigen(a.id)) rit.schok = Math.max(rit.schok, .35); for (let i = 0; i < 10; i++) fx.rook(a.x + fx.rnd(-1.5, 1.5), .3, -a.y + fx.rnd(-1.5, 1.5), stofKleur(a.x, a.y), 1.3); }
     m.veerV += (-m.veer * 120 - m.veerV * 9) * dt; m.veer += m.veerV * dt;
-    m.body.position.y = hoog + m.veer * .3;
+    m.body.position.y = hoog / krimp + m.veer * .3;
     m.body.rotation.x = clamp(-draai * Math.abs(a.v) * .004, -.08, .08);
     m.body.rotation.z = a.lucht > 0 ? .18 * (a.lucht / m.l0 - .35) : -m.duik;
     m.label.visible = !isEigen(a.id) && !!a.naam;
@@ -3781,7 +3859,7 @@ function werkWereldBij(dt) {
     const drift = a.lucht <= 0 && Math.abs(a.v) > 9 && m.zij > 15, spurt = a.lucht <= 0 && m.optrek > 8 && Math.abs(a.v) < 14;
     m.driftTijd = drift || a.glij > 0 ? .18 : Math.max(0, (m.driftTijd || 0) - dt);
     for (let k = 0; k < 2; k++) {
-      const zz = k ? -m.c.SPOOR : m.c.SPOOR, wx = a.x - c * 1.45 + s * zz, wy = a.y - s * 1.45 - c * zz;
+      const zz = (k ? -m.c.SPOOR : m.c.SPOOR) * krimp, wx = a.x - c * 1.45 * krimp + s * zz, wy = a.y - s * 1.45 * krimp - c * zz;
       if (m.driftTijd > 0 && a.lucht <= 0) { const o = m.spoor[k]; if (o) spoor(o[0], -o[1], wx, -wy); m.spoor[k] = [wx, wy]; } else m.spoor[k] = null;
     }
     m.rookKlok -= dt;
@@ -3789,7 +3867,7 @@ function werkWereldBij(dt) {
     m.spurtTijd = spurt ? (m.spurtTijd || 0) + dt : Math.max(0, (m.spurtTijd || 0) - dt * .25);
     if ((drift || (spurt && m.spurtTijd < .8)) && m.rookKlok <= 0) {
       m.rookKlok = kwaliteit ? .045 : .1;
-      for (const zz of [m.c.SPOOR, -m.c.SPOOR]) fx.rook(a.x - c * 1.7 + s * zz, .35, -(a.y - s * 1.7 - c * zz), stofKleur(a.x, a.y));
+      for (const zz of [m.c.SPOOR * krimp, -m.c.SPOOR * krimp]) fx.rook(a.x - c * 1.7 * krimp + s * zz, .35 * krimp, -(a.y - s * 1.7 * krimp - c * zz), stofKleur(a.x, a.y), krimp);
     }
     if (turbo && !m.c.vlamOp && Math.random() < dt * 30) for (const zz of [m.c.vlam[2], -m.c.vlam[2]]) fx.vlam(a.x - c * 3.1 + s * zz, m.c.vlam[1] + hoog, -(a.y - s * 2.9 - c * zz), -c * 9, s * 9);
     if (klap > 5 && a.lucht <= 0 && !geland) {
@@ -3818,10 +3896,10 @@ function volgCamera(a, dt) {
   c.yaw += hoekVerschil(c.yaw, a.dir) * Math.min(1, dt * 4);
   const m = wereld && wereld.autos.get(sleutel(a)), hoog = m ? m.hTot || 0 : 0;
   // de hele auto staat onderaan in beeld, met de grond eronder. Hoge voertuigen: camera wat hoger en verder.
-  const extra = m ? Math.max(0, m.c.hoog - 1.25) * .75 : 0, smal = c.cam.aspect < 1.25;
-  c.y += (1.35 + extra * .55 + hoog * .8 - c.y) * Math.min(1, dt * 5);
-  const terug = 8.9 + extra * .8, lim = HALF - 1.2;
-  const doel = V2.set(clamp(a.x - Math.cos(c.yaw) * terug, -lim, lim), 3.95 + extra + hoog * .55, -clamp(a.y - Math.sin(c.yaw) * terug, -lim, lim));
+  const extra = m ? Math.max(0, m.c.hoog - 1.25) * .75 : 0, smal = c.cam.aspect < 1.25, dichtbij = .32 + .68 * krimp;
+  c.y += ((1.35 + extra * .55) * dichtbij + hoog * .8 - c.y) * Math.min(1, dt * 5);
+  const terug = (8.9 + extra * .8) * dichtbij, lim = HALF - 1.2;
+  const doel = V2.set(clamp(a.x - Math.cos(c.yaw) * terug, -lim, lim), (3.95 + extra) * dichtbij + hoog * .55, -clamp(a.y - Math.sin(c.yaw) * terug, -lim, lim));
   doel.y += Math.max(0, grond(doel.x, -doel.z) * .85 - hoog * .2); // boven een schans blijft de camera vrij van de grond
   if (c.nieuw) { c.cam.position.copy(doel); c.nieuw = false; } else { c.cam.position.x = doel.x; c.cam.position.z = doel.z; c.cam.position.y += (doel.y - c.cam.position.y) * Math.min(1, dt * 7); }
   let fov = 60 + clamp(Math.abs(a.v) / 30, 0, 1) * 4 + (a.turbo > .5 && !RM ? 5 : 0);
@@ -3968,7 +4046,7 @@ function minikaart() {
   cx.save(); rr(x0, y0, z, z, 14); cx.clip(); cx.globalAlpha = .9; cx.drawImage(kaartGrond(z), x0, y0, z, z); cx.globalAlpha = 1;
   for (const o of olie) { const [ox, oy] = P(o.x, o.y); cx.fillStyle = 'rgba(8,8,14,.85)'; cx.beginPath(); cx.arc(ox, oy, Math.max(1, o.nu * f * 1.3), 0, 7); cx.fill(); }
   for (const w of muurtjes) if (w.t >= 0) { const [mx, my] = P(w.x, w.y); cx.save(); cx.translate(mx, my); cx.rotate(-w.r); cx.fillStyle = '#ff6a1a'; cx.fillRect(-MUUR_L * f * .75, -2.2, MUUR_L * f * 1.5, 4.4); cx.restore(); }
-  for (const m of rit.munten) { const [mx, my] = P(m[0], m[1]); cx.fillStyle = '#ffd21a'; cx.strokeStyle = 'rgba(0,0,0,.6)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(mx, my, 3.2, 0, 7); cx.fill(); cx.stroke(); }
+  for (const m of [...rit.munten, ...muntregen.filter(q => q.t > 0).map(q => [q.x, q.y])]) { const [mx, my] = P(m[0], m[1]); cx.fillStyle = '#ffd21a'; cx.strokeStyle = 'rgba(0,0,0,.6)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(mx, my, 3.2, 0, 7); cx.fill(); cx.stroke(); }
   for (const a of rit.autos) if (!isEigen(a.id)) { const [ax, ay] = P(a.x, a.y); cx.fillStyle = a.kleur; cx.strokeStyle = 'rgba(10,12,18,.85)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(ax, ay, 4.2, 0, 7); cx.fill(); cx.stroke(); }
   const fs = Math.round(clamp(z * .095, 11, 19));
   for (let p = 0; p < 4; p++) {
@@ -4177,7 +4255,7 @@ function teken(dt) {
       // naambordjes worden nooit groter dan op 14 meter afstand
       if (wereld) for (const m of wereld.autos.values()) if (m.labelB) {
         const d = cam.position.distanceTo(m.label.getWorldPosition(V2)), f = Math.min(1, d / 14);
-        m.label.scale.set(m.labelB.x * f, m.labelB.y * f, 1); m.label.material.opacity = clamp((d - 3) / 4, 0, 1);
+        m.label.scale.set(m.labelB.x * f / krimp ** .7, m.labelB.y * f / krimp ** .7, 1); m.label.material.opacity = clamp((d - 3) / 4, 0, 1);
       }
     } };
   });
@@ -4469,7 +4547,7 @@ function vanMaker(mijn, d) {
   else if (d.t === 'start') {
     bouwArena(); wisUitdaging(); arenaVersie++; st.jaar = d.jaar; if (Array.isArray(d.ops) && d.ops.length) st.ops = d.ops.filter(o => o in BEWERKINGEN); st.tot = GROOTTES.includes(d.tot) ? d.tot : 0;
     const autos = d.autos.map((a, i) => Object.assign(maakAuto(a.id, schoon(String(a.naam)), String(a.kleur), true, i, d.autos.length, String(a.type)), { tx: 0, ty: 0, tdir: 0, nieuw: true }));
-    rit = { autos, volg: [net.ikId], tijd: 0, tel: 3, som: null, spots: [0, 3, 6, 9], open: 15, munten: [], schok: 0, extra: !!d.extra, donker: 0 };
+    rit = { autos, volg: [net.ikId], tijd: 0, tel: 3, som: null, spots: [0, 3, 6, 9], open: 15, munten: [], schok: 0, extra: !!d.extra, donker: 0, klein: 0, vol: 0, storm: null };
     telVorig = 0;
     toonScherm('play');
   }
@@ -4690,7 +4768,7 @@ function boot(d) {
   Promise.race([document.fonts.load('800 16px "Baloo 2"'), new Promise(r => setTimeout(r, 2000))]).then(begin, begin);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-window.__blik = { padPos, verteller, vertel, somStukken, get olie() { return olie; }, get muurtjes() { return muurtjes; }, maakPlas, zetMuurtje, startUitdaging, zetExtra, get stem() { return { STEMMEN, stemBuf: STEMMEN[0].buf, stemSchuif: STEMMEN[0].schuif }; }, telWoorden, somWoorden, get ballen() { return ballen; }, get pylonen() { return pylonen; }, BALLEN, get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, deukBij, wisDeuken, voertuig, voertuigCache, autoMesh, werkWereldBij, get volk() { return { VOLK, publiek, volkAfstand, juich, werkSfeerBij, beweegPubliek }; }, get d3() { return { klaar, rondCam, tekenPlaatje, plaatAuto, plaat, programmas, scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
+window.__blik = { padPos, verteller, vertel, somStukken, get olie() { return olie; }, get muurtjes() { return muurtjes; }, get extraStand() { return { muntregen, krimp, AUTO_R }; }, maakPlas, zetMuurtje, startUitdaging, zetExtra, get stem() { return { STEMMEN, stemBuf: STEMMEN[0].buf, stemSchuif: STEMMEN[0].schuif }; }, telWoorden, somWoorden, get ballen() { return ballen; }, get pylonen() { return pylonen; }, BALLEN, get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, deukBij, wisDeuken, voertuig, voertuigCache, autoMesh, werkWereldBij, get volk() { return { VOLK, publiek, volkAfstand, juich, werkSfeerBij, beweegPubliek }; }, get d3() { return { klaar, rondCam, tekenPlaatje, plaatAuto, plaat, programmas, scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
 }
 </script>
 </body>
