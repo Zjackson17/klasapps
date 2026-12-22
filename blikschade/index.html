@@ -916,23 +916,24 @@ function zetMunt(i) {
 }
 
 /* ================= commentator ================= */
-// Een commentator vertelt live wat er gebeurt, met een opgenomen stem. Een tweede stem is voorzien: dan vertellen ze om de beurt.
+// Twee Vlaamse commentators vertellen live wat er gebeurt: Petra (stem-petra.js) en Sammy (stem-sammy.js), met opgenomen stemmen (ElevenLabs).
 // Elk bestand is één geluidsbestand met alle zinnen en getallen: { b64, knip: { id: [begin, duur] }, tik }.
 // Sommen worden samengesteld uit losse opnames. De naam van een kind wordt nooit uitgesproken: jij, of de kleur van de wagen.
 // Ze laden pas als het spel klaar staat, na elkaar. Is er maar één stem geladen, dan vertelt die alles.
-let praat = opslag.get('stem', true), praatGast = false;
-const STEMMEN = [['stem.js', 'STEM']].map(([src, naam]) => ({ src, naam, buf: null, schuif: 0, knip: {}, staat: 0 }));
-// bij samen online praat enkel het toestel van de maker, anders praat een hele klas door elkaar. Met de knop zet je haar op jouw toestel ook aan
-const praatNu = () => net && net.rol === 'gast' ? praatGast : praat;
+let praat = opslag.get('stem', true);
+const STEMMEN = [['stem-petra.js', 'STEM'], ['stem-sammy.js', 'STEM2']].map(([src, naam]) => ({ src, naam, buf: null, schuif: 0, knip: {}, staat: 0, mis: 0 }));
+// bij samen online praat enkel het toestel van de maker, anders praat een hele klas door elkaar. De andere toestellen hebben de knop niet
+const isGast = () => !!net && net.rol === 'gast', praatNu = () => praat && !isGast();
 const STEM_VOL = .95, stemKlaar = () => STEMMEN.some(q => q.buf);
 function laadStem() {
-  const q = STEMMEN.find(q => q.staat < 2); if (!q || q.staat) return; q.staat = 1;
+  if (STEMMEN.some(q => q.staat === 1)) return; const q = STEMMEN.filter(q => !q.staat).sort((a, b) => a.mis - b.mis)[0]; if (!q) return; q.staat = 1;
   const s = document.createElement('script'); s.src = q.src; s.async = true; s.onload = () => pakStem(q);
-  s.onerror = () => { q.staat = 0; s.remove(); }; document.head.append(s);
+  // lukt een bestand niet, dan komt eerst de andere stem. Bij de volgende rit probeert het opnieuw
+  s.onerror = () => { q.staat = 0; q.mis++; s.remove(); if (STEMMEN.some(r => !r.staat && !r.mis)) laadStem(); }; document.head.append(s);
 }
 // uitpakken gebeurt al in het menu, los van de luidspreker: dan is de eerste zin meteen klaar
 async function pakStem(q) {
-  const S = window[q.naam]; if (!S || q.staat === 2) return; q.staat = 2;
+  const S = window[q.naam]; if (q.staat === 2) return; q.staat = 2; if (!S) return laadStem();
   try {
     // in stukken, zodat een rit die al bezig is niet hapert
     const n = S.b64.length, d = new Uint8Array(n / 4 * 3 - (S.b64.endsWith('==') ? 2 : S.b64.endsWith('=') ? 1 : 0)), STUK = 131072;
@@ -956,7 +957,13 @@ function telWoorden(n, slot) {
   if (n >= 1000) { const d = Math.floor(n / 1000), r = n % 1000; return [...(d > 1 ? telWoorden(d) : []), 'duizend', ...(r ? telWoorden(r, slot) : [])]; }
   const h = Math.floor(n / 100), r = n % 100; return [...(h > 1 ? ['m' + h] : []), 'honderd', ...(r ? telWoorden(r, slot) : [])];
 }
-const somWoorden = (q, slot) => { const m = String(q).match(/^(.+?) ([×:+-]) (.+)$/); return m ? [...telWoorden(getalNr(m[1])), { '×': 'maal', ':': 'gedeeld', '+': 'plus', '-': 'min' }[m[2]], ...telWoorden(getalNr(m[3]), slot)] : []; };
+// een som is één blok in de rij: "=6 maal 7 42", of zonder uitkomst "=6 maal 7". Elke stem spreekt het uit met de langste stukken die ze heeft:
+// a6maal ("zes maal"), b7 ("zeven is"), v7 ("zeven?"), en anders woord voor woord
+const somWoorden = (q, uit) => { const m = String(q).match(/^(.+?) ([×:+-]) (.+)$/); return m ? [`=${getalNr(m[1])} ${{ '×': 'maal', ':': 'gedeeld', '+': 'plus', '-': 'min' }[m[2]]} ${getalNr(m[3])}` + (uit === undefined ? '' : ' ' + getalNr(uit))] : []; };
+function somStukken(id, knip) {
+  const [a, op, b, u] = id.slice(1).split(' '), A = `a${a}${op}`, B = (u === undefined ? 'v' : 'b') + b;
+  return [...(knip[A] ? [A] : [...telWoorden(+a), op]), ...(knip[B] ? [B] : u === undefined ? telWoorden(+b, true) : [...telWoorden(+b), 'is']), ...(u === undefined ? [] : telWoorden(+u, true))];
+}
 const verteller = { nu: null, oud: null, tot: 0, laatst: 0, straks: null, vorige: {}, rust: {}, leider: null, tijd: 0, nr: 0, beurt: 0, log: null };
 const kiesZin = (soort, L) => { let i = Math.floor(Math.random() * L.length); if (i === verteller.vorige[soort] && L.length > 1) i = (i + 1) % L.length; verteller.vorige[soort] = i; return L[i]; };
 const praatBezig = () => performance.now() < verteller.tot;
@@ -974,12 +981,15 @@ function vertel(rij, belang = 1) {
   let w = wieSprak(); if (!rij.includes(WISSEL)) w = 1 - w;
   const wacht = v.nu ? rondAf() : 0; const g = ac.createGain(); g.gain.value = STEM_VOL; g.connect(ac.destination);
   let t = ac.currentTime + .06 + wacht; const begin = t - wacht, bronnen = [];
+  const speel = id => {
+    const i = STEMMEN[w]?.knip[id] ? w : 1 - w, q = STEMMEN[i], k = q?.knip[id]; if (!k) return;
+    const b = ac.createBufferSource(); b.buffer = q.buf; b.connect(g); b.start(t, Math.max(0, k[0] + q.schuif), k[1]); bronnen.push({ b, w: i, id, van: t, tot: t + k[1] }); t += k[1];
+  };
   for (const id of rij) {
-    if (typeof id === 'number') { t += id; continue; } if (id === WISSEL) { w = 1 - w; continue; }
-    const i = STEMMEN[w]?.knip[id] ? w : 1 - w, q = STEMMEN[i], k = q?.knip[id]; if (!k) continue;
-    const b = ac.createBufferSource(); b.buffer = q.buf; b.connect(g); b.start(t, Math.max(0, k[0] + q.schuif), k[1]); bronnen.push({ b, w: i, van: t, tot: t + k[1] }); t += k[1];
+    if (typeof id === 'number') t += id; else if (id === WISSEL) w = 1 - w;
+    else if (id[0] === '=') { const q = STEMMEN[w]?.buf ? STEMMEN[w] : STEMMEN[1 - w]; somStukken(id, q.knip).forEach(speel); } else speel(id);
   }
-  v.nu = { g, bronnen }; v.beurt = w; v.tot = nu + (t - begin + .06) * 1000; v.laatst = v.tot; if (belang === 3) v.straks = null; v.log?.push([nu, rij.join(' '), bronnen.map(q => q.w).join('')]);
+  v.nu = { g, bronnen }; v.beurt = w; v.tot = nu + (t - begin + .06) * 1000; v.laatst = v.tot; if (belang === 3) v.straks = null; v.log?.push([nu, rij.join(' '), bronnen.map(q => q.w).join(''), bronnen.map(q => q.id).join(' ')]);
 }
 function stopStem(uit = .08) {
   const n = verteller.nu; if (!n) return; verteller.nu = null;
@@ -997,14 +1007,14 @@ const heeftZin = id => STEMMEN.some(q => q.knip[id]);
 function tussendoor(soort, zinnen, rust = 12, kans = .6) { if (!(zinnen = zinnen.filter(heeftZin)).length) return; const nu = performance.now(), v = verteller; if (praatBezig() || nu < (v.rust[soort] || 0) || Math.random() > kans) return; v.rust[soort] = nu + rust * 1000; vertel([kiesZin(soort, zinnen)], 1); }
 const wie = id => rit && rit.autos.find(a => a.id === id);
 function vertelStart() {
-  const v = verteller; v.leider = null; v.tijd = 0; v.rust = {}; v.laatst = performance.now(); laadStem();
+  const v = verteller; v.leider = null; v.tijd = 0; v.rust = {}; v.laatst = performance.now(); if (isGast()) return; laadStem();
   vertel([kiesZin('start', ['start-1', 'start-2', 'start-3'])], 3);
 }
 function vertelEv(e) {
   if (!rit || !praatNu()) return;
   if (e.g === 'som' && e.q) {
     const a = wie(e.w), k = kleurId(a), ik = ikke(a), rij = ik ? [kiesZin('jij', ['jij-1', 'jij-2', 'jij-3', 'jij-4', 'jij-5'])] : k ? [kiesZin('kleur', ['eerst-', 'snel-']) + k] : [];
-    rij.push(.12, ...somWoorden(e.q), 'is', ...telWoorden(e.a, true)); if (e.n >= 3) rij.push(.15, e.n === 3 ? 'rij-1' : 'rij-2');
+    rij.push(.12, ...somWoorden(e.q, e.a)); if (e.n >= 3) rij.push(.15, e.n === 3 ? 'rij-1' : 'rij-2');
     const nr = ++verteller.nr;
     // even wachten: dan staat de nieuwe som in beeld en klopt de stand
     setTimeout(() => {
@@ -1013,7 +1023,7 @@ function vertelEv(e) {
       // de tijd meldt ze op het juiste moment, ook als ze net een som aan het vertellen is
       const T0 = rit.tijd, v = verteller, meld = v.tijd < 2 && T0 > 30 && T0 < 35.5 ? 2 : v.tijd < 3 && T0 > 11 && T0 < 15 ? 3 : 0;
       if (meld) { v.tijd = meld; rij.push(.2, meld === 2 ? 't30' : 't10'); }
-      else if (rit.som && rit.som.q !== e.q && T0 > 4) rij.push(.25, WISSEL, kiesZin('volgende', ['nu-1', 'nu-2', 'nu-3']), .05, ...somWoorden(rit.som.q, true)); vertel(rij, 3);
+      else if (rit.som && rit.som.q !== e.q && T0 > 4) rij.push(.25, WISSEL, kiesZin('volgende', ['nu-1', 'nu-2', 'nu-3']), .05, ...somWoorden(rit.som.q)); vertel(rij, 3);
     }, 220);
   } else if (e.g === 'fout') vertel([kiesZin('fout', ['fout-1', 'fout-2', 'fout-3'])], 3);
   else if (e.g === 'munt' && e.x !== undefined) vertel(['munt-1'], 2);
@@ -1031,9 +1041,9 @@ function vertelBij(dt) {
   if (v.straks) { const s = v.straks; v.straks = null; if (nu - s.t < 4000) return vertel(s.rij, 2); }
   if (rit.tel > 0 || !rit.som) return;
   const T0 = rit.tijd, merk = T0 < 11 ? 3 : T0 < 31 ? 2 : 1;
-  if (merk > v.tijd) { const was = v.tijd; v.tijd = merk; if (merk === 1) return vertel(['eerste', .05, ...somWoorden(rit.som.q, true)], 3); if (was && (merk === 2 ? T0 > 28 : T0 > 8)) return vertel([merk === 2 ? 't30' : 't10'], 2); }
+  if (merk > v.tijd) { const was = v.tijd; v.tijd = merk; if (merk === 1) return vertel(['eerste', .05, ...somWoorden(rit.som.q)], 3); if (was && (merk === 2 ? T0 > 28 : T0 > 8)) return vertel([merk === 2 ? 't30' : 't10'], 2); }
   if (nu - v.laatst < 9000 || T0 < 12) return;
-  const [l, m] = [...rit.autos].sort(rangOrde), L = [['stil-1'], ['stil-2'], ['stil-3'], ['nu-2', .05, ...somWoorden(rit.som.q, true)]];
+  const [l, m] = [...rit.autos].sort(rangOrde), L = [['stil-1'], ['stil-2'], ['stil-3'], ['nu-2', .05, ...somWoorden(rit.som.q)]];
   if (l && m && l.juist > 0) L.push(l.juist === m.juist ? ['gelijk'] : [ikke(l) ? 'jij-kop' : 'kop-' + kleurId(l)]);
   vertel(kiesZin('stil', L), 1);
 }
@@ -1060,12 +1070,12 @@ function zetKnop(id, plaat, aan, tekst, uit) { const b = $(id); if (!b) return; 
 function knoppenBij() {
   zetKnop('geluidKnop', 'geluid', geluid, geluid ? 'geluid aan' : 'geluid uit'); zetKnop('muziekKnop', 'muziek', muziek, muziek ? 'muziek aan' : 'muziek uit');
   const p = praatNu(), t = p ? 'commentaar aan' : 'commentaar uit', g = schermNu();
-  for (const id of ['stemKnop', 'stemMenu', 'stemPauze']) zetKnop(id, 'stem', p, t);
-  zetKnop('extraMenu', 'extra', st.extra, st.extra ? 'aan' : 'uit'); zetKnop('extraPauze', 'extra', st.extra, st.extra ? 'uitdagingen aan' : 'uitdagingen uit'); $('extraPauze').hidden = !!net && net.rol === 'gast';
+  for (const id of ['stemKnop', 'stemMenu', 'stemPauze']) { $(id).hidden = isGast(); zetKnop(id, 'stem', p, t); }
+  zetKnop('extraMenu', 'extra', st.extra, st.extra ? 'aan' : 'uit'); zetKnop('extraPauze', 'extra', st.extra, st.extra ? 'uitdagingen aan' : 'uitdagingen uit'); $('extraPauze').hidden = isGast();
   for (const id of ['schermKnop', 'schermMenu', 'schermPauze']) { const b = $(id); b.hidden = !schermMag; zetKnop(id, g ? 'klein' : 'groot', true, g ? 'gewoon scherm' : 'volledig scherm'); }
 }
 function wisselStem() {
-  if (net && net.rol === 'gast') praatGast = !praatGast; else { praat = !praat; opslag.set('stem', praat); }
+  praat = !praat; opslag.set('stem', praat);
   zwijg(); knoppenBij(); if (praatNu()) { laadStem(); vertel(['aan'], 3); }
 }
 /* ================= meldingen (ook naar de andere toestellen) ================= */
@@ -4680,7 +4690,7 @@ function boot(d) {
   Promise.race([document.fonts.load('800 16px "Baloo 2"'), new Promise(r => setTimeout(r, 2000))]).then(begin, begin);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-window.__blik = { padPos, verteller, get olie() { return olie; }, get muurtjes() { return muurtjes; }, maakPlas, zetMuurtje, startUitdaging, zetExtra, get stem() { return { STEMMEN, stemBuf: STEMMEN[0].buf, stemSchuif: STEMMEN[0].schuif }; }, telWoorden, somWoorden, get ballen() { return ballen; }, get pylonen() { return pylonen; }, BALLEN, get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, deukBij, wisDeuken, voertuig, voertuigCache, autoMesh, werkWereldBij, get volk() { return { VOLK, publiek, volkAfstand, juich, werkSfeerBij, beweegPubliek }; }, get d3() { return { klaar, rondCam, tekenPlaatje, plaatAuto, plaat, programmas, scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
+window.__blik = { padPos, verteller, vertel, somStukken, get olie() { return olie; }, get muurtjes() { return muurtjes; }, maakPlas, zetMuurtje, startUitdaging, zetExtra, get stem() { return { STEMMEN, stemBuf: STEMMEN[0].buf, stemSchuif: STEMMEN[0].schuif }; }, telWoorden, somWoorden, get ballen() { return ballen; }, get pylonen() { return pylonen; }, BALLEN, get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, deukBij, wisDeuken, voertuig, voertuigCache, autoMesh, werkWereldBij, get volk() { return { VOLK, publiek, volkAfstand, juich, werkSfeerBij, beweegPubliek }; }, get d3() { return { klaar, rondCam, tekenPlaatje, plaatAuto, plaat, programmas, scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
 }
 </script>
 </body>
