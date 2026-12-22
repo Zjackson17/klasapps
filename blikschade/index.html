@@ -19,6 +19,7 @@ body{font:17px/1.4 "Baloo 2",system-ui,sans-serif;color:var(--ink);-webkit-user-
 #game{position:fixed;inset:0}
 #vaag{position:absolute;inset:-48px;background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAwICQsJCAwLCgsODQwOEh4UEhEREiUbHBYeLCcuLisnKyoxN0Y7MTRCNCorPVM+QkhKTk9OLztWXFVMW0ZNTkv/2wBDAQ0ODhIQEiQUFCRLMisyS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0v/wAARCAAtAFADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDch1ayulPk3KKx6B+CKfJf2sCgS3UOR1+brXDrGxIGXBPHI4qKVZY3Knkqf4RVc7JVOLO0PiWwiX5Znk46IhNUpfFEQYtFZzuV+6WIUGuZeObb92Tn2NRmKTftEbEY4BXNLnfVj5V0Nu78W3EIHlw29ujE/NI27n8KpTeKbt4sm+2gj70URrPkiJCqYnO042lelK0DCMKImwDkkAUXj1Y+UI9Unvbjb9vvNpGMlcZNQymJztkF1IRxhpMfyqXyJY2V5IpEjz95sUkrlpGJQBSTwWFGj2Y9EJDDbSuENogbHymRiwpDKYmKx29uhU44jH9aTL5AjhwMYGXAqWb7Qyq7W4BA5ct1+tPkuF+yNBSJl2RshUD7gzmpTauEZjCSuMniqks81t92Ly17FBx+dQXOqzztFvmP7oYXtXOqErXTIdr6tmlDGbjBET5GByCMU+a38jYwUPkkBk5rPl168mjaOS6YowwQABkVFbX8kahImbGegojQq3vKyG3C1lc1oLW1LLJK4VjyAAc1pImneWPmix05bFYqtczxPuDI+Mpj7zH0xWfKsQhNzPFIwVtrDkEH6Uc8IPle5rGN1dHUS6Tp9zCYxGAOzK+cU86PpzKoeBWZR97Nc4Gt4kW4M8tur4w2flqQztaJukvzIZBmM7xg1XtoByM1Y/DtoJFd2LYctjsR6VZm0PT5h80WMejEVl2mtP8AZyZo03L2V+TSxeI45ScwThR1IXNaKpBiUZPQ5hJrq2O1XkT6Hipf7TuP4irf70YP9Kj3mrdnCsr/AD8iuZ6am6jzMhGpy9ki/wC/Qpkmp3ZHEhUf7Chf5VtpFGgwEH5UjQRspBQEGo50aewMS3S8mcPGzKx/iZq0IJbi2Pl3ErOG7Hpms641B7FmgCLIobgk8ircVybiBPMUMr9ieR+NEoX1aCKjt1Lr7JRtdInH910xT38uS0+yy2ULQ9goxj6VRhkZLk2z/vFxkE9RVwxlBlGI9jyKydKJoopkEdpaxDC+fHjpn5sVo2l1bRt++njC4xnZtNU4ZzIxUgcd6fNCk8bRyKCrDBqZUr9WL2atof/Z) center/cover no-repeat;filter:blur(18px)}
 canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+#foto{position:absolute;pointer-events:none}
 #gl{opacity:0;transition:opacity .5s}#gl.aan{opacity:1}
 #cv{pointer-events:none}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:6px 16px;color:inherit}
@@ -221,6 +222,7 @@ svg .streep{display:none;stroke:#ff5d4d;stroke-width:3}[aria-pressed=false]>svg 
 <body>
 <div id="game">
   <div id="vaag"></div>
+  <img id="foto" alt="" hidden>
   <canvas id="gl" aria-label="De arena van Blikschade"></canvas>
   <canvas id="cv" aria-hidden="true"></canvas>
   <div class="hud" id="hud" hidden>
@@ -331,6 +333,24 @@ svg .streep{display:none;stroke:#ff5d4d;stroke-width:3}[aria-pressed=false]>svg 
 </div>
 
 <script>
+// het voertuig staat er meteen: tot het echte model klaar is, toont het menu een foto op precies dezelfde plaats.
+// de foto's staan in de map beeld en komen uit het spel zelf (zie maakfotos.js)
+// FOTO = de rand van de foto in beeldpunten rond het midden van het podium, op een scherm van 1080 hoog met de camera op 11 meter
+const FOTO = [-502, -260, 502, 300];
+// plaats van het voertuig in het menu: naast de kaart op een breed scherm, erboven op een tablet die rechtop staat
+function menuPlaats(type, vrij) {
+  const W = innerWidth, H = innerHeight, naast = W >= 1000 && H >= 560, boven = !naast && W >= 700 && H > W; if (!naast && !boven) return null;
+  if (!vrij) { const c = document.querySelector('#menu .card'); vrij = (naast ? c.offsetLeft : c.offsetTop) || (naast ? W : H) * .35; }
+  const d = (naast ? 5.9 : 4.4) * (type === 'truck' ? 1.17 : 1) * H * .96 / (vrij * .94);
+  return { naast, vrij, d: Math.max(11, Math.min(26, d)), x: naast ? vrij / 2 : W / 2, y: naast ? H * .52 : vrij / 2 };
+}
+function zetFoto(type, kleur) {
+  const f = document.getElementById('foto'), p = f && menuPlaats(type); if (!f) return;
+  f.hidden = !p; if (!p) return; const s = innerHeight / 1080 * 11 / p.d, src = `beeld/${type}-${kleur}.webp`;
+  f.style.left = p.x + FOTO[0] * s + 'px'; f.style.top = p.y + FOTO[1] * s + 'px'; f.style.width = (FOTO[2] - FOTO[0]) * s + 'px';
+  if (f.getAttribute('src') !== src) f.src = src;
+}
+{ const l = (k, d) => { try { return JSON.parse(localStorage.getItem('blikschade2-' + k)) || d; } catch { return d; } }; zetFoto(l('voertuig', 'sport'), l('kleur', 'oranje')); }
 // wie al op Rijden klikt terwijl het spel nog laadt: onthouden en straks starten
 document.getElementById('start').onclick = e => { if (document.getElementById('naam').value.trim()) { window.vroegStart = true; e.target.textContent = 'Even wachten'; } };
 </script>
@@ -1167,7 +1187,7 @@ function maat() {
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
   if (composer) { composer.setPixelRatio(pr); composer.setSize(W, H); }
 }
-addEventListener('resize', maat);
+addEventListener('resize', maat); addEventListener('resize', () => zetFoto(st.voertuig, st.kleur));
 function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
 function tekst(t, x, y, size, kleur, rand) {
   cx.font = `800 ${size}px "Baloo 2",system-ui,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
@@ -2272,7 +2292,7 @@ const podium = (() => {
 })();
 function toonAuto() {
   zaalAuto = zaalAuto || maakAuto('toon', '', '#fff', false, 0, 1);
-  Object.assign(zaalAuto, { kleur: KLEUREN[st.kleur] || KLEUREN.oranje, type: VOERTUIGEN[st.voertuig] ? st.voertuig : 'sport', x: 0, y: 0, v: 0, dir: performance.now() / 1000 * .45 });
+  Object.assign(zaalAuto, { kleur: KLEUREN[st.kleur] || KLEUREN.oranje, type: VOERTUIGEN[st.voertuig] ? st.voertuig : 'sport', x: 0, y: 0, v: 0, dir: menuKlok() / 1000 * .45 });
   return zaalAuto;
 }
 /* ---------- eindscherm: podium met de drie besten, beker en papiersnippers ---------- */
@@ -2365,6 +2385,8 @@ function tekenPlaatje(m) {
   plaat.s.remove(m.g); if (plaatOud) plaatWeg(plaatOud); plaatOud = m;
   return doek.toDataURL('image/jpeg', .88);
 }
+for (const k of VOERTUIGNAMEN) for (const [n, hex] of Object.entries(KLEUREN)) plaatjes.set(`${k}|${hex}`, `beeld/knop-${k}-${n}.webp`);
+$('menu').addEventListener('error', e => { const i = e.target, p = i.dataset?.p; if (!p || i.src.startsWith('data:')) return; plaatjes.delete(p); i.src = PLAAT_VAAG[p.split('|')[0]]; vraagPlaatjes(); }, true);
 const plaatBeelden = () => [...document.querySelectorAll('#menu img[data-p]')].filter(i => !i.closest('[hidden]'));
 function vraagPlaatjes() {
   if (!plaat) return;
@@ -3824,14 +3846,12 @@ function postzegels(k, lijst) {
   for (const [o, f, n] of eigen) { o.frustumCulled = f; o.layers.disable(WARMLAAG); if (o.isPoints) o.geometry.setDrawRange(0, n); else if (o.isInstancedMesh) o.count = n; }
   for (let i = 0; i < was.length; i += 2) was[i].visible = was[i + 1];
 }
-// plaats van het voertuig in het menu: naast de kaart op een breed scherm, erboven op een tablet die rechtop staat
+// de klok van het menu start als de foto plaatsmaakt voor het echte model: dan staat het model precies zoals op de foto
+let menuNul = 0; const menuKlok = () => menuNul ? Math.max(0, performance.now() - menuNul - 600) : 0;
 function menuBeeld(h, t) {
-  const naast = W >= 1000 && H >= 560, boven = !naast && W >= 700 && H > W;
-  if (!naast && !boven) return rondCam.clearViewOffset();
-  if (!(menuTel++ % 30)) { const c = $('menu').querySelector('.card'); menuVrij = (naast ? c.offsetLeft : c.offsetTop) || (naast ? W : H) * .35; }
-  const d = clamp((naast ? 5.9 : 4.4) * (st.voertuig === 'truck' ? 1.17 : 1) * H * .96 / (menuVrij * .94), 11, 26);
-  rondCam.position.set(Math.cos(h) * d, 1.05 + 1.65 * d / 11 + Math.sin(t * 3) * .25, Math.sin(h) * d); rondCam.lookAt(0, 1.05, 0);
-  if (naast) rondCam.setViewOffset(W, H, (W - menuVrij) / 2, -H * .02, W, H); else rondCam.setViewOffset(W, H, 0, (H - menuVrij) / 2, W, H);
+  if (!(menuTel++ % 30)) menuVrij = menuPlaats(st.voertuig)?.vrij; const p = menuPlaats(st.voertuig, menuVrij); if (!p) return rondCam.clearViewOffset();
+  rondCam.position.set(Math.cos(h) * p.d, 1.05 + 1.65 * p.d / 11 + Math.sin(t * 3) * .25, Math.sin(h) * p.d); rondCam.lookAt(0, 1.05, 0);
+  rondCam.setViewOffset(W, H, W / 2 - p.x, H / 2 - p.y, W, H);
 }
 // één stap verder met klaarzetten: een paar postzegels per beeld, zodat het menu blijft reageren.
 // meteen = de stand waarin we nu gaan tekenen: dan komt elk voorwerp aan de beurt, want ook de vormen en beelden moeten nog naar de videokaart
@@ -3855,7 +3875,7 @@ function teken(dt) {
     if (!klaar[kwaliteit] && !wereld.autos.size && st.fase === 'menu') return; // eerst het voertuig, in stapjes
     if (klaar[kwaliteit] && detailWerk.length) return void detailWerk.shift()();
     if (!maakKlaar(kwaliteit, true)) return;
-    gl.classList.add('aan'); setTimeout(() => $('vaag')?.remove(), 800);
+    gl.classList.add('aan'); menuNul ||= performance.now(); setTimeout(() => { $('vaag')?.remove(); $('foto')?.remove(); }, 800);
   }
   // zakt de kwaliteit, dan pas wisselen als de lichtere stand klaarstaat. De eerste lichtere stand maken we vooraf klaar.
   if (straks !== null) { if (klaar[straks] === 'ja' || maakKlaar(straks, false)) { zetKwaliteit(straks); straks = null; meetWacht = 2; } }
@@ -3873,7 +3893,7 @@ function teken(dt) {
     if (opPodium) ereBij(dt, rondCam);
     else if (!rit && st.fase === 'menu') {
       // toonzaal: de camera staat dicht bij het podium; op een breed scherm schuift het voertuig naar links, naast het menu
-      const h = .9 + Math.sin(t * 2.1) * .12;
+      const t = menuKlok() / 11000, h = .9 + Math.sin(t * 2.1) * .12;
       rondCam.position.set(Math.cos(h) * 11, 2.7 + Math.sin(t * 3) * .25, Math.sin(h) * 11); rondCam.lookAt(0, 1.05, 0);
       menuBeeld(h, t);
     } else {
@@ -4233,7 +4253,7 @@ function gastStap(dt) {
 function toonScherm(f) {
   st.fase = f; if ((f === 'pause' && !net) || f === 'menu' || f === 'wacht' || f === 'end') zwijg(); knoppenBij();
   for (const id of ['menu', 'wacht', 'pauze', 'einde']) $(id).hidden = f !== { menu: 'menu', wacht: 'wacht', pauze: 'pause', einde: 'end' }[id];
-  const spel = f === 'play' || f === 'pause';
+  const spel = f === 'play' || f === 'pause'; if (f !== 'menu') $('foto')?.remove();
   $('hud').hidden = !spel; $('stick').hidden = !(spel && TOUCH && st.modus !== 'duo'); // met twee rijdt elk met toetsen: de stuurknop doet dan niets
   $('pauzeTekst').hidden = !net;
   $('hud').classList.toggle('pauze', f === 'pause' && !net); $('pauzeRijden').textContent = st.modus === 'duo' ? 'speler 1 met Z Q S D, speler 2 met de pijltjes' : TOUCH ? 'duw de ronde knop naar boven, opzij is sturen' : 'pijltjes of Z Q S D';
@@ -4252,7 +4272,7 @@ const duoKleur = () => ['oranje', 'geel', 'rood'].includes(st.kleur) ? 'blauw' :
 function voertuigKnoppen(el, actief, attr, kleur) {
   el.innerHTML = VOERTUIGNAMEN.map(k => {
     const p = `${k}|${kleur}`, url = plaatjes.get(p), naam = VOERTUIGEN[k].naam.replace('Monstertruck', 'Monster&shy;truck').replace('Sportwagen', 'Sport&shy;wagen').replace('Gezinswagen', 'Gezins&shy;wagen');
-    return `<button class="kies vk" data-${attr}="${k}" aria-pressed="${k === actief}"><img alt="" data-p="${p}" src="${url || PLAAT_VAAG[k]}">${naam}</button>`;
+    return `<button class="kies vk" data-${attr}="${k}" aria-pressed="${k === actief}"><img alt="" decoding="sync" data-p="${p}" src="${url || PLAAT_VAAG[k]}">${naam}</button>`;
   }).join('');
 }
 function vulMenu() {
@@ -4282,7 +4302,7 @@ function vulMenu() {
     samen: 'Eén kind maakt een spel en krijgt een code. De anderen typen die code bij Meedoen. Tot 6 spelers.',
   }[st.modus];
   vulTop($('topMenu'));
-  vraagPlaatjes();
+  vraagPlaatjes(); zetFoto(st.voertuig, st.kleur);
 }
 function vulTop(ol) {
   const lijst = (opslag.get(SCORES, {})[scoreSleutel()] || []).filter(r => r.juist > 0).slice(0, 5);
@@ -4416,7 +4436,7 @@ function boot(d) {
   Promise.race([document.fonts.load('800 16px "Baloo 2"'), new Promise(r => setTimeout(r, 2000))]).then(begin, begin);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-window.__blik = { padPos, verteller, get stem() { return { stemBuf, stemSchuif, stemStaat }; }, telWoorden, somWoorden, get ballen() { return ballen; }, get pylonen() { return pylonen; }, BALLEN, get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, deukBij, wisDeuken, voertuig, voertuigCache, autoMesh, werkWereldBij, get volk() { return { VOLK, publiek, volkAfstand, juich, werkSfeerBij, beweegPubliek }; }, get d3() { return { klaar, scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
+window.__blik = { padPos, verteller, get stem() { return { stemBuf, stemSchuif, stemStaat }; }, telWoorden, somWoorden, get ballen() { return ballen; }, get pylonen() { return pylonen; }, BALLEN, get tonnen() { return tonnen; }, get schansen() { return schansen; }, grond, get achter() { return achter; }, get ac() { return ac; }, juich(t) { juichTijd = t; }, get fx() { return fx; }, deukBij, wisDeuken, voertuig, voertuigCache, autoMesh, werkWereldBij, get volk() { return { VOLK, publiek, volkAfstand, juich, werkSfeerBij, beweegPubliek }; }, get d3() { return { klaar, rondCam, tekenPlaatje, plaatAuto, plaat, programmas, scene, renderer, composer, veelPass, bloei, W, H, ZONRICHTING, kwaliteit, wereld }; }, get rit() { return rit; }, get net() { return net; }, get kwaliteit() { return kwaliteit; }, st, maakSom, sim(sec) { for (let i = 0; i < sec * 60; i++) stap(1 / 60); } };
 }
 </script>
 </body>
