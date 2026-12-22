@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blikschade</title>
 <meta name="claude:search" content="Blikschade is een rekenrace in een arena voor de lagere school. Je rijdt met een auto door een open arena met schansen, slalom, turbostroken en tonnen en zoekt de poort met het juiste antwoord op de som. Wie eerst door de juiste poort rijdt, wint de som. Je speelt tegen rivalen van de computer, met twee op één toestel of samen online met een klascode. Er zijn munten, een minikaart en niveaus voor leerjaar 1 tot 6.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<!-- lettertype Baloo 2 zit mee in de map (SIL Open Font License, zie baloo2-OFL.txt): werkt ook zonder internet -->
+<link rel="preload" href="baloo2.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;src:url(baloo2.woff2) format('woff2')}</style>
 <style>
 :root{color-scheme:light dark;--ink:#16181d;--card:#fff;--soft:#eef0f3;--yel:#ffd400;--red:#e8251a;--blue:#1d6fe0}
 :root[data-theme=dark]{--card:#1f232b;--soft:#2a2f39;--ink:#f4f5f7}
@@ -161,7 +161,7 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
     </div>
     <div id="som" aria-live="polite">7 + 5</div>
     <div class="rechts">
-      <div class="knoppen"><button id="pauzeKnop" aria-label="Pauze">II</button><button id="geluidKnop" aria-label="Geluid aan of uit">aan</button><button id="muziekKnop" aria-label="Muziek aan of uit">muziek</button></div>
+      <div class="knoppen"><button id="pauzeKnop" aria-label="Pauze">II</button><button id="geluidKnop">geluid aan</button><button id="muziekKnop">muziek aan</button></div>
       <div class="hl" id="rivaal" hidden>BESTE RIVAAL 0</div>
       <ol id="stand"></ol>
     </div>
@@ -587,7 +587,8 @@ const toetsen = new Set();
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   toetsen.add(e.code);
-  if (/^Arrow/.test(e.code) || e.code === 'Space') e.preventDefault();
+  // alleen tijdens het rijden: in het menu moeten de spatiebalk (knop kiezen) en de pijltjes (schuiven) gewoon werken
+  if (st.fase === 'play' && (/^Arrow/.test(e.code) || e.code === 'Space')) e.preventDefault();
   if (st.fase === 'play' && (e.code === 'Escape' || e.code === 'KeyP')) toonScherm('pause');
   else if (st.fase === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) toonScherm('play');
 });
@@ -734,6 +735,7 @@ function rivaal(a, dt) {
   const i = a.inp; i.joy = false;
   if (a.denk > 0) { a.denk -= dt; i.gas = 0; i.rem = a.v > 1 ? 1 : 0; i.stuur = 0; return; }
   if (a.achteruit > 0) { a.achteruit -= dt; i.gas = 0; i.rem = 1; i.stuur = a.achterStuur; return; }
+  if (!(rit.open & (1 << a.doel))) a.doel = rit.som.goed; // zijn poort ging dicht: anders blijft hij er rondjes rond rijden
   const [tx, ty] = padPos(a.doel);
   const d = hoekVerschil(a.dir, Math.atan2(ty - a.y, tx - a.x));
   i.stuur = clamp(-d / .6, -1, 1);
@@ -1276,7 +1278,8 @@ function autoMesh(a) {
   bordje(label, a.naam || ' ', a.kleur, '#ffffff', .95);
   schaduwAan(body); vlam.traverse(o => { o.castShadow = false; }); wielen.forEach(w => schaduwAan(w.draai));
   scene.add(g);
-  return { g, body, wielen, vlam, label, remMat, neon, c, vorigeLucht: 0, l0: 1, vorigeDir: a.dir, vorigeV: 0, stuur: 0, duik: 0, veer: 0, veerV: 0, spoor: [null, null], rookKlok: 0, opBoost: false };
+  // eigen: vormen die alleen deze auto heeft en die mee weg moeten als de auto verdwijnt
+  return { g, body, wielen, vlam, label, remMat, neon, c, eigen: [schaduw.geometry, neon.geometry, ...vlam.children.map(v => v.geometry)], vorigeLucht: 0, l0: 1, vorigeDir: a.dir, vorigeV: 0, stuur: 0, duik: 0, veer: 0, veerV: 0, spoor: [null, null], rookKlok: 0, opBoost: false };
 }
 const sleutel = a => `${a.id}|${a.kleur}|${a.naam}|${a.type}`;
 // toonzaal in het menu: jouw voertuig in jouw kleur draait op een podium midden in de arena
@@ -1322,7 +1325,7 @@ function maakPlaatje(type, kleur) {
   const doek = plaat.doek; doek.width = Math.round(BW * pr); doek.height = Math.round(BH * pr);
   doek.getContext('2d').drawImage(gl, 0, gl.height - doek.height, doek.width, doek.height, 0, 0, doek.width, doek.height);
   renderer.setViewport(0, 0, W, H); renderer.setScissor(0, 0, W, H);
-  plaat.s.remove(m.g);
+  plaat.s.remove(m.g); m.eigen.forEach(x => x.dispose());
   const gedeeld = new Set(matCache.values());
   m.g.traverse(o => { if (o.isMesh || o.isSprite) for (const x of [].concat(o.material)) if (!gedeeld.has(x)) { if (o.isSprite && x.map) x.map.dispose(); x.dispose(); } });
   return doek.toDataURL('image/jpeg', .88);
@@ -1338,7 +1341,7 @@ function verwerkPlaatje() {
   for (const i of plaatBeelden()) if (i.dataset.p === k) i.src = plaatjes.get(k);
 }
 function weg(m) {
-  scene.remove(m.g);
+  scene.remove(m.g); m.eigen.forEach(x => x.dispose());
   const gedeeld = new Set(matCache.values());
   m.g.traverse(o => { if (o.isMesh || o.isSprite) for (const x of [].concat(o.material)) if (!gedeeld.has(x)) { if (x.map && x.map !== zachtTex) x.map.dispose(); x.dispose(); } });
 }
@@ -1548,7 +1551,7 @@ function bouwWereld() {
   // ===== stadion zoals bij voetbal: hoge tribune rondom, lichtkrant, dak, lichtmasten en twee grote schermen =====
   const BV = HALF + 6, BT = HALF + 46, BO = 12.6, BH = 36; // bovenring: van, tot, onderkant, bovenkant
   const helB = BH - BO, diepB = BT - BV, schuinB = Math.hypot(helB, diepB), hoekB = Math.atan2(helB, diepB), LANG = 2 * (BT + 2);
-  // Publiek op de bovenring: geschilderd (goedkoop) en op ware grootte. Eén beeld is een blok van 32 rijen en 60 plaatsen van 0,53 m,
+  // Publiek op de bovenring: geschilderd (goedkoop). Eén beeld is een blok van 32 rijen en 60 plaatsen,
   // met twee trappen. Vanaf het veld zie je de tribune schuin en van elke supporter alleen hoofd en schouders: daarom is een plaats
   // in het beeld vierkant. stand: 0 rustig, 1 rustig (andere houding), 2 juichen.
   const VS = matchMedia('(pointer: coarse)').matches ? 1 : 2; // gsm en tablet: kleiner beeld, spaart geheugen
@@ -1615,7 +1618,7 @@ function bouwWereld() {
       if (c >= 8) vul('#c9d1da', k * c + c - (d >> 1), 0, Math.max(1, d >> 1), 32 * c);
     }
     vul('#7a8696', 30 * c, 21 * c, 6 * c, 4 * c); vul('#10141a', 31 * c, 22 * c, 4 * c, 3 * c); vul('#ffd21a', 30 * c, 21 * c, 6 * c, d);
-    // borstwering onderaan het blok: het beeld herhaalt zich in de hoogte, zo worden dat twee verdiepingen
+    // borstwering onderaan het blok
     const hb = Math.max(1, (c * 3) >> 2); vul('#7a8696', 0, 32 * c - hb, 64 * c, hb); if (c >= 4) vul('#ffd21a', 0, 32 * c - hb, 64 * c, d);
     // spandoeken voor het publiek: kolom, rij, breedte en hoogte in plaatsen
     [[38, 14, 12, 2, '#ffd21a', 'HUP HUP HUP!'], [7, 24, 11, 2, '#f4f4f4', 'REKEN MAAR!']].forEach(([k, j, b, h, kleur, tekst]) => {
@@ -1640,7 +1643,8 @@ function bouwWereld() {
       if (cv.width === 1) break;
     }
     const t = canvasTex(niveaus[0]); t.mipmaps = niveaus; t.generateMipmaps = false;
-    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(Math.round(LANG / 33.6), 1.75); // 56 rijen van 0,83 m langs de helling
+    // Tussenmaat: zes blokken per zijde en 32 rijen. Een plaats is dan 0,88 m breed, zodat je vanaf het veld figuurtjes ziet.
+    t.wrapS = T.RepeatWrapping; t.repeat.set(Math.round(LANG / 56), 1);
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     renderer.initTexture(t); // nu al naar de grafische kaart, anders hapert het bij het eerste gejuich
     return t;
@@ -2202,7 +2206,7 @@ function hud() {
   $('tijd').textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
   const eigen = rit.autos.filter(a => isEigen(a.id)), rij = f => eigen.map(f).join(' · ');
   zet('punten', eigen.length > 1 ? `PUNTEN ${rij(a => `${a.naam} ${a.punten}`)}` : `PUNTEN ${eigen[0]?.punten ?? 0}`, 'pop');
-  zet('goed', `GOED ${rij(a => a.juist)}`, 'pop'); $('fout').textContent = `FOUT ${rij(a => a.fout)}`; zet('munten', `MUNTEN ${rij(a => `${a.munten % 3}/3`)}`, 'pop');
+  zet('goed', `GOED ${rij(a => a.juist)}`, 'pop'); $('fout').textContent = `FOUT ${rij(a => a.fout)}`; zet('munten', `MUNTEN ${rij(a => `${Math.min(3, a.muntTel || 0)}/3`)}`, 'pop');
   // alleen spelen: de beste rivaal, zoals in het origineel. Samen spelen: de hele stand.
   const alleen = !net && eigen.length === 1;
   $('rivaal').hidden = !alleen; $('stand').hidden = alleen;
@@ -2376,7 +2380,7 @@ function netLus(t) {
     netKlok = t;
     stuurAlle({
       t: 'st', tijd: r1(rit.tijd), tel: r2(rit.tel), q: rit.som.q, o: rit.som.opties, sp: rit.spots, op: rit.open, m: rit.munten,
-      a: rit.autos.map(a => [a.id, r1(a.x), r1(a.y), r2(a.dir), r1(a.v), r1(a.turbo), r2(a.lucht), a.juist, a.punten, a.fout, a.munten]),
+      a: rit.autos.map(a => [a.id, r1(a.x), r1(a.y), r2(a.dir), r1(a.v), r1(a.turbo), r2(a.lucht), a.juist, a.punten, a.fout, a.munten, a.muntTel || 0]),
       to: tonnen.map(x => [r1(x.x), r1(x.y)]), py: pylonen.map(p => p.om ? [r1(p.x), r1(p.y)] : 0),
     });
   }
@@ -2431,10 +2435,10 @@ function vanMaker(mijn, d) {
   else if (d.t === 'st' && rit) {
     rit.tijd = d.tijd; rit.tel = d.tel; rit.som = { q: String(d.q), opties: d.o }; rit.spots = d.sp; rit.open = d.op; rit.munten = d.m;
     const ids = new Set();
-    for (const [id, x, y, dir, v, turbo, lucht, juist, punten, fout = 0, munten = 0] of d.a) {
+    for (const [id, x, y, dir, v, turbo, lucht, juist, punten, fout = 0, munten = 0, muntTel = 0] of d.a) {
       ids.add(id);
       const a = rit.autos.find(q => q.id === id); if (!a) continue;
-      Object.assign(a, { tx: x, ty: y, tdir: dir, v, turbo, lucht, juist, punten, fout, munten });
+      Object.assign(a, { tx: x, ty: y, tdir: dir, v, turbo, lucht, juist, punten, fout, munten, muntTel });
       if (a.nieuw) { a.x = x; a.y = y; a.dir = dir; a.nieuw = false; }
     }
     rit.autos = rit.autos.filter(a => ids.has(a.id));
@@ -2459,8 +2463,10 @@ function toonScherm(f) {
   st.fase = f;
   for (const id of ['menu', 'wacht', 'pauze', 'einde']) $(id).hidden = f !== { menu: 'menu', wacht: 'wacht', pauze: 'pause', einde: 'end' }[id];
   const spel = f === 'play' || f === 'pause';
-  $('hud').hidden = !spel; $('stick').hidden = !(spel && TOUCH);
+  $('hud').hidden = !spel; $('stick').hidden = !(spel && TOUCH && st.modus !== 'duo'); // met twee rijdt elk met toetsen: de stuurknop doet dan niets
   $('pauzeTekst').hidden = !net;
+  if (f === 'pause') $('verder').focus();
+  if (f === 'end') $('toast').classList.remove('on'); // een laatste melding van de rit hoort niet over de uitslag
   if (!spel) $('tellen').hidden = true;
   if (f === 'menu') { rit = null; vulTop($('topMenu')); }
   bewaarHot();
@@ -2500,7 +2506,7 @@ function vulMenu() {
   $('start').textContent = st.modus === 'samen' ? 'Nieuw spel maken' : 'Rijden!';
   $('uitleg').textContent = {
     alleen: 'Rijden met de pijltjes of met Z Q S D. Op een tablet duw je de ronde knop naar boven om te rijden en opzij om te sturen.',
-    duo: 'Speler 1 rijdt met Z Q S D. Speler 2 rijdt met de pijltjes. Vooruit is gas, achteruit is remmen.',
+    duo: (TOUCH ? 'Met twee op één toestel heb je een toetsenbord nodig. ' : '') + 'Speler 1 rijdt met Z Q S D. Speler 2 rijdt met de pijltjes. Vooruit is gas, achteruit is remmen.',
     samen: 'Eén kind maakt een spel en krijgt een code. De anderen typen die code bij Meedoen. Tot 6 spelers.',
   }[st.modus];
   vulTop($('topMenu'));
@@ -2537,7 +2543,7 @@ function start() {
 function einde() {
   // wie het meest juist heeft, wint. Bij gelijke stand: minste fout, dan punten.
   const rang = [...rit.autos].sort(rangOrde).map(a => ({ naam: a.naam, kleur: a.kleur, juist: a.juist, fout: a.fout, punten: a.punten, mens: a.mens }));
-  const pers = a => ({ naam: a.naam, juist: a.juist, fout: a.fout, munten: a.munten, fouten: a.fouten });
+  const pers = a => ({ naam: a.naam, juist: a.juist, fout: a.fout, punten: a.punten, munten: a.munten, fouten: a.fouten });
   if (net && net.rol === 'maker') {
     net.inLobby = true;
     for (const [id, c] of net.conns) { const a = rit.autos.find(x => x.id === id); stuur(c, { t: 'einde', rang, ik: a ? [pers(a)] : [] }); }
@@ -2563,7 +2569,7 @@ function toonEinde(rang, ik) {
   $('foutBlok').hidden = !fouten.length;
   $('fouten').replaceChildren(...fouten.map(f => { const li = document.createElement('li'); li.textContent = `${f.q} = ${getal(f.a)} (${ik.length > 1 ? f.naam + ' koos' : 'jij koos'} ${getal(f.jij)})`; return li; }));
   const sc = opslag.get(SCORES, {}), sl = scoreSleutel(); const l = sc[sl] || [];
-  for (const a of ik) l.push({ naam: a.naam, punten: rang.find(r => r.naam === a.naam)?.punten || 0, juist: a.juist, fout: a.fout, d: Date.now() });
+  for (const a of ik) l.push({ naam: a.naam, punten: a.punten || 0, juist: a.juist, fout: a.fout, d: Date.now() });
   l.sort(rangOrde); sc[sl] = l.slice(0, 20); opslag.set(SCORES, sc);
   vulTop($('topEinde'));
   $('opnieuw').textContent = net ? 'Naar de wachtkamer' : 'Nog een rit';
