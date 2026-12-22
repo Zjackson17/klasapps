@@ -1457,7 +1457,8 @@ function beweegPubliek(dt) {
   publiek.lijf.instanceMatrix.needsUpdate = publiek.hoofd.instanceMatrix.needsUpdate = true;
   // bovenring: bij gejuich gaan de armen op en neer, de lichtkrant loopt rond
   publiek.krantTex.offset.x = (publiek.krantTex.offset.x + dt * .03) % 1;
-  const volk = feest && Math.floor(t * 3.5) % 2 ? publiek.volkB : publiek.volkA;
+  // rustig: de tribune wiegt tussen twee houdingen. Gejuich: armen op en neer.
+  const volk = feest ? (Math.floor(t * 3.5) % 2 ? publiek.volkB : publiek.volkA) : Math.floor(t * 1.3) % 2 ? publiek.volkC : publiek.volkA;
   if (publiek.volkMat.map !== volk) publiek.volkMat.map = volk;
   werkSchermenBij();
   achtergrondBij();
@@ -1548,22 +1549,55 @@ function bouwWereld() {
   const BV = HALF + 6, BT = HALF + 46, BO = 12.6, BH = 36; // bovenring: van, tot, onderkant, bovenkant
   const helB = BH - BO, diepB = BT - BV, schuinB = Math.hypot(helB, diepB), hoekB = Math.atan2(helB, diepB), LANG = 2 * (BT + 2);
   // publiek op de bovenring is geschilderd (goedkoop): twee beelden, armen omlaag en armen omhoog
-  const maakVolk = armen => {
-    const [c, v] = doek(1024, 512); v.fillStyle = '#26303c'; v.fillRect(0, 0, 1024, 512);
-    let z = 7; const r = () => (z = (z * 16807) % 2147483647) / 2147483647;
-    for (let j = 0; j < 16; j++) {
-      const y0 = j * 32; v.fillStyle = j % 2 ? '#3a4656' : '#334050'; v.fillRect(0, y0 + 25, 1024, 7);
-      for (let i = 0; i < 40; i++) {
-        const leeg = r() < .05, x = (i + .5 + (j % 2) * .5) * 25.6 + (r() - .5) * 6, kl1 = TRUI[Math.floor(r() * TRUI.length)], kl2 = HUID[Math.floor(r() * HUID.length)], k = r();
-        if (leeg) continue;
-        v.fillStyle = kl1; v.fillRect(x - 7, y0 + 11, 14, 15);
-        if (armen ? k < .75 : k < .1) { v.fillRect(x - 11, y0 + 1, 4, 12); v.fillRect(x + 7, y0 + 1, 4, 12); }
-        v.fillStyle = kl2; v.beginPath(); v.arc(x, y0 + 7, 5.2, 0, 7); v.fill();
+  // Eén beeld is één vak: 12 rijen supporters met een trap links. stand: 0 rustig, 1 rustig (andere houding), 2 juichen.
+  const VS = matchMedia('(pointer: coarse)').matches ? 1 : 2; // gsm en tablet: kleiner beeld, spaart geheugen
+  const HAAR = ['#2a1d14', '#4a3526', '#7a5230', '#c9a04a', '#1a1a1e', '#b9b9b9', '#a5401f'], BORD = ['HUP!', 'TOP!', '10/10', 'JA!', '3×3', 'WOW'];
+  const maakVolk = stand => {
+    const [c, v] = doek(1024 * VS, 512 * VS); v.scale(VS, VS); v.fillStyle = '#1b222c'; v.fillRect(0, 0, 1024, 512);
+    let z = 7; const r = () => (z = (z * 16807) % 2147483647) / 2147483647, kies = a => a[Math.floor(r() * a.length)];
+    const KOL = 31, RIJ = 12, TRAP = 32, cw = (1024 - TRAP) / KOL, ch = 512 / RIJ, bol = (x, y, s) => { v.beginPath(); v.arc(x, y, s, 0, 7); v.fill(); };
+    v.lineCap = 'round'; v.textAlign = 'center'; v.textBaseline = 'middle'; v.font = '800 7px system-ui,sans-serif';
+    for (let j = 0; j < RIJ; j++) {
+      const y0 = j * ch;
+      for (let i = 0; i < KOL; i++) {
+        // altijd evenveel toevalsgetallen per plaats, zodat elke supporter in de drie beelden dezelfde blijft
+        const leeg = r() < .05, x = TRAP + (i + .5) * cw + (r() - .5) * 4, trui = kies(TRUI), huid = kies(HUID), haar = kies(HAAR), sjaal = kies(TRUI), kArm = r(), kDing = r(), kWip = r(), pet = r() < .18;
+        if (leeg) { v.fillStyle = '#3d4a5c'; v.fillRect(x - 9, y0 + 22, 18, ch - 20); v.fillStyle = '#2f3a49'; v.fillRect(x - 9, y0 + 33, 18, 3); continue; }
+        const op = stand === 2 ? kArm < .8 : stand === 1 ? kArm > .8 && kArm < .9 : kArm < .1;
+        const y = y0 + (stand === 2 ? (kWip < .5 ? -3 : 0) : stand === 1 && kWip < .35 ? -1.5 : 0);
+        // vlag of bordje, achter de supporter
+        if (kDing > .95) { const dx = stand ? 12 : 17; v.strokeStyle = '#d9d9d9'; v.lineWidth = 1.2; v.beginPath(); v.moveTo(x + 13, y + 26); v.lineTo(x + dx, y - 12); v.stroke(); v.fillStyle = sjaal; v.fillRect(x + dx, y - 12, 15, 9); v.fillStyle = 'rgba(255,255,255,.55)'; v.fillRect(x + dx, y - 9, 15, 3); }
+        else if (kDing > .9) { v.fillStyle = '#f4f4f4'; v.fillRect(x - 12, y - 9, 24, 11); v.fillStyle = '#16181d'; v.fillText(BORD[Math.floor(kDing * 1000) % BORD.length], x, y - 3, 22); }
+        // trui met schouders, rechts wat schaduw
+        v.fillStyle = trui; v.beginPath(); v.ellipse(x, y + 25, 11, 6, 0, 0, 7); v.fill(); v.fillRect(x - 11, y + 25, 22, ch - 16);
+        v.fillStyle = 'rgba(0,0,0,.2)'; v.fillRect(x + 4, y + 21, 7, ch - 12);
+        // armen: omhoog met handen, of langs het lijf
+        if (op) {
+          v.strokeStyle = trui; v.lineWidth = 4.6; v.beginPath(); v.moveTo(x - 10, y + 24); v.lineTo(x - 14, y + 6); v.moveTo(x + 10, y + 24); v.lineTo(x + 14, y + 6); v.stroke();
+          v.fillStyle = huid; bol(x - 14.5, y + 4, 2.9); bol(x + 14.5, y + 4, 2.9);
+          if (kDing < .12) { v.fillStyle = sjaal; v.fillRect(x - 15, y + .5, 30, 4.6); v.fillStyle = '#f4f4f4'; for (let s = 0; s < 3; s++) v.fillRect(x - 10 + s * 10, y + .5, 5, 4.6); } // sjaal boven het hoofd
+        } else { v.fillStyle = trui; v.fillRect(x - 14.5, y + 24, 4.5, 15); v.fillRect(x + 10, y + 24, 4.5, 15); v.fillStyle = 'rgba(0,0,0,.2)'; v.fillRect(x + 10, y + 24, 4.5, 15); }
+        if (kDing > .12 && kDing < .42) { v.fillStyle = sjaal; v.fillRect(x - 8.5, y + 18.5, 17, 4.2); v.fillStyle = '#f4f4f4'; v.fillRect(x - 3, y + 18.5, 6, 4.2); } // sjaal om de hals
+        // hoofd met haar of pet, ogen en mond
+        v.fillStyle = huid; bol(x, y + 13, 6.6);
+        v.fillStyle = pet ? trui : haar; v.beginPath(); v.arc(x, y + 12, 6.9, Math.PI, 0); v.fill(); if (pet) v.fillRect(x - 8, y + 11, 16, 2);
+        v.fillStyle = '#16181d'; bol(x - 2.4, y + 14, .95); bol(x + 2.4, y + 14, .95);
+        if (op && stand === 2) { v.beginPath(); v.ellipse(x, y + 17, 2, 1.7, 0, 0, 7); v.fill(); }
+        else { v.strokeStyle = '#16181d'; v.lineWidth = .9; v.beginPath(); v.arc(x, y + 15.5, 2.6, .5, Math.PI - .5); v.stroke(); }
       }
+      // betonnen trede voor deze rij: bedekt de benen, de volgende rij staat ervoor
+      v.fillStyle = '#39465a'; v.fillRect(0, y0 + ch - 4, 1024, 3); v.fillStyle = '#141a22'; v.fillRect(0, y0 + ch - 1, 1024, 2.5);
     }
-    const t = canvasTex(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(LANG / 26, schuinB / 13); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
+    // trap tussen de vakken, met gele trederand en een leuning
+    v.fillStyle = '#5a6778'; v.fillRect(0, 0, TRAP, 512);
+    for (let j = 0; j < RIJ * 2; j++) { v.fillStyle = '#3e4a5a'; v.fillRect(0, j * ch / 2 + ch / 2 - 3, TRAP, 3); v.fillStyle = '#ffd21a'; v.fillRect(0, j * ch / 2 + ch / 2 - 4.5, TRAP, 1.5); }
+    v.fillStyle = '#c9d1da'; v.fillRect(TRAP / 2 - 1, 0, 2, 512);
+    const t = canvasTex(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(Math.round(LANG / 34), 1.5); // 18 rijen: langs de helling uitgerekt, want vanaf het veld zie je de tribune schuin
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); // scherper als je de tribune schuin ziet
+    renderer.initTexture(t); // nu al naar de grafische kaart, anders hapert het bij het eerste gejuich
+    return t;
   };
-  const volkA = maakVolk(false), volkB = maakVolk(true);
+  const volkA = maakVolk(0), volkC = maakVolk(1), volkB = maakVolk(2);
   const volkMat = new T.MeshStandardMaterial({ map: volkA, roughness: .95, envMapIntensity: .15 });
   // lichtkrant tussen de twee ringen: tekst die rondloopt
   const [lc, lv] = doek(1024, 64); lv.fillStyle = '#0c0f14'; lv.fillRect(0, 0, 1024, 64);
@@ -1605,7 +1639,7 @@ function bouwWereld() {
     const beeld = new T.Mesh(new T.PlaneGeometry(34.6, 13.5), new T.MeshBasicMaterial({ map: tex, toneMapped: false })); beeld.position.set(0, BH - 2.5, -(BT - 29.62)); sch.add(beeld);
     g.add(sch); schermen.push({ c, v, tex, sleutel: '' });
   }
-  publiek = { lijf, hoofd, mensen, vlag, vlaggen, volkMat, volkA, volkB, krantTex, schermen };
+  publiek = { lijf, hoofd, mensen, vlag, vlaggen, volkMat, volkA, volkB, volkC, krantTex, schermen };
   // schansen: een gele heuvel met een vlakke top, een oprit langs elke kant en zwarte pijlen omhoog
   const [pc, pv] = doek(128, 128); pv.fillStyle = '#ecc52e'; pv.fillRect(0, 0, 128, 128); pv.strokeStyle = '#1d2026'; pv.lineWidth = 13; pv.lineJoin = 'round';
   for (const y of [42, 92]) { pv.beginPath(); pv.moveTo(30, y + 18); pv.lineTo(64, y - 14); pv.lineTo(98, y + 18); pv.stroke(); }
