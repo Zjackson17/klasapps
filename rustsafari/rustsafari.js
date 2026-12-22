@@ -7,9 +7,9 @@ const DEFAULTS = Object.freeze({ duration: 600, interval: 60, mode: 'timer', tra
 function loadSettings(storage) {
   let saved = {};
   try { saved = JSON.parse(storage?.getItem('rustsafari-settings') || '{}') || {}; } catch { /* Private browser storage may be unavailable. */ }
-  const number = (key, min, max) => Number.isFinite(saved[key]) && saved[key] >= min && saved[key] <= max ? saved[key] : DEFAULTS[key];
+  const number = (key, min, max) => Number.isInteger(saved[key]) && saved[key] >= min && saved[key] <= max ? saved[key] : DEFAULTS[key];
   return {
-    duration: number('duration', 60, 7200), interval: number('interval', 10, 600),
+    duration: Math.round(number('duration', 60, 7200) / 60) * 60, interval: number('interval', 10, 600),
     volume: number('volume', 0, 100), sensitivity: number('sensitivity', 5, 90),
     mode: ['timer', 'quiet'].includes(saved.mode) ? saved.mode : DEFAULTS.mode,
     track: ['piano', 'ambient', 'forest'].includes(saved.track) ? saved.track : DEFAULTS.track,
@@ -165,7 +165,7 @@ class RoomMicrophone {
     this.context=null;this.stream=null;this.analyser=null;
     const operation=this.operation;
     this.state='pending';
-    let stream,timer,context,rejectCurrent;
+    let stream,timer,context=null,rejectCurrent;
     try {
       const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
       if(!Context) throw new Error('Jouw browser ondersteunt deze geluidsmeter niet. Kies de vrije timer.');
@@ -205,7 +205,8 @@ class RoomMicrophone {
         NotFoundError:'Geen microfoon gevonden. Sluit een microfoon aan of kies de vrije timer.',
         NotReadableError:'De microfoon is bezet of niet bereikbaar. Sluit andere apps met microfoontoegang en probeer opnieuw.'
       };
-      throw new Error(messages[error.name]||error.message||'De microfoon werkt niet. Controleer jouw microfoon of kies de vrije timer.');
+      // Enkel onze eigen fouten tonen: die van de browser zijn in het Engels.
+      throw new Error(messages[error.name]||(error.name==='Error'&&error.message)||'De microfoon werkt niet. Controleer jouw microfoon of kies de vrije timer.');
     } finally {
       clearTimeout(timer);
       if(this.rejectPending===rejectCurrent)this.rejectPending=null;
@@ -342,10 +343,9 @@ function habitat(id,label,icon,visitors,unit='dier',plural='dieren') {
     const sprite = id === 'space'
       ? animal.sprite || { file: atlas, row: index, rows: baseRows }
       : { file: `assets/realistic-${id}-${Math.floor(index / 8) + 1}.webp`, row: index % 8, rows: 8 };
-    return {...animal,x,y,rarity:animal.rarity||BASE_RARITIES[id][index],sprite,step:stridePeriod(animal),fact:animal.fact||`${nameFor(animal)} ${motionDescription(animal.motion)}.`};
+    return {...animal,x,y,rarity:animal.rarity||BASE_RARITIES[id][index],sprite,step:stridePeriod(animal),fact:animal.fact||`${motionDescription(animal.motion)}.`};
   })};
 }
-const nameFor=animal=>animal.name;
 const motionDescription=motion=>({walk:'loopt en houdt af en toe even halt',crawl:'kruipt op een rustig tempo',wade:'stapt met lange passen',hop:'maakt kleine sprongen',fly:'vliegt met rustige vleugelslagen',swim:'zwemt op een eigen tempo',pulse:'beweegt met zachte pulsen',float:'zweeft rustig door het heelal'}[motion]);
 
 const HABITATS={
@@ -512,7 +512,7 @@ function buildEncounterOrder(visitors,{mix='surprise',rng=Math.random}={}){
     const active=Object.keys(pools).filter(key=>pools[key].length);
     const weighted=active.map(key=>[key,mix==='equal'?pools[key].length:weights[key]]);
     const total=weighted.reduce((sum,[,weight])=>sum+weight,0);
-    let draw=unit()*total,selected=weighted.at(-1)[0];
+    let draw=unit()*total,selected=weighted[weighted.length-1][0];
     for(const [key,weight] of weighted){if(draw<weight){selected=key;break;}draw-=weight;}
     const pool=pools[selected],position=Math.floor(unit()*pool.length);
     order.push(pool.splice(position,1)[0]);
@@ -702,8 +702,9 @@ function inset(box, slack) {
 }
 
 const zoneOf = (habitat, animal) => region(habitat, animal).join();
+const SPOTS = Array.from({ length: 640 }, (_, i) => [halton(i + 1, 2), halton(i + 1, 3)]);
 
-function attempt(habitat, indices, aspect, fit, previous) {
+function attempt(habitat, indices, aspect, fit, previous, force = false) {
   const animals = new Map(), envelopes = new Map(), cores = [];
   const covers = shelterBounds(habitat.id, aspect);
   const radius = Math.max(1.1, 4.6 - indices.length * .15);
@@ -716,23 +717,25 @@ function attempt(habitat, indices, aspect, fit, previous) {
     const [minX, maxX, minY, maxY] = region(habitat, source);
     const zone = zoneOf(habitat, source), { scale, slack } = fit.get(zone);
     const old = previous?.animals.get(index);
-    const candidates = old ? [[old.x, old.y]] : [];
-    for (let i = 1; i <= 640; i++) candidates.push([minX + halton(i, 2) * (maxX - minX), minY + halton(i, 3) * (maxY - minY)]);
     let best, bestScore = -Infinity;
-    for (const [position, [x, y]] of candidates.entries()) {
+    for (let position = old ? -1 : 0; position < SPOTS.length; position++) {
+      const x = position < 0 ? old.x : minX + SPOTS[position][0] * (maxX - minX);
+      const y = position < 0 ? old.y : minY + SPOTS[position][1] * (maxY - minY);
       if (x < minX || x > maxX || y < minY || y > maxY) continue;
       const animal = atHome(source, index, x, y, scale, radius);
       const box = envelope(animal, scale, aspect, radius);
-      if (box.left < 2 || box.right > 98 || box.top < 6 || box.bottom > 96) continue;
-      // Roaming visitors stay clear of every shelter, including the ice in open water.
-      if (covers.some(cover => overlaps(box, cover))) continue;
-      if (habitat.id === 'arctic' && continuous.has(source.motion) && source.motion !== 'fly' && (box.left < 23 || box.right > 77 || box.top < 19 || box.bottom > 55)) continue;
       const core = inset(box, slack);
-      if (cores.some(other => overlaps(core, other))) continue;
+      if (!force) {
+        if (box.left < 2 || box.right > 98 || box.top < 6 || box.bottom > 96) continue;
+        // Roaming visitors stay clear of every shelter, including the ice in open water.
+        if (covers.some(cover => overlaps(box, cover))) continue;
+        if (habitat.id === 'arctic' && continuous.has(source.motion) && source.motion !== 'fly' && (box.left < 23 || box.right > 77 || box.top < 19 || box.bottom > 55)) continue;
+        if (cores.some(other => overlaps(core, other))) continue;
+      }
       const separation = animals.size ? Math.min(...[...animals.values()].map(other => Math.hypot((other.x - x) * aspect, other.y - y))) : 0;
       const score = separation - Math.hypot((x - 50) * aspect, y - 73) * .12;
       if (score > bestScore) { best = { animal, box, core }; bestScore = score; }
-      if (old && position === 0) break;
+      if (position < 0) break;
     }
     if (!best) return { failed: zone };
     animals.set(index, best.animal); envelopes.set(index, best.box); cores.push(best.core);
@@ -754,8 +757,11 @@ function planScene(habitat, indices, aspect, previous) {
     if (plan.animals) return plan;
     const tight = fit.get(plan.failed);
     if (tight.scale > SCALE_FLOOR || tight.slack >= MAX_SLACK) tight.scale *= .92; else tight.slack += .05;
+    if (tight.scale < .1) break; // Kleiner helpt niet meer: MIN_WIDTH houdt elk dier herkenbaar.
   }
-  throw Error('The visitor layout did not fit the landscape');
+  // Op een heel breed, laag beeld (liggende gsm) past niet alles naast elkaar: liever wat overlap dan een app die stilvalt.
+  for (const zone of fit.values()) zone.scale = SCALE_FLOOR;
+  return attempt(habitat, indices, aspect, fit, previous, true);
 }
 
 return { overlaps, visitorBounds, planScene };
@@ -839,7 +845,7 @@ let habitat=getHabitat(settings.habitat),visitors=habitat.visitors;
 let encounterOrder=[],rarityFilter='all';
 const makeSession=()=>{encounterOrder=buildEncounterOrder(visitors,{mix:settings.animalMix});return new SafariSession({...settings,capacity:visitors.length});};
 let session=makeSession(),gate=new QuietGate(settings.sensitivity),discovered=loadDiscoveries(storage,habitat.id,visitors.length);
-let lastTick=performance.now(),renderedSignature='',busy=false,musicWanted=false,breathStarted=null,musicChange=0;
+let lastTick=Date.now(),renderedSignature='',busy=false,musicWanted=false,breathStarted=null,musicChange=0;
 let smoothLevel=0,startupToken=0,micTesting=false,micError='',micStarted=0,habitatLoading=false,habitatRequest=0;
 let motionClock=0,motionPrevious=null,stageVisible=true;
 const actors=new Map(),reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -885,7 +891,8 @@ function syncWakeLock() {
 }
 function saveSettings(){try{storage?.setItem('rustsafari-settings',JSON.stringify(settings));}catch{}}
 function announce(message){$('announcement').textContent=message;}
-function notice(message){$('notice').textContent=message;$('notice').hidden=!message;}
+let noticeTimer;
+function notice(message,seconds){clearTimeout(noticeTimer);$('notice').textContent=message;$('notice').hidden=!message;if(seconds)noticeTimer=setTimeout(notice,seconds*1000,'');}
 function clock(seconds){const n=Math.max(0,Math.ceil(seconds));return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;}
 function intervalText(seconds){return seconds===60?'1 minuut':seconds%60===0?`${seconds/60} minuten`:`${seconds} seconden`;}
 function spritePosition(index,frame=0){return visitorSprite(habitat,index,frame).position;}
@@ -897,12 +904,12 @@ function populateCollection(){
     if(rarityFilter!=='all'&&animal.rarity!==rarityFilter)return null;
     const button=document.createElement('button');button.type='button';button.className=`collection-item${discovered.has(index)?' discovered':''}`;button.dataset.animalIndex=index;
     button.dataset.rarity=animal.rarity;
-    button.setAttribute('aria-label',`${animal.name}, ${RARITIES[animal.rarity].label.toLowerCase()}${discovered.has(index)?', ontdekt':', nog te ontdekken'}. Toon een weetje.`);
     const sprite=document.createElement('span');sprite.className='collection-sprite';sprite.setAttribute('aria-hidden','true');styleSprite(sprite,index);
     const name=document.createElement('span');name.className='animal-name';name.textContent=animal.name;button.append(sprite,name);
-    const badge=document.createElement('span');badge.className=`rarity-badge ${animal.rarity}`;badge.textContent=RARITIES[animal.rarity].label;button.append(badge);
+    const badge=document.createElement('span');badge.className=`rarity-badge ${animal.rarity}`;badge.textContent=RARITIES[animal.rarity].label;
+    const status=document.createElement('span');status.className='sr-only';status.textContent=`${discovered.has(index)?'ontdekt':'nog te ontdekken'}. Toon een weetje.`;button.append(badge,status);
     if(discovered.has(index)){const mark=document.createElement('span');mark.className='discovered-mark';mark.setAttribute('aria-hidden','true');mark.innerHTML='<svg><use href="#i-check"/></svg>';button.append(mark);}
-    button.addEventListener('click',()=>notice(`${animal.name}: ${animal.fact}`));return button;
+    button.addEventListener('click',()=>notice(`${animal.name}: ${animal.fact}`,15));return button;
   }).filter(Boolean));
   $('collectionCount').textContent=`${discovered.size} / ${visitors.length} ontdekt`;
   $('collectionDescription').textContent=`${visitors.length} ${habitat.plural} om samen te ontdekken in dit landschap.`;
@@ -985,7 +992,7 @@ function renderAnimals(count,preview=false){
   }
   renderedSignature=signature;$('animals').dataset.count=preview?0:count;
   $('animals').setAttribute('aria-label',preview?`${habitat.label} met drie voorbeeldbezoekers`:`${habitat.label}, ${count} ${count===1?habitat.unit:habitat.plural}${count?': '+indices.map(i=>visitors[i].name).join(', '):'. Het eerste dier komt na jouw gekozen interval.'}`);
-  if(!preview&&count>previous){for(const index of indices)discovered.add(index);saveDiscoveries(storage,habitat.id,discovered);populateCollection();const latest=visitors[indices.at(-1)];announce(`${latest.name} is erbij. ${RARITIES[latest.rarity].label}. ${count} ${count===1?habitat.unit:habitat.plural} in jouw landschap.`);}
+  if(!preview&&count>previous){for(const index of indices)discovered.add(index);saveDiscoveries(storage,habitat.id,discovered);populateCollection();const latest=visitors[indices[indices.length-1]];announce(`${latest.name} is erbij. ${RARITIES[latest.rarity].label}. ${count} ${count===1?habitat.unit:habitat.plural} in jouw landschap.`);}
   paintActors();
 }
 function applyHabitat(){
@@ -1033,7 +1040,7 @@ function render(){
   $('animalProgressFill').style.width=`${progress}%`;$('animalProgress').setAttribute('aria-valuenow',String(Math.round(progress)));
   $('nextLabel').textContent=status==='idle'?`Eerste ${habitat.unit} na ${intervalText(settings.interval)}`:status==='finished'?'Jullie rustmoment is rond.':all?'Alle bezoekers zijn erbij.':`${habitat.unit==='dier'?'Volgend dier':'Volgende bezoeker'} over ${clock(session.nextAnimalIn)}${settings.mode==='quiet'?' rustige tijd':''}`;
   const waitingNote = session.animals ? 'Bij rust komen ze terug.' : 'Het eerste bezoek wacht op rust.';
-  const note=status==='idle'?'Elk dier begint met een rustig moment.':status==='finished'?'Dank je voor dit rustige moment.':status==='paused'?'Alles wacht even mee.':waiting?waitingNote:'Lees, teken of droom rustig verder.';
+  const note=status==='idle'?`${habitat.unit==='dier'?'Elk dier':'Elke bezoeker'} begint met een rustig moment.`:status==='finished'?'Dank je voor dit rustige moment.':status==='paused'?'Alles wacht even mee.':waiting?waitingNote:'Lees, teken of droom rustig verder.';
   if($('arrivalText').textContent!==note)$('arrivalText').textContent=note;
   $('motionButton').setAttribute('aria-pressed',String(settings.movement));$('motionButton').textContent=settings.movement?'Beweging aan':'Beweging uit';$('motionHint').hidden=!reducedMotion?.matches;
   $('stage').classList.toggle('motion-paused',!settings.movement||['paused','finished'].includes(status));
@@ -1054,7 +1061,7 @@ function configure(){if(busy||habitatLoading||['running','paused'].includes(sess
 async function updateMusic(){
   const change=++musicChange,shouldPlay=musicWanted&&!['paused','finished'].includes(session.status);$('musicToggle').setAttribute('aria-checked',String(musicWanted));
   if(!shouldPlay){audio.stop();$('musicState').textContent=musicWanted?'De muziek rust even mee.':'Zet aan en luister even mee.';return;}
-  try{$('musicState').textContent='De muziek start...';await audio.play(settings.track);if(change!==musicChange){if(!musicWanted||['paused','finished'].includes(session.status))audio.stop();return;}$('musicState').textContent=`${$('musicTrack').selectedOptions[0].textContent} speelt rustig mee.`;}
+  try{$('musicState').textContent='De muziek start...';await audio.play(settings.track);if(change!==musicChange){if(!musicWanted||['paused','finished'].includes(session.status))audio.stop();return;}$('musicState').textContent=`${$('musicTrack').selectedOptions[0].textContent} ${settings.track==='piano'?'speelt':'spelen'} rustig mee.`;}
   catch(error){if(change!==musicChange)return;musicWanted=false;$('musicToggle').setAttribute('aria-checked','false');$('musicState').textContent='De muziek startte niet.';notice(error.message);}
 }
 async function testMicrophone(){
@@ -1089,7 +1096,7 @@ async function startOrPause(){
     const stayedSheltered = session.status === 'paused' && !gate.quiet;
     micTesting=false;micStarted=performance.now();smoothLevel=0;gate=new QuietGate(settings.sensitivity);
     gate.quiet = !stayedSheltered;
-    session.start();lastTick=performance.now();renderedSignature='';await updateMusic();announce('Jouw rustmoment is gestart.');
+    session.start();lastTick=Date.now();renderedSignature='';await updateMusic();announce('Jouw rustmoment is gestart.');
   }catch(error){if(attempt===startupToken&&error.name!=='AbortError'){micError=error.message;notice(error.message);}}
   finally{if(attempt===startupToken){busy=false;render();}}
 }
@@ -1103,7 +1110,8 @@ function stopBreathing(){breathStarted=null;$('breathing').hidden=true;$('breath
 function startBreathing(){if(breathStarted!==null){stopBreathing();return;}breathStarted=performance.now();$('breathText').textContent='Adem in';$('breathing').hidden=false;$('breathButton').setAttribute('aria-pressed','true');announce('Adem rustig mee. Vier tellen in, vier tellen uit.');}
 async function presentation(){const opening=!document.body.classList.contains('presenting');document.body.classList.toggle('presenting',opening);$('fullscreenButton').setAttribute('aria-pressed',String(opening));if(opening)try{await document.documentElement.requestFullscreen?.();}catch{}else if(document.fullscreenElement)try{await document.exitFullscreen();}catch{}paintActors();}
 function tick(now){
-  const seconds=Math.max(0,(now-lastTick)/1000);lastTick=now;
+  // Date.now loopt door als het toestel slaapt, performance.now op iPad en Chromebook niet.
+  const wall=Date.now(),seconds=Math.max(0,(wall-lastTick)/1000);lastTick=wall;
   if(microphone.available()){smoothLevel+=(microphone.level()-smoothLevel)*(1-Math.exp(-Math.min(seconds,1)*6));if(session.status==='running'&&settings.mode==='quiet')gate.update(smoothLevel,Math.min(seconds,.5));}
   if(session.status==='running'){
     let quiet=settings.mode!=='quiet'||gate.quiet;
@@ -1131,10 +1139,17 @@ function animate(now) {
   }
   window.requestAnimationFrame(animate);
 }
-$('startButton').addEventListener('click',startOrPause);$('resetButton').addEventListener('click',reset);$('fullscreenButton').addEventListener('click',presentation);$('exitPresentation').addEventListener('click',presentation);$('breathButton').addEventListener('click',startBreathing);$('closeBreath').addEventListener('click',stopBreathing);
+// Dubbeltikken op het bord telt als één tik: anders staat het rustmoment meteen weer op pauze.
+let lastPress=-Infinity;
+$('startButton').addEventListener('click',()=>{const now=performance.now(),again=now-lastPress<500;lastPress=now;if(!again)startOrPause();});
+$('resetButton').addEventListener('click',reset);$('fullscreenButton').addEventListener('click',presentation);$('exitPresentation').addEventListener('click',presentation);$('breathButton').addEventListener('click',startBreathing);$('closeBreath').addEventListener('click',stopBreathing);
 document.addEventListener('pointermove', () => { keyboardNavigation = false; revealControls(); });
-document.addEventListener('pointerdown', () => { keyboardNavigation = false; revealControls(); });
-document.addEventListener('keydown', () => { keyboardNavigation = true; revealControls(); });
+// Een tik terwijl de knoppen verborgen zijn, toont ze enkel: de knop onder de vinger gaat niet meteen mee af.
+let wakingTap = false;
+document.addEventListener('pointerdown', () => { wakingTap = $('safariColumn').classList.contains('controls-idle'); keyboardNavigation = false; revealControls(); });
+document.addEventListener('keydown', () => { wakingTap = false; keyboardNavigation = true; revealControls(); });
+$('safariColumn').addEventListener('click', event => { if (wakingTap && !event.target.closest('#breathing')) event.stopPropagation(); }, true);
+$('notice').addEventListener('click', () => notice(''));
 $('safariColumn').addEventListener('focusin', revealControls);
 $('habitatOptions').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>changeHabitat(button.dataset.habitat)));
 $('rarityFilters').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{rarityFilter=button.dataset.rarity;populateCollection();}));
@@ -1150,12 +1165,12 @@ for(const [id,key,multiplier] of [['customDuration','duration',60],['customInter
   settings[key]=Number(input.value)*multiplier;session=makeSession();saveSettings();render();
 });
 $('intervalOptions').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{if(busy||['running','paused'].includes(session.status))return;if(button.dataset.interval==='custom'){$('customIntervalWrap').hidden=false;$('intervalOptions').querySelectorAll('button').forEach(other=>{other.classList.toggle('selected',other===button);other.setAttribute('aria-pressed',String(other===button));});$('customInterval').focus();return;}settings.interval=Number(button.dataset.interval);configure();}));
-document.querySelectorAll('[name=mode]').forEach(input=>input.addEventListener('change',()=>{if(busy||['running','paused'].includes(session.status)){syncSettingsControls();return;}settings.mode=input.value;configure();}));
+document.querySelectorAll('[name=mode]').forEach(input=>input.addEventListener('change',()=>{if(busy||['running','paused'].includes(session.status)){syncSettingsControls();return;}settings.mode=input.value;configure();if(settings.mode==='timer'&&microphone.available())cancelMicrophone();}));
 $('sensitivity').addEventListener('input',()=>{settings.sensitivity=Number($('sensitivity').value);gate.threshold=settings.sensitivity;$('sensitivityValue').textContent=settings.sensitivity;saveSettings();renderMicrophone();});
 $('musicToggle').addEventListener('click',()=>{musicWanted=!musicWanted;updateMusic();});$('musicTrack').addEventListener('change',()=>{settings.track=$('musicTrack').value;saveSettings();if(musicWanted)updateMusic();});$('volume').addEventListener('input',()=>{settings.volume=Number($('volume').value);$('volumeValue').textContent=`${settings.volume}%`;audio.setVolume(settings.volume/100);saveSettings();});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.body.classList.remove('presenting');$('fullscreenButton').setAttribute('aria-pressed','false');}paintActors();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){stopBreathing();if(microphone.state==='pending')cancelMicrophone();if(document.body.classList.contains('presenting'))presentation();}if(event.code==='Space'&&event.target===document.body){event.preventDefault();startOrPause();}});
-window.addEventListener('pagehide',()=>{startupToken++;busy=false;musicChange++;musicWanted=false;micTesting=false;microphone.stop();audio.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted){session.pause();lastTick=performance.now();updateMusic();render();}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){notice('');stopBreathing();if(microphone.state==='pending')cancelMicrophone();if(document.body.classList.contains('presenting'))presentation();}if(event.code==='Space'&&event.target===document.body){event.preventDefault();if(!event.repeat)startOrPause();}});
+window.addEventListener('pagehide',()=>{startupToken++;busy=false;musicChange++;musicWanted=false;micTesting=false;microphone.stop();audio.dispose();});window.addEventListener('pageshow',event=>{if(event.persisted){session.pause();lastTick=Date.now();updateMusic();render();}});
 window.addEventListener('resize',paintActors);reducedMotion?.addEventListener?.('change',()=>{render();paintActors();});
 if(window.IntersectionObserver)new window.IntersectionObserver(entries=>{
   stageVisible=entries[0]?.isIntersecting??true;

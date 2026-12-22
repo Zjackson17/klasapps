@@ -33,11 +33,13 @@
 }
 
 .has-foliage::after {
+  -webkit-mask-image: linear-gradient(transparent 40%, #000 55%);
   mask-image: linear-gradient(transparent 40%, #000 55%);
 }
 .shelter-canopy {
   position: absolute; inset: 0;
   background: url("./assets/shelters.webp") var(--shelter-sprite) / 400% 200% no-repeat;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent 72%);
   mask-image: linear-gradient(#000 60%, transparent 72%);
   transform-origin: 50% var(--shelter-base);
   animation: foliage-sway 6.8s ease-in-out infinite alternate;
@@ -247,3 +249,45 @@
   .safari-column .scene-top,
   .safari-column .scene-bottom { transition: none; }
 }
+
+/* Op het bord moet de klas tekst en ademhaling ook achteraan kunnen zien. */
+@media (min-width: 1700px) {
+  :root { --klein: 15px; --knop: 16px; }
+}
+body.presenting {
+  --klein: clamp(12px, 1.05vw, 28px);
+  --knop: clamp(13px, 1.1vw, 30px);
+  --orb: clamp(80px, 18vmin, 320px);
+  --adem: clamp(17px, 2vw, 56px);
+}
+body.presenting .time { font-size: clamp(25px, 2.6vw, 72px); }
+body.presenting .scene-message h2 { font-size: clamp(23px, 2.4vw, 64px); }
+body.presenting .breathing button { top: 76px; right: 30px; }
+body.presenting .last-visitor { margin-top: 0; padding: 0 clamp(18px, 3vw, 50px) 13px; }
+
+/* Aanraakscherm: elk doel minstens 44 px, het uitzicht blijft bijna gelijk. */
+input[type="range"] { height: 44px; margin: 0; background: linear-gradient(#cdd2bd, #cdd2bd) center / 100% 4px no-repeat; }
+.switch::before { content: ""; position: absolute; inset: -13px -8px; }
+@media (any-pointer: coarse) {
+  .mic-actions .small-button { min-height: 44px; }
+  .icon-button { min-width: 44px; min-height: 44px; }
+  .scene-actions .breath-button, .segmented button, .settings select, .custom-field input,
+  .small-button, .text-button, .rarity-filters button, .mode-option { min-height: 44px; }
+  .site-header nav a::before { content: ""; position: absolute; inset: -12px -6px; }
+  .help-details details { padding: 0; }
+  .help-details summary { min-height: 44px; }
+  input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
+}
+
+/* Lange dierennamen niet midden in een lettergreep afbreken. */
+.collection-item .animal-name { -webkit-hyphens: auto; hyphens: auto; }
+@media (max-width: 480px) { .collection { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Gsm: naam, versie en navigatie blijven op één regel. */
+.brand, .site-header nav a { white-space: nowrap; }
+@media (max-width: 640px) {
+  .site-header { gap: 8px; }
+  .site-header nav { gap: 12px; }
+  .brand { font-size: 21px; gap: 8px; }
+}
+@media (max-width: 350px) { .version { display: none; } }
