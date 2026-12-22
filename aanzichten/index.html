@@ -9,12 +9,13 @@
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .6rem 1rem; background: #2d3e50; color: #fff; }
   h1 { font-size: 1.4rem; margin: 0; }
   h2 { font-size: 1.1rem; margin: .2rem 0 .6rem; }
-  button, select { font: inherit; padding: .5rem .9rem; border: 2px solid #2d3e50; border-radius: .5rem; background: #fff; color: #222; cursor: pointer; }
+  button, select { font: inherit; min-height: 44px; padding: .5rem .9rem; border: 2px solid #2d3e50; border-radius: .5rem; background: #fff; color: #222; cursor: pointer; }
   button:focus-visible, select:focus-visible { outline: 3px solid #f39c12; outline-offset: 2px; }
   header button[aria-pressed="true"] { background: #f39c12; border-color: #f39c12; font-weight: bold; }
   main { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; align-items: flex-start; }
+  main > section { max-width: 100%; box-sizing: border-box; }
   section { background: #fff; border-radius: .8rem; padding: 1rem; box-shadow: 0 1px 4px #0002; }
-  #podium { position: relative; width: min(90vw, 360px); }
+  #podium { position: relative; width: 360px; max-width: 100%; }
   #drie { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   img.zij { background: linear-gradient(#bbb, #bbb) 0 96% / 100% 1px no-repeat; } /* grondlijn */
   #iso { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; user-select: none; }
@@ -32,6 +33,7 @@
   small { color: #555; }
   footer { padding: 0 1rem 1rem; }
   [hidden] { display: none !important; }
+  @media (min-width: 1600px) and (min-height: 850px) { body { zoom: 1.45; } } /* digibord: leesbaar tot achteraan in de klas */
 </style>
 </head>
 <body>
@@ -180,6 +182,14 @@ function willekeurig() {
   return m;
 }
 
+// Oefenen: enkel bouwsels waarvan je elk vakje ziet. Anders kan een blok verstopt zitten en zijn er twee juiste antwoorden.
+const allesZichtbaar = m => m.every((rij, r) => rij.every((v, c) => {
+  const hoogte = (rr, cc) => m[rr]?.[cc] ?? 0;
+  return hoogte(r + 1, c + 1) <= v && !(hoogte(r, c + 1) > v && hoogte(r + 1, c) > v);
+}));
+console.assert(allesZichtbaar([[3, 2, 1], [2, 1, 1], [1, 1, 0]]) && !allesZichtbaar([[0, 0, 0], [0, 2, 0], [0, 0, 0]]), 'verborgen blokken');
+function oefenBlokken() { let m; do m = willekeurig(); while (!allesZichtbaar(m)); return m; }
+
 function ruitjes(g, kleur, cel = 30) {
   let s = `<svg width="${N * cel + 2}" height="${g.length * cel + 2}" aria-hidden="true">`;
   g.forEach((rij, r) => rij.forEach((aan, c) =>
@@ -264,7 +274,7 @@ function maakOpties(soort) {
 }
 
 function nieuweVraag() {
-  if (isBlok()) { h = willekeurig(); draai = 0; } else { hoek = rnd(4) * Math.PI / 2 + .6; kantel = .35; }
+  if (isBlok()) { h = oefenBlokken(); draai = 0; } else { hoek = rnd(4) * Math.PI / 2 + .6; kantel = .35; }
   teken();
   const soort = kies(Object.keys(NAAM)), opties = schud(maakOpties(soort));
   juistIdx = opties.findIndex(o => o.juist);
