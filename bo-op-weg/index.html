@@ -1,3 +1,5 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bo op weg 4.0</title>
@@ -18,7 +20,7 @@
      Proefexamen     20 vragen voor voetgangers of fietsers, score per leerstofdeel en een oefenbrevet
      Leerlingen      sterren en fouten blijven bewaard per leerling, in de browser van deze computer
      Klasoverzicht   waar gaat het vaakst mis, per klas of per leerling; gegevens bewaren en laden
-     Officiële borden  de borden zijn de officiële Belgische borden (wegcode, publiek domein), met de wegcode erbij; 4 zijn getekend (BORD_GETEKEND)
+     Officiële borden  de borden zijn de officiële Belgische borden (wegcode, publiek domein), met de wegcode erbij; 6 zijn geheel of deels getekend (BORD_GETEKEND)
      Meer inhoud     3 nieuwe borden, 3 nieuwe situaties te voet en 6 nieuwe situaties met de fiets
      Nieuwe situaties en borden voeg je altijd ACHTERAAN toe, zo blijven de bewaarde gegevens kloppen.
 
@@ -261,7 +263,7 @@ const SPEL = {
       praatvraag: 'Waarom is een smalle weg gevaarlijk voor fietsers?' },
     'bocht-links': { naam: 'Gevaarlijke bocht naar links', familie: 'gevaar',
       betekenis: 'Pas op, er volgt een gevaarlijke bocht naar links.',
-      praatvraag: 'Waarom rij je trager in een gevaarlijke bocht?' },
+      praatvraag: 'Waarom rijd je trager in een gevaarlijke bocht?' },
     'trein': { naam: 'Spoorweg zonder slagbomen', familie: 'gevaar',
       betekenis: 'Pas op, hier rijden treinen en er zijn geen slagbomen.',
       praatvraag: 'Wat doe je aan een overweg zonder slagbomen?' },
@@ -281,7 +283,7 @@ const SPEL = {
     /* ‘Ik mag hier niet’-borden */
     'verboden-richting': { naam: 'Verboden richting', familie: 'verbod',
       betekenis: 'Verboden in te rijden in deze richting.',
-      vorm: 'Een ‘Ik mag hier niet’-bord: rond en rood met een witte balk. Rij hier niet in.',
+      vorm: 'Een ‘Ik mag hier niet’-bord: rond en rood met een witte balk. Rijd hier niet in.',
       praatvraag: 'Wat doe je als je in die straat moet zijn?' },
     'verboden-toegang': { naam: 'Verboden toegang', familie: 'verbod',
       betekenis: 'Verboden in te rijden, langs beide kanten. Te voet ga je er wel door.',
@@ -300,10 +302,10 @@ const SPEL = {
       praatvraag: 'Waar in onze buurt rijden auto’s hoogstens 50 km per uur?' },
     'verboden-rechtsaf': { naam: 'Verboden rechts af te slaan', familie: 'verbod',
       betekenis: 'Verboden om hier rechts af te slaan.',
-      praatvraag: 'Welke kant rij je hier wel op?' },
+      praatvraag: 'Welke kant rijd je hier wel op?' },
     'verboden-linksaf': { naam: 'Verboden links af te slaan', familie: 'verbod',
       betekenis: 'Verboden om hier links af te slaan.',
-      praatvraag: 'Welke kant rij je hier wel op?' },
+      praatvraag: 'Welke kant rijd je hier wel op?' },
     'inhalen-verboden': { naam: 'Verboden in te halen', familie: 'verbod',
       betekenis: 'Verboden om hier in te halen.',
       praatvraag: 'Waarom is inhalen hier gevaarlijk?' },
@@ -348,46 +350,46 @@ const SPEL = {
       betekenis: 'Kijk, een woonerf. Auto’s rijden hoogstens 20 km per uur.',
       vorm: 'Een ‘Kijk, hier is’-bord: blauw en rechthoekig. Het wijst je iets aan.',
       praatvraag: 'Wat is er anders in een woonerf dan in een gewone straat?' },
-    'fietszone': { naam: 'Fietsstraat', familie: 'aanwijzing',
-      betekenis: 'Kijk, een fietsstraat. Auto’s halen fietsers hier niet in.',
-      vorm: 'Een ‘Kijk, hier is’-bord: blauw en rechthoekig, met het woord ‘Fietsstraat’ en een fietser vlak voor een auto.',
-      praatvraag: 'Wat is er anders in een fietsstraat dan in een gewone straat?' },
+    'fietszone': { naam: 'Fietszone', familie: 'aanwijzing',
+      betekenis: 'Kijk, een fietszone. Auto’s halen fietsers hier niet in.',
+      vorm: 'Een ‘Kijk, hier is’-bord: blauw en rechthoekig, met het woord ‘Fietszone’ en een fietser vlak voor een auto. Op oude borden staat nog ‘Fietsstraat’.',
+      praatvraag: 'Wat is er anders in een fietszone dan in een gewone straat?' },
 
     /* zonebord */
     'zone30': { naam: 'Zone 30', familie: 'zone',
-      betekenis: 'In de hele zone rij je hoogstens 30 km per uur.',
+      betekenis: 'In de hele zone rijd je hoogstens 30 km per uur.',
       vorm: 'Een zonebord: wit met het woord ZONE. Het geldt voor de hele buurt.',
       praatvraag: 'Waarom rijden auto’s trager in de buurt van een school?' },
 
     /* nieuw in 3.0 */
     'verboden-richting-fiets': { naam: 'Verboden richting, behalve fietsers', familie: 'verbod',
       betekenis: 'Auto’s mogen hier niet in. Fietsers wel, ook tegen de richting in.',
-      vorm: 'Een ‘Ik mag hier niet’-bord: rond en rood met een witte balk. Het onderbord met een fiets en het woord ‘excepte’ zegt dat fietsers wel mogen.',
+      vorm: 'Een ‘Ik mag hier niet’-bord: rond en rood met een witte balk. Het onderbord met een fiets en het woord ‘uitgezonderd’ zegt dat fietsers wel mogen.',
       praatvraag: 'Waarom moet je als fietser extra goed opletten voor tegenliggers?' },
     'max30': { naam: 'Hoogstens 30', familie: 'verbod',
       betekenis: 'Je rijdt hier niet sneller dan 30 km per uur.',
       praatvraag: 'Waar in onze buurt rijden auto’s hoogstens 30 km per uur?' },
     'parkeren': { naam: 'Parkeren', familie: 'aanwijzing',
       betekenis: 'Kijk, hier mogen auto’s parkeren.',
-      vorm: 'Een ‘Kijk, hier is’-bord: blauw en rechthoekig, met een witte letter P.',
+      vorm: 'Een ‘Kijk, hier is’-bord: blauw en rechthoekig, met een witte letter P. In de wegcode staat het bij de borden over stilstaan en parkeren.',
       praatvraag: 'Waar parkeren de ouders bij onze school?' },
 
     /* nieuw in 4.0: de laatste borden uit de VSV-doelen. De afbeeldingen zijn zelf getekend naar de omschrijving in de wegcode. */
     'overweg-sporen': { naam: 'Overweg met meer sporen', familie: 'gevaar',
       betekenis: 'Pas op, hier kruist de weg twee of meer treinsporen. Na de ene trein kan er nog een komen.',
-      vorm: 'Een rood-wit kruis staat bij de overweg zelf. Het stukje eronder zegt: hier liggen twee of meer sporen.',
+      vorm: 'Een rood-wit kruis staat bij de overweg zelf. Het stukje erboven zegt: hier liggen twee of meer sporen.',
       praatvraag: 'Waarom wacht je ook nog als er net een trein voorbij is?' },
     'opstelvak': { naam: 'Opstelvak voor fietsers', familie: 'aanwijzing',
       betekenis: 'Kijk, hier is een vak vooraan aan het verkeerslicht. Fietsers en bromfietsers mogen daar wachten, vóór de auto’s.',
       vorm: 'Een ‘Kijk, hier is’-bord: blauw en vierkant, met een fiets tussen twee witte strepen.',
       praatvraag: 'Waarom is het veiliger om voor de auto’s te wachten aan het licht?' },
-    'einde-fietszone': { naam: 'Einde fietsstraat', familie: 'aanwijzing',
-      betekenis: 'Kijk, hier eindigt de fietsstraat. Auto’s mogen je nu weer inhalen.',
-      vorm: 'Hetzelfde blauwe bord als ‘Fietsstraat’, maar met schuine strepen erover.',
-      praatvraag: 'Wat verandert er voor jou als de fietsstraat stopt?' },
+    'einde-fietszone': { naam: 'Einde fietszone', familie: 'aanwijzing',
+      betekenis: 'Kijk, hier eindigt de fietszone. Auto’s mogen je nu weer inhalen.',
+      vorm: 'Hetzelfde blauwe bord als ‘Fietszone’, maar met een rode schuine balk erover.',
+      praatvraag: 'Wat verandert er voor jou als de fietszone stopt?' },
     'eenrichting-fiets': { naam: 'Eenrichtingsstraat, behalve fietsers', familie: 'aanwijzing',
       betekenis: 'Kijk, auto’s rijden hier maar in één richting. Fietsers en sommige bromfietsers mogen ook de andere kant op.',
-      vorm: 'Een ‘Kijk, hier is’-bord: blauw met een witte pijl. Het onderbord met een fiets en twee pijlen zegt dat fietsers in twee richtingen mogen.',
+      vorm: 'Een ‘Kijk, hier is’-bord: blauw met een witte pijl. Het onderbord met een fiets, een bromfiets en twee pijlen zegt dat zij in twee richtingen mogen.',
       praatvraag: 'Waar moet je extra op letten als je tegen de richting van de auto’s in fietst?' }
   },
 
@@ -395,8 +397,8 @@ const SPEL = {
      gedrag  wat doe ik als ik dit bord zie?
      wie     voor wie geldt het bord? (voet, fiets, auto) */
   extra: {
-    'stop':               { wie: ['fiets', 'auto'], gedrag: 'Stop aan de streep en zet een voet op de grond. Laat al het verkeer voor. Rij pas verder als de weg vrij is.' },
-    'voorrang-verlenen':  { wie: ['fiets', 'auto'], gedrag: 'Rij traag naar het kruispunt. Komt er verkeer op de andere weg, dan stop je en laat je het voor. Haaientanden op de weg horen erbij.' },
+    'stop':               { wie: ['fiets', 'auto'], gedrag: 'Stop aan de streep en zet een voet op de grond. Laat al het verkeer voor. Rijd pas verder als de weg vrij is.' },
+    'voorrang-verlenen':  { wie: ['fiets', 'auto'], gedrag: 'Rijd traag naar het kruispunt. Komt er verkeer op de andere weg, dan stop je en laat je het voor. Haaientanden op de weg horen erbij.' },
     'voorrangsweg':       { wie: ['fiets', 'auto'], gedrag: 'Jij hebt voorrang op de zijstraten. Kijk toch goed uit voor verkeer dat niet stopt.' },
     'einde-voorrangsweg': { wie: ['fiets', 'auto'], gedrag: 'Je hebt geen voorrang meer. Zonder andere borden gaat rechts voor.' },
     'voorrang-kruispunt': { wie: ['fiets', 'auto'], gedrag: 'Op het volgende kruispunt heb jij voorrang. Kijk toch goed uit voor verkeer dat niet stopt.' },
@@ -404,20 +406,20 @@ const SPEL = {
     'tegenliggers-voor':  { wie: ['fiets', 'auto'], gedrag: 'Wacht voor de smalle doorgang. Laat de tegenliggers eerst door.' },
     'jij-voor':           { wie: ['fiets', 'auto'], gedrag: 'Jij mag eerst door de smalle doorgang. Let toch op de tegenliggers.' },
 
-    'kinderen':           { wie: ['fiets', 'auto'], gedrag: 'Rij trager en let extra goed op. Kinderen kunnen plots de weg op komen.' },
-    'zebrapad-verderop':  { wie: ['voet', 'fiets', 'auto'], gedrag: 'Verderop ligt een zebrapad. Als bestuurder rij je traag. Als voetganger weet je waar je veilig kan oversteken.' },
+    'kinderen':           { wie: ['fiets', 'auto'], gedrag: 'Rijd trager en let extra goed op. Kinderen kunnen plots de weg op komen.' },
+    'zebrapad-verderop':  { wie: ['voet', 'fiets', 'auto'], gedrag: 'Verderop ligt een zebrapad. Als bestuurder rijd je traag. Als voetganger weet je waar je veilig kan oversteken.' },
     'werken':             { wie: ['voet', 'fiets', 'auto'], gedrag: 'Houd afstand en volg de borden of de omleiding. Kijk extra goed uit, ook te voet.' },
-    'verkeerslichten':    { wie: ['fiets', 'auto'], gedrag: 'Rij trager. Let op de kleur van het licht: bij rood stop je.' },
-    'versmalling':        { wie: ['fiets', 'auto'], gedrag: 'Rij voorzichtig. De weg wordt smaller en er kunnen tegenliggers komen.' },
-    'bocht-links':        { wie: ['fiets', 'auto'], gedrag: 'Rij trager. Blijf op je eigen kant van de weg.' },
+    'verkeerslichten':    { wie: ['fiets', 'auto'], gedrag: 'Rijd trager. Let op de kleur van het licht: bij rood stop je.' },
+    'versmalling':        { wie: ['fiets', 'auto'], gedrag: 'Rijd voorzichtig. De weg wordt smaller en er kunnen tegenliggers komen.' },
+    'bocht-links':        { wie: ['fiets', 'auto'], gedrag: 'Rijd trager. Blijf op je eigen kant van de weg.' },
     'trein':              { wie: ['voet', 'fiets', 'auto'], gedrag: 'Er zijn geen slagbomen. Stop, kijk links en rechts en luister. Steek pas over als er geen trein komt.' },
     'slagbomen':          { wie: ['voet', 'fiets', 'auto'], gedrag: 'Stop zodra de bel rinkelt en de rode lichten knipperen. Ga pas verder als de slagbomen open zijn en het witte licht knippert.' },
-    'fietsers-oversteek': { wie: ['auto'], gedrag: 'Rij traag en kijk uit voor fietsers die oversteken.' },
-    'gladde-weg':         { wie: ['fiets', 'auto'], gedrag: 'Rij trager en rem voorzichtig.' },
+    'fietsers-oversteek': { wie: ['auto'], gedrag: 'Rijd traag en kijk uit voor fietsers die oversteken.' },
+    'gladde-weg':         { wie: ['fiets', 'auto'], gedrag: 'Rijd trager en rem voorzichtig.' },
     'gevaar':             { wie: ['voet', 'fiets', 'auto'], gedrag: 'Wees voorzichtig. Meestal staat er een onderbord dat zegt welk gevaar er is.' },
 
-    'verboden-richting':  { wie: ['fiets', 'auto'], gedrag: 'Rij hier niet in vanaf deze kant. Zoek een andere weg. Te voet mag je er wel door.' },
-    'verboden-toegang':   { wie: ['fiets', 'auto'], gedrag: 'Rij hier niet in, van geen enkele kant. Te voet mag je er wel door.' },
+    'verboden-richting':  { wie: ['fiets', 'auto'], gedrag: 'Rijd hier niet in vanaf deze kant. Zoek een andere weg. Te voet mag je er wel door.' },
+    'verboden-toegang':   { wie: ['fiets', 'auto'], gedrag: 'Rijd hier niet in, van geen enkele kant. Te voet mag je er wel door.' },
     'verboden-fietsers':  { wie: ['fiets'], gedrag: 'Fietsers mogen hier niet door. Zoek een andere weg.' },
     'verboden-voetgangers': { wie: ['voet'], gedrag: 'Voetgangers mogen hier niet stappen. Zoek een andere weg.' },
     'verboden-autos':     { wie: ['auto'], gedrag: 'Auto’s rijden hier niet. Fietsers en voetgangers kunnen er wel door.' },
@@ -446,9 +448,9 @@ const SPEL = {
 
     'zone30':             { wie: ['fiets', 'auto'], gedrag: 'In heel de zone rijden auto’s hoogstens 30 km per uur. Let op fietsers en voetgangers.' },
     'overweg-sporen':     { wie: ['voet', 'fiets', 'auto'], gedrag: 'Stop en kijk naar beide kanten. Wacht tot alle sporen vrij zijn: na de ene trein kan er nog een komen.' },
-    'opstelvak':          { wie: ['fiets'], gedrag: 'Rij aan het rode licht tot in het vak, vóór de auto’s. Zo zien ze je goed als het licht groen wordt.' },
-    'einde-fietszone':    { wie: ['fiets', 'auto'], gedrag: 'Rij weer rechts op de rijbaan. Auto’s mogen je nu inhalen, dus kijk om voor je uitwijkt.' },
-    'eenrichting-fiets':  { wie: ['fiets', 'auto'], gedrag: 'Als fietser mag je beide kanten op. Rij rechts: de auto’s komen je tegemoet als je tegen de richting in fietst.' }
+    'opstelvak':          { wie: ['fiets'], gedrag: 'Rijd aan het rode licht tot in het vak, vóór de auto’s. Zo zien ze je goed als het licht groen wordt.' },
+    'einde-fietszone':    { wie: ['fiets', 'auto'], gedrag: 'Rijd weer rechts op de rijbaan. Auto’s mogen je nu inhalen, dus kijk om voor je uitwijkt.' },
+    'eenrichting-fiets':  { wie: ['fiets', 'auto'], gedrag: 'Als fietser mag je beide kanten op. Rijd rechts: de auto’s komen je tegemoet als je tegen de richting in fietst.' }
   },
 
   /* fietscontrole van VSV; 'kan' zegt welke fouten het spel mag tekenen */
@@ -471,8 +473,8 @@ const SPEL = {
                       ok: 'De wielen hebben reflectoren.', ontbreekt: 'De reflectoren in de wielen ontbreken.', stuk: 'In het voorwiel ontbreken de reflectoren.' }
   },
   aangeraden: {
-    helm: 'Een fietshelm is niet verplicht. Hij beschermt wel je hoofd.',
-    hesje: 'Een fluohesje is niet verplicht. Anderen zien je er wel beter mee.'
+    helm: 'Een fietshelm is niet verplicht. Hij beschermt wel je hoofd. Op Het Grote Fietsexamen draagt iedereen een helm.',
+    hesje: 'Een fluohesje is niet verplicht. Anderen zien je er wel beter mee. Op Het Grote Fietsexamen draagt iedereen een fluohesje.'
   },
 
   niveaus: [
@@ -823,7 +825,7 @@ const SPEL = {
             a: { tekst: 'Oei! In het donker zag de bestuurder je te laat. Met een fluohesje zien ze je van ver.',
                  voertuig: { soort: 'auto', kleur: '#C0392B', pad: [[-160, 306], [150, 306], [514, 306]] } }
           },
-          regel: 'Draag een fluohesje als het donker is of regent.',
+          regel: 'Draag een fluohesje als het donker is of als het regent.',
           praatvraag: 'Wanneer draag jij een fluohesje?'
         },
         {
@@ -1184,7 +1186,7 @@ const SPEL = {
           juist: 'a',
           uitleg: 'Zonder fietspad fiets je rechts op de rijbaan. Je rijdt mee met het verkeer.',
           gevolg: {
-            b: { tekst: 'Oei! Met de fiets rij je altijd rechts. Links komen de auto’s naar je toe.',
+            b: { tekst: 'Oei! Met de fiets rijd je altijd rechts. Links komen de auto’s naar je toe.',
                  voertuig: { soort: 'auto', kleur: '#C0392B', pad: [[1180, 222], [800, 222], [530, 222]] } }
           },
           regel: 'Zonder fietspad fiets je rechts op de rijbaan.',
@@ -1205,7 +1207,7 @@ const SPEL = {
             { id: 'c', icoon: 'dicht', tekst: 'Vlak langs de bestelwagen rijden', bo: [[100, 330], [340, 330], [400, 300], [430, 288], [466, 286]] }
           ],
           juist: 'a',
-          uitleg: 'Kijk eerst achterom en laat de auto voorgaan. Rij dan met ruime afstand voorbij.',
+          uitleg: 'Kijk eerst achterom en laat de auto voorgaan. Rijd dan met ruime afstand voorbij.',
           gevolg: {
             b: { tekst: 'Oei! Achter je reed een auto. Kijk eerst achterom voor je opzij gaat.',
                  voertuig: { soort: 'auto', kleur: '#2F6FA8', pad: [[-180, 296], [120, 296], [330, 296]] } },
@@ -1593,7 +1595,7 @@ const SPEL = {
           juist: 'b',
           uitleg: 'Na een trein komt er soms nog een trein. Wacht tot de slagbomen open zijn en het witte licht knippert.',
           gevolg: {
-            a: { tekst: 'Oei! Er kwam nog een trein. Rij nooit rond een slagboom. Wacht op het witte licht.',
+            a: { tekst: 'Oei! Er kwam nog een trein. Rijd nooit rond een slagboom. Wacht op het witte licht.',
                  voertuig: { soort: 'trein', pad: [[600, 1400], [600, -700]], snelheid: 900, door: true, voor: 900 } }
           },
           regel: 'Na een trein wacht je tot het witte licht knippert.',
@@ -1618,7 +1620,7 @@ const SPEL = {
           gevolg: {
             b: { zacht: true, tekst: 'Oei! Je rijdt evenwijdig met de armen van de agent. Dan rijd je door.' }
           },
-          regel: 'Rij je evenwijdig met de armen van de agent, dan rijd je door.',
+          regel: 'Rijd je evenwijdig met de armen van de agent, dan rijd je door.',
           praatvraag: 'Welke auto’s moeten nu wachten?'
         },
         {
@@ -1844,7 +1846,7 @@ const SPEL = {
           juist: 'b',
           uitleg: 'Op een pad dat je met voetgangers deelt, fiets je rustig. Bel op tijd en geef voorrang aan de voetgangers.',
           gevolg: {
-            a: { tekst: 'Oei! Je schrok de wandelaars. Op een gedeeld pad fiets je rustig en geef je hen voorrang.' },
+            a: { tekst: 'Oei! Je liet de wandelaars schrikken. Op een gedeeld pad fiets je rustig en geef je hen voorrang.' },
             c: { tekst: 'Oei! Op de rijbaan rijden auto’s. Fiets rustig op het gedeelde pad.',
                  voertuig: { soort: 'auto', kleur: '#2F6FA8', pad: [[-180, 318], [140, 318], [302, 318]] } }
           },
@@ -2053,9 +2055,9 @@ const SPEL = {
       opdrachten: [
         {
           id: 'fiets-rechts',
-          titel: 'Rij rechts op de rijbaan',
+          titel: 'Rijd rechts op de rijbaan',
           opdracht: 'Fiets door de bocht tot onderaan de straat. Blijf rechts rijden.',
-          kaart: { tekst: 'Rij rechts, maar niet te dicht bij de geparkeerde auto’s: een portier kan plots opengaan.', klein: 'Houd de bocht netjes aan. Schuif met je vinger of muis mee met de bocht.' },
+          kaart: { tekst: 'Rijd rechts, maar niet te dicht bij de geparkeerde auto’s: een portier kan plots opengaan.', klein: 'Houd de bocht netjes aan. Schuif met je vinger of muis mee met de bocht.' },
           scene: { basis: 'bocht', items: [
               { t: 'auto', x: 120, y: 372, kleur: '#6B6F76', geparkeerd: true },
               { t: 'auto', x: 240, y: 372, kleur: '#3E6E9E', geparkeerd: true },
@@ -2063,7 +2065,7 @@ const SPEL = {
               { t: 'auto', x: 480, y: 372, kleur: '#A8452F', geparkeerd: true } ],
             bo: { x: 90, y: 308, fiets: true } },
           stappen: [
-            { id: 'rechts', naam: 'Rij rechts op de rijbaan',
+            { id: 'rechts', naam: 'Rijd rechts op de rijbaan',
               uitleg: 'Je reed te ver naar links. Daar rijden de auto’s die je inhalen. Blijf rechts op de rijbaan.' },
             { id: 'afstand', naam: 'Blijf 1 meter van geparkeerde auto’s',
               uitleg: 'Je reed te dicht bij de geparkeerde auto’s. Een portier kan plots opengaan. Blijf er 1 meter vandaan.' },
@@ -2071,8 +2073,8 @@ const SPEL = {
               uitleg: '{reden}' }
           ],
           gevaar: 'Er kwam een auto achter je aan terwijl jij te ver links reed. De bestuurder moest remmen en toeteren. Blijf rechts rijden.',
-          regel: 'Op de rijbaan: rij rechts, blijf 1 meter van geparkeerde auto’s, snijd bochten niet af en neem ze niet te wijd.',
-          praatvraag: 'Waarom rij je niet vlak langs de geparkeerde auto’s?',
+          regel: 'Op de rijbaan: rijd rechts, blijf 1 meter van geparkeerde auto’s, snijd bochten niet af en neem ze niet te wijd.',
+          praatvraag: 'Waarom rijd je niet vlak langs de geparkeerde auto’s?',
           regels: fietsRegels({
             weg: { boven: 180, onder: 348 },
             veld: { links: 60, rechts: 940, boven: 130, onder: 606 },
@@ -2148,7 +2150,7 @@ const SPEL = {
             { id: 'stuur', naam: 'STUUR: twee handen in de bocht',
               uitleg: '{reden}' },
             { id: 'bocht', naam: 'Neem een wijde bocht',
-              uitleg: 'Je sneed de bocht af. Rij eerst tot aan het midden van het kruispunt en draai dan pas naar links.' },
+              uitleg: 'Je sneed de bocht af. Rijd eerst tot aan het midden van het kruispunt en draai dan pas naar links.' },
             { id: 'uitkomen', naam: 'Kom rechts uit in de straat',
               uitleg: 'Je kwam links uit in de nieuwe straat. Daar rijden de tegenliggers. Kom uit aan de rechterkant.' }
           ],
@@ -2178,9 +2180,9 @@ const SPEL = {
         },
         {
           id: 'fiets-hindernis',
-          titel: 'Rij rond een hindernis',
-          opdracht: 'Rij tot aan de gele lijn. Een bestelwagen staat in de weg.',
-          kaart: { tekst: 'Vertraag en kijk over je linkerschouder. Komt er iets aan? Dan wacht je. Steek je linkerarm uit en rij er in een boog omheen.', klein: 'Hou 1 meter afstand van de bestelwagen en ga daarna meteen weer rechts rijden.' },
+          titel: 'Rijd rond een hindernis',
+          opdracht: 'Rijd tot aan de gele lijn. Een bestelwagen staat in de weg.',
+          kaart: { tekst: 'Vertraag en kijk over je linkerschouder. Komt er iets aan? Dan wacht je. Steek je linkerarm uit en rijd er in een boog omheen.', klein: 'Houd 1 meter afstand van de bestelwagen en ga daarna meteen weer rechts rijden.' },
           scene: { basis: 'straat', items: [{ t: 'bestel', x: 560, y: 320, kleur: '#E7E3DA', geparkeerd: true }, { t: 'doel', x: 900, y1: 264, y2: 348 }, { t: 'boom', x: 240, y: 90 }, { t: 'boom', x: 760, y: 90 }], bo: { x: 90, y: 320, fiets: true } },
           stappen: [
             { id: 'vertragen', naam: 'Vertraag voor de hindernis',
@@ -2190,13 +2192,13 @@ const SPEL = {
             { id: 'veilig', naam: 'Stop als er verkeer komt', uitleg: '' },
             { id: 'arm', naam: 'Steek je linkerarm uit',
               uitleg: 'Je stak je arm niet uit. Zo weet de auto achter je niet dat je naar links gaat. Steek je linkerarm uit voor je uitwijkt.' },
-            { id: 'afstand', naam: 'Hou 1 meter afstand',
+            { id: 'afstand', naam: 'Houd 1 meter afstand',
               uitleg: '{reden}' },
             { id: 'terug', naam: 'Ga meteen weer rechts rijden',
               uitleg: 'Je bleef links rijden na de bestelwagen. Ga meteen terug naar rechts, dan laat je de auto’s door.' }
           ],
           gevaar: 'Je reed naar links terwijl er een auto aankwam. De bestuurder moest remmen en toeteren. Kijk over je linkerschouder en stop als er verkeer komt.',
-          regel: 'Rond een hindernis: vertraag, kijk over je linkerschouder, stop als er verkeer komt, steek je linkerarm uit, hou 1 meter afstand en ga meteen weer rechts rijden.',
+          regel: 'Rond een hindernis: vertraag, kijk over je linkerschouder, stop als er verkeer komt, steek je linkerarm uit, houd 1 meter afstand en ga meteen weer rechts rijden.',
           praatvraag: 'Waarom kijk je om voor je je arm uitsteekt?',
           regels: fietsRegels({
             weg: { boven: 180, onder: 348 },
@@ -2210,8 +2212,8 @@ const SPEL = {
               keuze: [{ y2: 290 }],
               uitleg: { kijken: 'Je keek niet over je linkerschouder voor je naar links ging. De auto’s komen van achter je, dus die moet je eerst zien.' },
               fouten: [
-                { stap: 'afstand', x1: 480, x2: 640, y1: 276, y2: 288, reden: 'Je reed te dicht langs de bestelwagen. Er kan iemand uitstappen. Hou 1 meter afstand.' },
-                { stap: 'afstand', x1: 480, x2: 640, y2: 234, reden: 'Je ging veel verder naar links dan nodig. Daar rijden de tegenliggers. Rij er vlak omheen, op 1 meter.' },
+                { stap: 'afstand', x1: 480, x2: 640, y1: 276, y2: 288, reden: 'Je reed te dicht langs de bestelwagen. Er kan iemand uitstappen. Houd 1 meter afstand.' },
+                { stap: 'afstand', x1: 480, x2: 640, y2: 234, reden: 'Je ging veel verder naar links dan nodig. Daar rijden de tegenliggers. Rijd er vlak omheen, op 1 meter.' },
                 { stap: 'terug', x1: 760, y2: 294 }
               ],
               finish: { x1: 900 }
@@ -2222,11 +2224,11 @@ const SPEL = {
         {
           id: 'fiets-voorrang',
           titel: 'Geef voorrang aan rechts',
-          opdracht: 'Rij rechtdoor over het kruispunt. Er staan geen borden: rechts gaat voor.',
+          opdracht: 'Rijd rechtdoor over het kruispunt. Er staan geen borden: rechts gaat voor.',
           kaart: { tekst: 'Komt er iemand van rechts, dan laat je die eerst gaan.', klein: 'Vertraag voor het kruispunt en kijk links en rechts. De zijstraten zijn donker tot je kijkt.' },
           scene: { basis: 'kruispunt', items: [], bo: { x: 546, y: 590, r: -90, fiets: true } },
           stappen: [
-            { id: 'rechts', naam: 'Rij rechts',
+            { id: 'rechts', naam: 'Rijd rechts',
               uitleg: 'Je reed te ver naar links. Daar rijden de tegenliggers. Blijf rechts op de rijbaan.' },
             { id: 'vertragen', naam: 'Vertraag voor het kruispunt',
               uitleg: 'Je reed op volle snelheid het kruispunt op. Vertraag op tijd: dan kun je nog stoppen als er iemand van rechts komt.' },
@@ -2235,7 +2237,7 @@ const SPEL = {
             { id: 'voorrang', naam: 'Laat wie van rechts komt eerst gaan', uitleg: '' }
           ],
           gevaar: 'Er kwam een auto van rechts en die had voorrang. De bestuurder moest remmen en toeteren. Kijk naar rechts en stop als er iemand aankomt.',
-          regel: 'Zonder borden gaat rechts voor: rij rechts, vertraag, kijk rechts en links en stop als er iemand van rechts komt.',
+          regel: 'Zonder borden gaat rechts voor: rijd rechts, vertraag, kijk rechts en links en stop als er iemand van rechts komt.',
           praatvraag: 'Hoe weet je aan een kruispunt zonder borden wie eerst mag?',
           regels: fietsRegels({
             weg: { boven: 236, onder: 404 },
@@ -2280,7 +2282,7 @@ html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#1D1D1B}
 button{font:inherit;color:inherit}
 :focus{outline:none}
 :focus-visible{outline:5px solid var(--walnoot);outline-offset:3px;border-radius:14px}
-svg :focus-visible{outline:none}
+svg :focus-visible,#scherm:focus-visible{outline:none}
 
 /* ---------- bovenbalk */
 #topbar{position:absolute;left:0;right:0;top:0;height:100px;display:flex;align-items:center;gap:20px;
@@ -2301,6 +2303,7 @@ svg :focus-visible{outline:none}
 .knop.primair:hover{background:#3a3834}
 .knop svg{width:34px;height:34px;flex:0 0 auto}
 .knop.ico{padding:0;width:var(--knop)}
+#knop-menu[hidden]{display:none}
 #knop-geluid[aria-pressed="false"]{background:var(--zand-l);border-color:var(--olijf)}
 #knop-geluid[aria-pressed="false"] .aan{display:none}
 #knop-geluid[aria-pressed="true"] .uit{display:none}
@@ -2347,7 +2350,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .keuze:active:not(:disabled){transform:translateY(2px)}
 .keuze .ico{flex:0 0 60px;height:60px;border-radius:50%;background:var(--zand-l);display:grid;place-items:center;color:var(--walnoot)}
 .keuze .ico svg{width:36px;height:36px}
-.keuze .nr{position:absolute;right:10px;top:8px;font-size:14px;color:var(--olijf);font-weight:700}
+.keuze .nr{position:absolute;right:10px;top:8px;font-size:16px;color:var(--houtskool);font-weight:700}
 .keuze:disabled{cursor:default;opacity:.45}
 .keuze.gekozen{opacity:1;border-color:var(--houtskool);background:var(--zand-l)}
 .keuze.bord-optie{justify-content:center;min-height:150px;padding:10px}
@@ -2369,6 +2372,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .fb p.klein{font-size:calc(var(--t-fb) - 3px);color:#3b3a36}
 .fb-knoppen{display:flex;gap:12px;flex-wrap:wrap}
 .fb-knoppen .knop{flex:1 1 auto}
+.fb.vol .fb-knoppen .knop{padding:0 12px;font-size:23px;gap:8px}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* voorleesknop */
@@ -2565,7 +2569,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
   border:3px solid var(--olijf-l);border-radius:16px;background:var(--papier);cursor:pointer;box-sizing:border-box}
 .profiel:hover{border-color:var(--houtskool);background:#fff}
 .profiel strong{font-size:24px;line-height:1.15;overflow-wrap:anywhere}
-.profiel span{font-size:16px;color:var(--olijf)}
+.profiel span{font-size:16px;color:#3b3a36}
 .profiel[aria-pressed="true"]{border-color:var(--houtskool);background:var(--zand-l);box-shadow:inset 0 0 0 2px var(--houtskool)}
 .nieuw-rij{display:flex;gap:12px;align-items:center}
 
@@ -2640,6 +2644,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .thema-rij{display:grid;grid-template-columns:260px 1fr 110px;align-items:center;gap:12px;font-size:19px;font-weight:700;line-height:1.15}
 .thema-rij .pnt{text-align:right;white-space:nowrap}
 .einde-kaart .zwak{font-size:20px;line-height:1.25}
+.einde-kaart .zwak~.einde-knoppen .knop{padding:0 14px;font-size:18px}
 .balk{height:22px;border-radius:11px;background:var(--zand-l);border:2px solid var(--olijf-l);overflow:hidden;box-sizing:border-box}
 .balk i{display:block;height:100%;background:var(--goed)}
 .balk i.laag{background:var(--ster)}
@@ -2658,10 +2663,10 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .brevet .klein{font-size:22px;letter-spacing:.2em;text-transform:uppercase;color:#706C58;margin-top:10px;font-weight:700}
 .brevet h1{font-family:var(--serif);font-size:84px;line-height:1;margin:2px 0 0}
 .brevet h2{font-size:40px;line-height:1.1;margin:6px 0 0;color:#5A4030;font-family:var(--serif)}
-.brevet .voor{font-size:26px;margin-top:22px}
+.brevet .voor{font-size:26px;margin-top:8px}
 .brevet .brevet-naam{font-family:var(--serif);font-size:70px;line-height:1.1;min-width:560px;max-width:900px;padding:0 24px 2px;border-bottom:4px solid #5A4030;margin-top:4px;min-height:80px;overflow-wrap:anywhere}
-.brevet .tekst{font-size:27px;line-height:1.35;margin-top:16px}
-.brevet .midden{display:flex;gap:40px;align-items:center;justify-content:center;margin-top:10px;height:200px;flex:0 0 auto}
+.brevet .tekst{font-size:27px;line-height:1.35;margin-top:10px}
+.brevet .midden{display:flex;gap:40px;align-items:center;justify-content:center;margin-top:4px;height:200px;flex:0 0 auto}
 .brevet .midden svg.bo{width:150px;height:190px;flex:0 0 150px}
 .brevet ul{list-style:none;margin:0;padding:0;text-align:left;font-size:22px;line-height:1.55;columns:2;column-gap:36px}
 .brevet li{break-inside:avoid;white-space:nowrap}
@@ -2741,6 +2746,93 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .zelf-lijst li.open::before{content:"–"}
 .zelf-lijst strong{display:block}
 .zelf-lijst li.gemist strong{color:var(--fout)}
+
+/* ---------- staand scherm en liggende gsm: een smaller vel waarop je kan schuiven, zodat alles leesbaar blijft.
+   schaal() zet de klasse 'compact' en de breedte van de tekening (--b). */
+#stage.compact{--knop:72px;--t-basis:22px;--t-vraag:23px;--t-keuze:21px;--t-fb:21px;--t-h2:24px}
+#stage.compact #topbar{height:114px;flex-wrap:wrap;align-content:center;gap:4px 14px;padding:0 16px}
+.compact .tb-links{flex:1 1 calc(100% - 100px);gap:12px}
+.compact .tb-titel{font-size:24px}
+.compact .tb-rechts{display:contents}
+.compact #topbar .knop{padding:0;width:var(--knop)}
+.compact #topbar .knop span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.compact .modus-chip{order:1;border:0;padding:0;font-size:15px;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.compact .tb-midden{order:2}
+.compact .teller{font-size:18px}
+.compact #scherm{top:114px;padding:14px 16px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.compact .spel,.compact .start,.compact .einde,.compact .bb{display:flex;flex-direction:column;gap:14px;height:auto}
+.compact .links,.compact .bb-links{display:contents}
+.compact .pagina,.compact .sorteer{height:auto;min-height:100%}
+.compact .scene-kaart{width:100%;height:auto}
+.compact .scene-kaart > svg{height:calc(var(--b)*.639)}
+.compact .scene-kaart.vol{height:auto}
+.compact .scene-kaart.vol > svg{height:calc(var(--b)*.778)}
+.compact .bord-kaart{width:100%;height:calc(var(--b)*.6);flex:0 0 auto}
+.compact .bord-kaart svg.groot{width:calc(var(--b)*.4);height:calc(var(--b)*.4)}
+.compact .bord-kaart .paal{height:calc(var(--b)*.12);margin-top:-12px}
+.compact .bord-kaart .bordnaam{bottom:8px;font-size:21px;width:max-content;max-width:92%;box-sizing:border-box;white-space:normal}
+.compact .bord-kaart.tekst-kaart{padding:0 26px;gap:10px}
+.compact .tekst-kaart .zoek-tekst,#stage.klas.compact .tekst-kaart .zoek-tekst{font-size:calc(14px + var(--b)*.028)}
+.compact .stempel{width:calc(var(--b)*.14);height:calc(var(--b)*.14)}
+.compact .vraagbalk{flex:0 0 auto;min-height:88px;padding:8px 10px 8px 18px;gap:12px}
+.compact .zelf .vraagbalk{order:-1}
+.compact .keuzes{flex-direction:row;flex-wrap:wrap;gap:12px}
+.compact .keuze{flex:1 1 100%;min-height:80px}
+.compact .keuze.bord-optie{flex:1 1 0;min-width:0;min-height:124px;padding:26px 6px 8px}
+.compact .keuze.bord-optie .nr{top:5px}
+.compact .keuze.bord-optie svg.bordje{width:100%;height:auto;max-width:124px}
+.compact .fb-kop strong{font-size:28px}
+.compact .knop{scroll-margin:16px}
+.compact .melding:empty{min-height:0;padding:0}
+.compact .zoek-vraag{font-size:20px !important}
+.compact .kijk-knoppen{gap:10px}
+.compact .kijk-knop{min-height:104px}
+.compact .kijk-knoppen.vijf{grid-template-columns:repeat(3,1fr)}
+.compact .zelf-rapport,.compact .zelf-rapport.kort{position:static;padding:14px 16px}
+.compact .held{padding:18px 20px}
+.compact .held svg.held-tekening{height:150px}
+.compact .held h1{font-size:50px}
+.compact .kop-rij{flex-wrap:wrap}
+.compact .niveaus,.compact .ex-kaarten,.compact .regels.twee,.compact .regels.drie,.compact .regels.vier{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.compact .start .niveau{min-height:var(--knop)}
+.compact .ex-kaart{padding:18px}
+.compact .ex-kaart strong{font-size:28px}
+.compact .extra-rij,.compact .profielen,.compact .sort-emmers{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.compact .regels,.compact .profielen,.compact .bb-grid,.compact .bingo-lijst{overflow:visible;flex:0 0 auto}
+.compact .einde-kaart{padding:20px;overflow:visible}
+.compact .einde-kaart h1{font-size:42px}
+.compact .einde-zij svg{max-height:220px}
+.compact .brevet-kaart{align-items:center}
+.compact .bb-tabs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.compact .bb-grid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))}
+.compact .bb-detail{overflow:visible}
+.compact .bb-spelen .knop,.compact .knop.klein,.compact .lk-tabel .knop,.compact .leerjaar-knop{min-height:62px}
+.compact .bb-spelen .knop svg{width:26px;height:26px}
+.compact .bb-blok b,.compact .bb-detail .bron,.compact .lk-tabel th{font-size:15px}
+.compact .sort-tegels{grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}
+.compact .sort-tegel{min-height:0}
+.compact .sort-tegel svg{width:100%;height:auto;max-width:100px}
+.compact .sort-emmer{min-height:128px}
+.compact .sort-melding{flex-wrap:wrap}
+.compact .thema-rij{grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 96px}
+.compact .lk-rij{grid-template-columns:minmax(0,1fr) 90px 80px}
+.compact .lk{grid-template-columns:minmax(0,1fr);align-content:start}
+.compact .lk-kaart{overflow-x:auto;overflow-y:visible}
+.compact .lk-acties p{flex-basis:100%}
+/* liggende gsm: tekening links, keuzes rechts */
+.compact.laag .spel{display:grid;grid-template-columns:var(--b) minmax(0,1fr);gap:14px}
+.compact.laag .links{display:flex;gap:12px}
+#stage.compact.laag #topbar{height:80px;flex-wrap:nowrap}
+.compact.laag .tb-links{flex:0 1 auto}
+.compact.laag .modus-chip,.compact.laag .tb-midden{order:0}
+.compact.laag .modus-chip{max-width:none}
+.compact.laag #knop-geluid{order:1}
+.compact.laag #scherm{top:80px}
+#stage.compact.laag{--t-vraag:20px;--t-keuze:19px;--t-fb:19px;--t-h2:21px}
+
+@media (prefers-reduced-motion: reduce){
+  .stempel,.zelf-rapport,.plek.gemist .ring,.plek.ok .ring,.sort-emmer.fout{animation:none}
+}
 </style>
 
 <div id="viewport">
@@ -2763,7 +2855,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
         </button>
       </div>
     </header>
-    <main id="scherm"></main>
+    <main id="scherm" tabindex="-1"></main>
   </div>
 </div>
 <div id="printlaag" aria-hidden="true"></div>
@@ -2859,9 +2951,9 @@ const BORD_IMG = {
   'F5': 'PHN2ZyB2ZXJzaW9uPSIxLjEiIGlkPSJDYWxxdWVfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHdpZHRoPSI2OC42OHB4IiBoZWlnaHQ9IjEwMi43MjFweCIgdmlld0JveD0iMCAwIDY4LjY4IDEwMi43MjEiIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDY4LjY4IDEwMi43MjEiIHhtbDpzcGFjZT0icHJlc2VydmUiPjxwYXRoIGZpbGw9IiMwMDcxQjMiIGQ9Ik02OC42LDk0Ljg4N0w2OC41NjEsNy41NTRjMC00LjE1Ny0zLjM1OC03LjUxNC03LjUxNi03LjUxNEw3LjU1NSwwQzMuMzU4LDAsMCwzLjM1NywwLDcuNTE0djg3LjY5Mw0KCWMwLDQuMTU1LDMuMzU4LDcuNTE0LDcuNTU1LDcuNTE0aDUzLjYxYzQuMTU3LDAsNy41MTUtMy4zNTgsNy41MTUtNy41MTRMNjguNiw5NC44ODciLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMi4wNzksNy43MTRjMC0zLjExOCwyLjUxOC01LjYzNiw1LjY3Ni01LjYzNmg1My4yNWMzLjExOCwwLDUuNjM4LDIuNTE4LDUuNjM4LDUuNjM2djg3LjI5Mw0KCWMwLDMuMTE3LTIuNTIsNS42MzUtNS42MzgsNS42MzVINy42NzVjLTMuMTU4LDAtNS42NzYtMi41MTgtNS42NzYtNS42MzVWNy43MTQiLz48cGF0aCBmaWxsPSIjMDA3MUIzIiBkPSJNNjQuOTIzLDk0Ljk2N1Y3Ljc1NGMwLTIuMTk4LTEuNTIxLTQuMDc3LTMuNzE4LTQuMDc3SDcuNjc1Yy0yLjE5OCwwLTMuOTU3LDEuNzU5LTMuOTU3LDMuOTU3djg3LjQxMw0KCWMwLDIuMTk4LDEuNzU5LDMuOTU3LDMuOTU3LDMuOTU3aDUzLjUzQzYzLjQwMiw5OS4wMDQsNjQuOTIzLDk3LjE2Niw2NC45MjMsOTQuOTY3Ii8+PHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSIzMi41ODEsNy40NzQgMzIuMDIxLDMzLjQ5NCAyNC43MDYsMzMuNDk0IDI4LjE0NCw3LjQ3NCAiLz48cG9seWdvbiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMC4yIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIHBvaW50cz0iMzIuNTgxLDcuNDc0IDMyLjAyMSwzMy40OTQgDQoJMjQuNzA2LDMzLjQ5NCAyOC4xNDQsNy40NzQgIi8+PHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSIxNy4yNyw5NS41MjYgMzAuNzgyLDk1LjQ4NiAzMS42NjIsNDUuODQ1IDIzLjU0Niw0NS44NDUgIi8+PHBvbHlnb24gZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjAuMiIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBwb2ludHM9IjE3LjI3LDk1LjUyNiAzMC43ODIsOTUuNDg2IA0KCTMxLjY2Miw0NS44NDUgMjMuNTQ2LDQ1Ljg0NSAiLz48cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjM1LjQ1OSw3LjQ3NCAzNi4wMiwzMy40NTQgNDIuOTM2LDMzLjQ1NCAzOS45MzgsNy40NzQgIi8+PHBvbHlnb24gZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjAuMiIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBwb2ludHM9IjM1LjQ1OSw3LjQ3NCAzNi4wMiwzMy40NTQgDQoJNDIuOTM2LDMzLjQ1NCAzOS45MzgsNy40NzQgIi8+PHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSI1MS41Nyw5NS41MjYgMzguMzM4LDk1LjUyNiAzNy4wMiw0NS44ODUgNDUuMTM0LDQ1Ljg4NSAiLz48cG9seWdvbiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMC4yIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIHBvaW50cz0iNTEuNTcsOTUuNTI2IDM4LjMzOCw5NS41MjYgDQoJMzcuMDIsNDUuODg1IDQ1LjEzNCw0NS44ODUgIi8+PHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSI1MS4yNSw1OS4yMzQgNjAuNjA1LDU5LjIzNCA1OC41MjUsNDIuNjQ3IDYyLjA4NCw0Mi42NDcgNjIuMDg0LDM1LjkzMiA2LjM5NiwzNS45MzIgNi4zOTYsNDIuNjQ3IA0KCTkuOTk0LDQyLjY0NyA4LjAzNSw1OC44NzUgMTcuMjMsNTguODc1IDE1Ljc1MSw0Mi40NDcgNTMuMjg5LDQyLjQ0NyA1MS40MSw1OS4wMzUgIi8+PHBvbHlnb24gZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjAuMiIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBwb2ludHM9IjUxLjI1LDU5LjIzNCA2MC42MDUsNTkuMjM0IA0KCTU4LjUyNSw0Mi42NDcgNjIuMDg0LDQyLjY0NyA2Mi4wODQsMzUuOTMyIDYuMzk2LDM1LjkzMiA2LjM5Niw0Mi42NDcgOS45OTQsNDIuNjQ3IDguMDM1LDU4Ljg3NSAxNy4yMyw1OC44NzUgMTUuNzUxLDQyLjQ0NyANCgk1My4yODksNDIuNDQ3IDUxLjQxLDU5LjAzNSAiLz48L3N2Zz4=',
   'F50': 'PHN2ZyB2ZXJzaW9uPSIxLjEiIGlkPSJDYWxxdWVfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHdpZHRoPSIxMDEuOTA0cHgiIGhlaWdodD0iMTAyLjAyM3B4IiB2aWV3Qm94PSIwIDAgMTAxLjkwNCAxMDIuMDIzIiBlbmFibGUtYmFja2dyb3VuZD0ibmV3IDAgMCAxMDEuOTA0IDEwMi4wMjMiDQoJIHhtbDpzcGFjZT0icHJlc2VydmUiPjxwYXRoIGZpbGw9IiMwMDcxQjMiIGQ9Ik03LjYzNSwwLjFoODYuNjc0YzQuMTQ3LDAuMDQsNy40OTYsMy4zODksNy40OTYsNy41MzV2ODYuODc0YzAsNC4wNjYtMy4zNDksNy40MTUtNy40MTYsNy40MTVINy41OTUNCgljLTQuMTQ2LDAtNy40OTUtMy4zNDktNy40OTUtNy4zNzVWNy42MzVjMC00LjE0NiwzLjM0OS03LjQ5NSw3LjQ5NS03LjQ5NUw3LjYzNSwwLjF6Ii8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDA3MUIzIiBzdHJva2Utd2lkdGg9IjAuMTk5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIGQ9Ik03LjYzNSwwLjFoODYuNjc0DQoJYzQuMTQ3LDAuMDQsNy40OTYsMy4zODksNy40OTYsNy41MzV2ODYuODc0YzAsNC4wNjYtMy4zNDksNy40MTUtNy40MTYsNy40MTVINy41OTVjLTQuMTQ2LDAtNy40OTUtMy4zNDktNy40OTUtNy4zNzVWNy42MzUNCgljMC00LjE0NiwzLjM0OS03LjQ5NSw3LjQ5NS03LjQ5NUw3LjYzNSwwLjF6Ii8+PHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTcuNTk1LDEuOTM0bDg2LjcxNCwwLjA3OWMzLjA3LDAsNS42NjIsMi41MTIsNS42NjIsNS42MjJ2ODYuOTE0YzAsMy4wNjktMi41OTIsNS42Mi01LjY2Miw1LjYyDQoJbC04Ny4xNTMtMC4xNThjLTIuOTEsMC01LjE0My0yLjM1NC01LjE0My01LjIyM0wxLjg5NCw3LjU5NUMxLjg5NCw0LjUyNCw0LjQ0NSwxLjkzNCw3LjU5NSwxLjkzNHoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMC4xOTkiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgZD0iTTcuNTk1LDEuOTM0bDg2LjcxNCwwLjA3OQ0KCWMzLjA3LDAsNS42NjIsMi41MTIsNS42NjIsNS42MjJ2ODYuOTE0YzAsMy4wNjktMi41OTIsNS42Mi01LjY2Miw1LjYybC04Ny4xNTMtMC4xNThjLTIuOTEsMC01LjE0My0yLjM1NC01LjE0My01LjIyM0wxLjg5NCw3LjU5NQ0KCUMxLjg5NCw0LjUyNCw0LjQ0NSwxLjkzNCw3LjU5NSwxLjkzNHoiLz48cGF0aCBmaWxsPSIjMDA3MUIzIiBkPSJNNy41OTUsMy42NDdsODYuNzE0LDAuMDRjMi4xNTMsMCwzLjk0NywxLjc5NCwzLjk0NywzLjk0N3Y4Ni45MTRjMCwyLjE1My0xLjc5NCwzLjk0Ni0zLjk0NywzLjk0Nkg3LjU5NQ0KCWMtMi4xNTMsMC0zLjk0Ny0xLjc5My0zLjk0Ny0zLjk0NlY3LjU5NUMzLjY0OCw1LjQ0MSw1LjQ0MiwzLjY0Nyw3LjU5NSwzLjY0N3oiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDcxQjMiIHN0cm9rZS13aWR0aD0iMC4xOTkiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgZD0iTTcuNTk1LDMuNjQ3bDg2LjcxNCwwLjA0DQoJYzIuMTUzLDAsMy45NDcsMS43OTQsMy45NDcsMy45NDd2ODYuOTE0YzAsMi4xNTMtMS43OTQsMy45NDYtMy45NDcsMy45NDZINy41OTVjLTIuMTUzLDAtMy45NDctMS43OTMtMy45NDctMy45NDZWNy41OTUNCglDMy42NDgsNS40NDEsNS40NDIsMy42NDcsNy41OTUsMy42NDd6Ii8+PHBvbHlnb24gZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiNGRkZGRkYiIHBvaW50cz0iOS45NDcsODQuNDIxIDQ5LjQ5NywxNS44ODggODkuMDg3LDg0LjQyMSAiLz48cG9seWdvbiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBwb2ludHM9IjkuOTQ3LDg0LjQyMSA0OS40OTcsMTUuODg4IA0KCTg5LjA4Nyw4NC40MjEgIi8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTIwQzBFIiBzdHJva2Utd2lkdGg9IjAuMzk5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIGQ9Ik01NS4zNTgsNzEuOTQyDQoJYy0wLjA0MS0wLjI3OS0wLjA0MS0wLjU1OC0wLjA0MS0wLjg3N2MwLTUuODIsNC43MDUtMTAuNTI1LDEwLjUyNS0xMC41MjVjNC4zNDYsMCw4LjA1NSwyLjYzMSw5LjY0OCw2LjQyIi8+PHBhdGggZmlsbD0iIzEyMEMwRSIgZD0iTTU2LjA3NSw3MS4yNjVsLTIuMTkyLTAuMDR2LTAuNzU3aDIuMTkyYzAuMzE4LTUuMTA0LDQuNTg0LTkuMjEsOS43NjgtOS4yMWMzLjM1LDAsNi4yOTksMS43MTUsOC4wNTUsNC4yNjYNCglsMC41NTgtMC4yNzhsMC4zOTcsMC41OThsLTAuNTU4LDAuMzE4YzAuODM4LDEuNDM2LDEuMzE1LDMuMTEsMS4zMTUsNC44NjRjMCw1LjM4Mi00LjM4Niw5Ljc2OS05Ljc2OCw5Ljc2OQ0KCUM2MC41OCw4MC43OTQsNTYuMjM1LDc2LjUyNyw1Ni4wNzUsNzEuMjY1eiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEyMEMwRSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIGQ9Ik01Ni4wNzUsNzEuMjY1bC0yLjE5Mi0wLjA0di0wLjc1N2gyLjE5Mg0KCWMwLjMxOC01LjEwNCw0LjU4NC05LjIxLDkuNzY4LTkuMjFjMy4zNSwwLDYuMjk5LDEuNzE1LDguMDU1LDQuMjY2bDAuNTU4LTAuMjc4bDAuMzk3LDAuNTk4bC0wLjU1OCwwLjMxOA0KCWMwLjgzOCwxLjQzNiwxLjMxNSwzLjExLDEuMzE1LDQuODY0YzAsNS4zODItNC4zODYsOS43NjktOS43NjgsOS43NjlDNjAuNTgsODAuNzk0LDU2LjIzNSw3Ni41MjcsNTYuMDc1LDcxLjI2NXoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNNTYuOTUyLDcxLjIyNWMwLjE2LDQuNzQ1LDQuMTA2LDguNjkyLDguOTMxLDguNjkyYzQuOTAzLDAsOC44OTItMy45ODcsOC44OTItOC44OTINCgljMC0xLjYzNC0wLjQzOS0zLjE0OS0xLjE1Ni00LjQyNWwtNS45NDEsMy43ODdjMC4wNCwwLjE5OSwwLjA4LDAuMzk4LDAuMDgsMC42MzhjMCwxLjAzNy0wLjg3NywxLjkxNC0xLjkxNCwxLjkxNA0KCWMtMC45OTcsMC0xLjgzNC0wLjc1OC0xLjk1My0xLjcxNUg1Ni45NTJ6Ii8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgZD0iTTU2Ljk1Miw3MS4yMjUNCgljMC4xNiw0Ljc0NSw0LjEwNiw4LjY5Miw4LjkzMSw4LjY5MmM0LjkwMywwLDguODkyLTMuOTg3LDguODkyLTguODkyYzAtMS42MzQtMC40MzktMy4xNDktMS4xNTYtNC40MjVsLTUuOTQxLDMuNzg3DQoJYzAuMDQsMC4xOTksMC4wOCwwLjM5OCwwLjA4LDAuNjM4YzAsMS4wMzctMC44NzcsMS45MTQtMS45MTQsMS45MTRjLTAuOTk3LDAtMS44MzQtMC43NTgtMS45NTMtMS43MTVINTYuOTUyeiIvPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik01Ni45OTEsNzAuNDY4aDYuODE4YzAuMjc5LTAuNzk3LDAuOTk3LTEuMzU2LDEuODc0LTEuMzU2YzAuNTU4LDAsMS4xMTYsMC4yOCwxLjQ3NiwwLjY3OWw2LjAyLTMuNzg3DQoJYy0xLjU5NS0yLjM5My00LjI2Ni0zLjkwNy03LjI5Ni0zLjkwN0M2MC45MzgsNjIuMDk2LDU2LjY3Myw2Ni45MTksNTYuOTkxLDcwLjQ2OHoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBkPSJNNTYuOTkxLDcwLjQ2OGg2LjgxOA0KCWMwLjI3OS0wLjc5NywwLjk5Ny0xLjM1NiwxLjg3NC0xLjM1NmMwLjU1OCwwLDEuMTE2LDAuMjgsMS40NzYsMC42NzlsNi4wMi0zLjc4N2MtMS41OTUtMi4zOTMtNC4yNjYtMy45MDctNy4yOTYtMy45MDcNCglDNjAuOTM4LDYyLjA5Niw1Ni42NzMsNjYuOTE5LDU2Ljk5MSw3MC40Njh6Ii8+PHBhdGggZmlsbD0iIzEyMEMwRSIgZD0iTTQyLjkxOSw3MS40NjRjLTAuMjQsNS4xODQtNC41NDUsOS4zMy05Ljc2OCw5LjMzYy01LjM4MiwwLTkuNzY4LTQuMzg3LTkuNzY4LTkuNzY5DQoJczQuMzg2LTkuNzY4LDkuNzY4LTkuNzY4YzUuMjYyLDAsOS42MDgsNC4yMjYsOS43NjgsOS40ODloMC41NTh2MC43OTdoLTAuNTU4VjcxLjQ2NHoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMxMjBDMEUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBkPSJNNDIuOTE5LDcxLjQ2NA0KCWMtMC4yNCw1LjE4NC00LjU0NSw5LjMzLTkuNzY4LDkuMzNjLTUuMzgyLDAtOS43NjgtNC4zODctOS43NjgtOS43NjlzNC4zODYtOS43NjgsOS43NjgtOS43NjhjNS4yNjIsMCw5LjYwOCw0LjIyNiw5Ljc2OCw5LjQ4OQ0KCWgwLjU1OHYwLjc5N2gtMC41NThWNzEuNDY0eiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEyMEMwRSIgc3Ryb2tlLXdpZHRoPSIwLjM5OSIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBkPSJNMjguOTI1LDYxLjQxNw0KCWMxLjI3Ni0wLjU1OCwyLjcxMS0wLjg3Nyw0LjIyNi0wLjg3N2M1Ljc4MSwwLDEwLjQ4NSw0LjcwNSwxMC40ODUsMTAuNTI1YzAsMC4zNTksMCwwLjY3OC0wLjA0LDEuMDM3Ii8+PHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTQyLjA0Miw3MC43NDdjLTAuMi00Ljc4NS00LjE0Ny04LjY5MS04LjkzMS04LjY5MWMtNC45NDQsMC04LjkzMSwzLjk4Ni04LjkzMSw4LjkzDQoJYzAsNC45MDQsMy45ODcsOC44OTEsOC45MzEsOC44OTFjNC43NDQsMCw4LjYxMi0zLjcwNyw4Ljg5MS04LjM3MWgtNy4yMTdjLTAuMTk5LDAuNzE3LTAuODc3LDEuMjM0LTEuNjc0LDEuMjM0DQoJYy0wLjk1NywwLTEuNzU0LTAuNzk3LTEuNzU0LTEuNzU0czAuNzk3LTEuNzU0LDEuNzU0LTEuNzU0YzAuODc3LDAsMS41OTUsMC42NzgsMS43NTQsMS41MTZINDIuMDQyeiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEyMEMwRSIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIGQ9Ik00Mi4wNDIsNzAuNzQ3DQoJYy0wLjItNC43ODUtNC4xNDctOC42OTEtOC45MzEtOC42OTFjLTQuOTQ0LDAtOC45MzEsMy45ODYtOC45MzEsOC45M2MwLDQuOTA0LDMuOTg3LDguODkxLDguOTMxLDguODkxDQoJYzQuNzQ0LDAsOC42MTItMy43MDcsOC44OTEtOC4zNzFoLTcuMjE3Yy0wLjE5OSwwLjcxNy0wLjg3NywxLjIzNC0xLjY3NCwxLjIzNGMtMC45NTcsMC0xLjc1NC0wLjc5Ny0xLjc1NC0xLjc1NA0KCXMwLjc5Ny0xLjc1NCwxLjc1NC0xLjc1NGMwLjg3NywwLDEuNTk1LDAuNjc4LDEuNzU0LDEuNTE2SDQyLjA0MnoiLz48cGF0aCBmaWxsPSIjMTIwQzBFIiBkPSJNNTIuMDg4LDczLjk3NmMwLjk1Ny0wLjUxOCwyLjAzNC0wLjg3NywyLjIzMy0yLjE5MWMwLjI3OC0xLjgzNC0wLjc1OC0yLjM1NC0xLjIzNi0zLjE5bDYuMzM5LTExLjY4MQ0KCWw1Ljc0MSwxMy4yNzVsMC42NzgtMC4yMzhsLTUuOTM5LTEzLjg3NWwxLjAzNS0xLjY3NWMwLjItMC41MTgsMC45MTgtMC4xOTgsMS4yMzYtMC41NThjLTAuMDQtMC4wOCwwLjA0LTAuMTIsMC4wNC0wLjE2DQoJYy0wLjExOS0wLjQ3OS0wLjU5OS0wLjIzOS0wLjYzOC0wLjYzOWMtMC4zMTktMi42My0xLjQzNi02LjUzOC0yLjk1LTkuMTY4YzAuNDM4LDAuMDc5LTUuNTgyLTcuNjU1LTYuNzc4LTguMDk0DQoJYzAtMC4wNC0wLjA4LTAuMDgtMC4wNC0wLjE1OWMwLjI0LTAuMDgsMC40MzktMC4xNiwwLjU5OS0wLjQ3OWMtMC4wOC0wLjA3OS0wLjM5OC0wLjE1OS0wLjQ3OS0wLjIzOQ0KCWMtMC40NzktMC4zMTktMC41OTgtMC43OTctMC43NTgtMS43OTRjLTAuMTE5LTAuNTk4LTAuNjc3LTEuMjM2LTAuNzE3LTEuNzU0Yy0xLjE5Ni0xLjY3NS0zLjc0OCwwLjE1OS00LjU0NSwxLjMxNQ0KCWMwLjA0LDAuMi0wLjM5OSwwLjE2LTAuMzU5LDAuMzk5Yy0wLjQ3OCwxLjAzNywwLjc1NywxLjYzNSwxLjExNiwyLjQzMmMwLjE2LDAuMzU5LDAuMDQsMC44NzcsMC4yNzksMS4xOTYNCgljMC4xMi0wLjA0LDAuMzE5LTAuMDgsMC40MzktMC4xMTljMCwwLjM5OCwwLjU1OCwwLjMxOCwwLjcxOCwwLjYzN2MwLjExOSwwLjI0LTAuMDQsMC42MzgsMC4yNzksMC43OTgNCgljMC4wNzktMC4wNCwwLjExOSwwLjA0LDAuMTU5LDAuMDRsMC42NzgtMC43MThsMC41NTgsMC4yNzlsLTAuNTU4LDAuODc3Yy0wLjMxOSwyLjU1Mi0wLjE2LDUuMzQzLDAuOTk3LDguMTMzDQoJYy0wLjM5OSwwLjQzOS0wLjQ3OSwxLjYzNS0xLjIzNiwxLjcxNWMtMC4xMiwwLjI3OS0yLjg3MSwyLjc1MS0zLjM4OSwyLjYzMWMtMC40MzksMC4yMzgtMC44NzcsMC0xLjMxNiwwLjMxOA0KCWMtMC40NzgsMC4zMTktMC45MTcsMC43MTktMS4zNTUsMS4xMTdjLTAuMTIsMC0wLjIsMC4wNzktMC4zMTksMC4wNzlsLTEuNzE1LTAuMDRsLTMuNTQ4LDEwLjc2Ng0KCWMtMC43NTcsMy4yNjktMi4zMTIsNS4wMjItMy41NDgsNi41MzdsMC41MTgsMC41MmMxLjIzNi0xLjUxNiwyLjgzMS0zLjQ2OSwzLjU4OC02LjczOGwxLjUxNS00LjUwNWw4LjczMSw4LjczMWwwLjM5OSw1LjU4DQoJYzAsMC4xMjEsMC4xMiwwLjIwMSwwLjE5OSwwLjI4MWMwLjMxOSwwLjA3OCwwLjYzOCwwLDAuOTU3LDAuMDM5YzAuMTIsMC4wNzksMC4xNiwwLjE1OSwwLjI3OSwwLjIzOWMwLDAuMDc5LDAsMC4xMTksMCwwLjE5OQ0KCWMtMC40NzgsMC43MTgtMS42NzQsMC4xOTgtMi41NTEsMS4zMTVjMC4wNCwwLjcxNywxLjkxNC0wLjExOSwyLjc1MSwwLjE5OWMwLjA0LDAuMTU5LDAuMTE5LDAuMzE5LDAuMTU5LDAuNDc5DQoJYzAuMzE5LDAuMTE5LDAuOTE3LDAuMDM5LDEuMjc2LDAuMDM5YzAuMDgtMC4xNTgtMC4xOTktMC4yNzgtMC4xMjEtMC40MzhjMC4yMDEtMC4xOTksMC41OTktMC4wOCwwLjgzOC0wLjE5OQ0KCWMwLjExOS0wLjE2LDAuMDgtMC4zNTgsMC4wOC0wLjU1OUM1Mi4xNjgsNzQuNjkzLDUyLjE2OCw3NC4zMzUsNTIuMDg4LDczLjk3NnoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMxMjBDMEUiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBkPSJNNTIuMDg4LDczLjk3Ng0KCWMwLjk1Ny0wLjUxOCwyLjAzNC0wLjg3NywyLjIzMy0yLjE5MWMwLjI3OC0xLjgzNC0wLjc1OC0yLjM1NC0xLjIzNi0zLjE5bDYuMzM5LTExLjY4MWw1Ljc0MSwxMy4yNzVsMC42NzgtMC4yMzhsLTUuOTM5LTEzLjg3NQ0KCWwxLjAzNS0xLjY3NWMwLjItMC41MTgsMC45MTgtMC4xOTgsMS4yMzYtMC41NThjLTAuMDQtMC4wOCwwLjA0LTAuMTIsMC4wNC0wLjE2Yy0wLjExOS0wLjQ3OS0wLjU5OS0wLjIzOS0wLjYzOC0wLjYzOQ0KCWMtMC4zMTktMi42My0xLjQzNi02LjUzOC0yLjk1LTkuMTY4YzAuNDM4LDAuMDc5LTUuNTgyLTcuNjU1LTYuNzc4LTguMDk0YzAtMC4wNC0wLjA4LTAuMDgtMC4wNC0wLjE1OQ0KCWMwLjI0LTAuMDgsMC40MzktMC4xNiwwLjU5OS0wLjQ3OWMtMC4wOC0wLjA3OS0wLjM5OC0wLjE1OS0wLjQ3OS0wLjIzOWMtMC40NzktMC4zMTktMC41OTgtMC43OTctMC43NTgtMS43OTQNCgljLTAuMTE5LTAuNTk4LTAuNjc3LTEuMjM2LTAuNzE3LTEuNzU0Yy0xLjE5Ni0xLjY3NS0zLjc0OCwwLjE1OS00LjU0NSwxLjMxNWMwLjA0LDAuMi0wLjM5OSwwLjE2LTAuMzU5LDAuMzk5DQoJYy0wLjQ3OCwxLjAzNywwLjc1NywxLjYzNSwxLjExNiwyLjQzMmMwLjE2LDAuMzU5LDAuMDQsMC44NzcsMC4yNzksMS4xOTZjMC4xMi0wLjA0LDAuMzE5LTAuMDgsMC40MzktMC4xMTkNCgljMCwwLjM5OCwwLjU1OCwwLjMxOCwwLjcxOCwwLjYzN2MwLjExOSwwLjI0LTAuMDQsMC42MzgsMC4yNzksMC43OThjMC4wNzktMC4wNCwwLjExOSwwLjA0LDAuMTU5LDAuMDRsMC42NzgtMC43MThsMC41NTgsMC4yNzkNCglsLTAuNTU4LDAuODc3Yy0wLjMxOSwyLjU1Mi0wLjE2LDUuMzQzLDAuOTk3LDguMTMzYy0wLjM5OSwwLjQzOS0wLjQ3OSwxLjYzNS0xLjIzNiwxLjcxNWMtMC4xMiwwLjI3OS0yLjg3MSwyLjc1MS0zLjM4OSwyLjYzMQ0KCWMtMC40MzksMC4yMzgtMC44NzcsMC0xLjMxNiwwLjMxOGMtMC40NzgsMC4zMTktMC45MTcsMC43MTktMS4zNTUsMS4xMTdjLTAuMTIsMC0wLjIsMC4wNzktMC4zMTksMC4wNzlsLTEuNzE1LTAuMDRsLTMuNTQ4LDEwLjc2Ng0KCWMtMC43NTcsMy4yNjktMi4zMTIsNS4wMjItMy41NDgsNi41MzdsMC41MTgsMC41MmMxLjIzNi0xLjUxNiwyLjgzMS0zLjQ2OSwzLjU4OC02LjczOGwxLjUxNS00LjUwNWw4LjczMSw4LjczMWwwLjM5OSw1LjU4DQoJYzAsMC4xMjEsMC4xMiwwLjIwMSwwLjE5OSwwLjI4MWMwLjMxOSwwLjA3OCwwLjYzOCwwLDAuOTU3LDAuMDM5YzAuMTIsMC4wNzksMC4xNiwwLjE1OSwwLjI3OSwwLjIzOWMwLDAuMDc5LDAsMC4xMTksMCwwLjE5OQ0KCWMtMC40NzgsMC43MTgtMS42NzQsMC4xOTgtMi41NTEsMS4zMTVjMC4wNCwwLjcxNywxLjkxNC0wLjExOSwyLjc1MSwwLjE5OWMwLjA0LDAuMTU5LDAuMTE5LDAuMzE5LDAuMTU5LDAuNDc5DQoJYzAuMzE5LDAuMTE5LDAuOTE3LDAuMDM5LDEuMjc2LDAuMDM5YzAuMDgtMC4xNTgtMC4xOTktMC4yNzgtMC4xMjEtMC40MzhjMC4yMDEtMC4xOTksMC41OTktMC4wOCwwLjgzOC0wLjE5OQ0KCWMwLjExOS0wLjE2LDAuMDgtMC4zNTgsMC4wOC0wLjU1OUM1Mi4xNjgsNzQuNjkzLDUyLjE2OCw3NC4zMzUsNTIuMDg4LDczLjk3NnoiLz48cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjQ3Ljk4Miw2Ni40NCAzOS45MjgsNTguMzg4IDM5Ljg4OSw1OC4wMjggNDAuMzI3LDU2LjU1NCA0Mi4yODEsNTYuNTU0IDQyLjE2MSw1Ny42MyA0Ny43ODMsNjQuODg2IA0KCSIvPjxwb2x5Z29uIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIHBvaW50cz0iNDcuOTgyLDY2LjQ0IDM5LjkyOCw1OC4zODggDQoJMzkuODg5LDU4LjAyOCA0MC4zMjcsNTYuNTU0IDQyLjI4MSw1Ni41NTQgNDIuMTYxLDU3LjYzIDQ3Ljc4Myw2NC44ODYgIi8+PHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSI0OS45NzUsNTcuNTUgNDguNjIsNTkuNDI0IDQ3Ljk0Miw1OC41ODcgIi8+PHBvbHlnb24gZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgcG9pbnRzPSI0OS45NzUsNTcuNTUgNDguNjIsNTkuNDI0IA0KCTQ3Ljk0Miw1OC41ODcgIi8+PHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTU4Ljc4Niw1Ni44NzJsLTYuMSwxMS4yODNjLTAuNzE4LDAuMTU5LTAuMzk4LTIuNzkxLTAuNTE5LTQuMTQ2Yy0wLjA0LTEuMzU1LDAuNzk4LTIuMjMyLDEuMzk2LTIuOTkNCglsNC40MjYtNC41ODVoMC43MThMNTguNzg2LDU2Ljg3MnoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBkPSJNNTguNzg2LDU2Ljg3MmwtNi4xLDExLjI4Mw0KCWMtMC43MTgsMC4xNTktMC4zOTgtMi43OTEtMC41MTktNC4xNDZjLTAuMDQtMS4zNTUsMC43OTgtMi4yMzIsMS4zOTYtMi45OWw0LjQyNi00LjU4NWgwLjcxOEw1OC43ODYsNTYuODcyeiIvPjxwb2x5Z29uIGZpbGw9IiNGRkZGRkYiIHBvaW50cz0iNTkuMzg0LDU1Ljc1NSA2MC4xODIsNTQuNDggNTkuNjY0LDU0LjQgNTguNTA3LDU1Ljc1NSAiLz48cG9seWdvbiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBwb2ludHM9IjU5LjM4NCw1NS43NTUgNjAuMTgyLDU0LjQ4IDU5LjY2NCw1NC40IA0KCTU4LjUwNyw1NS43NTUgIi8+PHBvbHlnb24gZmlsbD0iI0ZGRkZGRiIgcG9pbnRzPSI0MC42NDYsNTUuNzk2IDQxLjQ0NCw1My4yNDUgNDMuODM2LDUzLjQ0MyA0NC42NzMsNTMuMjg0IDQ1LjAzMiw1My40MDMgNDYuMTQ4LDUyLjY4NyANCgk0Ny41MDQsNTIuNzI2IDUyLjk2Niw0OC40MiA1My4yNDUsNDguNDIgNTMuMzY0LDQ5LjMzNyA1Mi4wMDksNTEuNjQ5IDQzLjI3Nyw1NS44MzUgIi8+PHBvbHlnb24gZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgcG9pbnRzPSI0MC42NDYsNTUuNzk2IDQxLjQ0NCw1My4yNDUgDQoJNDMuODM2LDUzLjQ0MyA0NC42NzMsNTMuMjg0IDQ1LjAzMiw1My40MDMgNDYuMTQ4LDUyLjY4NyA0Ny41MDQsNTIuNzI2IDUyLjk2Niw0OC40MiA1My4yNDUsNDguNDIgNTMuMzY0LDQ5LjMzNyA1Mi4wMDksNTEuNjQ5IA0KCTQzLjI3Nyw1NS44MzUgIi8+PC9zdmc+',
   'M2': 'PHN2ZyB2ZXJzaW9uPSIxLjEiIGlkPSJDYWxxdWVfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHdpZHRoPSIxNTkuMTEzcHgiIGhlaWdodD0iOTAuMzJweCIgdmlld0JveD0iMCAwIDE1OS4xMTMgOTAuMzIiIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDE1OS4xMTMgOTAuMzIiIHhtbDpzcGFjZT0icHJlc2VydmUiPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik0xNTkuMDEzLDEzLjczM3Y2Mi45MzJjMCw3LjQ3OC02LjEwNiwxMy41NTUtMTMuNjIsMTMuNTU1SDEzLjgwMkM2LjIwOCw5MC4yMiwwLjEsODQuMTQzLDAuMSw3Ni42NjZWMTMuNzMzDQoJQzAuMSw2LjE3Nyw2LjIwOCwwLjEsMTMuODAyLDAuMWgxMzIuMTEzQzE1My40MjgsMC4xLDE1OS4wMTMsNi4xNzcsMTU5LjAxMywxMy43MzN6Ii8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAuMiIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBkPSJNMTU5LjAxMywxMy43MzN2NjIuOTMyDQoJYzAsNy40NzgtNi4xMDYsMTMuNTU1LTEzLjYyLDEzLjU1NUgxMy44MDJDNi4yMDgsOTAuMjIsMC4xLDg0LjE0MywwLjEsNzYuNjY2VjEzLjczM0MwLjEsNi4xNzcsNi4yMDgsMC4xLDEzLjgwMiwwLjFoMTMyLjExMw0KCUMxNTMuNDI4LDAuMSwxNTkuMDEzLDYuMTc3LDE1OS4wMTMsMTMuNzMzeiIvPjxwYXRoIGQ9Ik02My4xNDMsNDUuNmwxNS45MTEsMTQuMDMzYy0wLjY0MywwLjY4LTEuMDA0LDEuNjgtMS4wMDQsMi42MzljMCwyLDEuNjQ4LDMuNzk5LDMuNjU4LDQuMDM4djQuNjM5aC0wLjYwNHYwLjg3OWgyLjAwOA0KCXYtMC44NzloLTAuNTYzVjY2LjM1YzEuODg5LTAuMTE5LDMuMzM2LTEuNjM5LDMuNjU4LTMuMzk4aDIuMjA5YzAuMzIyLDcuNjc3LDYuNzExLDEzLjgzNCwxNC40MjQsMTMuODM0DQoJYzcuOTk4LDAsMTQuNDY3LTYuNDM4LDE0LjQ2Ny0xNC4zOTRjMC03LjkxNy02LjQ2OS0xNC4zOTQtMTQuNDY3LTE0LjM5NGMtMi40MDksMC00LjY5OSwwLjY0LTYuNjY5LDEuNjc5bC00LjAxOC03LjQzN2wwLjg4NC0xLjkxOQ0KCWMwLjM2MS0wLjY0LDEuMTY1LTAuNDQsMS42ODgtMC45NmMwLjA4LTAuMjc5LDAuMDgtMC41NiwwLjA4LTAuODc5Yy0wLjI4MS0wLjA4MS0wLjM2MS0wLjQzOS0wLjcyMy0wLjQzOWgtNS4zNDQNCgljLTAuMTIxLDAuMTU5LTAuMzIyLDAuMDgtMC40NDIsMC4wOGMtMC4wNCwwLjA4LTAuMTIsMC4xMi0wLjIsMC4yYy0wLjA0MSwwLjI0LTAuMTIxLDAuNjAxLDAsMC44OGMwLjA4LDAuMDQsMC4yLDAuMDgsMC4yOCwwLjA4DQoJaDIuNjkyYzAuMzYxLTAuMDQsMC41NjMsMC4wOCwwLjkyNCwwLjE2MWMwLjA4MSwwLjEyLDAuMDgxLDAuMTIsMC4yMDEsMC4xNmMtMC4wNCwwLjE5OSwwLjEyLDAuNDQsMC4wNCwwLjYzOWwtMC42MDMsMS4yOEg2NC4wMjcNCglsMC44MDMtMy4yNzljMC42MDQtMC4xOTksMS4xMjUsMC4yNCwyLjM3MS0wLjM2YzAuNTIyLDAsMS42ODgtMC42LDMuMTc1LTAuMTJjMC4yMDEtMC4wOC0wLjEyMS0wLjI0LDAuMDQtMC40NA0KCWMtMC4xMi0wLjA0LDAuMTYxLTAuMzU5LDAuMTIxLTAuNDhjLTAuODQ0LTAuMjM5LTIuNjUyLTAuNC0zLjU3NiwwLjEyMWMtMC44NDQsMC41Mi0yLjA0OSwwLjE2LTIuODUzLDAuMjRsLTIuNzMyLDExLjcxNQ0KCWMtMS41NjctMC42NC0zLjMzNC0xLTUuMTQzLTFjLTcuOTk2LDAtMTQuNDI0LDYuNTE4LTE0LjQyNCwxNC4zOTRjMCw3Ljk1Niw2LjQyOSwxNC40MzUsMTQuNDI0LDE0LjQzNQ0KCWM3LjkxNiwwLDE0LjQyNS02LjQ3OSwxNC40MjUtMTQuNDM1YzAtNS43OTgtMy40OTYtMTAuNzU1LTguMzk4LTEyLjk5M0w2My4xNDMsNDUuNnoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMC4yIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIGQ9Ik02My4xNDMsNDUuNmwxNS45MTEsMTQuMDMzDQoJYy0wLjY0MywwLjY4LTEuMDA0LDEuNjgtMS4wMDQsMi42MzljMCwyLDEuNjQ4LDMuNzk5LDMuNjU4LDQuMDM4djQuNjM5aC0wLjYwNHYwLjg3OWgyLjAwOHYtMC44NzloLTAuNTYzVjY2LjM1DQoJYzEuODg5LTAuMTE5LDMuMzM2LTEuNjM5LDMuNjU4LTMuMzk4aDIuMjA5YzAuMzIyLDcuNjc3LDYuNzExLDEzLjgzNCwxNC40MjQsMTMuODM0YzcuOTk4LDAsMTQuNDY3LTYuNDM4LDE0LjQ2Ny0xNC4zOTQNCgljMC03LjkxNy02LjQ2OS0xNC4zOTQtMTQuNDY3LTE0LjM5NGMtMi40MDksMC00LjY5OSwwLjY0LTYuNjY5LDEuNjc5bC00LjAxOC03LjQzN2wwLjg4NC0xLjkxOWMwLjM2MS0wLjY0LDEuMTY1LTAuNDQsMS42ODgtMC45Ng0KCWMwLjA4LTAuMjc5LDAuMDgtMC41NiwwLjA4LTAuODc5Yy0wLjI4MS0wLjA4MS0wLjM2MS0wLjQzOS0wLjcyMy0wLjQzOWgtNS4zNDRjLTAuMTIxLDAuMTU5LTAuMzIyLDAuMDgtMC40NDIsMC4wOA0KCWMtMC4wNCwwLjA4LTAuMTIsMC4xMi0wLjIsMC4yYy0wLjA0MSwwLjI0LTAuMTIxLDAuNjAxLDAsMC44OGMwLjA4LDAuMDQsMC4yLDAuMDgsMC4yOCwwLjA4aDIuNjkyDQoJYzAuMzYxLTAuMDQsMC41NjMsMC4wOCwwLjkyNCwwLjE2MWMwLjA4MSwwLjEyLDAuMDgxLDAuMTIsMC4yMDEsMC4xNmMtMC4wNCwwLjE5OSwwLjEyLDAuNDQsMC4wNCwwLjYzOWwtMC42MDMsMS4yOEg2NC4wMjcNCglsMC44MDMtMy4yNzljMC42MDQtMC4xOTksMS4xMjUsMC4yNCwyLjM3MS0wLjM2YzAuNTIyLDAsMS42ODgtMC42LDMuMTc1LTAuMTJjMC4yMDEtMC4wOC0wLjEyMS0wLjI0LDAuMDQtMC40NA0KCWMtMC4xMi0wLjA0LDAuMTYxLTAuMzU5LDAuMTIxLTAuNDhjLTAuODQ0LTAuMjM5LTIuNjUyLTAuNC0zLjU3NiwwLjEyMWMtMC44NDQsMC41Mi0yLjA0OSwwLjE2LTIuODUzLDAuMjRsLTIuNzMyLDExLjcxNQ0KCWMtMS41NjctMC42NC0zLjMzNC0xLTUuMTQzLTFjLTcuOTk2LDAtMTQuNDI0LDYuNTE4LTE0LjQyNCwxNC4zOTRjMCw3Ljk1Niw2LjQyOSwxNC40MzUsMTQuNDI0LDE0LjQzNQ0KCWM3LjkxNiwwLDE0LjQyNS02LjQ3OSwxNC40MjUtMTQuNDM1YzAtNS43OTgtMy40OTYtMTAuNzU1LTguMzk4LTEyLjk5M0w2My4xNDMsNDUuNnoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMC4yIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIGQ9Ik01My44NjEsNDcuMDQNCgljMC44ODQtMC4xNiwxLjYwOC0wLjI4MSwyLjM3MS0wLjI4MWM4LjU5OSwwLDE1LjU5MSw2Ljk5OCwxNS41OTEsMTUuNjM0YzAsMC40NzksMCwwLjg4LTAuMDgyLDEuNDc5Ii8+PHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTU3LjQzNyw2MC41OTNjLTAuMzIxLTAuMjgtMC44MDMtMC4yLTEuMjQ1LTAuMmMtMS4xMjUsMC0yLjEyOSwxLTIuMTI5LDIuMTE5DQoJYzAsMS4xNiwxLjAwNCwyLjA3OSwyLjEyOSwyLjA3OWMwLjk2NCwwLDEuODQ5LTAuNjQsMi4wODktMS41MTlINjkuMTdjLTAuNDAyLDYuNzk2LTYuMDI3LDEyLjE5My0xMi45NzgsMTIuMTkzDQoJYy03LjI3MywwLTEzLjEzOS01Ljc5Ny0xMy4xMzktMTIuOTk0YzAtNy4yMzYsNS44NjYtMTMuMDMzLDEzLjEzOS0xMy4wMzNjMS43MjgsMCwzLjQxNiwwLjI3OSw0Ljg2MiwwLjkxOGwtMC43NjQsMy42DQoJQzU5Ljc2OCw1NS43MTUsNTkuMDA1LDU4LjExNSw1Ny40MzcsNjAuNTkzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIwLjIiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgZD0iTTU3LjQzNyw2MC41OTMNCgljLTAuMzIxLTAuMjgtMC44MDMtMC4yLTEuMjQ1LTAuMmMtMS4xMjUsMC0yLjEyOSwxLTIuMTI5LDIuMTE5YzAsMS4xNiwxLjAwNCwyLjA3OSwyLjEyOSwyLjA3OWMwLjk2NCwwLDEuODQ5LTAuNjQsMi4wODktMS41MTkNCglINjkuMTdjLTAuNDAyLDYuNzk2LTYuMDI3LDEyLjE5My0xMi45NzgsMTIuMTkzYy03LjI3MywwLTEzLjEzOS01Ljc5Ny0xMy4xMzktMTIuOTk0YzAtNy4yMzYsNS44NjYtMTMuMDMzLDEzLjEzOS0xMy4wMzMNCgljMS43MjgsMCwzLjQxNiwwLjI3OSw0Ljg2MiwwLjkxOGwtMC43NjQsMy42QzU5Ljc2OCw1NS43MTUsNTkuMDA1LDU4LjExNSw1Ny40MzcsNjAuNTkzeiIvPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik02MS45MzgsNTAuNTU3bC0wLjkyNCwzLjc1OWMtMC40NDIsMS43OTktMS44NDksNS4zOTctMy4wMTQsNi44NzdjMC4xNjEsMC4yMzksMC4yODEsMC41NiwwLjMyMSwwLjg4SDY5LjI1DQoJQzY5LjEzLDU2Ljk1NSw2Ni4xOTcsNTIuNjM2LDYxLjkzOCw1MC41NTd6Ii8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAuMiIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBkPSJNNjEuOTM4LDUwLjU1N2wtMC45MjQsMy43NTkNCgljLTAuNDQyLDEuNzk5LTEuODQ5LDUuMzk3LTMuMDE0LDYuODc3YzAuMTYxLDAuMjM5LDAuMjgxLDAuNTYsMC4zMjEsMC44OEg2OS4yNUM2OS4xMyw1Ni45NTUsNjYuMTk3LDUyLjYzNiw2MS45MzgsNTAuNTU3eiIvPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik02My4zNDQsNDQuNjhsMC40MDItMi4yNzhoMjcuNDAzbC03LjYzNSwxNS45OTNjLTAuMjgtMC4xNTktMC41NjMtMC40LTEuMDQ1LTAuMjc5di00LjUxOWgwLjY0M3YtMC44NA0KCWgtMi4wODh2MC44NGgwLjY0M3Y0LjU1OWMtMC43NjQsMC4xOTktMS40MDYsMC41Mi0xLjk2OSwwLjkyTDYzLjM0NCw0NC42OHoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMC4yIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIGQ9Ik02My4zNDQsNDQuNjhsMC40MDItMi4yNzhoMjcuNDAzDQoJbC03LjYzNSwxNS45OTNjLTAuMjgtMC4xNTktMC41NjMtMC40LTEuMDQ1LTAuMjc5di00LjUxOWgwLjY0M3YtMC44NGgtMi4wODh2MC44NGgwLjY0M3Y0LjU1OWMtMC43NjQsMC4xOTktMS40MDYsMC41Mi0xLjk2OSwwLjkyDQoJTDYzLjM0NCw0NC42OHoiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMTA1LjY5NCw2MC45NTNsOC42OC00Ljc1N2MxLjAwNCwxLjc5OCwxLjU2NiwzLjk1NywxLjU2Niw2LjE5NmMwLDcuMTk3LTUuODI2LDEyLjk5NS0xMy4wMTgsMTIuOTk1DQoJYy03LjAzMywwLTEyLjc3Ny01LjUxOS0xMy4wNi0xMi40MzZoMTAuMjA2YzAuMjQsMS4zMiwxLjQ0NywyLjMxOSwyLjg1NCwyLjMxOWMxLjU2NiwwLDIuOTczLTEuMzE5LDIuOTczLTIuODc5DQoJYzAtMC41MjEtMC4xMjEtMC45Ni0wLjMyMS0xLjM2TDEwNS42OTQsNjAuOTUzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIwLjIiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgZD0iTTEwNS42OTQsNjAuOTUzbDguNjgtNC43NTcNCgljMS4wMDQsMS43OTgsMS41NjYsMy45NTcsMS41NjYsNi4xOTZjMCw3LjE5Ny01LjgyNiwxMi45OTUtMTMuMDE4LDEyLjk5NWMtNy4wMzMsMC0xMi43NzctNS41MTktMTMuMDYtMTIuNDM2aDEwLjIwNg0KCWMwLjI0LDEuMzIsMS40NDcsMi4zMTksMi44NTQsMi4zMTljMS41NjYsMCwyLjk3My0xLjMxOSwyLjk3My0yLjg3OWMwLTAuNTIxLTAuMTIxLTAuOTYtMC4zMjEtMS4zNkwxMDUuNjk0LDYwLjk1M3oiLz48cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMTA1LjIxMSw2MC4zOTNsOC44MDEtNC43OTljLTIuMjkxLTMuNzE3LTYuNDctNi4yMzYtMTEuMTcyLTYuMjM2Yy0yLjA4OCwwLTQuMDk4LDAuNTItNS45MDYsMS40MzkNCglsNC45NDIsOC44MzZjMC4zMjEtMC4wOCwwLjcyNC0wLjE2LDEuMTI2LTAuMTZDMTAzLjgwNSw1OS40NzMsMTA0LjU2OSw1OS44MzMsMTA1LjIxMSw2MC4zOTN6Ii8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAuMiIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBkPSJNMTA1LjIxMSw2MC4zOTNsOC44MDEtNC43OTkNCgljLTIuMjkxLTMuNzE3LTYuNDctNi4yMzYtMTEuMTcyLTYuMjM2Yy0yLjA4OCwwLTQuMDk4LDAuNTItNS45MDYsMS40MzlsNC45NDIsOC44MzZjMC4zMjEtMC4wOCwwLjcyNC0wLjE2LDEuMTI2LTAuMTYNCglDMTAzLjgwNSw1OS40NzMsMTA0LjU2OSw1OS44MzMsMTA1LjIxMSw2MC4zOTN6Ii8+PHBhdGggZmlsbD0iI0ZGRkZGRiIgZD0iTTk2LjI1Miw1MS4zMTdsNC45NDEsOC45MTZjLTAuNTIxLDAuNC0wLjg4NSwxLjA4LTEuMDA0LDEuNzU5SDg5Ljc4M2MwLjEyLTQuNTU4LDIuNTcxLTguNTE2LDYuMjY5LTEwLjcxNA0KCUw5Ni4yNTIsNTEuMzE3eiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIwLjIiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgZD0iTTk2LjI1Miw1MS4zMTdsNC45NDEsOC45MTYNCgljLTAuNTIxLDAuNC0wLjg4NSwxLjA4LTEuMDA0LDEuNzU5SDg5Ljc4M2MwLjEyLTQuNTU4LDIuNTcxLTguNTE2LDYuMjY5LTEwLjcxNEw5Ni4yNTIsNTEuMzE3eiIvPjxwYXRoIGZpbGw9IiNGRkZGRkYiIGQ9Ik05MS42MzEsNDMuMTYxbC03LjExMiwxNS43MTNjMS4wODUsMC42OCwxLjg0OSwxLjg0LDEuOTI5LDMuMTk5aDIuMTNjMC4wODEtNS4wNzgsMi44NTMtOS41MTcsNi45NTEtMTEuOTU1DQoJTDkxLjYzMSw0My4xNjF6Ii8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAuMiIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBkPSJNOTEuNjMxLDQzLjE2MWwtNy4xMTIsMTUuNzEzDQoJYzEuMDg1LDAuNjgsMS44NDksMS44NCwxLjkyOSwzLjE5OWgyLjEzYzAuMDgxLTUuMDc4LDIuODUzLTkuNTE3LDYuOTUxLTExLjk1NUw5MS42MzEsNDMuMTYxeiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIwLjIiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgZD0iTTg3LjYxNCw2NC43MTENCgljLTAuMTIxLTAuNzYtMC4yMDEtMS41Mi0wLjIwMS0yLjMxOWMwLTguNjM2LDcuMDMxLTE1LjYzNCwxNS42My0xNS42MzRjNi4zODksMCwxMS44MTMsMy44MzksMTQuMjY1LDkuMzU2Ii8+PHBvbHlnb24gZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIHBvaW50cz0iMzYuMTAyLDEzLjQ5NCAzNi4xMDIsMjcuMDA4IDQ1LjkwNiwyNy4wMDggNDUuOTA2LDI0LjYwOCAzOC43OTQsMjQuNjA4IA0KCTM4Ljc5NCwyMS4xMyA0NS4wMjEsMjEuMTMgNDUuMDIxLDE4Ljc3MiAzOC43OTQsMTguNzcyIDM4Ljc5NCwxNS44OTMgNDUuNTg0LDE1Ljg5MyA0NS41ODQsMTMuNDk0ICIvPjxwb2x5Z29uIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIHBvaW50cz0iMzYuMTAyLDEzLjQ5NCAzNi4xMDIsMjcuMDA3IA0KCTQ1LjkwNiwyNy4wMDcgNDUuOTA2LDI0LjYwOCAzOC43OTQsMjQuNjA4IDM4Ljc5NCwyMS4xMyA0NS4wMjEsMjEuMTMgNDUuMDIxLDE4Ljc3MiAzOC43OTQsMTguNzcyIDM4Ljc5NCwxNS44OTMgNDUuNTg0LDE1Ljg5MyANCgk0NS41ODQsMTMuNDk0ICIvPjxwb2x5Z29uIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBwb2ludHM9IjQ4LjYzOSwxMy40OTQgNTIuNTc2LDIwLjEzIDQ4LjQ3NywyNy4wMDggNTEuNTMyLDI3LjAwOCA1NC4xMDMsMjIuMzcgDQoJNTYuNjc0LDI3LjAwOCA1OS43MjgsMjcuMDA4IDU1LjYzLDIwLjEzIDU5LjU2NywxMy40OTQgNTYuMzkzLDEzLjQ5NCA1NC4xMDMsMTcuNzcxIDUxLjgxMywxMy40OTQgIi8+PHBvbHlnb24gZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgcG9pbnRzPSI0OC42MzksMTMuNDk0IDUyLjU3NiwyMC4xMyANCgk0OC40NzcsMjcuMDA3IDUxLjUzMiwyNy4wMDcgNTQuMTAzLDIyLjM3IDU2LjY3NCwyNy4wMDcgNTkuNzI4LDI3LjAwNyA1NS42MywyMC4xMyA1OS41NjcsMTMuNDk0IDU2LjM5MywxMy40OTQgNTQuMTAzLDE3Ljc3MSANCgk1MS44MTMsMTMuNDk0ICIvPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNNzMuMDI3LDE3Ljg5MmMtMC4yNC0yLjkxOS0yLjQ1MS00LjY3OC01LjQ2NC00LjY3OA0KCWMtMy44NTcsMC01LjgyNiwyLjgzOS01LjgyNiw3LjAzN2MwLDQuMTk4LDEuOTY5LDcuMDM4LDUuODI2LDcuMDM4YzMuMTM0LDAsNS4zNDQtMi4zNTksNS40NjQtNC45NThoLTIuNTcxDQoJYy0wLjMyMiwxLjQzOS0xLjI4NiwyLjU1OS0yLjg5MywyLjU1OWMtMi4zMzEsMC0zLjEzNC0yLjM5OS0zLjEzNC00LjYzOGMwLTIuMjM5LDAuODAzLTQuNjc4LDMuMTM0LTQuNjc4DQoJYzEuNjQ3LDAsMi4zNzEsMC43NiwyLjg5MywyLjMxOUg3My4wMjd6Ii8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgZD0iTTczLjAyNywxNy44OTINCgljLTAuMjQtMi45MTktMi40NTEtNC42NzgtNS40NjQtNC42NzhjLTMuODU3LDAtNS44MjYsMi44MzktNS44MjYsNy4wMzdjMCw0LjE5OCwxLjk2OSw3LjAzOCw1LjgyNiw3LjAzOA0KCWMzLjEzNCwwLDUuMzQ0LTIuMzU5LDUuNDY0LTQuOTU4aC0yLjU3MWMtMC4zMjIsMS40MzktMS4yODYsMi41NTktMi44OTMsMi41NTljLTIuMzMxLDAtMy4xMzQtMi4zOTktMy4xMzQtNC42MzgNCgljMC0yLjIzOSwwLjgwMy00LjY3OCwzLjEzNC00LjY3OGMxLjY0NywwLDIuMzcxLDAuNzYsMi44OTMsMi4zMTlINzMuMDI3eiIvPjxwb2x5Z29uIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBwb2ludHM9Ijc1LjU5OSwxMy40OTQgNzUuNTk5LDI3LjAwOCA4NS40NDQsMjcuMDA4IDg1LjQ0NCwyNC42MDggNzguMjkyLDI0LjYwOCANCgk3OC4yOTIsMjEuMTMgODQuNTU5LDIxLjEzIDg0LjU1OSwxOC43NzIgNzguMjkyLDE4Ljc3MiA3OC4yOTIsMTUuODkzIDg1LjEyMywxNS44OTMgODUuMTIzLDEzLjQ5NCAiLz48cG9seWdvbiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMCIgc3Ryb2tlLW1pdGVybGltaXQ9IjMuODYzIiBwb2ludHM9Ijc1LjU5OSwxMy40OTQgNzUuNTk5LDI3LjAwNyANCgk4NS40NDQsMjcuMDA3IDg1LjQ0NCwyNC42MDggNzguMjkyLDI0LjYwOCA3OC4yOTIsMjEuMTMgODQuNTU5LDIxLjEzIDg0LjU1OSwxOC43NzIgNzguMjkyLDE4Ljc3MiA3OC4yOTIsMTUuODkzIDg1LjEyMywxNS44OTMgDQoJODUuMTIzLDEzLjQ5NCAiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTkwLjY2NywxNS44MTNoMi4zNzFjMS4zMjYsMCwyLjA0OSwwLjUyMSwyLjA0OSwxLjk1OWMwLDEuNDM5LTAuNzIzLDItMi4wNDksMg0KCWgtMi4zNzFWMTUuODEzeiBNODguMDE0LDEzLjQ5NHYxMy41MTRoMi42NTJWMjIuMDloMy4xMzVjMi40OSwwLDMuODk2LTEuNjc5LDMuODk2LTQuMzE4YzAtMi42MzktMS40MDYtNC4yNzctMy44OTYtNC4yNzdIODguMDE0eiINCgkvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIGQ9Ik05MC42NjcsMTUuODEyaDIuMzcxDQoJYzEuMzI2LDAsMi4wNDksMC41MjEsMi4wNDksMS45NTljMCwxLjQzOS0wLjcyMywyLTIuMDQ5LDJoLTIuMzcxVjE1LjgxMnogTTg4LjAxNCwxMy40OTR2MTMuNTEzaDIuNjUyVjIyLjA5aDMuMTM1DQoJYzIuNDksMCwzLjg5Ni0xLjY3OSwzLjg5Ni00LjMxOGMwLTIuNjM5LTEuNDA2LTQuMjc3LTMuODk2LTQuMjc3SDg4LjAxNHoiLz48cG9seWdvbiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgcG9pbnRzPSIxMDAuMjcsMTMuNDk0IDEwMC4yNywxNS44OTMgMTA0LjEyNywxNS44OTMgMTA0LjEyNywyNy4wMDggDQoJMTA2Ljc3OSwyNy4wMDggMTA2Ljc3OSwxNS44OTMgMTEwLjYzNiwxNS44OTMgMTEwLjYzNiwxMy40OTQgIi8+PHBvbHlnb24gZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAiIHN0cm9rZS1taXRlcmxpbWl0PSIzLjg2MyIgcG9pbnRzPSIxMDAuMjcsMTMuNDk0IDEwMC4yNywxNS44OTMgDQoJMTA0LjEyNywxNS44OTMgMTA0LjEyNywyNy4wMDcgMTA2Ljc3OSwyNy4wMDcgMTA2Ljc3OSwxNS44OTMgMTEwLjYzNiwxNS44OTMgMTEwLjYzNiwxMy40OTQgIi8+PHBvbHlnb24gZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIHBvaW50cz0iMTEzLjIwOCwxMy40OTQgMTEzLjIwOCwyNy4wMDggMTIzLjAxMiwyNy4wMDggMTIzLjAxMiwyNC42MDggDQoJMTE1LjkwMSwyNC42MDggMTE1LjkwMSwyMS4xMyAxMjIuMTI3LDIxLjEzIDEyMi4xMjcsMTguNzcyIDExNS45MDEsMTguNzcyIDExNS45MDEsMTUuODkzIDEyMi42OTEsMTUuODkzIDEyMi42OTEsMTMuNDk0ICIvPjxwb2x5Z29uIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIwIiBzdHJva2UtbWl0ZXJsaW1pdD0iMy44NjMiIHBvaW50cz0iMTEzLjIwOCwxMy40OTQgMTEzLjIwOCwyNy4wMDcgDQoJMTIzLjAxMiwyNy4wMDcgMTIzLjAxMiwyNC42MDggMTE1LjkwMSwyNC42MDggMTE1LjkwMSwyMS4xMyAxMjIuMTI3LDIxLjEzIDEyMi4xMjcsMTguNzcyIDExNS45MDEsMTguNzcyIDExNS45MDEsMTUuODkzIA0KCTEyMi42OTEsMTUuODkzIDEyMi42OTEsMTMuNDk0ICIvPjwvc3ZnPg==',
-  'A47': 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cGF0aCBkPSJNMjIgMjJMMTc4IDExMiIgc3Ryb2tlPSIjMUQxRDFCIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjIgMjJMMTc4IDExMiIgc3Ryb2tlPSIjQzgxMDJFIiBzdHJva2Utd2lkdGg9IjI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjIgMjJMMTc4IDExMiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTc4IDIyTDIyIDExMiIgc3Ryb2tlPSIjMUQxRDFCIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTc4IDIyTDIyIDExMiIgc3Ryb2tlPSIjQzgxMDJFIiBzdHJva2Utd2lkdGg9IjI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTc4IDIyTDIyIDExMiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTAwIDEyN0wyNCAxNzEiIHN0cm9rZT0iIzFEMUQxQiIgc3Ryb2tlLXdpZHRoPSIzMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEwMCAxMjdMMjQgMTcxIiBzdHJva2U9IiNDODEwMkUiIHN0cm9rZS13aWR0aD0iMjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMDAgMTI3TDI0IDE3MSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTAwIDEyN0wxNzYgMTcxIiBzdHJva2U9IiMxRDFEMUIiIHN0cm9rZS13aWR0aD0iMzAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMDAgMTI3TDE3NiAxNzEiIHN0cm9rZT0iI0M4MTAyRSIgc3Ryb2tlLXdpZHRoPSIyNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEwMCAxMjdMMTc2IDE3MSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=',
-  'F14': 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgcng9IjE2IiBmaWxsPSIjMDA3MUIzIi8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjE4NCIgaGVpZ2h0PSIxODQiIHJ4PSIxMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz48cmVjdCB4PSIyNiIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNjAiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSIxNzIiIHk9IjIwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTYwIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTkyIDIwVjE4MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1kYXNoYXJyYXk9IjIwIDE0Ii8+PHJlY3QgeD0iOTIiIHk9IjYyIiB3aWR0aD0iODAiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjkyIiB5PSIxMjgiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4IiBmaWxsPSIjZmZmIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTEyIiBjeT0iMTA0IiByPSIxMSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjEwNCIgcj0iMTEiLz48cGF0aCBkPSJNMTEyIDEwNGgxN2wxNS0xOE0xMjkgMTA0bC03LTIwTTExOCA4NGgxME0xNDQgODZsNiAxOE0xNDAgODJoOSIvPjwvZz48L3N2Zz4=',
-  'M5bis': 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgOTUiPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIxOTQiIGhlaWdodD0iODkiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMxRDFEMUIiIHN0cm9rZS13aWR0aD0iNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFEMUQxQiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjMwIiBjeT0iNDgiIHI9IjEzIi8+PGNpcmNsZSBjeD0iNzYiIGN5PSI0OCIgcj0iMTMiLz48cGF0aCBkPSJNMzAgNDhoMjBsMTgtMjJNNTAgNDhsLTgtMjRNMzYgMjRoMTJNNjggMjZsOCAyMk02MyAyMWgxMSIvPjwvZz48dGV4dCB4PSI1MyIgeT0iODIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxRDFEMUIiPkEgQiBQPC90ZXh0PjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFEMUQxQiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMjYgNzZWMjBNMTE0IDMzbDEyLTEzIDEyIDEzIi8+PHBhdGggZD0iTTE2MiAyMFY3Nk0xNTAgNjNsMTIgMTMgMTItMTMiLz48L2c+PC9zdmc+'
+  'A47': 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48ZyBmaWxsPSJub25lIj48cGF0aCBkPSJNNDMuMSAxMC42TDEwOC4xIDc1LjYgTTE1Ni45IDEwLjZMOTEuOSA3NS42IE00My4xIDc1LjZMMTU2LjkgMTg5LjQgTTE1Ni45IDc1LjZMNDMuMSAxODkuNCIgc3Ryb2tlPSIjOEQ4RjkzIiBzdHJva2Utd2lkdGg9IjI1Ii8+PHBhdGggZD0iTTQzLjEgMTAuNkwxMDguMSA3NS42IE0xNTYuOSAxMC42TDkxLjkgNzUuNiBNNDMuMSA3NS42TDE1Ni45IDE4OS40IE0xNTYuOSA3NS42TDQzLjEgMTg5LjQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyMyIvPjxwYXRoIGQ9Ik00My4xIDEwLjZMMTA4LjEgNzUuNiBNMTU2LjkgMTAuNkw5MS45IDc1LjYiIHN0cm9rZT0iI0QwMDIxQiIgc3Ryb2tlLXdpZHRoPSIyMyIgc3Ryb2tlLWRhc2hhcnJheT0iMjMiLz48cGF0aCBkPSJNNDMuMSA3NS42TDE1Ni45IDE4OS40IiBzdHJva2U9IiNEMDAyMUIiIHN0cm9rZS13aWR0aD0iMjMiIHN0cm9rZS1kYXNoYXJyYXk9IjIzIDIzIDIzIDIzIi8+PHBhdGggZD0iTTE1Ni45IDc1LjZMNDMuMSAxODkuNCIgc3Ryb2tlPSIjRDAwMjFCIiBzdHJva2Utd2lkdGg9IjIzIiBzdHJva2UtZGFzaGFycmF5PSIyMyIvPjwvZz48L3N2Zz4=',
+  'F14': 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgcng9IjE2IiBmaWxsPSIjMDA3MUIzIi8+PHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjE4OCIgaGVpZ2h0PSIxODgiIHJ4PSIxMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiPjxwYXRoIGQ9Ik0yNSAyMkg0NFYxNzhNMTc5IDIySDE2MFYxNzhNOTUgMzRWMTc4IiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNOTMgMzlIMTYwTTkzIDg5SDE0NiIgc3Ryb2tlLXdpZHRoPSI5Ii8+PHBhdGggZD0iTTE0NCA4OVYxMDJNMTQ0IDExOVYxMzRNMTQ0IDE1MVYxNjZNMTU2IDg0VjEwMk0xNTYgMTE5VjEzNE0xNTYgMTUxVjE2NiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGcgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjExMiIgY3k9IjY4IiByPSI5Ii8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iNjgiIHI9IjkiLz48cGF0aCBkPSJNMTEyIDY4bDctMTRoMTVsLTkgMTRoLTEzTTEyNSA2OGwtNy0xOGgtNU0xNDAgNjhsLTctMThoNSIvPjwvZz48L2c+PC9zdmc+',
+  'M5bis': 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgOTUiPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIxOTQiIGhlaWdodD0iODkiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMxRDFEMUIiIHN0cm9rZS13aWR0aD0iMyIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFEMUQxQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjgyIiBjeT0iMjciIHI9IjEwIi8+PGNpcmNsZSBjeD0iMTE4IiBjeT0iMjciIHI9IjEwIi8+PHBhdGggZD0iTTgyIDI3bDgtMTRoMjBsLTExIDE0SDgyTTk5IDI3bC05LTE4aC02TTExOCAyN2wtOS0xOWg3Ii8+PGNpcmNsZSBjeD0iODIiIGN5PSI2MCIgcj0iOCIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGNpcmNsZSBjeD0iMTE4IiBjeT0iNjAiIHI9IjgiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0xMTggNjBsLTctMTdoLTdNMTEwIDQ5bC02IDExSDgyIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNODAgNDhoMTYiIHN0cm9rZS13aWR0aD0iNiIvPjwvZz48cGF0aCBkPSJNOTIgNTFoMTNsLTIgMTNIOTF6IiBmaWxsPSIjMUQxRDFCIi8+PHBhdGggZD0iTTk0IDg3bDQuNTAwLTEzaDNMMTA2IDg3aC0zLjIwMGwtLjktMi45MDBoLTMuODAwTDk3LjIwMCA4N3pNOTkgODEuNTAwaDIuMjAwTDEwMC4xMDAgNzh6IiBmaWxsPSIjMUQxRDFCIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz48ZyBmaWxsPSIjMUQxRDFCIj48cGF0aCBkPSJNMzIuNTAwIDIyaDN2NDFoLTN6TTI3IDYxaDE0bC03IDEzek0xNjQuNTAwIDM1aDN2MjhoLTN6TTE1OSAzNWgxNGwtNy0xM3oiLz48L2c+PC9zdmc+'
 };
 </script>
 <script>
@@ -2904,14 +2996,18 @@ function bordImg(bestand, x, y, b, h) {
 function bordSVG(id) {
   const c = BORD_CODE[id]; if (!c) return '';
   /* verboden richting + onderbord M2 (uitgezonderd fietsers) zijn twee officiële borden onder elkaar */
-  if (c[0].includes('+')) { const [bord, onder] = c[0].split('+'); return bordImg(bord, 42, 2, 116, 116) + bordImg(onder, 20, 122, 160, 76); }
-  /* einde fietsstraat: het begin-bord met schuine strepen erover, zelf getekend */
-  if (c[0] === 'F113') return bordImg('F111_nl', 4, 4, 192, 192) + '<path d="M136 34 L64 118 M136 76 L64 160 M136 118 L80 183" stroke="#1D1D1B" stroke-width="5" stroke-linecap="round"/>';
+  if (c[0].includes('+')) { const [bord, onder] = c[0].split('+'); return bordImg(bord, 42, 2, 116, 116) + bordImg(onder, 20, 122, 160, 76)
+    /* op de afbeelding van M2 staat het Franse woord, bij ons staat er UITGEZONDERD */
+    + (onder === 'M2' ? '<rect x="58" y="131" width="84" height="16" fill="#fff"/><text x="100" y="144.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" textLength="102" lengthAdjust="spacingAndGlyphs">UITGEZONDERD</text>' : ''); }
+  /* fietszone: op de afbeelding staat nog ‘Fietsstraat’, het bord heet nu ‘Fietszone’. Einde (F113): hetzelfde bord met een rode schuine balk */
+  if (id === 'fietszone' || id === 'einde-fietszone') return bordImg('F111_nl', 4, 4, 192, 192) + '<rect x="50" y="28" width="101" height="22" fill="#0071b3"/>'
+    + '<text x="100" y="47" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" textLength="92" lengthAdjust="spacingAndGlyphs" fill="#fff">Fietszone</text>'
+    + (id === 'einde-fietszone' ? '<path d="M50 178 L150 22" stroke="#E4322B" stroke-width="13"/>' : '');
   return bordImg(c[0], 4, 4, 192, 192);
 }
 function bordCode(id) { return BORD_CODE[id] ? BORD_CODE[id][1] : ''; }
 /* deze borden zijn voor dit spel getekend, geheel of deels: het Bordenboek zegt dat erbij */
-const BORD_GETEKEND = ['overweg-sporen', 'opstelvak', 'einde-fietszone', 'eenrichting-fiets'];
+const BORD_GETEKEND = ['overweg-sporen', 'opstelvak', 'fietszone', 'einde-fietszone', 'eenrichting-fiets', 'verboden-richting-fiets'];
 
 /* ---------- Bo en andere mensen (rechtop, zoals een pion op de kaart) */
 function hoofdSVG(helm) {
@@ -3712,10 +3808,19 @@ const S = { modus: 'klas', geluid: true, niveau: null, i: 0, poging: 0, bezig: f
   lijst: [], stapels: {}, ronde: {}, reeks: {},
   /* 3.0 */ examen: null, bb: { fam: 'gevaar', id: null }, sort: null, bingo: null, lk: '' };
 
-/* ---------- schalen: het podium past altijd in het scherm, zonder scrollen */
+/* ---------- schalen: het podium past altijd in het scherm. Op een staand scherm of een liggende gsm zou alles piepklein
+   worden: daar is het podium smaller of lager ('compact') en kan je schuiven */
 function schaal() {
-  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 800);
+  const w = window.innerWidth, h = window.innerHeight, staand = h > w, laag = !staand && h < 500;
+  const s = staand ? w / Math.max(480, Math.min(800, w)) : laag ? h / 480 : Math.min(w / 1280, h / 800);
+  const b = staand || laag ? w / s : 1280;
+  stage.classList.toggle('compact', staand || laag);
+  stage.classList.toggle('laag', laag);
+  stage.style.width = b + 'px';
+  stage.style.height = (staand || laag ? h / s : 800) + 'px';
+  stage.style.setProperty('--b', (laag ? 425 : Math.round(b - 32)) + 'px');
   stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  pasUitleg();
 }
 window.addEventListener('resize', schaal);
 schaal();
@@ -3841,6 +3946,9 @@ function zetGeluid(aan) {
 /* ---------- bovenbalk */
 function zetTopbar(titel, sub) {
   $('#tb-titel').innerHTML = sub ? `<small>${sub}</small>${titel}` : titel;
+  /* het scherm wordt vervangen: begin bovenaan, en laat de Tab-toets in het nieuwe scherm beginnen */
+  scherm.scrollTop = 0;
+  if (document.activeElement !== document.body) scherm.focus({ preventScroll: true });
   $('#knop-menu').hidden = !sub;
   modusChip();
 }
@@ -3864,7 +3972,21 @@ function zetVoortgang(n, i) {
   }
   m.innerHTML = s + '</div>';
 }
-function focusOp(sel) { const el = $(sel, scherm); if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+/* lange uitleg: viel onderaan uit beeld, met de knop ‘Verder’ erbij. Eerst de knoppen naast elkaar, dan pas een kleinere letter */
+function pasUitleg() {
+  const fb = $('#paneel .fb'); if (!fb || stage.classList.contains('compact')) return;
+  const past = () => fb.offsetTop + fb.offsetHeight <= scherm.clientHeight - 6;
+  if (past()) return;
+  fb.classList.add('vol');
+  for (let t = parseInt(getComputedStyle(fb).getPropertyValue('--t-fb')) - 1; t >= 19 && !past(); t--) fb.style.setProperty('--t-fb', t + 'px');
+}
+function focusOp(sel) {
+  pasUitleg();
+  const el = $(sel, scherm); if (!el) return;
+  try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  /* een eindscherm lees je van boven naar onder */
+  if (stage.classList.contains('compact') && !el.closest('.einde')) el.scrollIntoView({ block: 'nearest' });
+}
 
 /* ---------- startscherm */
 function heldTekening() {
@@ -4500,6 +4622,7 @@ async function kies(id) {
   const n = S.niveau, sit = S.lijst[S.i], k = sit.keuzes.find(x => x.id === id);
   if (!k) return;
   S.bezig = true; Stem.stop(); S.poging++;
+  scherm.scrollTop = 0;
   const juist = id === sit.juist;
   if (S.poging === 1) { S.res[S.i] = { juist, regel: sit.regel }; telReeks(juist, sit._id); }
   $$('.keuze', scherm).forEach(b => { b.disabled = true; if (b.dataset.id === id) b.classList.add('gekozen'); });
@@ -4543,6 +4666,8 @@ function opnieuw() {
 /* ---------- niveau 1: borden */
 function schud(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const klein = s => s.charAt(0).toLowerCase() + s.slice(1);
+/* bij ‘Verboden voor fietsers’ is de betekenis gewoon de naam: na de naam zeggen we die zin niet nog eens */
+const naNaam = B => B.betekenis === B.naam + '.' ? '' : ' ' + B.betekenis;
 function toonBord(herhaal) {
   ANIM.token++; Stem.stop();
   const n = S.niveau;
@@ -4594,7 +4719,7 @@ function kiesBord(id) {
   const juist = q.vorm === 'familie' ? id === B.familie : id === q.bord;
   S.poging++;
   if (S.poging === 1) {
-    S.res[S.i] = { juist, regel: overFamilie ? `${B.naam}: een ${F.enkel}` : B.naam + ': ' + klein(B.betekenis) };
+    S.res[S.i] = { juist, regel: overFamilie ? `${B.naam}: een ${F.enkel}` : B.naam + (naNaam(B) && ': ' + klein(B.betekenis)) };
     telReeks(juist, q.bord);
   }
   $$('.keuze', scherm).forEach(b => { b.disabled = true; if (b.dataset.id === id) b.classList.add('gekozen'); });
@@ -4602,8 +4727,8 @@ function kiesBord(id) {
   if (juist) {
     kaart.classList.add('goed'); stempel(); Geluid.succes();
     const naam = $('.bordnaam', scherm); if (naam) naam.hidden = false;
-    const tekst = overFamilie ? `<strong>${B.naam}.</strong> Dit is een ${F.enkel}.` : `<strong>${B.naam}.</strong> ${B.betekenis}`;
-    const extra = overFamilie ? B.betekenis : bordVorm(q.bord);
+    const tekst = overFamilie ? `<strong>${B.naam}.</strong> Dit is een ${F.enkel}.` : `<strong>${B.naam}.</strong>${naNaam(B)}`;
+    const extra = overFamilie ? naNaam(B).trim() : bordVorm(q.bord);
     toonGoed(tekst, extra, B.praatvraag || F.praat);
     const lk = $('#paneel .lees'); if (lk) lk.setAttribute('data-tekst', 'Goed zo! ' + tekst.replace(/<[^>]+>/g, '') + ' ' + extra);
   } else {
@@ -4637,7 +4762,7 @@ function toonFiets() {
     <div class="links"><div class="scene-kaart vol"><svg class="zoek" viewBox="0 0 1000 783" role="group" aria-label="Fiets ${S.i + 1}">${fietsZijSVG(f)}${aangeradenSVG()}${plekkenSVG()}</svg></div></div>
     <aside class="paneel"><p class="eyebrow">${eyebrow('Fiets', f)}</p><h2>Zoek de fouten</h2>
       <div class="paneel-inhoud" id="paneel">
-        <div class="vraagbalk"><p class="vraag zoek-vraag">${instr}</p>${leesKnop(instr + ' Een helm en een fluohesje zijn aangeraden, niet verplicht.')}</div>
+        <div class="vraagbalk"><p class="vraag zoek-vraag">${instr}</p>${leesKnop(instr + ' Een helm en een fluohesje zijn aangeraden, niet verplicht. Op Het Grote Fietsexamen draagt iedereen ze wel.')}</div>
         <div class="teller-rij"><span>Gevonden</span><span class="bolletjes" aria-hidden="true">${'<i></i>'.repeat(fouten)}</span><span id="teller-tekst">0 van ${fouten}</span></div>
         <ul class="zoek-lijst" id="gevonden"></ul>
         <p class="melding" id="melding" role="status"></p>
@@ -4660,7 +4785,7 @@ function tikDeel(deel, sub) {
     const tot = Object.keys(F.f.fouten).length;
     $('#teller-tekst').textContent = `${F.gevonden.size} van ${tot}`;
     melding.textContent = 'Goed gezien! ' + SPEL.onderdelen[deel].regel;
-    if (F.gevonden.size === tot) setTimeout(fietsKlaar, 700);
+    if (F.gevonden.size === tot) { const tok = ANIM.token; setTimeout(() => { if (actief(tok)) fietsKlaar(); }, 700); }
   } else {
     F.fout++;
     plekken.forEach(p => { p.classList.remove('ok'); void p.getBoundingClientRect(); p.classList.add('ok'); setTimeout(() => p.classList.remove('ok'), 800); });
@@ -4822,7 +4947,7 @@ stage.addEventListener('click', e => {
     case 'lkwis': lkBevestig(t, 'wis', 'Zeker? Alles wissen', () => { Opslag.data = Opslag.leeg(); Opslag.bewaar(); toonLeerkracht('Alle gegevens zijn gewist.'); }); break;
     case 'lkverwijder': lkBevestig(t, 'verwijder', 'Zeker?', () => {
       const n = t.dataset.naam; delete Opslag.data.profielen[n]; if (Opslag.data.huidig === n) Opslag.data.huidig = '';
-      Opslag.bewaar(); toonLeerkracht(`${n} is verwijderd.`); }); break;
+      Opslag.bewaar(); toonLeerkracht(`${esc(n)} is verwijderd.`); }); break;
   }
 });
 stage.addEventListener('change', e => {
@@ -4832,7 +4957,7 @@ stage.addEventListener('change', e => {
 });
 stage.addEventListener('input', e => {
   const t = e.target;
-  if (t && t.id === 'brevetnaam') $$('.brevet-naam').forEach(el => { el.textContent = t.value || ' '; });
+  if (t && t.id === 'brevetnaam') $$('.brevet-naam').forEach(el => { el.style.fontSize = naamMaat(t.value); el.textContent = t.value || ' '; });
 });
 document.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') {
@@ -4861,10 +4986,23 @@ const Opslag = {
   leeg() { return { v: 3, huidig: '', leerjaar: 0, profielen: {}, klas: { stat: {} } }; },
   laad() {
     try { const t = window.localStorage.getItem(this.sleutel); this.data = t ? JSON.parse(t) : null; } catch (e) { this.data = null; this.ok = false; }
-    if (!this.geldig(this.data)) this.data = this.leeg();
-    if (!this.data.profielen[this.data.huidig]) this.data.huidig = '';
+    this.data = this.geldig(this.data) ? this.schoon(this.data) : this.leeg();
   },
   geldig(d) { return !!d && typeof d === 'object' && d.profielen && typeof d.profielen === 'object' && d.klas && typeof d.klas.stat === 'object'; },
+  /* gegevens uit de browser of uit een bestand kunnen beschadigd zijn: wat bruikbaar is blijft, de rest valt weg */
+  schoon(d) {
+    const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, getal = x => Number.isFinite(x) && x > 0 ? x : 0;
+    const jaar = x => [3, 4, 5, 6].includes(x) ? x : 0;
+    const stat = st => { const uit = {}; Object.keys(obj(st)).forEach(k => { if (Array.isArray(st[k])) uit[k] = [getal(st[k][0]), getal(st[k][1])]; }); return uit; };
+    const profielen = {};
+    Object.keys(obj(d.profielen)).forEach(n => {
+      const p = obj(d.profielen[n]), sterren = {};
+      SPEL.niveaus.forEach(v => { sterren[v.nr] = Math.min(3, getal(obj(p.sterren)[v.nr])); });
+      profielen[n] = Object.assign({}, p, { sterren, stat: stat(p.stat), examens: Array.isArray(p.examens) ? p.examens.filter(e => e && typeof e === 'object') : [], laatst: getal(p.laatst) });
+      if (p.leerjaar != null) profielen[n].leerjaar = jaar(p.leerjaar);
+    });
+    return Object.assign({}, d, { huidig: profielen[d.huidig] ? d.huidig : '', leerjaar: jaar(d.leerjaar), profielen, klas: { stat: stat(d.klas.stat) } });
+  },
   bewaar() { try { window.localStorage.setItem(this.sleutel, JSON.stringify(this.data)); this.ok = true; } catch (e) { this.ok = false; } },
   profiel() { return this.data.profielen[this.data.huidig] || null; },
   kies(naam) { this.data.huidig = this.data.profielen[naam] ? naam : ''; this.bewaar(); },
@@ -4953,7 +5091,7 @@ function bbDetail(id) {
   const B = SPEL.borden[id], F = SPEL.families[B.familie];
   const wie = (B.wie || ['voet', 'fiets']).map(w => `<span class="chip">${WIE_NAAM[w]}</span>`).join('');
   return `<div class="bb-groot"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(B.naam)}">${bordSVG(id)}</svg></div>
-    <div class="bb-titel"><h2>${B.naam}</h2>${leesKnop(`${B.naam}. ${B.betekenis} ${B.gedrag || ''}`)}</div>
+    <div class="bb-titel"><h2>${B.naam}</h2>${leesKnop(`${B.naam}.${naNaam(B)} ${B.gedrag || ''}`)}</div>
     <p class="chips"><span class="chip">${F.enkel}</span><span class="chip">Wegcode ${bordCode(id)}</span><span class="chip">Vanaf het ${bordJaar(id)}e leerjaar</span></p>
     <div class="bb-blok"><b>Vorm en kleur</b>${bordVorm(id)}</div>
     <div class="bb-blok"><b>Wat betekent het?</b>${B.betekenis}</div>
@@ -4989,7 +5127,7 @@ function kiesBordenboek(id) {
   if (!SPEL.borden[id]) return;
   Stem.stop(); S.bb.id = id;
   $$('.bb-kaart', scherm).forEach(k => k.setAttribute('aria-pressed', k.dataset.id === id ? 'true' : 'false'));
-  const d = $('#bb-detail'); if (d) { d.innerHTML = bbDetail(id); d.scrollTop = 0; }
+  const d = $('#bb-detail'); if (d) { d.innerHTML = bbDetail(id); d.scrollTop = 0; if (stage.classList.contains('compact')) d.scrollIntoView({ block: 'start' }); }
 }
 
 /* sorteerspel: elk bord bij de juiste soort, zoals in de VSV-lesfiche */
@@ -5050,7 +5188,7 @@ function toonBingo(nieuw) {
   let links, vraag;
   if (!B) { links = '<div class="bord-kaart tekst-kaart"><p class="kaart-label">Verkeersbingo</p><p class="zoek-tekst">Trek een kaartje. De leerlingen zoeken het bord op hun bingokaart.</p></div>'; vraag = 'Deel eerst de bingokaarten uit.'; }
   else if (!b.toon) { links = `<div class="bord-kaart tekst-kaart"><p class="kaart-label">Welk bord hoort hierbij?</p><p class="zoek-tekst">${B.betekenis}</p></div>`; vraag = 'Welk bord hoort bij deze betekenis?'; }
-  else { links = `<div class="bord-kaart"><svg class="groot" viewBox="0 0 200 200" role="img" aria-label="${esc(B.naam)}">${bordSVG(b.huidig)}</svg><div class="paal"></div><p class="bordnaam">${B.naam}</p></div>`; vraag = B.naam + '. ' + B.betekenis; }
+  else { links = `<div class="bord-kaart"><svg class="groot" viewBox="0 0 200 200" role="img" aria-label="${esc(B.naam)}">${bordSVG(b.huidig)}</svg><div class="paal"></div><p class="bordnaam">${B.naam}</p></div>`; vraag = B.naam + '.' + naNaam(B); }
   const gezien = b.getrokken.filter(id => id !== b.huidig || b.toon);
   const thumbs = gezien.map(id => `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(SPEL.borden[id].naam)}">${bordSVG(id)}</svg>`).join('');
   const op = !b.rest.length;
@@ -5061,7 +5199,7 @@ function toonBingo(nieuw) {
       <div class="paneel-inhoud">
         ${B && !b.toon ? '<button class="knop" data-actie="bingotoon">Toon het bord</button>' : ''}
         <button class="knop primair" data-actie="bingotrek"${op ? ' disabled' : ''}>Trek een kaartje</button>
-        <div class="bingo-lijst" aria-label="Al getrokken borden">${thumbs}</div>
+        <div class="bingo-lijst" role="group" aria-label="Al getrokken borden">${thumbs}</div>
         <div class="fb-knoppen"><button class="knop" data-actie="bingoprint">Kaarten afdrukken</button><button class="knop" data-actie="bingonieuw">Nieuwe bingo</button></div>
       </div></aside></section>`;
   focusOp(B && !b.toon ? '[data-actie="bingotoon"]' : '[data-actie="bingotrek"]');
@@ -5145,6 +5283,8 @@ function startExamen(id) {
 function datumNL() {
   try { return new Date().toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return new Date().toISOString().slice(0, 10); }
 }
+/* een lange naam moet op één regel passen */
+const naamMaat = naam => Math.min(70, Math.floor(1500 / (naam.length || 1))) + 'px';
 function brevetHTML(naam, ex, juist, tot, per) {
   const rijen = Object.keys(per).map(t => `<li><span class="vink">✓</span>${esc(t)}<em>${per[t].goed} van ${per[t].tot}</em></li>`).join('');
   const bordjes = ['stop', 'oversteek-voetgangers', 'verplicht-fietspad', 'zone30', 'voorrang-verlenen'].map(b => `<svg viewBox="0 0 200 200">${bordSVG(b)}</svg>`).join('');
@@ -5153,7 +5293,7 @@ function brevetHTML(naam, ex, juist, tot, per) {
     <div class="klein">Bo op weg</div>
     <h1>Oefenbrevet</h1><h2>${esc(ex.brevet)}</h2>
     <div class="voor">Dit brevet is voor</div>
-    <div class="brevet-naam">${esc(naam) || '&nbsp;'}</div>
+    <div class="brevet-naam" style="font-size:${naamMaat(naam)}">${esc(naam) || '&nbsp;'}</div>
     <div class="tekst">Je hebt het ${esc(ex.naam.toLowerCase())} gehaald met <strong>${juist} op ${tot}</strong>. Goed gedaan!</div>
     <div class="midden"><svg class="bo" viewBox="0 0 120 150" aria-hidden="true"><g transform="translate(60 98) scale(1.25)">${boLopend({})}</g></svg><ul>${rijen}</ul></div>
     <div class="voet"><span>${datumNL()}</span><small>Dit is een oefenbrevet uit het spel Bo op weg. Het vervangt het brevet van de school niet. De vragen volgen het lesmateriaal van VSV, Verkeer op school.</small></div>
@@ -5277,11 +5417,12 @@ function lkBevestig(knop, soort, tekst, doe) {
 }
 function bewaarBestand() {
   try {
-    const blob = new Blob([JSON.stringify(Opslag.data, null, 1)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'bo-op-weg-gegevens-' + new Date().toISOString().slice(0, 10) + '.json';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    const m = $('#lk-melding'); if (m) m.textContent = 'Het bestand is gedownload. Je vindt het in de map Downloads.';
+    const naam = 'bo-op-weg-gegevens-' + new Date().toISOString().slice(0, 10) + '.json';
+    /* een File draagt zijn naam zelf, voor browsers die ‘download’ negeren; pas laat opruimen, want ‘opslaan als’ kan even openstaan */
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new File([JSON.stringify(Opslag.data, null, 1)], naam, { type: 'application/json' }));
+    a.download = naam;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const m = $('#lk-melding'); if (m) m.textContent = `Het bestand ${naam} is gedownload. Je vindt het in de map Downloads.`;
   } catch (e) { const m = $('#lk-melding'); if (m) m.textContent = 'Het bestand maken is niet gelukt.'; }
 }
 function leesBestand(f) {
@@ -5290,7 +5431,7 @@ function leesBestand(f) {
     try {
       const d = JSON.parse(r.result);
       if (!Opslag.geldig(d)) throw new Error('vorm');
-      Opslag.data = d; if (!d.profielen[d.huidig]) d.huidig = '';
+      Opslag.data = Opslag.schoon(d);
       Opslag.bewaar(); toonLeerkracht('De gegevens zijn geladen.');
     } catch (e) { const m = $('#lk-melding'); if (m) m.textContent = 'Dit bestand hoort niet bij Bo op weg. Er is niets veranderd.'; }
   };
@@ -5808,7 +5949,7 @@ function zelfPoging() {
   S.poging++;
   Z = nieuwZelf(o); zelfAanloop(Z);
   zelfOpScherm(o, Z);
-  Z.speelt = true;
+  Z.speelt = true; scherm.scrollTop = 0;
   $('#paneel').innerHTML = zelfKnoppen(Z);
   zelfLus(Z, tok);
 }
