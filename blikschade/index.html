@@ -533,7 +533,7 @@ function achtergrondBij() {
 
 /* ================= de arena ================= */
 const HALF = 120;
-const KLEUREN = { oranje: '#ffae00', blauw: '#1d6fe0', rood: '#e8251a', geel: '#ffd21f', groen: '#1f9d55', paars: '#8b3fd9' };
+const KLEUREN = { oranje: '#ff7300', blauw: '#1d6fe0', rood: '#e8251a', geel: '#ffd21f', groen: '#1f9d55', paars: '#8b3fd9' };
 const KLEURNAMEN = Object.keys(KLEUREN);
 const ZONES = [
   { naam: 'SCHANSEN', sx: 1, sy: 1, kleur: '#5d6470' },
@@ -2325,7 +2325,7 @@ function tekenStickers(cv, naam, kleur, kleur2) {
 }
 
 /* materialen van de auto's */
-const DEUKEN = 6, TWEEDE = { sport: k => k === '#ffd21f' ? '#1a1c21' : '#ffffff', gezin: () => '#eef1f5', bus: () => '#f6f1e2', truck: k => k === '#ffd21f' || k === '#ffae00' ? '#e8251a' : '#ffc21a' };
+const DEUKEN = 6, TWEEDE = { sport: k => k === '#ffd21f' ? '#1a1c21' : '#ffffff', gezin: () => '#eef1f5', bus: () => '#f6f1e2', truck: k => k === '#ffd21f' ? '#e8251a' : '#ffc21a' };
 const DEUK_V = `#include <common>
   uniform vec4 deuk[${DEUKEN}]; uniform vec4 deukR[${DEUKEN}]; varying float vDeuk; varying vec3 vPlek;
   vec3 deukIn(vec3 p) { vec3 q = p; float tot = 0.0;
