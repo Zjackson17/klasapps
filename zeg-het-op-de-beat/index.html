@@ -76,7 +76,7 @@ input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--red)}
 <header class="band top">
  <div class="wrap">
   <h1>Zeg het op de beat</h1>
-  <p class="lead">Een woordenbeat voor het eerste leerjaar. De bal springt op elke tel naar de volgende prent en de klas zegt dat woord, vijf rondes lang, telkens wat moeilijker.</p>
+  <p class="lead">Een woordenbeat voor het eerste leerjaar. De bal springt op elke tel naar de volgende prent en de klas zegt dat woord, drie of vijf rondes lang, telkens wat moeilijker.</p>
   <div id="stage">
    <canvas id="cv" width="1920" height="1080" role="img" aria-label="Raster met acht prenten"></canvas>
    <button id="big" type="button" aria-label="Start de beat">Start</button>
@@ -101,7 +101,7 @@ input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--red)}
    <div class="grp">
     <h3>Eigen woorden</h3>
     <div class="own">
-     <input id="own" type="text" autocomplete="off" placeholder="bv. maan, vis, roos, ik">
+     <input id="own" type="text" aria-label="Eigen woorden" autocomplete="off" placeholder="bv. maan, vis, roos, ik">
      <button id="useown" type="button">Gebruik</button>
     </div>
     <p class="small">Typ 2 tot 4 woorden. Woorden uit de woordenbank krijgen een prent; andere woorden verschijnen als geschreven woord.</p>
@@ -427,7 +427,7 @@ function outro(st,e){
  g.textAlign='center';g.textBaseline='middle';
  const s=RM.matches?1:1+.06*Math.exp(-st.p*5);
  g.save();g.translate(960,500);g.scale(s,s);font(700,150,FR);text('Super gedaan!',0,0,C.ink);g.restore();
- font(400,48,AN);text(label(),960,650,C.blue);
+ fitFont(label(),1600,48,400,AN);text(label(),960,650,C.blue);
 }
 function draw(){
  background();
@@ -468,17 +468,17 @@ function renderBank(){
 }
 async function record(){
  if(!window.MediaRecorder||!cv.captureStream){status('Video maken lukt niet in deze browser. Probeer Chrome of Edge.');return}
- audio();try{await ac.resume()}catch(e){}
+ recording=true;audio();try{await ac.resume()}catch(e){}
  const dest=ac.createMediaStreamDestination();out.connect(dest);
  const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
  const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
  const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
  let rec;
  try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6,audioBitsPerSecond:160000}:{})}
- catch(e){out.disconnect(dest);status('Video maken lukt niet in deze browser.');return}
+ catch(e){recording=false;out.disconnect(dest);status('Video maken lukt niet in deze browser.');return}
  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  const stopped=new Promise(r=>rec.onstop=r);
- lastVid=null;$('save').hidden=true;recording=true;
+ lastVid=null;$('save').hidden=true;
  rec.start(500);start();const mine=run;mine.rec=rec;ui();
  const tm=setInterval(()=>{if(run===mine)status('Opnemen … '+fmt(ac.currentTime-mine.t0)+' / '+fmt(mine.total)+' · laat deze pagina zichtbaar open')},250);
  await stopped;clearInterval(tm);recording=false;
@@ -511,7 +511,7 @@ function init(){
  $('play').onclick=()=>run?stopByUser():start();
  $('big').onclick=()=>start();
  $('uit').onclick=()=>{if(run)stopByUser();document.exitFullscreen().catch(()=>{})};
- $('shuffle').onclick=()=>{S.seed=1+Math.floor(Math.random()*1e6);refresh()};
+ $('shuffle').onclick=()=>{const oud=plan[0].map(x=>x.w).join();do S.seed=1+Math.floor(Math.random()*1e6);while(makePlan()[0].map(x=>x.w).join()===oud);refresh()};
  $('full').onclick=()=>{const el=$('stage');if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(!el.requestFullscreen){status('Volledig scherm kan hier niet.');return}el.requestFullscreen().catch(()=>status('Volledig scherm kan hier niet. Open de pagina in een eigen venster.'))};
  $('rec').onclick=()=>{if(!recording)record()};
  $('save').onclick=saveVid;
