@@ -1871,11 +1871,13 @@ const SPEL = {
             { id: 'stoprand', naam: 'Stop aan de stoeprand',
               uitleg: 'Je stond niet stil aan de rand van de stoep, vlak voor het zebrapad. Blijf daar even staan, dan kun je rustig kijken.' },
             { id: 'kijken', naam: 'Kijk meerdere keren links en rechts',
-              uitleg: 'Je keek {links} keer naar links en {rechts} keer naar rechts voor je de weg opstapte. Kijk op de stoep minstens {nodig} keer naar elke kant.' },
+              uitleg: 'Je keek {links} keer naar links en {rechts} keer naar rechts voor je de weg opstapte. Kijk op de stoep minstens {nodig} keer naar elke kant.',
+              zeg: 'Je keek niet vaak genoeg naar links en rechts voor je de weg opstapte. Kijk op de stoep minstens twee keer naar elke kant.' },
             { id: 'veilig', naam: 'Steek recht over als het veilig is',
               uitleg: 'Je ging van het zebrapad af. Loop in een rechte lijn over het zebrapad.' },
             { id: 'opletten', naam: 'Blijf opletten',
-              uitleg: 'Op de weg keek je {links} keer naar links en {rechts} keer naar rechts. Er kan altijd nog een auto aankomen, dus kijk ook op de weg minstens {nodig} keer naar elke kant.' },
+              uitleg: 'Op de weg keek je {links} keer naar links en {rechts} keer naar rechts. Er kan altijd nog een auto aankomen, dus kijk ook op de weg minstens {nodig} keer naar elke kant.',
+              zeg: 'Op de weg keek je niet vaak genoeg naar links en rechts. Er kan altijd nog een auto aankomen, dus kijk ook op de weg minstens één keer naar elke kant.' },
             { id: 'doorstappen', naam: 'Stap goed door, zonder te rennen',
               uitleg: '{reden}' }
           ],
@@ -1900,7 +1902,8 @@ const SPEL = {
             { id: 'stoppen', naam: 'Stop bij de hindernis',
               uitleg: 'Je stond niet stil vlak voor de werf. Stop daar even aan de rand van de stoep, dan kun je rustig kijken.' },
             { id: 'achterom', naam: 'Kijk over je linkerschouder',
-              uitleg: 'Je keek {links} keer achterom voor je de rijbaan opstapte. De auto’s komen van achter je, dus kijk eerst minstens {nodig} keer over je linkerschouder.' },
+              uitleg: 'Je keek {links} keer achterom voor je de rijbaan opstapte. De auto’s komen van achter je, dus kijk eerst minstens {nodig} keer over je linkerschouder.',
+              zeg: 'Je keek niet achterom voor je de rijbaan opstapte. De auto’s komen van achter je, dus kijk eerst minstens één keer over je linkerschouder.' },
             { id: 'veilig', naam: 'Wacht tot de rijbaan veilig is', uitleg: '' },
             { id: 'kort', naam: 'Stap kort om de hindernis',
               uitleg: 'Je ging verder de rijbaan op dan nodig. Blijf op de stoep tot aan de werf en stap er vlak langs.' },
@@ -1944,11 +1947,13 @@ const SPEL = {
             { id: 'stoprand', naam: 'Stop aan de stoeprand',
               uitleg: 'Je stond niet stil aan de rand van de stoep. Blijf daar even staan, dan kun je rustig kijken.' },
             { id: 'kijken', naam: 'Kijk meerdere keren links en rechts',
-              uitleg: 'Je keek {links} keer naar links en {rechts} keer naar rechts voor je de weg opstapte. Kijk op de stoep minstens {nodig} keer naar elke kant.' },
+              uitleg: 'Je keek {links} keer naar links en {rechts} keer naar rechts voor je de weg opstapte. Kijk op de stoep minstens {nodig} keer naar elke kant.',
+              zeg: 'Je keek niet vaak genoeg naar links en rechts voor je de weg opstapte. Kijk op de stoep minstens twee keer naar elke kant.' },
             { id: 'veilig', naam: 'Steek recht over als het veilig is',
               uitleg: 'Je liep schuin over de weg. Zo ben je langer op de weg. Steek in een rechte lijn over.' },
             { id: 'opletten', naam: 'Blijf opletten',
-              uitleg: 'Op de weg keek je {links} keer naar links en {rechts} keer naar rechts. Kijk ook op de weg minstens {nodig} keer naar elke kant.' },
+              uitleg: 'Op de weg keek je {links} keer naar links en {rechts} keer naar rechts. Kijk ook op de weg minstens {nodig} keer naar elke kant.',
+              zeg: 'Op de weg keek je niet vaak genoeg naar links en rechts. Kijk ook op de weg minstens één keer naar elke kant.' },
             { id: 'doorstappen', naam: 'Stap goed door, zonder te rennen',
               uitleg: '{reden}' }
           ],
@@ -1974,11 +1979,13 @@ const SPEL = {
             { id: 'stoprand', naam: 'Stop aan de stoeprand',
               uitleg: 'Je stond niet stil aan de rand van de stoep. Blijf daar even staan, dan kun je rustig kijken.' },
             { id: 'kijken', naam: 'Kijk links, rechts, voor en achter je',
-              uitleg: 'Je keek {links} keer links, {rechts} keer rechts, {voor} keer voor je en {achter} keer achter je. Kijk minstens {nodig} keer links en rechts en {nodig_voor} keer voor en achter je.' },
+              uitleg: 'Je keek {links} keer links, {rechts} keer rechts, {voor} keer voor je en {achter} keer achter je. Kijk minstens {nodig} keer links en rechts en {nodig_voor} keer voor en achter je.',
+              zeg: 'Je keek niet vaak genoeg rond. Kijk minstens twee keer links en rechts en één keer voor en achter je.' },
             { id: 'veilig', naam: 'Steek recht over als het veilig is',
               uitleg: 'Je liep schuin over de weg. Zo ben je langer op de weg. Steek in een rechte lijn over.' },
             { id: 'opletten', naam: 'Blijf opletten',
-              uitleg: 'Op de weg keek je {links} keer naar links en {rechts} keer naar rechts. Kijk ook op de weg minstens {nodig} keer naar elke kant.' },
+              uitleg: 'Op de weg keek je {links} keer naar links en {rechts} keer naar rechts. Kijk ook op de weg minstens {nodig} keer naar elke kant.',
+              zeg: 'Op de weg keek je niet vaak genoeg naar links en rechts. Kijk ook op de weg minstens één keer naar elke kant.' },
             { id: 'doorstappen', naam: 'Stap goed door, zonder te rennen',
               uitleg: '{reden}' }
           ],
@@ -2022,11 +2029,13 @@ const SPEL = {
             { id: 'stoprand', naam: 'Stop aan de kijklijn',
               uitleg: 'Je stond niet stil aan de kijklijn. Daar, voorbij de geparkeerde auto’s, zie je het verkeer en ziet het verkeer jou.' },
             { id: 'kijken', naam: 'Kijk meerdere keren links en rechts',
-              uitleg: 'Aan de kijklijn keek je {links} keer naar links en {rechts} keer naar rechts. Kijk daar minstens {nodig} keer naar elke kant.' },
+              uitleg: 'Aan de kijklijn keek je {links} keer naar links en {rechts} keer naar rechts. Kijk daar minstens {nodig} keer naar elke kant.',
+              zeg: 'Aan de kijklijn keek je niet vaak genoeg naar links en rechts. Kijk daar minstens twee keer naar elke kant.' },
             { id: 'veilig', naam: 'Steek recht over als het veilig is',
               uitleg: 'Je liep schuin over de weg. Zo ben je langer op de weg. Steek in een rechte lijn over.' },
             { id: 'opletten', naam: 'Blijf opletten',
-              uitleg: 'Op de weg keek je {links} keer naar links en {rechts} keer naar rechts. Kijk ook op de weg minstens {nodig} keer naar elke kant.' },
+              uitleg: 'Op de weg keek je {links} keer naar links en {rechts} keer naar rechts. Kijk ook op de weg minstens {nodig} keer naar elke kant.',
+              zeg: 'Op de weg keek je niet vaak genoeg naar links en rechts. Kijk ook op de weg minstens één keer naar elke kant.' },
             { id: 'doorstappen', naam: 'Stap goed door, zonder te rennen',
               uitleg: '{reden}' }
           ],
@@ -3904,16 +3913,46 @@ const Geluid = {
   tik() { if (!this.klaar()) return; const t = this.ctx.currentTime; this.osc('triangle', 240, 200, t, .12, .08); }
 };
 
-/* ---------- voorlezen: nl-BE, anders nl-NL */
+/* ---------- voorlezen: eerst de opnames uit de map ‘stem’, anders de stem van het toestel (nl-BE, dan nl-NL) */
+const OPNAMES = new Set('100cwtj 103pybn 104j8la 1056k1h 109ywcb 10f8z1o 10fvoiz 10himo5 10q4ke5 10wea3r 110il7p 113dte3 113sxhk 119vggf 11aqlt5 11e0udl 11epqkr 11fmmh0 11h8ndx 11ib51 11ibi4r 11ki03l 11ltdnv 11p40ea 11vx7ov 11xlh6a 124h0xn 1279j9i 12aatdy 12id1q1 12ip6ys 12iwcsq 12j662d 12jiu40 12k0kv0 12lva4k 12msmy7 12ontbv 12oofzh 12p76yi 12p99uz 12xiemi 12y7k4b 134mv3o 13530n1 137iyiu 138mnz9 13kdij0 13kuzbv 13l1gai 13m8p7d 13vslgh 13y6w9s 13zgrh6 13zrto0 141l5dk 142zhh3 144rus7 1475i1m 147vhmb 14g7awi 14immh4 14kpx0y 14mb9m2 14mkrta 14pfuin 14rtp1x 14uc89o 15629tq 15dksdl 15j2a4n 15l0yd1 15loc6n 15lr5kh 15muecg 15n1kod 15of6tm 15rr8ov 15tmmsj 15xxdib 15z73vy 15zm7ee 16081mk 16098ca 161tcra 16br6qz 16oxqlp 16uksn3 16vey3v 16xdzha 175xozm 178lbxy 17a30bn 17adaql 17d8a02 17dyxub 17elgmh 17qypqf 17rxc4h 17v7fvo 17v7gok 17vzyg0 17wctj4 17zgy42 17zl1hi 17zlema 180oe2b 182au7m 18760je 1898jvp 18c87jp 18mowk5 18mx91e 18phz17 18q66z 18u84c0 18ubud7 190kiy5 1947t5q 198d9fz 198r5wp 199bs3s 19ikgaq 19kwqzf 19lytwd 19m9474 19qr60r 19sb8gf 19zk3yt 1a6297 1a6alxd 1a8kpo9 1a9nv12 1ah7q6h 1ay93rz 1b2b96b 1b4bf5b 1b81ri0 1bcp734 1blr5l1 1bqc8pr 1bqhn8q 1bulh93 1bwwhj1 1c0mn80 1c375en 1c3n6gv 1c5nxk5 1c99h7i 1ci029q 1ck3oq0 1cmbgws 1cmxjdl 1cro705 1cweil3 1cy8btn 1d224th 1d6iocj 1d9rrmn 1depapa 1dkp1bl 1dmfbp4 1dmwej8 1dov3cr 1dyo4e 1e143o 1e1d0f 1e3vwka 1e52mlj 1e5zcsd 1e64tp5 1e735wn 1e7q0at 1e89nqy 1ebek1p 1ecyzzv 1eg7ie3 1enungk 1eo1i8q 1et47o1 1f0d68t 1f1y4z5 1f5sk1q 1f5slc3 1f8cxu6 1fahfn3 1fdr9xt 1fqzy7d 1ftt6j5 1g20hfy 1g2ljq1 1g79ke7 1g7mazx 1gag28v 1gaur79 1gevjux 1gjaiv 1gn2jn2 1grs2ag 1gszjex 1guj4ie 1h3vzsv 1h4beqv 1h56fxw 1hbit2y 1hbwa5h 1heomc0 1hjxf7q 1hocao5 1hohl2j 1hqtvq5 1htdq5h 1hvz9i6 1hy2fnd 1hz2ydy 1i49ez2 1i927ja 1iespyg 1if7fmv 1imr6e6 1iomtqn 1ir1s0u 1j4qm5j 1j6v624 1jemuut 1jlp5vf 1jlr5g6 1jnsk6a 1jqz112 1jwrwss 1jxapyi 1k0hi0z 1k24b9z 1k3hci2 1k3v37r 1k49uaf 1kbiulk 1kbs7dl 1kc4k14 1kc6f6u 1ke23se 1key255 1kinpu8 1kmi8k5 1kptw5d 1ktqgtw 1kvw78r 1kxyox7 1l0cuao 1l37pmm 1l3akqa 1l6gjsa 1l7r9fy 1l9494a 1l9mu2t 1l9w1bn 1lfkomx 1lfylce 1ljxxqu 1ll9b1j 1lt89kj 1m4v4yl 1map3jv 1mbf4ay 1mbj3ef 1meqqmt 1mhb3 1mk0qne 1mnidlh 1mouak9 1mqjs68 1mttzno 1mup99h 1n1zl77 1n4kblu 1n7cp1u 1n9s8df 1nakcs5 1ncmxnk 1nenedw 1noseq1 1nozdpf 1nq51g6 1nqxwcg 1nuxik5 1nxiw5g 1nz9yca 1o26cyq 1o4w9m2 1o503h2 1o9dxtr 1om0lo7 1oqjnah 1our7es 1ow71tp 1oxbg19 1p4qfhr 1p57usi 1p6qma4 1pgfhgs 1pj0gmj 1pkakjm 1psm5cl 1ptiniw 1pv0hzx 1pwc6df 1q0g1dp 1q1b3px 1q3i9q2 1q9g5tk 1qadavh 1qajb0z 1qfxdgf 1qko65b 1qp1qhf 1qpkbz7 1qqztsq 1qrc0n0 1qru4y5 1qs5w0f 1qwij5e 1qwmhoy 1qwn4gr 1r54t9z 1re6hez 1rf1pph 1rmio0r 1rmwbdj 1rpkj94 1rpn6be 1rpq9sp 1rrar4 1rsdgup 1rtsyrv 1rue6tv 1s2933u 1s5z5oh 1s6frht 1s7olev 1sck0a3 1sdgno3 1sgw4dg 1smv1bw 1sulgxn 1sytjck 1szmpl8 1t4y496 1t51erl 1t5mwo1 1tah10x 1thqfyi 1ti567e 1tipiss 1tppf7z 1tt4fnm 1tydfk8 1u0jhnc 1u6qrd2 1ue1h83 1uf4thq 1ufyun 1uhqg92 1uqxn7u 1v0d3ax 1v0vmro 1v2api9 1v7w0ny 1vb3ju4 1vddoy4 1vm57gc 1vvi9ep 1vyq8o7 1w10w43 1w6z37x 1w97pnm 1wf9hbj 1wjk35 1wko4n2 1wl2g5v 1wl32v 1wlsg83 1wmd49g 1wqg4ku 1wturi2 1x1dx0b 1x6ej8t 1x86e7w 1x87dnc 1xa9hi2 1xh187u 1xkk8il 1xl6sgx 1xmmmcv 1xnj58z 1xnvpg5 1xqkrhe 1xqn6fg 1xquicp 1xrsoj4 1xz2k94 1xzu7ew 1y22p7g 1y55qpw 1y7d2ad 1ycp1zf 1yhd0hq 1yono4s 1yq5x15 1ysop07 1yt8wlc 1yy2z8f 214voy 215c0o 23cjl5 2cztjs 2fs0xf 2fv56e 2gho1n 2h1zex 2ih7tn 2k0h3y 2m4z06 2mecjp 2oikeg 2tgrm5 2tt6ev 2vd85j 2w27uf 2wrk17 2wz04i 2y9t0 36om17 375g9n 375o9y 384mwg 3bd6p8 3h4a8a 3hmjr 3qagch 3qbee7 3qvqj6 3s97dc 3vr29q 3yvz2j 40m4rf 40qslj 42d06h 46n52j 48yhym 4ei55o 4fhuid 4mgbmx 4ojq7i 4pl5ph 4pqzsg 4rylt6 4yuqel 51y3ut 54fh21 56mc6n 59v2ju 5bxzp1 5c002k 5e51tt 5emuy7 5f3m2j 5ibosv 5j3n0s 5je8x6 5jj3pp 5jmfdt 5m8fg6 5p480i 5w9o2c 5y5cgm 5ywp7f 604ukj 60lr8p 66htmu 69rv3w 6cphhj 6kc3mf 6ofal 6u6ld4 6x8tup 6ysk9k 6ze9ax 728ckd 73hg3l 78rbut 7amtab 7bxegr 7byx7r 7ckkr8 7e744l 7hji7c 7j0a3g 7k3235 7stv60 7vaj00 7wwap2 7yeju1 80el79 81x5kz 828dpd 88g99i 8d2qat 8e5gpn 8h2ndp 8lzj8y 8npy8x 8og6i7 8ov79n 8rfgs5 8t1rbi 8ttbvh 8uilaf 8xz6xa 8z4gny 8zhcrx 95n0ta 98bubz 9cofab 9dh5cu 9dq9ej 9fbve9 9kwo3d 9nh49t 9s5h9o 9tku9c 9zm983 9zwmpb a155e a2syrp a36hak a376at a3hf0y a4c68w a5n6px a666en a6l7ll ab13j1 abjkl7 abk174 acmkqr adp9b1 aj2nm2 akb5fd anc2lw apl5ez avpjsv aybmy6 az35dl azic7p b53z62 b6j1se banp12 bc65vw bgicx0 bitduz br9tfc bv5uh0 c0etue c1zscu c3jdjk c6eis0 ce3vr ci13zk cl164y cmzks4 cv9i0n cvk12r cxfb4 cz5ny4 dal4uk dbbtbb ddm9r ditkp3 dobk47 dpx5z2 dwdhei e4r9ck e567ou e5ufmd ebqq8b ec2he1 eebyek eeejt4 eg49y ehn96n eihj74 ekyi8g eqqkvj er9dj8 ev86gy exaxjf f3l0c9 f3tl3e f5bps5 f6uig1 f7ezki f7n5vd f8vyvx fezr1s fi3gdn fngywg fo1k54 fr07ff fvbqs1 fzhhtd g1gg4n g1gyyr g2hyw3 g5e5um g5vdrt g9nsxp gmfh1e gmfrw3 gnvnyt go2wkt goihsn gqpe8y gse9s5 gvmthi gx52wi h2yr6l h3sdw3 h6fsy8 h87g43 hd65rv hdlz6j hirm5f hkax8r hqzx4h htij1q husjzo hv3h6j hx7g83 hx9f2a hyxhf1 i2u9d5 i4xety i7f47u i7mwk9 ibuwm4 ice22e igugkc ilfds5 iqpgst itpcmw iw24gh iy5z9a iyh7oh j09ozs j1gqly j2t562 j54bja j7066r jb6c1y jcaruz jm4y31 jmjls jmy03p jwovug jwvvun k03c18 kaglzz kgr4yl khmwen km1b86 koh5hp kosv1h kv0bgt kvdl6i kx8ab0 kyyea2 l3nexx l6tqcj l7x0n4 laajsc lb7lo lb9oog lht3xm ljwvrx lobndc loko4q lr9amw lsugz0 lw2wdx m0ilrt m2jhmq m3gmb6 m6vaio m9255m mamyk0 masl9a mi9u5r migav9 mjmq68 mkb7xa mnt0n7 mqqohw ms10b5 msjc1x mvthu2 mx5edf mynyf2 n15j1u n1s0nz n3rmjd nduygl nezjm7 ngxqnd nlozl9 nmhlqw nnwu48 np53as nq8r92 nqwe8z nv5bt4 nzygqw o0g024 o1uybf oa2daf odeat5 ogkne1 oi5cfs om0sn4 om91ej omwdvo oo3y93 oosq98 opwgfo os7qot ovx0pm p3q5en p748zf pagl6m pd3vd1 pqy5xf pra82b pzrwy2 q29lye q4mjma q5stqu q61rpc q8sibz qdgc0h qiyf04 qjtotd qp0hhk qt7iaq qtgvka qtqsj qv6dvf qz38g2 r1ga9t r1r4yl ravn4b rf578r rfrzhd rh2nqm rkog3b rlpv5a rm0kvw rwdcku rxl8sa rxq411 s0c1dt s49v4 s4a0m s804a3 s903vq saoz5b sdcpdi sibcks slabcs slr6my sogad8 sq3cca sr3wyg ssudxk stsfss sx2r2 t38xh4 t5fiss t9m0kg tbbz89 tkzyms tl2kt9 tm9gnl tpwxcd txvo0y u20okl u6no0c u7cjih u7u1t2 uae6fr uamzi9 ub7pdd ubyerf ufyd9n ugn2vi uib22x uir6g1 uj8n1s uj8n1u uj8n1v uos0p9 urssnr usaxtz uv7eph uwfvmb v0ogwu v3cxja v8x24 vdih2v vdz9q2 vepk51 vg7l59 vhsvaf vlcxzl vrd7x4 vsowlj vt6evl vxt88i w10cfu w73c2j w7okbo w9abf2 w9nkjm we1j44 wgfe31 whtw2p wjqjyk wkz0jf wotgz0 wrpp5h x8f58h x9cw05 x9pws9 xcahjj xeje4l xgloue xnkh8q xodzya xp52if xssgd3 xuiwwr xwelvv xx8c86 xyjkb3 y1x0it y7to0l y8zns3 y9hcje ybe5i6 ybtl1r yf432h yjbwyl ymqd0i yxu9ej yxxy4d z1b137 z25rdh z30r3 z4k2j zen6bi zhzdfg zmg5ye zmqvyt zt8djn'.split(' '));
+/* de bestandsnaam volgt uit de letters en cijfers van de tekst: hoofdletters en leestekens tellen niet mee */
+const opnameNaam = t => { let h = 5381; for (const c of t.toLowerCase().replace(/[^\p{L}\d]/gu, '')) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 const Stem = {
   stem: null,
+  clip: new Audio(),
   kies() {
     if (!('speechSynthesis' in window)) return;
     const v = speechSynthesis.getVoices() || [];
     this.stem = v.find(x => /^nl[-_]BE/i.test(x.lang)) || v.find(x => /^nl[-_]NL/i.test(x.lang)) || v.find(x => /^nl/i.test(x.lang)) || null;
   },
+  /* knipt een tekst in opnames, telkens de langste die past; null als er een stuk ontbreekt */
+  stukken(t) {
+    const z = t.trim().match(/.+?[.!?:]+(?=\s|$)|.+$/g) || [], uit = [];
+    for (let i = 0, j; i < z.length; i = j) {
+      for (j = z.length; j > i && !OPNAMES.has(opnameNaam(z.slice(i, j).join(''))); j--);
+      if (j === i) return null;
+      uit.push(z.slice(i, j).join(' ').trim());
+    }
+    return uit;
+  },
   lees(t) {
-    if (!S.geluid || !t || !('speechSynthesis' in window)) return;
+    this.stop();
+    if (!S.geluid || !t) return;
+    const s = this.stukken(t), c = this.clip, pad = k => `stem/${opnameNaam(s[k])}.mp3`;
+    if (!s) return this.leesToestel(t);
+    let i = 0;
+    const volgend = () => {
+      if (i >= s.length) return;
+      c.src = pad(i++);
+      c.play().catch(() => { /* gestopt, of de browser laat nog geen geluid toe */ });
+      if (i < s.length) new Audio(pad(i)).preload = 'auto';
+    };
+    c.onended = volgend;
+    c.onerror = () => this.leesToestel(s.slice(i - 1).join(' '));
+    volgend();
+  },
+  leesToestel(t) {
+    if (!('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
       if (!this.stem) this.kies();
@@ -3923,7 +3962,10 @@ const Stem = {
       speechSynthesis.speak(u);
     } catch (e) { /* voorlezen niet beschikbaar */ }
   },
-  stop() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* niets */ } }
+  stop() {
+    this.clip.onended = this.clip.onerror = null; this.clip.pause();
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* niets */ }
+  }
 };
 if ('speechSynthesis' in window) {
   Stem.kies();
@@ -4866,11 +4908,12 @@ function toonEinde() {
       : n.soort === 'zelf' ? `<h2>Alles juist gedaan. Knap!</h2>` : `<h2>Alles in één keer juist. Knap gedaan!</h2>`;
     midden = `<div class="resultaat"><div class="sterren" aria-label="${sterren} van 3 sterren">${[1, 2, 3].map(k => sterSVG(k <= sterren)).join('')}</div>
       <p class="score">${scoreTekst}</p></div>${lijst}`;
-    lees = `Niveau ${n.nr} klaar. ${scoreTekst} Je krijgt ${sterren} ${sterren === 1 ? 'ster' : 'sterren'}. ` + (moeilijk.length ? 'Dit was nog moeilijk: ' + moeilijk.join('. ') : n.soort === 'zelf' ? 'Alles juist gedaan.' : 'Alles in één keer juist.');
+    lees = `Niveau ${n.nr} klaar. Je krijgt ${sterren} ${sterren === 1 ? 'ster' : 'sterren'}. ` + (moeilijk.length ? 'Dit was nog moeilijk: ' + moeilijk.join('. ') : n.soort === 'zelf' ? 'Alles juist gedaan.' : 'Alles in één keer juist.');
   } else {
     const alle = regelsVan(n);
     midden = `<h2>Deze regels hebben jullie geoefend</h2><ul class="regels${lijstKlasse(alle.length)}">${alle.map(r => `<li>${r}</li>`).join('')}</ul>`;
-    lees = `Niveau ${n.nr} klaar. Deze regels hebben jullie geoefend. ` + alle.join('. ');
+    /* bij zelf stappen en fietsen: de stappen, want de regel is één lange zin */
+    lees = `Niveau ${n.nr} klaar. Deze regels hebben jullie geoefend. ` + (n.soort === 'zelf' ? [...new Set(S.lijst.flatMap(o => o.stappen.map(s => s.naam)))] : alle).join('. ');
   }
   const lang = /regels vier/.test(midden);
   scherm.innerHTML = `<section class="einde${lang ? ' lang' : ''}">
@@ -5315,7 +5358,7 @@ function toonExamenEinde() {
   }).join('');
   const zwak = Object.keys(per).filter(t => per[t].goed / per[t].tot < SPEL.slaagpct);
   const oefen = ex.niveau;
-  const lees = `${geslaagd ? 'Geslaagd!' : 'Nog niet geslaagd.'} Je haalde ${juist} op ${tot}. Je had er ${nodig} nodig.` + (zwak.length ? ' Dit moet je nog oefenen: ' + zwak.join(', ') + '.' : '');
+  const lees = `${geslaagd ? 'Geslaagd!' : 'Nog niet geslaagd.'} Op het scherm zie je hoeveel punten je haalde.` + (zwak.length ? ' Dit moet je nog oefenen: ' + zwak.join('. ') + '.' : '');
   const rechts = geslaagd
     ? `<div class="brevet-kaart"><label for="brevetnaam">Schrijf je naam op je brevet</label>
         <input class="invoer" id="brevetnaam" type="text" maxlength="30" value="${esc(Opslag.data.huidig)}" autocomplete="off">
@@ -5980,7 +6023,7 @@ async function zelfKlaar(z, tok) {
   const klasse = b.gevaar ? 'oei' : gemist.length ? 'bijna' : 'goed';
   const kop = b.gevaar ? 'Oei!' : gemist.length ? 'Bijna!' : 'Goed zo!';
   const teken = b.gevaar ? OEI : gemist.length ? '' : VINK;
-  const lees = `${kop} Je krijgt ${sterren} ${sterren === 1 ? 'ster' : 'sterren'}. ` + (b.gevaar ? o.gevaar + ' ' : '') + gemist.map(s => vulIn(s.uitleg, b.waarden[s.id])).join(' ');
+  const lees = `${kop} Je krijgt ${sterren} ${sterren === 1 ? 'ster' : 'sterren'}. ` + (b.gevaar ? o.gevaar + ' ' : '') + gemist.map(s => vulIn(s.zeg || s.uitleg, b.waarden[s.id])).join(' ');
   S.praat = o.praatvraag;
   const praatKnop = S.modus === 'klas' && !b.gevaar ? `<button class="knop" data-actie="bespreek">${PRAAT_IC}Bespreek</button>` : '';
   const verder = b.gevaar ? '' : `<button class="knop${gemist.length ? '' : ' primair'}" data-actie="verder">Verder</button>`;
