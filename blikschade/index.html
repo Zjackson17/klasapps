@@ -606,7 +606,8 @@ function balStap(dt) {
   const lim = HALF;
   for (const b of ballen) {
     if (b.weg) continue; const S = BALLEN[b.s]; if (b.klok > 0) b.klok -= dt;
-    for (const a of rit.autos) raakBal(a, b);
+    if (isGast()) { const v = b.vx + b.vy * 3 + b.vh * 7, ik = mijnWagen(); if (ik) raakBal(ik, b); if (b.s !== 6 && b.vx + b.vy * 3 + b.vh * 7 !== v) b.eigen = .7; if (!(b.eigen > 0)) continue; b.slaap = false; }
+    else for (const a of rit.autos) raakBal(a, b);
     if (b.slaap) { if (!b.thuis && !b.gast && (b.stil += dt) > 16 && !rit.autos.some(a => Math.hypot(a.x - b.x, a.y - b.y) < 16)) naarHuis(b); continue; }
     b.vh -= BALZW * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.h += b.vh * dt;
     if (b.terug > 0) { if ((b.terug -= dt) <= 0) { b.x = b.x0; b.y = b.y0; b.vx = b.vy = 0; } continue; }
@@ -631,9 +632,10 @@ function balStap(dt) {
         if (rel > 0) { b.vx += nx * rel * 1.5; b.vy += ny * rel * 1.5; t.vx -= nx * rel * .3; t.vy -= ny * rel * .3; }
       }
       const snel = Math.hypot(b.vx, b.vy);
-      if (snel > 5) for (const p of pylonen) if (!p.om && b.h - S.r < (p.klein ? 1 : 3) && Math.abs(p.x - b.x) < 3 && Math.hypot(p.x - b.x, p.y - b.y) < S.r + .3) { p.vx = b.vx * .8; p.vy = b.vy * .8; p.om = 12; b.vx *= .8; b.vy *= .8; }
+      if (snel > 5 && !isGast()) for (const p of pylonen) if (!p.om && b.h - S.r < (p.klein ? 1 : 3) && Math.abs(p.x - b.x) < 3 && Math.hypot(p.x - b.x, p.y - b.y) < S.r + .3) { p.vx = b.vx * .8; p.vy = b.vy * .8; p.om = 12; b.vx *= .8; b.vy *= .8; }
     }
   }
+  if (isGast()) return;
   for (let i = 0; i < ballen.length; i++) for (let j = i + 1; j < ballen.length; j++) {
     const a = ballen[i], b = ballen[j]; if ((a.slaap && b.slaap) || a.weg || b.weg || a.terug > 0 || b.terug > 0) continue;
     const min = BALLEN[a.s].r + BALLEN[b.s].r, dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) > min || Math.abs(dy) > min) continue;
@@ -663,7 +665,7 @@ function wisUitdaging() { olie = []; krimp = 1; AUTO_R = AUTO_R1; muntregen = Ar
 const isOlieTon = i => i % 5 === 0 || i % 5 === 2; // de rode tonnen
 // straal van een plas: loopt snel open en droogt op het einde op
 const olieR = o => o.R * Math.min(1, Math.sqrt(o.t / .7), (OLIEDUUR - o.t) / 1.6);
-function lek(t, i) { if (rit.extra && isOlieTon(i) && !(t.leeg > 0) && !(t.lek > 0)) { t.leeg = 22; t.lek = .5; } }
+function lek(t, i) { if (!isGast() && rit.extra && isOlieTon(i) && !(t.leeg > 0) && !(t.lek > 0)) { t.leeg = 22; t.lek = .5; } }
 function maakPlas(x, y, R = 2.7 + Math.random() * .9) {
   if (olie.length >= OLIEMAX || !vrijVanPoort(x, y, 11) || grond(x, y) > 0 || Math.abs(x) > HALF - 5 || Math.abs(y) > HALF - 5 || olie.some(o => Math.hypot(o.x - x, o.y - y) < 4.5) || schansen.some(q => Math.hypot(q.x - x, q.y - y) < 12) || boosts.some(q => Math.hypot(q.x - x, q.y - y) < 7)) return false;
   olie.push({ x, y, R, t: 0, z: r1(Math.random() * 6), nu: 0 }); return true;
@@ -711,8 +713,9 @@ function muurStap(dt) {
   for (const w of muurtjes) {
     if (w.t < 0) continue; const oud = w.t; w.t += dt; w.h = muurHoogte(w.t); if (w.t > MUUR_T[3]) { w.t = -1; w.h = 0; continue; }
     const op = oud < MUUR_T[0] && w.t >= MUUR_T[0]; if (!op && w.h < .3) continue;
-    if (op) for (const p of pylonen) if (!p.om) { const q = muurRaak(w, p.x, p.y, .5); if (q) { p.vx = q[0] * 9; p.vy = q[1] * 9; p.om = 12; } }
+    if (op && !isGast()) for (const p of pylonen) if (!p.om) { const q = muurRaak(w, p.x, p.y, .5); if (q) { p.vx = q[0] * 9; p.vy = q[1] * 9; p.om = 12; } }
     for (const a of rit.autos) {
+      if (a.ver) continue;
       if (op && a.mens && Math.hypot(a.x - w.x, a.y - w.y) < 60) persoonlijk(a, 'muur');
       if (a.lucht > 0) continue; const q = muurRaak(w, a.x, a.y, op ? AUTO_R * .8 : AUTO_R); if (!q) continue;
       if (op) { a.lucht = a.l0 = .75; persoonlijk(a, 'schans', .3); continue; } // wie erop staat, krijgt een duwtje de lucht in
@@ -723,6 +726,7 @@ function muurStap(dt) {
       // de neus schuift vanzelf langs de muur, naar de kant waar je al heen wou of naar het dichtste uiteinde. Zo blijft niemand steken
       if (a.v > 0) { let k = c * -ny + s * nx; if (Math.abs(k) < .2) k = (a.x - w.x) * -ny + (a.y - w.y) * nx; const z = Math.sign(k) || 1; a.dir += hoekVerschil(a.dir, Math.atan2(nx * z, -ny * z)) * Math.min(1, dt * 3.2); }
     }
+    if (isGast()) continue;
     for (const t of tonnen) { const q = muurRaak(w, t.x, t.y, 1); if (!q) continue; t.x += q[0] * q[2]; t.y += q[1] * q[2]; const vn = -(t.vx * q[0] + t.vy * q[1]); if (op) { t.vx += q[0] * 9; t.vy += q[1] * 9; } else if (vn > 0) { t.vx += q[0] * vn * 1.5; t.vy += q[1] * vn * 1.5; } }
     for (const b of ballen) { if (b.weg) continue; const S = BALLEN[b.s]; if (b.h - S.r > MUUR_OP * w.h) continue; const q = muurRaak(w, b.x, b.y, S.r); if (!q) continue; wekBal(b); b.x += q[0] * q[2]; b.y += q[1] * q[2]; const vn = -(b.vx * q[0] + b.vy * q[1]); if (op) { b.vh = 9; b.vx += q[0] * 4; b.vy += q[1] * 4; } else if (vn > 0) { b.vx += q[0] * vn * 1.7; b.vy += q[1] * vn * 1.7; } }
   }
@@ -755,10 +759,11 @@ function strooiMunten(mensen) {
   });
   return muntregen.some(m => m.t > 0);
 }
+const pakRegenmunt = (a, m) => { m.t = 0; a.munten++; a.muntTel = Math.min(5, (a.muntTel || 0) + 1); persoonlijk(a, 'munt'); };
 function muntregenStap(dt) {
   for (const m of muntregen) {
     if (m.t <= 0) continue; m.t -= dt; m.vh = Math.max(-17, m.vh - 26 * dt); m.h += m.vh * dt; if (m.h < 1.4) { m.h = 1.4; m.vh = m.vh < -4 ? -m.vh * .38 : 0; }
-    for (const a of rit.autos) if (a.mens && m.h < 4 && Math.hypot(a.x - m.x, a.y - m.y) < 2.8) { m.t = 0; a.munten++; a.muntTel = Math.min(5, (a.muntTel || 0) + 1); persoonlijk(a, 'munt'); break; }
+    for (const a of rit.autos) if (a.mens && !a.ver && m.h < 4 && Math.hypot(a.x - m.x, a.y - m.y) < 2.8) { if (isGast()) { stuur(net.conn, { t: 'pak', i: muntregen.indexOf(m) }); m.niet = performance.now() + 1200; m.t = 0; persoonlijk(a, 'munt'); } else pakRegenmunt(a, m); break; }
   }
 }
 /* storm: de wind duwt alles wat rijdt of rolt opzij, in vlagen. Wie stilstaat, blijft staan */
@@ -766,7 +771,8 @@ const windKracht = w => Math.max(0, Math.min(1, w.t / 1.2, (STORMDUUR - w.t) / 1
 function stormStap(dt) {
   const w = rit.storm; if (!w) return; if ((w.t -= dt) <= 0) { rit.storm = null; return; }
   const k = w.k = windKracht(w), c = Math.cos(w.r) * k * dt, s = Math.sin(w.r) * k * dt;
-  for (const a of rit.autos) { const f = 38 * clamp((Math.abs(a.v) - 2) / 8, 0, 1); a.px += c * f; a.py += s * f; }
+  for (const a of rit.autos) { if (a.ver) continue; const f = 38 * clamp((Math.abs(a.v) - 2) / 8, 0, 1); a.px += c * f; a.py += s * f; }
+  if (isGast()) return;
   for (const t of tonnen) { t.vx += c * 9; t.vy += s * 9; }
   for (const b of ballen) if (!b.weg && b.s !== 6 && Math.abs(b.x) < HALF - 6 && Math.abs(b.y) < HALF - 6) { if (b.slaap) wekBal(b); b.vx += c * 9; b.vy += s * 9; }
 }
@@ -785,10 +791,11 @@ function startUitdaging(soort) {
 }
 function uitdagingStap(dt) {
   for (const o of olie) { o.t += dt; o.nu = Math.max(0, olieR(o)); } olie = olie.filter(o => o.t < OLIEDUUR);
-  tonnen.forEach(t => { if (t.leeg > 0) t.leeg -= dt; if (t.lek > 0 && (t.lek -= dt) <= 0) maakPlas(t.x, t.y); });
-  for (const a of rit.autos) inOlie(a);
+  if (!isGast()) tonnen.forEach(t => { if (t.leeg > 0) t.leeg -= dt; if (t.lek > 0 && (t.lek -= dt) <= 0) maakPlas(t.x, t.y); });
+  for (const a of rit.autos) if (!a.ver) inOlie(a);
   muurStap(dt); muntregenStap(dt); stormStap(dt); if (rit.donker > 0) rit.donker -= dt; if (rit.klein > 0) rit.klein -= dt;
-  if (rit.vol > 0) { rit.vol -= dt; for (const a of rit.autos) a.turbo = Math.max(a.turbo, 6.5); }
+  if (rit.vol > 0) { rit.vol -= dt; for (const a of rit.autos) if (!a.ver) a.turbo = Math.max(a.turbo, 6.5); }
+  if (isGast()) return;
   for (const b of ballen) if (b.gast && !b.weg && (b.leeft -= dt) <= 0) haalWeg(b);
   if (!rit.extra || rit.tijd < 11) return;
   const u = rit.uitd; if ((u.klok -= dt) > 0) return;
@@ -800,12 +807,17 @@ function zetExtra(aan) {
   st.extra = aan; opslag.set('extra', aan); if (rit && !(net && net.rol === 'gast')) { rit.extra = aan; if (!aan) { olie = []; for (const w of muurtjes) { w.t = -1; w.h = 0; } for (const b of ballen) if (b.gast) haalWeg(b); rit.donker = rit.klein = rit.vol = 0; rit.storm = null; for (const m of muntregen) m.t = 0; for (const a of rit.autos) a.glij = 0; } }
   knoppenBij();
 }
-// voor de andere toestellen bij samen online
-const uitdagingData = () => ({ o: olie.map(o => [r1(o.x), r1(o.y), r2(o.nu), o.z]), m: muurtjes.map(w => w.t < 0 ? 0 : [r1(w.x), r1(w.y), r2(w.r), r2(w.h), w.t < MUUR_T[0] ? 1 : 0]), d: rit.donker > 0 ? 1 : 0, k: rit.klein > 0 ? 1 : 0, w: rit.storm ? [rit.storm.r, r2(rit.storm.k)] : 0, g: muntregen.some(m => m.t > 0) ? muntregen.map(m => m.t > 0 ? [r1(m.x), r1(m.y), r1(m.h)] : 0) : 0 });
+// voor de andere toestellen bij samen online: wat er is en hoe lang al. Elk toestel laat het daarna zelf verder lopen
+const uitdagingData = () => ({ o: olie.map(o => [r1(o.x), r1(o.y), r2(o.R), r2(o.t), o.z]), m: muurtjes.map(w => w.t < 0 ? 0 : [r1(w.x), r1(w.y), r2(w.r), r2(w.t)]), d: r1(rit.donker), k: r1(rit.klein), v: r1(rit.vol), w: rit.storm ? [rit.storm.r, r2(rit.storm.t)] : 0, g: muntregen.some(m => m.t > 0) ? muntregen.map(m => m.t > 0 ? [r1(m.x), r1(m.y), r1(m.h), r1(m.vh), r1(m.t)] : 0) : 0 });
+const uitdagingMerk = () => [olie.length, olie.at?.(-1)?.x, muurtjes.map(w => w.t < 0 ? 0 : 1).join(''), rit.donker > 0, rit.klein > 0, rit.vol > 0, !!rit.storm, muntregen.map(m => m.t > 0 ? 1 : 0).join('')].join();
 function uitdagingVan(d) {
-  olie = (d.o || []).map(([x, y, nu, z]) => ({ x, y, nu, z })); rit.donker = d.d ? 1 : 0; rit.klein = d.k ? 1 : 0; rit.storm = d.w ? { r: d.w[0], k: d.w[1] } : null;
-  muntregen.forEach((m, i) => { const q = d.g && d.g[i]; if (q) { m.t = 1; m.x = q[0]; m.y = q[1]; m.h = q[2]; } else m.t = 0; });
-  (d.m || []).forEach((p, i) => { const w = muurtjes[i]; if (w) { if (p) Object.assign(w, { x: p[0], y: p[1], r: p[2], h: p[3], t: p[4] ? .1 : MUUR_T[1] }); else { w.t = -1; w.h = 0; } } });
+  const nu = performance.now(), klok = (oud, nieuw) => oud > 0 && nieuw > 0 && Math.abs(oud - nieuw) < .4 ? oud : nieuw || 0;
+  olie = (d.o || []).map(([x, y, R, t, z]) => { const o = olie.find(q => q.x === x && q.y === y) || { x, y, R, t, z }; o.t = klok(o.t, t); o.nu = Math.max(0, olieR(o)); return o; });
+  rit.donker = klok(rit.donker, d.d); rit.klein = klok(rit.klein, d.k);
+  if (d.v > 0 && !(rit.vol > 0) && d.v > VOLDUUR - 1.5) { const a = mijnWagen(); if (a) a.v = Math.min(TURBOMAX, Math.max(a.v, 3) + 7); } rit.vol = klok(rit.vol, d.v);
+  if (!d.w) rit.storm = null; else if (!rit.storm || rit.storm.r !== d.w[0]) rit.storm = { r: d.w[0], t: d.w[1], k: 0 }; else rit.storm.t = klok(rit.storm.t, d.w[1]);
+  muntregen.forEach((m, i) => { const q = d.g && d.g[i]; if (!q || m.niet > nu) { m.t = 0; return; } if (m.t > 0 && m.x === q[0] && m.y === q[1]) return; [m.x, m.y, m.h, m.vh, m.t] = q; });
+  (d.m || []).forEach((p, i) => { const w = muurtjes[i]; if (!w) return; if (!p) { w.t = -1; w.h = 0; } else if (w.t >= 0 && w.x === p[0] && w.y === p[1]) w.t = klok(w.t, p[3]) || w.t; else Object.assign(w, { x: p[0], y: p[1], r: p[2], t: p[3], h: muurHoogte(p[3]) }); });
 }
 // de arena ligt vast, zodat iedereen bij samen spelen dezelfde arena heeft
 let schansen = [], boosts = [], pylonen = [], tonnen = [], muntPlekken = [];
@@ -934,7 +946,7 @@ function nieuweSom() {
   const oudJuist = rit.som ? rit.som.goed : -1;
   let s, i = 0; const net8 = rit.net8 || (rit.net8 = []); do s = maakSom(st.jaar, st.ops, st.tot); while (s.goed === oudJuist || (net8.includes(s.q) && i++ < 60));
   net8.push(s.q); if (net8.length > 8) net8.shift();
-  rit.som = s; rit.open = 15;
+  rit.som = s; rit.open = 15; rit.nr = (rit.nr || 0) + 1;
   // elke poort blijft in haar zone, maar nooit op dezelfde plek als de vorige keer
   rit.spots = rit.spots.map((old, z) => {
     const oud = old >= 0 ? old % 3 : -1;
@@ -1136,6 +1148,7 @@ function wisselStem() {
 /* ================= meldingen (ook naar de andere toestellen) ================= */
 const isEigen = id => !!rit && rit.volg.includes(id);
 function ev(e) {
+  if (e.alleen && LIJF.has(e.g) && vanVer(e.alleen)) return;
   if (net && net.rol === 'maker') for (const [id, c] of net.conns) if (!e.alleen || e.alleen === id) stuur(c, { t: 'ev', ...e });
   if (!e.alleen || isEigen(e.alleen)) toonEv(e);
 }
@@ -1208,6 +1221,7 @@ const binnenRecht = (a, s, extra = 0) => {
 const BOOSTV = 8;
 
 function rij(a, dt) {
+  if (a.ver) return raakSpul(a); // een ander toestel rijdt met deze wagen, hier duwt hij enkel tonnen en kegels weg
   const i = a.inp;
   let gas = i.gas, rem = i.rem, stuurt = i.stuur;
   if (i.joy) {
@@ -1237,13 +1251,16 @@ function rij(a, dt) {
   if (gNu >= SCHANS_H - .01 && gVoor < SCHANS_H - .01 && a.v > 8) { a.lucht = a.l0 = .45 + a.v * .02; persoonlijk(a, 'schans'); }
   const op = boosts.some(b => binnenRecht(a, b, .5));
   if (op && !a.opBoost) { a.turbo = Math.max(a.turbo, BOOSTV); a.v = Math.min(TURBOMAX, Math.max(a.v, 4) + BOOSTV); persoonlijk(a, 'boost', .4); }
-  a.opBoost = op;
+  a.opBoost = op; raakSpul(a);
+}
+function raakSpul(a) {
+  if (a.lucht > 0) return;
   for (const p of pylonen) {
     if (p.om) continue;
     const dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy);
     if (d < AUTO_R + (p.klein ? .2 : .5) && d > 0) {
       const s = Math.max(4, Math.abs(a.v)) * (p.klein ? 1.5 : 1.2);
-      p.vx = dx / d * s + Math.cos(a.dir) * a.v * .5; p.vy = dy / d * s + Math.sin(a.dir) * a.v * .5; p.om = 12;
+      p.vx = dx / d * s + Math.cos(a.dir) * a.v * .5; p.vy = dy / d * s + Math.sin(a.dir) * a.v * .5; p.om = 12; p.eigen = 1.2;
       a.v *= p.klein ? .97 : .92;
       if (a.mens && !p.klein) { a.punten += BOTSPUNTEN; ev({ g: 'pyl', alleen: a.id, s: BOTSPUNTEN ? `BOEM! +${BOTSPUNTEN}` : 'BOEM!', d: .9, zacht: 1 }); }
       else persoonlijk(a, 'pyl');
@@ -1256,7 +1273,7 @@ function rij(a, dt) {
       t.x += nx * over * .7; t.y += ny * over * .7; a.x -= nx * over * .3; a.y -= ny * over * .3;
       const vn = Math.cos(a.dir) * a.v * nx + Math.sin(a.dir) * a.v * ny;
       if (vn > 0) {
-        t.vx += nx * vn * .9; t.vy += ny * vn * .9; a.v *= .8; if (vn > 5) lek(t, i);
+        t.vx += nx * vn * .9; t.vy += ny * vn * .9; t.eigen = .5; a.v *= .8; if (vn > 5) lek(t, i);
         if (vn > 5 && a.mens && !(t.boem > 0)) { t.boem = 2; a.punten += BOTSPUNTEN; ev({ g: 'bots', schok: .3, alleen: a.id, s: BOTSPUNTEN ? `BOEM! +${BOTSPUNTEN}` : 'BOEM!', d: .9, zacht: 1 }); }
         else if (vn > 6) persoonlijk(a, 'bots');
       }
@@ -1267,10 +1284,11 @@ function rij(a, dt) {
 function botsAutos() {
   const A = rit.autos;
   for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
-    const a = A[i], b = A[j]; if (a.lucht > 0 || b.lucht > 0) continue;
+    const a = A[i], b = A[j]; if (a.lucht > 0 || b.lucht > 0 || (a.ver && b.ver)) continue;
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = AUTO_R * 2;
     if (d < min && d > 0) {
       const nx = dx / d, ny = dy / d, over = (min - d) / 2;
+      if (a.ver || b.ver) { const [ik, hij, k] = a.ver ? [b, a, -1] : [a, b, 1], r = ((Math.cos(ik.dir) * ik.v + ik.px - Math.cos(hij.dir) * hij.v) * nx + (Math.sin(ik.dir) * ik.v + ik.py - Math.sin(hij.dir) * hij.v) * ny) * k; ik.x -= nx * k * over * 2; ik.y -= ny * k * over * 2; if (r > 0) botsVer(ik, hij, nx * k, ny * k, r); continue; }
       a.x -= nx * over; a.y -= ny * over; b.x += nx * over; b.y += ny * over;
       const va = Math.cos(a.dir) * a.v * nx + Math.sin(a.dir) * a.v * ny, vb = Math.cos(b.dir) * b.v * nx + Math.sin(b.dir) * b.v * ny;
       const rel = va - vb;
@@ -1329,14 +1347,24 @@ const SCORES = BOTSPUNTEN === 50 ? 'scores' : 'scores2';
 // rangorde: meeste juist, dan minste fout, dan punten
 const rangOrde = (a, b) => (b.juist || 0) - (a.juist || 0) || (a.fout || 0) - (b.fout || 0) || (b.punten || 0) - (a.punten || 0);
 function regels() {
-  const s = rit.som;
   for (const a of rit.autos) {
-    let pad = -1;
+    if (a.ver) continue; let pad = -1;
     if (a.lucht <= 0) for (let p = 0; p < 4; p++) { const [x, y] = padPos(p); if (Math.hypot(a.x - x, a.y - y) < PAD_R) { pad = p; break; } }
     // alleen binnenrijden telt
     const binnen = pad !== -1 && pad !== a.binnen;
     a.binnen = pad;
-    if (!binnen || !(rit.open & (1 << pad))) continue;
+    if (binnen && doorPoort(a, pad)) return;
+  }
+  rit.munten.forEach((m, i) => {
+    // munten geven geen punten: punten verdien je met sommen. Drie munten sluiten één foute poort.
+    for (const a of rit.autos) if (a.mens && !a.ver && a.lucht <= 0 && Math.hypot(a.x - m[0], a.y - m[1]) < 2.8) { pakMunt(a, i); break; }
+  });
+  muntPoort();
+}
+function pakMunt(a, i) { a.munten++; a.muntTel = (a.muntTel || 0) + 1; persoonlijk(a, 'munt'); zetMunt(i); }
+// een wagen rijdt een poort binnen. Komt er een nieuwe som, dan is het antwoord true
+function doorPoort(a, pad) {
+    const s = rit.som; if (!(rit.open & (1 << pad))) return false;
     const opl = `${s.q} = ${getal(s.a)}`;
     if (pad === s.goed) {
       // wie als eerste door de juiste poort rijdt, krijgt de punten en dan komt er een nieuwe som
@@ -1348,7 +1376,7 @@ function regels() {
       const [gx, gy] = padPos(pad);
       ev({ s: tekst, k: a.kleur, d: 2.2, g: 'som', w: a.id, q: s.q, a: getal(s.a), n: bonus ? a.reeks : 0, px: r1(gx), py: r1(gy) });
       nieuweSom();
-      return;
+      return true;
     }
     if (a.mens) {
       // een fout antwoord gaat dicht, zodat niemand er twee keer voor betaalt
@@ -1358,13 +1386,9 @@ function regels() {
       const [fx0, fy0] = padPos(pad);
       ev({ s: `${a.naam}: ${getal(s.opties[pad])} is fout. Die poort gaat dicht.`, k: '#d62d20', d: 1.8, g: 'fout', x: getal(s.opties[pad]), alleen: a.id, px: r1(fx0), py: r1(fy0) });
     } else a.doel = s.goed;
-  }
-  rit.munten.forEach((m, i) => {
-    for (const a of rit.autos) if (a.mens && a.lucht <= 0 && Math.hypot(a.x - m[0], a.y - m[1]) < 2.8) {
-      // munten geven geen punten: punten verdien je met sommen. Drie munten sluiten één foute poort.
-      a.munten++; a.muntTel = (a.muntTel || 0) + 1; persoonlijk(a, 'munt'); zetMunt(i); break;
-    }
-  });
+    return false;
+}
+function muntPoort() {
   for (const a of rit.autos) if (a.muntTel >= 3 && rit.som) {
     const fout = [0, 1, 2, 3].filter(p => p !== rit.som.goed && rit.open & (1 << p));
     if (fout.length < 2) continue; // er blijft altijd één foute poort open: je moet de som zelf oplossen
@@ -4046,7 +4070,7 @@ function minikaart() {
   cx.save(); rr(x0, y0, z, z, 14); cx.clip(); cx.globalAlpha = .9; cx.drawImage(kaartGrond(z), x0, y0, z, z); cx.globalAlpha = 1;
   for (const o of olie) { const [ox, oy] = P(o.x, o.y); cx.fillStyle = 'rgba(8,8,14,.85)'; cx.beginPath(); cx.arc(ox, oy, Math.max(1, o.nu * f * 1.3), 0, 7); cx.fill(); }
   for (const w of muurtjes) if (w.t >= 0) { const [mx, my] = P(w.x, w.y); cx.save(); cx.translate(mx, my); cx.rotate(-w.r); cx.fillStyle = '#ff6a1a'; cx.fillRect(-MUUR_L * f * .75, -2.2, MUUR_L * f * 1.5, 4.4); cx.restore(); }
-  for (const m of [...rit.munten, ...muntregen.filter(q => q.t > 0).map(q => [q.x, q.y])]) { const [mx, my] = P(m[0], m[1]); cx.fillStyle = '#ffd21a'; cx.strokeStyle = 'rgba(0,0,0,.6)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(mx, my, 3.2, 0, 7); cx.fill(); cx.stroke(); }
+  for (const m of [...rit.munten.filter(Boolean), ...muntregen.filter(q => q.t > 0).map(q => [q.x, q.y])]) { const [mx, my] = P(m[0], m[1]); cx.fillStyle = '#ffd21a'; cx.strokeStyle = 'rgba(0,0,0,.6)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(mx, my, 3.2, 0, 7); cx.fill(); cx.stroke(); }
   for (const a of rit.autos) if (!isEigen(a.id)) { const [ax, ay] = P(a.x, a.y); cx.fillStyle = a.kleur; cx.strokeStyle = 'rgba(10,12,18,.85)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(ax, ay, 4.2, 0, 7); cx.fill(); cx.stroke(); }
   const fs = Math.round(clamp(z * .095, 11, 19));
   for (let p = 0; p < 4; p++) {
@@ -4357,7 +4381,7 @@ function stap(dt) {
   if (rit.tel > 0) { rit.tel -= dt; telScherm(rit.tel); return; }
   rit.tijd -= dt;
   rit.schok = Math.max(0, rit.schok - dt * 2.5);
-  if (net) eigenInvoer(rit.autos[0].inp, [SET_ZQSD, SET_PIJL]);
+  if (net) { speelAf(dt); eigenInvoer(rit.autos[0].inp, [SET_ZQSD, SET_PIJL]); }
   else if (st.modus === 'duo') { leesToetsen(rit.autos[0].inp, [SET_ZQSD]); leesToetsen(rit.autos[1].inp, [SET_PIJL]); rit.autos[0].inp.joy = false; }
   else eigenInvoer(rit.autos[0].inp, [SET_ZQSD, SET_PIJL]);
   for (const a of rit.autos) if (!a.mens) rivaal(a, dt);
@@ -4378,7 +4402,10 @@ function lus(t) {
   requestAnimationFrame(lus);
 }
 // een verborgen tabblad tekent niet: de maker van een online spel rekent dan toch verder
-setInterval(() => { if (document.hidden && net && net.rol === 'maker') { for (let i = 0; i < 3; i++) stap(1 / 60); netLus(performance.now()); } }, 50);
+{
+  let oud = 0; const tik = () => { const t = performance.now(); if (!document.hidden || !net || net.rol !== 'maker') { oud = t; return; } const n = Math.min(12, Math.round((t - oud) / 16.7)); if (n < 1) return; oud = t; for (let i = 0; i < n; i++) stap(1 / 60); netLus(t); };
+  try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], { type: 'text/javascript' }))); w.onmessage = tik; w.onerror = () => { w.onerror = null; setInterval(tik, 50); }; } catch { setInterval(tik, 50); }
+}
 
 /* ================= samen online ================= */
 // De maker van het spel rekent alles uit. De andere toestellen sturen hun knoppen en tekenen wat de maker doorstuurt.
@@ -4441,15 +4468,18 @@ function vanGast(mijn, c, d) {
     const naam = schoon(String(d.naam || '')) || 'SPELER';
     const bezet = net.spelers.map(s => s.kleur);
     const kleur = KLEURNAMEN.includes(d.kleur) && !bezet.includes(d.kleur) ? d.kleur : KLEURNAMEN.find(k => !bezet.includes(k));
-    net.conns.set(c.peer, c);
+    if (d.v !== NETVERSIE) { stuur(c, { t: 'ev', s: 'Er is een nieuwe versie. Herlaad de pagina.', d: 6 }); setTimeout(() => { stuur(c, { t: 'vol' }); setTimeout(() => c.close(), 500); }, 4000); return; }
+    net.conns.set(c.peer, c); maakSnel(c, f => vanGastSnel(c.peer, f));
     net.spelers = net.spelers.filter(s => s.id !== c.peer).concat({ id: c.peer, naam, kleur, type: String(d.type || 'sport') });
-    stuur(c, { t: 'welkom', id: c.peer });
+    stuur(c, { t: 'welkom', id: c.peer, v: NETVERSIE });
     lobby();
-  } else if (d.t === 'inp' && rit) {
-    const a = rit.autos.find(x => x.id === c.peer); if (!a) return;
-    const n = v => clamp(Number(v) || 0, -1, 1);
-    a.inp.gas = clamp(Number(d.g) || 0, 0, 1); a.inp.rem = clamp(Number(d.r) || 0, 0, 1); a.inp.stuur = n(d.s);
-    a.inp.joy = !!d.j; a.inp.jx = n(d.x); a.inp.jy = n(d.y);
+  } else if (rit && st.fase !== 'end') {
+    const a = rit.autos.find(x => x.id === c.peer); if (!a) return; const i = Number(d.i);
+    if (d.t === 'p' && Array.isArray(d.f)) vanGastSnel(c.peer, d.f);
+    else if (d.t === 'poort' && d.n === rit.nr && [0, 1, 2, 3].includes(d.p)) doorPoort(a, d.p);
+    else if (d.t === 'munt' && rit.munten[i] && rit.munten[i][0] === d.x && rit.munten[i][1] === d.y) pakMunt(a, i);
+    else if (d.t === 'pak' && muntregen[i]?.t > 0) pakRegenmunt(a, muntregen[i]);
+    else if (d.t === 'duw') { d.van = c.peer; if (d.naar === 'maker') krijgDuw(d); else if (net.conns.has(d.naar)) stuur(net.conns.get(d.naar), d); }
   }
 }
 function gastWeg(mijn, id) {
@@ -4486,29 +4516,140 @@ function toonLobby(info) {
 function netStart() {
   if (!net || net.rol !== 'maker' || net.spelers.length < 2) return;
   net.inLobby = false;
-  nieuweRit(net.spelers);
-  stuurAlle({ t: 'start', extra: rit.extra, jaar: st.jaar, ops: st.ops, tot: st.tot, autos: rit.autos.map(a => ({ id: a.id, naam: a.naam, kleur: a.kleur, type: a.type })) });
+  nieuweRit(net.spelers); Object.assign(net, { rn: ((net.rn || 0) + 1) % 1000, nul: performance.now() / 1000, merk: '', staatKlok: -1e9 }); rit.autos.forEach((a, i) => { a.nr = i; a.ver = a.id !== 'maker'; if (a.ver) a.lijn = maakLijn(); });
+  stuurAlle({ t: 'start', rn: net.rn, extra: rit.extra, jaar: st.jaar, ops: st.ops, tot: st.tot, autos: rit.autos.map(a => ({ nr: a.nr, id: a.id, naam: a.naam, kleur: a.kleur, type: a.type })) });
   toonScherm('play'); hud(); vertelStart();
 }
 
+/* ---------- samen online: elk toestel rijdt zijn eigen wagen ---------- */
+// Elk toestel berekent zijn eigen wagen zelf. Die reageert dus meteen en hapert nooit door de wifi.
+// De maker beslist over de sommen, de munten en de uitdagingen en beweegt de tonnen, kegels en ballen.
+// Plaatsen gaan 30 keer per seconde over een lijn die niet wacht op verloren pakketjes. Wat zeker moet aankomen
+// (som, poort, munt, uitslag) gaat over de gewone lijn. a.ver = deze wagen wordt door een ander toestel gereden.
+const NETVERSIE = 20, GOKTIJD = .25;
+const netTijd = () => performance.now() / 1000 - net.nul;
+const mijnWagen = () => rit.autos.find(a => !a.ver);
+const LIJF = new Set(['bots', 'pyl', 'bal', 'olie', 'schans', 'boost', 'muur', 'munt']); // dit merkt elk toestel zelf aan zijn eigen wagen
+const vanVer = id => !!net && !!rit?.autos.some(a => a.id === id && a.ver);
+// tweede lijn naast die van PeerJS: zonder volgorde en zonder opnieuw sturen, zodat één verloren pakketje de rest niet ophoudt
+function maakSnel(c, bij) {
+  try { const k = c.peerConnection.createDataChannel('snel', { negotiated: true, id: 90, ordered: false, maxRetransmits: 0 }); k.binaryType = 'arraybuffer'; k.onmessage = e => { if (e.data instanceof ArrayBuffer && e.data.byteLength % 4 === 0) bij(new Float32Array(e.data)); }; c.snel = k; } catch {}
+}
+function stuurSnel(c, f) {
+  if (!c) return; const k = c.snel;
+  if (k && k.readyState === 'open') { try { if (k.bufferedAmount < 16000) k.send(new Float32Array(f)); } catch {} }
+  else if ((c.beurt = (c.beurt || 0) + 1) % 2) stuur(c, { t: 'p', f: f.map(v => Math.round(v * 1000) / 1000) });
+}
+/* een lijn met plaatsen: we tonen alles een klein beetje later, zodat er bijna altijd een volgende plaats klaarligt.
+   hoeveel later, volgt uit hoe onregelmatig de pakketjes aankomen */
+const maakLijn = () => ({ s: [], basis: Infinity, meting: .02, laatste: -Infinity, t: -1e9 });
+function lijnErbij(L, T, d) {
+  if (!Number.isFinite(T) || T <= L.laatste) return; const v = performance.now() / 1000 - T;
+  L.basis = Math.min(v, L.basis + Math.min(1, T - L.laatste) * .02); L.laatste = T;
+  const laat = v - L.basis; L.meting = laat > L.meting ? Math.min(laat, .3) : L.meting + (laat - L.meting) * .03;
+  L.s.push({ T, ...d }); if (L.s.length > 60) L.s.shift();
+}
+function lijnTijd(L, dt) {
+  const doel = performance.now() / 1000 - L.basis - clamp(.035 + L.meting, .05, .25), f = doel - L.t;
+  L.t = Math.abs(f) > .5 ? doel : L.t + dt + (f - dt) * Math.min(1, dt * 2); return L.t;
+}
+function lijnPlek(L, t) { let i = L.s.length - 1; while (i > 0 && L.s[i].T > t) i--; const A = L.s[i], B = L.s[i + 1]; return [A, B, B ? clamp((t - A.T) / (B.T - A.T), 0, 1) : 0, Math.max(0, t - A.T)]; }
+// zet een wagen van een ander toestel op zijn plaats. p en q = [x, y, dir, v, turbo, lucht, glij]
+function zetVer(a, p, q, u, over, dt) {
+  if (!p) return; const mix = i => q ? p[i] + (q[i] - p[i]) * u : p[i]; let x = mix(0), y = mix(1), v = mix(3); const dir = p[2] + (q ? hoekVerschil(p[2], q[2]) * u : 0);
+  if (!q) { const e = Math.min(over, GOKTIJD); x += Math.cos(dir) * v * e; y += Math.sin(dir) * v * e; if (over > GOKTIJD * 2) v = 0; const lim = HALF - AUTO_R; x = clamp(x, -lim, lim); y = clamp(y, -lim, lim); }
+  // een nieuwe plaats na een stilte: schuif er zacht naartoe in plaats van te verspringen
+  if (a.vx0 !== undefined) { const ex = a.vx0 + Math.cos(dir) * v * dt - x, ey = a.vy0 + Math.sin(dir) * v * dt - y; if (a.gok) { a.cx += ex; a.cy += ey; } if (Math.hypot(a.cx, a.cy) > 14) a.cx = a.cy = 0; } else a.cx = a.cy = 0;
+  a.vx0 = x; a.vy0 = y; a.gok = !q; const f = Math.exp(-dt * 7); a.cx *= f; a.cy *= f;
+  // wie wij net aanreden, schuift hier al weg. Zijn eigen toestel stuurt daarna de juiste plaats door
+  const g = Math.exp(-dt * 5); a.dvx = (a.dvx || 0) * g; a.dvy = (a.dvy || 0) * g; a.dx = ((a.dx || 0) + a.dvx * dt) * Math.exp(-dt * 3); a.dy = ((a.dy || 0) + a.dvy * dt) * Math.exp(-dt * 3);
+  a.x = x + a.cx + a.dx; a.y = y + a.cy + a.dy; a.dir = dir; a.v = v; a.turbo = mix(4);
+  const l = q && q[5] <= p[5] ? mix(5) : p[5]; if (l > 0 && !(a.lucht > 0)) a.l0 = l + .02; a.lucht = Math.max(0, q ? l : l - over); a.glij = p[6] ? .3 : 0;
+}
+const wagenPak = a => [a.x, a.y, a.dir, a.v, a.turbo, Math.max(0, a.lucht), a.glij > 0 ? 1 : 0];
+/* tonnen, kegels en ballen: de maker stuurt wat beweegt, en om de beurt iets wat stilligt */
+const spulLijst = () => [...tonnen.map((q, i) => [1000 + i, q]), ...pylonen.map((q, i) => [2000 + i, q]), ...ballen.map((q, i) => [3000 + i, q])];
+function pakAlles() {
+  const f = [NETVERSIE, net.rn, netTijd(), rit.tijd, rit.tel, rit.autos.length]; for (const a of rit.autos) f.push(a.nr, ...wagenPak(a));
+  const alles = spulLijst(), n = alles.length, erbij = ([c, q]) => { f.push(c, q.x, q.y, c < 3000 ? 0 : q.weg ? -60 : q.h); };
+  for (const e of alles) { const q = e[1], h = q.weg ? -60 : q.h || 0; if (q.sx === undefined || Math.abs(q.sx - q.x) + Math.abs(q.sy - q.y) + Math.abs(q.sh - h) > .01) { q.sx = q.x; q.sy = q.y; q.sh = h; q.vers = 12; } }
+  const start = net.beurt = ((net.beurt || 0) + 7) % n; let stil = 4;
+  for (let i = 0; i < n && f.length < 285; i++) { const e = alles[(start + i) % n]; if (e[1].vers > 0) { e[1].vers--; erbij(e); } }
+  for (let i = 0; i < n && stil && f.length < 285; i++) { net.stil = ((net.stil || 0) + 1) % n; const e = alles[net.stil]; if (!(e[1].vers > 0)) { erbij(e); stil--; } }
+  return f;
+}
+function leesAlles(f) {
+  if (!net || net.rol !== 'gast' || !rit || f[0] !== NETVERSIE || f[1] !== rit.rn) return;
+  const autos = new Map(), spul = new Map(); let i = 6; for (let k = 0; k < f[5]; k++, i += 8) autos.set(f[i], Array.from(f.slice(i + 1, i + 8))); for (; i + 3 < f.length; i += 4) spul.set(f[i], [f[i + 1], f[i + 2], f[i + 3]]);
+  if (Math.abs(f[4] - rit.tel) > .12) rit.tel = f[4]; if (Math.abs(f[3] - rit.tijd) > .3) rit.tijd = f[3];
+  lijnErbij(net.lijn, f[2], { autos, spul });
+}
+function vanGastSnel(id, f) {
+  if (!net || net.rol !== 'maker' || !rit || f[0] !== NETVERSIE + 1 || f[1] !== net.rn || f.length < 10) return;
+  const a = rit.autos.find(q => q.id === id), w = Array.from(f.slice(3, 10)); if (!a || !a.ver || !w.every(Number.isFinite)) return;
+  w[0] = clamp(w[0], -HALF, HALF); w[1] = clamp(w[1], -HALF, HALF); w[3] = clamp(w[3], -TURBOMAX - 5, TURBOMAX + 5); lijnErbij(a.lijn, f[2], { w });
+}
+const voorwerp = c => c < 2000 ? tonnen[c - 1000] : c < 3000 ? pylonen[c - 2000] : ballen[c - 3000];
+// de maker: de wagens van de andere kinderen. De gast: alle andere wagens en al wat kan rollen
+function speelAf(dt) {
+  if (net.rol === 'maker') { for (const a of rit.autos) if (a.ver && a.lijn.s.length) { const [A, B, u, over] = lijnPlek(a.lijn, lijnTijd(a.lijn, dt)); zetVer(a, A.w, B && B.w, u, over, dt); } return; }
+  const L = net.lijn; if (!L.s.length) return; const t = lijnTijd(L, dt), [A, B, u, over] = lijnPlek(L, t);
+  for (const a of rit.autos) if (a.ver) zetVer(a, A.autos.get(a.nr), B && B.autos.get(a.nr), u, over, dt);
+  const doel = (q, x, y, h, vx, vy) => { q.tx = x; q.ty = y; q.th = h; q.tvx = vx; q.tvy = vy; };
+  for (const s of L.s) if (s.T <= t && !s.klaar) { s.klaar = true; for (const [c, p] of s.spul) { const q = voorwerp(c); if (q) doel(q, p[0], p[1], p[2], q.tvx && Math.hypot(p[0] - q.tx, p[1] - q.ty) > .01 ? q.tvx : 0, q.tvy && Math.hypot(p[0] - q.tx, p[1] - q.ty) > .01 ? q.tvy : 0); } }
+  if (B) for (const [c, p] of B.spul) { const q = voorwerp(c), o = A.spul.get(c); if (!q || !o || p[2] < -20 || o[2] < -20 || Math.hypot(p[0] - o[0], p[1] - o[1]) > 8) continue; const T = B.T - A.T; doel(q, o[0] + (p[0] - o[0]) * u, o[1] + (p[1] - o[1]) * u, o[2] + (p[2] - o[2]) * u, (p[0] - o[0]) / T, (p[1] - o[1]) / T); }
+  while (L.s.length > 2 && L.s[1].T < t) L.s.shift();
+}
+// de gast: wat jij zelf net raakte, beweegt hier meteen. Daarna schuift het zacht naar de plaats van de maker
+function spulStap(dt) {
+  const volg = (q, bal) => {
+    if (q.eigen > 0) { if ((q.eigen -= dt) <= 0) q.zacht = .6; return true; } if (q.tx === undefined) return false; if (q.zacht > 0) q.zacht -= dt;
+    const ver = Math.hypot(q.tx - q.x, q.ty - q.y) > 14 || (bal && (q.th < -20 || q.h < -20)), f = q.zacht > 0 && !ver ? Math.min(1, dt * 9) : 1; q.x += (q.tx - q.x) * f; q.y += (q.ty - q.y) * f; if (bal) { const h = q.h; q.h += (q.th - q.h) * f; q.vh = ver ? 0 : clamp((q.h - h) / dt, -30, 30); } q.vx = q.tvx; q.vy = q.tvy; return false;
+  };
+  const lim = HALF - 1;
+  for (const t of tonnen) if (volg(t)) { t.x = clamp(t.x + t.vx * dt, -lim, lim); t.y = clamp(t.y + t.vy * dt, -lim, lim); const f = Math.exp(-2.5 * dt); t.vx *= f; t.vy *= f; }
+  for (const t of tonnen) if (t.boem > 0) t.boem -= dt;
+  for (const p of pylonen) if (volg(p)) { p.x += p.vx * dt; p.y += p.vy * dt; const f = Math.exp(-3 * dt); p.vx *= f; p.vy *= f; } else p.om = p.tx !== undefined && Math.hypot(p.x - p.x0, p.y - p.y0) > .05 ? 12 : 0;
+  for (const b of ballen) if (!volg(b, true)) { b.weg = !!b.gast && !(b.h > -20); b.slaap = false; b.thuis = false; b.vl = grond(b.x, b.y) + BALLEN[b.s].r; }
+}
+/* botsen met een wagen van een ander toestel: jij veert terug en de ander krijgt een duw toegestuurd */
+function botsVer(ik, hij, nx, ny, rel) {
+  const nu = performance.now(), r = ik.raak ||= {}; if (r[hij.id] > nu) return; r[hij.id] = nu + 250;
+  ik.px -= nx * rel * .45; ik.py -= ny * rel * .45; ik.v *= .87; hij.dvx = (hij.dvx || 0) + nx * rel * .6; hij.dvy = (hij.dvy || 0) + ny * rel * .6;
+  if (rel > 5) persoonlijk(ik, 'bots', .6); stuurDuw(ik.id, hij.id, nx * rel * .65, ny * rel * .65);
+}
+function stuurDuw(van, naar, x, y) { const d = { t: 'duw', van, naar, x: r2(x), y: r2(y) }; if (net.rol === 'gast') stuur(net.conn, d); else stuur(net.conns.get(naar), d); }
+function krijgDuw(d) {
+  const ik = rit && mijnWagen(), x = clamp(Number(d.x) || 0, -25, 25), y = clamp(Number(d.y) || 0, -25, 25); if (!ik || ik.lucht > 0) return; const nu = performance.now(), r = ik.raak ||= {}; if (r[d.van] > nu) return; r[d.van] = nu + 250;
+  ik.px += x; ik.py += y; ik.v *= .9; if (Math.hypot(x, y) > 3.2) persoonlijk(ik, 'bots', .6);
+}
+/* de gast meldt zelf door welke poort hij rijdt en welke munt hij pakt. De maker beslist wat er dan gebeurt */
+function gastRegels(a) {
+  let pad = -1; if (a.lucht <= 0) for (let p = 0; p < 4; p++) { const [x, y] = padPos(p); if (Math.hypot(a.x - x, a.y - y) < PAD_R) { pad = p; break; } }
+  const binnen = pad !== -1 && pad !== a.binnen; a.binnen = pad; if (binnen && rit.open & (1 << pad)) stuur(net.conn, { t: 'poort', p: pad, n: rit.nr });
+  if (a.lucht <= 0) rit.munten.forEach((m, i) => { if (!m || Math.hypot(a.x - m[0], a.y - m[1]) >= 2.8) return; stuur(net.conn, { t: 'munt', i, x: m[0], y: m[1] }); (rit.gepakt ||= {})[m[0] + '/' + m[1]] = performance.now() + 1200; rit.munten[i] = null; persoonlijk(a, 'munt'); });
+}
+function gastStap(dt) {
+  if (!rit.som) return;
+  if (rit.tel > 0) rit.tel -= dt; else rit.tijd = Math.max(0, rit.tijd - dt);
+  telScherm(rit.tel); speelAf(dt); rit.schok = Math.max(0, rit.schok - dt * 2.5);
+  const ik = mijnWagen();
+  if (ik && rit.tel <= 0) {
+    eigenInvoer(ik.inp, [SET_ZQSD, SET_PIJL]); if (st.fase !== 'play') { ik.inp.gas = ik.inp.rem = ik.inp.stuur = 0; ik.inp.joy = false; }
+    rij(ik, dt); botsAutos(); balStap(dt); uitdagingStap(dt); gastRegels(ik);
+  }
+  spulStap(dt); if ((hudKlok -= dt) <= 0) { hudKlok = .25; hud(); }
+}
 let netKlok = 0;
 const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
 function netLus(t) {
-  if (!net || !rit) return;
-  if (net.rol === 'maker' && !net.inLobby && t - netKlok > 66) {
-    netKlok = t;
-    stuurAlle({
-      t: 'st', tijd: r1(rit.tijd), tel: r2(rit.tel), q: rit.som.q, o: rit.som.opties, sp: rit.spots, op: rit.open, m: rit.munten,
-      a: rit.autos.map(a => [a.id, r1(a.x), r1(a.y), r2(a.dir), r1(a.v), r1(a.turbo), r2(a.lucht), a.juist, a.punten, a.fout, a.munten, a.muntTel || 0, a.glij > 0 ? 1 : 0]),
-      to: tonnen.map(x => [r1(x.x), r1(x.y)]), py: pylonen.map(p => p.om ? [r1(p.x), r1(p.y)] : 0), ud: uitdagingData(), ba: ballen.map(b => b.thuis || b.weg ? 0 : [r1(b.x), r1(b.y), r1(b.h)]),
-    });
-  }
-  if (net.rol === 'gast' && t - netKlok > 50 && st.fase !== 'end') {
-    netKlok = t;
-    const inp = {}; eigenInvoer(inp, [SET_ZQSD, SET_PIJL]);
-    if (st.fase !== 'play') { inp.gas = inp.rem = inp.stuur = 0; inp.joy = false; }
-    stuur(net.conn, { t: 'inp', g: inp.gas, r: inp.rem, s: inp.stuur, j: inp.joy, x: r2(inp.jx), y: r2(inp.jy) });
-  }
+  if (!net || !rit || t - netKlok < 30) return;
+  if (net.rol === 'maker' && !net.inLobby) {
+    netKlok = t; const S = { t: 'st', n: rit.nr, q: rit.som.q, o: rit.som.opties, sp: rit.spots, op: rit.open, m: rit.munten, a: rit.autos.map(a => [a.nr, a.juist, a.punten, a.fout, a.munten, a.muntTel || 0]) };
+    // de stand gaat enkel mee als er iets verandert, en elke seconde een keer om zeker te zijn
+    const merk = JSON.stringify(S) + uitdagingMerk(); if (merk !== net.merk || t - net.staatKlok > 1000) { net.merk = merk; net.staatKlok = t; stuurAlle({ ...S, tijd: r2(rit.tijd), tel: r2(rit.tel), ud: uitdagingData() }); }
+    const f = pakAlles(); for (const c of net.conns.values()) stuurSnel(c, f);
+  } else if (net.rol === 'gast' && st.fase !== 'end') { const a = mijnWagen(); if (a && rit.som) { netKlok = t; stuurSnel(net.conn, [NETVERSIE + 1, rit.rn, netTijd(), ...wagenPak(a)]); } }
 }
 
 async function doeMee() {
@@ -4528,7 +4669,7 @@ async function doeMee() {
     if (net !== mijn) return;
     const c = peer.connect(PEER_VOORVOEGSEL + code, { reliable: true });
     mijn.conn = c;
-    c.on('open', () => stuur(c, { t: 'hallo', naam: st.naam, kleur: st.kleur, type: st.voertuig }));
+    c.on('open', () => { maakSnel(c, leesAlles); stuur(c, { t: 'hallo', v: NETVERSIE, naam: st.naam, kleur: st.kleur, type: st.voertuig }); });
     c.on('data', d => vanMaker(mijn, d));
     c.on('close', () => { if (net === mijn) netFout('Het spel is gestopt of de verbinding is weg.'); });
   });
@@ -4541,43 +4682,30 @@ async function doeMee() {
 
 function vanMaker(mijn, d) {
   if (net !== mijn || !d || typeof d !== 'object') return;
-  if (d.t === 'welkom') { net.binnen = true; net.ikId = d.id; }
+  if (d.t === 'welkom') { if (d.v !== NETVERSIE) return netFout('Het toestel van de maker heeft nog de oude versie. Herlaad daar de pagina.'); net.binnen = true; net.ikId = d.id; }
   else if (d.t === 'vol') netFout('Dit spel is al bezig of zit vol.');
   else if (d.t === 'lobby') { net.lobby = d; if (st.fase === 'wacht' || st.fase === 'menu') toonLobby(d); }
   else if (d.t === 'start') {
     bouwArena(); wisUitdaging(); arenaVersie++; st.jaar = d.jaar; if (Array.isArray(d.ops) && d.ops.length) st.ops = d.ops.filter(o => o in BEWERKINGEN); st.tot = GROOTTES.includes(d.tot) ? d.tot : 0;
-    const autos = d.autos.map((a, i) => Object.assign(maakAuto(a.id, schoon(String(a.naam)), String(a.kleur), true, i, d.autos.length, String(a.type)), { tx: 0, ty: 0, tdir: 0, nieuw: true }));
-    rit = { autos, volg: [net.ikId], tijd: 0, tel: 3, som: null, spots: [0, 3, 6, 9], open: 15, munten: [], schok: 0, extra: !!d.extra, donker: 0, klein: 0, vol: 0, storm: null };
+    const autos = d.autos.map((a, i) => Object.assign(maakAuto(a.id, schoon(String(a.naam)), String(a.kleur), true, i, d.autos.length, String(a.type)), { nr: a.nr, ver: a.id !== net.ikId })); Object.assign(net, { lijn: maakLijn(), nul: performance.now() / 1000 });
+    rit = { rn: d.rn, nr: 0, autos, volg: [net.ikId], tijd: 0, tel: 3, som: null, spots: [0, 3, 6, 9], open: 15, munten: [], schok: 0, extra: !!d.extra, donker: 0, klein: 0, vol: 0, storm: null };
     telVorig = 0;
     toonScherm('play');
   }
   else if (d.t === 'st' && rit) {
-    rit.tijd = d.tijd; rit.tel = d.tel; rit.som = { q: String(d.q), opties: d.o }; rit.spots = d.sp; rit.open = d.op; rit.munten = d.m;
-    const ids = new Set();
-    for (const [id, x, y, dir, v, turbo, lucht, juist, punten, fout = 0, munten = 0, muntTel = 0, glij = 0] of d.a) {
-      ids.add(id);
-      const a = rit.autos.find(q => q.id === id); if (!a) continue;
-      Object.assign(a, { tx: x, ty: y, tdir: dir, v, turbo, lucht, juist, punten, fout, munten, muntTel, glij });
-      if (a.nieuw) { a.x = x; a.y = y; a.dir = dir; a.nieuw = false; }
-    }
-    rit.autos = rit.autos.filter(a => ids.has(a.id));
-    d.to.forEach((p, i) => { const t = tonnen[i]; if (t) { t.vx = (p[0] - (t.tx ?? t.x)) / .07; t.vy = (p[1] - (t.ty ?? t.y)) / .07; t.tx = p[0]; t.ty = p[1]; } });
-    d.ba?.forEach((p, i) => { const b = ballen[i]; if (b) { [b.tx, b.ty, b.th] = p || (b.gast ? [b.x, b.y, -60] : [b.x0, b.y0, BALLEN[b.s].r]); } }); if (d.ud) uitdagingVan(d.ud);
-    d.py.forEach((p, i) => { const q = pylonen[i]; if (!q) return; if (p) { q.x = p[0]; q.y = p[1]; q.om = 1; } else { q.x = q.x0; q.y = q.y0; q.om = 0; } });
+    const nu = performance.now(), ik = mijnWagen(); if (!rit.som || Math.abs(d.tel - rit.tel) > .12) rit.tel = d.tel; if (Math.abs(d.tijd - rit.tijd) > .3) rit.tijd = d.tijd;
+    if (d.n !== rit.nr) { rit.nr = d.n; if (ik) ik.binnen = -1; }
+    rit.som = { q: String(d.q), opties: d.o }; rit.spots = d.sp; rit.open = d.op; rit.munten = d.m.map(m => m && rit.gepakt?.[m[0] + '/' + m[1]] > nu ? null : m);
+    const S = new Map(d.a.map(q => [q[0], q])); for (const a of rit.autos) { const q = S.get(a.nr); if (q) [, a.juist, a.punten, a.fout, a.munten, a.muntTel] = q; } rit.autos = rit.autos.filter(a => S.has(a.nr));
+    if (d.ud) uitdagingVan(d.ud);
   }
-  else if (d.t === 'ev') toonEv(d);
+  else if (d.t === 'p' && Array.isArray(d.f)) leesAlles(d.f);
+  else if (d.t === 'duw') krijgDuw(d);
+  else if (d.t === 'ev') {
+    const ik = rit && mijnWagen(); if (ik && d.g === 'som' && d.w === ik.id) { ik.turbo = TURBOV; ik.v = Math.min(TURBOMAX, Math.max(ik.v, 0) + TURBOV); } if (ik && d.g === 'fout' && d.alleen === ik.id) ik.v *= .3;
+    toonEv(d);
+  }
   else if (d.t === 'einde') toonEinde(d.rang, d.ik || []);
-}
-
-function gastStap(dt) {
-  if (!rit.som) return;
-  telScherm(rit.tel);
-  const f = Math.min(1, dt * 15);
-  for (const a of rit.autos) { a.x += (a.tx - a.x) * f; a.y += (a.ty - a.y) * f; a.dir += hoekVerschil(a.dir, a.tdir) * f; }
-  for (const t of tonnen) if (t.tx !== undefined) { t.x += (t.tx - t.x) * f; t.y += (t.ty - t.y) * f; }
-  for (const b of ballen) if (b.tx !== undefined) { const q = Math.hypot(b.tx - b.x, b.ty - b.y) > 14 || b.th < -20 || b.h < -20 ? 1 : f; b.x += (b.tx - b.x) * q; b.y += (b.ty - b.y) * q; b.h += (b.th - b.h) * q; }
-  rit.schok = Math.max(0, rit.schok - dt * 2.5);
-  if ((hudKlok -= dt) <= 0) { hudKlok = .25; hud(); }
 }
 
 /* ================= schermen ================= */
