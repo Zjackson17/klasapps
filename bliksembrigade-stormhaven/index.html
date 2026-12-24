@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bliksembrigade: Stormhaven</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/stijl.css">
+</head>
+<body>
+<canvas id="veld" aria-label="Speelveld"></canvas>
+
+<div id="hud" hidden>
+  <div class="boven">
+    <section id="ploeg0" class="ploeg plaat"></section>
+    <div class="midden plaat">
+      <div class="tijd"><span id="klok">30</span><span id="ronde"></span></div>
+      <div class="vlaag"><div id="windzak"></div><span id="wind"></span></div>
+    </div>
+    <section id="ploeg1" class="ploeg plaat"></section>
+    <div class="hoek">
+      <button type="button" class="klein" data-doe="pauze" tabindex="-1" aria-label="Pauzeren">II</button>
+      <button type="button" class="klein" id="reset" data-doe="reset" tabindex="-1" hidden>Reset</button>
+    </div>
+  </div>
+  <div id="melding" role="status" aria-live="polite"><strong id="melding-kop"></strong><span id="melding-sub"></span></div>
+  <div class="onder">
+    <div class="duim links">
+      <button type="button" class="toets" data-actie="links" tabindex="-1" aria-label="Naar links">◀</button>
+      <button type="button" class="toets" data-actie="rechts" tabindex="-1" aria-label="Naar rechts">▶</button>
+      <button type="button" class="toets" data-actie="spring" tabindex="-1">Spring</button>
+    </div>
+    <div class="paneel">
+      <div class="meters plaat"><span>Hoek <b id="hoek"></b></span><span class="kracht"><i id="krachtbalk"></i></span><span>Kracht <b id="kracht"></b></span></div>
+      <div id="gadgets"></div>
+    </div>
+    <div class="duim rechts">
+      <div class="mik">
+        <button type="button" class="toets" data-actie="op" tabindex="-1" aria-label="Hoger mikken">▲</button>
+        <button type="button" class="toets" data-actie="neer" tabindex="-1" aria-label="Lager mikken">▼</button>
+      </div>
+      <button type="button" class="toets vuur" data-actie="vuur" tabindex="-1">Vuur</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="scherm" id="s-menu">
+    <h1><span>Bliksembrigade</span> Stormhaven</h1>
+    <p class="intro">Twee ploegen onderhoudsrobots, één drijvende schroothaven. Lees de stormvlaag, sla de grond weg en blijf als laatste droog.</p>
+    <nav>
+      <button type="button" class="hoofd" data-doe="spelen" data-eerst>Op dezelfde computer</button>
+      <button type="button" class="hoofd" data-doe="online">Online tegen elkaar</button>
+      <button type="button" data-doe="oefenen">Oefenen</button>
+      <button type="button" data-doe="besturing">Besturing</button>
+    </nav>
+  </section>
+
+  <section class="scherm breed" id="s-online" hidden>
+    <h2>Online tegen elkaar</h2>
+    <p class="intro">Twee computers, elk één ploeg. Om de beurt is een ploeg aan zet, en je ziet alles wat de andere ploeg doet.</p>
+    <p id="online-fout" role="alert"></p>
+    <form id="meedoen">
+      <label class="veld kort"><span>Naam van jouw ploeg</span><input id="naam-online" maxlength="16" autocomplete="off" placeholder="Geen echte naam nodig"></label>
+      <div class="velden twee">
+        <fieldset><legend>Eerste computer</legend><p>Kies de arena. Daarna krijg je een code.</p><button type="button" class="hoofd" data-doe="maken" data-eerst>Nieuw spel maken</button></fieldset>
+        <fieldset><legend>Tweede computer</legend><p><label for="code-in">Typ de code van de andere ploeg.</label></p>
+          <div class="rij"><input id="code-in" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required title="De code heeft vier cijfers"><button type="submit">Meespelen</button></div></fieldset>
+      </div>
+      <div class="rij"><button type="button" data-doe="terug">Terug</button></div>
+    </form>
+  </section>
+
+  <section class="scherm smal" id="s-wacht" hidden>
+    <h2 id="wacht-titel"></h2>
+    <strong id="code" aria-live="polite"></strong>
+    <p id="wacht-tekst" role="status"></p>
+    <nav><button type="button" data-doe="terug" data-eerst>Annuleren</button></nav>
+  </section>
+
+  <section class="scherm breed" id="s-instellen" hidden>
+    <h2 id="instel-titel">Nieuwe match</h2>
+    <form id="formulier">
+      <div class="velden">
+        <label class="veld p0"><span>▲ Ploeg 1</span><input id="naam0" maxlength="16" autocomplete="off" placeholder="De Klinknagels"></label>
+        <label class="veld p1"><span>● Ploeg 2</span><input id="naam1" maxlength="16" autocomplete="off" placeholder="De Zoutlopers"></label>
+        <label class="veld"><span>Beurttijd</span>
+          <select id="beurttijd"><option value="15">15 seconden</option><option value="20">20 seconden</option><option value="30" selected>30 seconden</option><option value="45">45 seconden</option><option value="60">60 seconden</option></select>
+        </label>
+      </div>
+      <fieldset><legend>Arena</legend><div id="arenas"></div></fieldset>
+      <div class="rij"><button type="submit" class="hoofd" id="start-knop" data-eerst>Start</button><button type="button" data-doe="terug">Terug</button></div>
+    </form>
+  </section>
+
+  <section class="scherm breed" id="s-besturing" hidden>
+    <h2>Besturing</h2>
+    <div class="kolommen">
+      <dl>
+        <div><dt><kbd>A</kbd> <kbd>D</kbd> of <kbd>←</kbd> <kbd>→</kbd></dt><dd>Lopen (op azerty ook <kbd>Q</kbd>)</dd></div>
+        <div><dt><kbd>W</kbd></dt><dd>Springen (op azerty ook <kbd>Z</kbd>)</dd></div>
+        <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Mikken; kort tikken is fijner</dd></div>
+        <div><dt><kbd>Spatie</kbd></dt><dd>Inhouden voor kracht, loslaten om te schieten</dd></div>
+        <div><dt><kbd>1</kbd> tot <kbd>4</kbd></dt><dd>Gadget kiezen</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Pauze</dd></div>
+        <div><dt>Slepen op het veld</dt><dd>Rondkijken</dd></div>
+        <div><dt>Scrollen of knijpen</dt><dd>In- en uitzoomen</dd></div>
+      </dl>
+      <ul>
+        <li><b>Spijkerbol</b> Licht, drijft sterk af, ontploft bij inslag. Onbeperkt.</li>
+        <li><b>Veerpot</b> Zwaar, stuitert en barst na 3 seconden. Grote krater.</li>
+        <li><b>Magneetpuls</b> Duwt robots opzij, zonder schade aan terrein of HP.</li>
+        <li><b>Ankerklem</b> Dempt je eerstvolgende terugslag tot je volgende beurt.</li>
+        <li><b>Stormvlaag</b> Blijft een hele ronde gelijk: beide ploegen schieten met dezelfde wind.</li>
+        <li><b>Na je actie</b> heb je nog 3 seconden om weg te lopen.</li>
+        <li><b>Online</b> Elke computer heeft één ploeg. Pauzeer je tijdens je beurt, dan wacht de andere ploeg.</li>
+      </ul>
+    </div>
+    <div class="rij"><button type="button" class="hoofd" data-doe="terug" data-eerst>Terug</button></div>
+  </section>
+
+  <section class="scherm smal" id="s-pauze" hidden>
+    <h2>Pauze</h2>
+    <nav>
+      <button type="button" class="hoofd" data-doe="hervat" data-eerst>Verder spelen</button>
+      <button type="button" data-doe="besturing">Besturing</button>
+      <button type="button" data-doe="geluid" aria-pressed="true">Geluid aan</button>
+      <button type="button" data-doe="reset">Opnieuw beginnen</button>
+      <button type="button" data-doe="menu">Naar het menu</button>
+    </nav>
+  </section>
+
+  <section class="scherm smal" id="s-einde" hidden>
+    <h2 id="einde-titel"></h2>
+    <p id="einde-tekst"></p>
+    <p id="einde-net" role="status"></p>
+    <nav>
+      <button type="button" class="hoofd" id="rematch" data-doe="rematch" data-eerst>Rematch</button>
+      <button type="button" data-doe="menu">Naar het menu</button>
+    </nav>
+  </section>
+</main>
+
+<script src="js/arenas.js"></script>
+<script src="js/terrein.js"></script>
+<script src="js/simulatie.js"></script>
+<script src="js/beurten.js"></script>
+<script src="js/tekening.js"></script>
+<script src="js/weergave.js"></script>
+<script src="js/geluid.js"></script>
+<script src="js/invoer.js"></script>
+<script src="js/online.js"></script>
+<script src="js/hoofd.js"></script>
+</body>
+</html>
