@@ -332,13 +332,20 @@
 
   BB.PLOEGEN = [
     { kleur: '#f2b13c', donker: '#7a4a12', teken: '▲' },
-    { kleur: '#74cbdc', donker: '#1d5566', teken: '●' }
+    { kleur: '#74cbdc', donker: '#1d5566', teken: '●' },
+    { kleur: '#93d468', donker: '#2f5f1e', teken: '■' },         // vanaf hier enkel voor ieder voor zich
+    { kleur: '#f79ac6', donker: '#7d2a53', teken: '◆' },
+    { kleur: '#b7a4ff', donker: '#46348c', teken: '★' },
+    { kleur: '#f6f0e2', donker: '#6b6558', teken: '✚' }
   ];
+  const ster = Array.from({ length: 10 }, (_, i) => { const a = i * TAU / 10 - TAU / 4, r = i % 2 ? 0.5 : 1.2; return [Math.cos(a) * r, Math.sin(a) * r]; });
+  const VORMEN = [[[0, -1], [1, 0.8], [-1, 0.8]], null, [[-0.85, -0.85], [0.85, -0.85], [0.85, 0.85], [-0.85, 0.85]], [[0, -1.15], [1.05, 0], [0, 1.15], [-1.05, 0]], ster,
+    [[-0.35, -1], [0.35, -1], [0.35, -0.35], [1, -0.35], [1, 0.35], [0.35, 0.35], [0.35, 1], [-0.35, 1], [-0.35, 0.35], [-1, 0.35], [-1, -0.35], [-0.35, -0.35]]];
 
   function ploegteken(c, t, x, y, r) {
     c.fillStyle = BB.PLOEGEN[t].kleur;
-    if (t) cirkel(c, x, y, r * 0.9);
-    else pad(c, [[x, y - r], [x + r, y + r * 0.8], [x - r, y + r * 0.8]]);
+    if (VORMEN[t]) pad(c, VORMEN[t].map(([a, b]) => [x + a * r, y + b * r]));
+    else cirkel(c, x, y, r * 0.9);
     c.fill();
   }
 
@@ -425,14 +432,17 @@
   }
 
   // Klein overzicht van een arena voor het instelscherm.
-  function kaartje(c, arena, b, h) {
+  // los: startplaatsen zonder ploegteken, want bij ieder voor zich ligt niet vast wie waar begint.
+  function kaartje(c, arena, b, h, los) {
     c.fillStyle = verloop(c, 0, h, '#6b3324', '#e0954f'); c.fillRect(0, 0, b, h);
     const s = b / WB;
     c.save(); c.translate(0, h - 960 * s); c.scale(s, s);
     c.fillStyle = 'rgba(60,30,22,.55)';
     for (const a of arena.achter) c.fillRect(a.x, a.y, Math.max(a.b, 5), a.h);
     for (const st of arena.stukken) { c.fillStyle = st.soort === 'steiger' ? '#f0b777' : '#33211b'; pad(c, BB.hoekpunten(st)); c.fill(); }
-    arena.starts.forEach((ploeg, t) => ploeg.forEach(([x, y]) => ploegteken(c, t, x, y - 26, 24)));
+    arena.starts.forEach((ploeg, t) => ploeg.forEach(([x, y]) => {
+      if (los) { c.fillStyle = '#fff1cf'; cirkel(c, x, y - 26, 19); c.fill(); } else ploegteken(c, t, x, y - 26, 24);
+    }));
     c.fillStyle = '#10262b'; c.fillRect(0, WATER, WB, WH);
     c.restore();
   }

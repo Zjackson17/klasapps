@@ -1,5 +1,5 @@
 // Beurtverloop: aankondiging -> vraag -> sturen -> afwikkeling -> volgende beurt of einde.
-// Een fout antwoord slaat sturen en afwikkeling over: de andere ploeg is meteen aan de beurt.
+// Een fout antwoord slaat sturen en afwikkeling over: de volgende is meteen aan de beurt.
 (function (BB) {
   'use strict';
   const DT = BB.DT;
@@ -12,13 +12,14 @@
   const NAMEN = [['Bout', 'Ratel', 'Spoel'], ['Moer', 'Wig', 'Klink']];
 
   class Match {
-    // modus: 'duel' of 'oefenen'; start: index van de ploeg die begint; vraag: functie die een som maakt, of niets
+    // modus: 'duel', 'ieder' (ieder voor zich: elke ploeg is één speler, 3 tot 6) of 'oefenen'; start: index van de ploeg die begint; vraag(ploeg): maakt een som, of niets
     // figuren: per ploeg een plaats in BB.FIGUREN, enkel voor het uiterlijk
     // toeval: functie die een getal van 0 tot 1 geeft; online hebben beide toestellen dezelfde
     constructor({ arena, namen, figuren = [0, 1], beurttijd = 30, modus = 'duel', start = 0, vraag = null, toeval = Math.random, meld = () => {} }) {
       this.toeval = toeval;
       this.arena = arena;
       this.oefenen = modus === 'oefenen';
+      this.ieder = modus === 'ieder';
       this.beurttijd = this.oefenen ? Infinity : beurttijd;
       this.start = start;
       this.maakVraag = this.oefenen ? null : vraag;
@@ -26,13 +27,15 @@
       this.gekozen = null;       // plaats van het gekozen antwoord
       this.meld = meld;
       this.wereld = new BB.Wereld(arena, meld);
-      this.teams = [0, 1].map(t => ({
+      const starts = this.ieder ? this.lossePlaatsen(arena, namen.length) : arena.starts;
+      this.teams = starts.map((plaatsen, t) => ({
         naam: namen[t],
         voorraad: BB.GADGETS.map(g => this.oefenen ? Infinity : g.voorraad),
         gadget: 0,
         laatste: -1,             // index van de robot die het laatst aan de beurt was
-        robots: arena.starts[t].map(([x, y], i) => this.wereld.voegRobotToe({
-          team: t, nr: i, figuur: figuren[t], naam: NAMEN[t][i], x, y, kijk: t ? -1 : 1, doelwit: this.oefenen && t === 1 }))
+        robots: plaatsen.map(([x, y], i) => this.wereld.voegRobotToe({
+          team: t, nr: this.ieder ? t % 3 : i, figuur: figuren[t], naam: this.ieder ? namen[t] : NAMEN[t][i], x, y,
+          kijk: x < BB.WERELD.b / 2 ? 1 : -1, doelwit: this.oefenen && t === 1 }))
       }));
       if (this.oefenen) {        // één robot oefent, op de open startplek
         const [r, ...rest] = this.teams[0].robots;
@@ -40,16 +43,33 @@
         this.teams[0].robots = [r];
       }
       this.ronde = 0;
-      this.beurtInRonde = 2;
+      this.beurtInRonde = this.teams.length;
       this.lading = null;        // 0..1 terwijl de speler kracht opbouwt
       this.mikDuur = 0;
-      this.winnaar = null;       // 0, 1 of -1 bij gelijkspel
+      this.winnaar = null;       // index van de ploeg, of -1 bij gelijkspel
       this.volgendeBeurt();
     }
 
     get ploeg() { return this.teams[this.team]; }
     get gadget() { return BB.GADGETS[this.ploeg.gadget]; }
     levend(t) { return this.teams[t].robots.filter(r => r.leeft); }
+
+    // Index van de ploeg die na deze aan de beurt komt.
+    get volgende() {
+      const n = this.teams.length;
+      let t = this.team;
+      do t = (t + 1) % n; while (t !== this.team && !this.levend(t).length);
+      return t;
+    }
+
+    // Ieder voor zich: één startplaats per speler, gespreid over de arena en bij elke match anders verdeeld.
+    lossePlaatsen(arena, n) {
+      const R = k => Math.floor(this.toeval() * k), links = R(2);
+      const vrij = [links ? 1 : 4, links ? 4 : 1, 2 + R(2)].slice(0, 6 - n);   // met minder spelers blijven deze leeg
+      const p = arena.starts.flat().sort((a, b) => a[0] - b[0]).filter((_, i) => !vrij.includes(i));
+      for (let i = n - 1; i > 0; i--) { const j = R(i + 1); [p[i], p[j]] = [p[j], p[i]]; }
+      return p.map(plaats => [plaats]);
+    }
 
     naarFase(fase) {
       this.fase = fase;
@@ -61,13 +81,16 @@
     }
 
     volgendeBeurt() {
-      if (this.beurtInRonde === 2) {   // beide ploegen speelden met dezelfde vlaag
-        this.beurtInRonde = 0;
-        this.ronde++;
-        this.wereld.wind = Math.round(this.toeval() * 20 - 10) / 10;
-      }
-      this.nieuweRonde = this.beurtInRonde === 0;
-      this.team = (this.start + this.beurtInRonde++) % 2;
+      this.nieuweRonde = false;
+      do {
+        if (this.beurtInRonde === this.teams.length) {   // iedereen speelde met dezelfde vlaag
+          this.beurtInRonde = 0;
+          this.ronde++;
+          this.wereld.wind = Math.round(this.toeval() * 20 - 10) / 10;
+          this.nieuweRonde = true;
+        }
+        this.team = (this.start + this.beurtInRonde++) % this.teams.length;
+      } while (!this.levend(this.team).length);          // wie uitgeschakeld is, slaat over
       const p = this.ploeg, n = p.robots.length;
       do p.laatste = (p.laatste + 1) % n; while (!p.robots[p.laatste].leeft);
       this.begin(p.robots[p.laatste]);
@@ -84,7 +107,7 @@
     }
 
     stelVraag() {
-      this.vraag = this.maakVraag();
+      this.vraag = this.maakVraag(this.team);
       this.gekozen = null;
       this.naarFase('vraag');
     }
@@ -179,9 +202,9 @@
         else this.naarFase('einde');
         return;
       }
-      const a = this.levend(0).length, b = this.levend(1).length;
-      if (a && b) return this.volgendeBeurt();
-      this.winnaar = a ? 0 : b ? 1 : -1;
+      const over = this.teams.map((_, t) => t).filter(t => this.levend(t).length);
+      if (over.length > 1) return this.volgendeBeurt();
+      this.winnaar = over.length ? over[0] : -1;
       this.naarFase('einde');
     }
   }

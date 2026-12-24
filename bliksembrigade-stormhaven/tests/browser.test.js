@@ -157,6 +157,58 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     assert.deepStrictEqual(await figuren(), [4, 4, 4, 6, 6, 6]);
   });
 
+  await test('ieder voor zich: spelers kiezen, om de beurt, uitvallen, winnaar en rematch', async () => {
+    const p = await verse(), uit = (...wie) => p.evaluate(w => { const m = BB.app.match; w.forEach(t => m.wereld.schakelUit(m.teams[t].robots[0], 'schade')); }, wie);
+    const namen = () => p.$$eval('.speler .wissel span', k => k.filter(e => e.offsetParent).map(e => e.textContent));
+    const rijen = () => p.$$eval('#hud .robot', k => k.filter(e => e.offsetParent).map(e => [e.dataset.ploeg, e.querySelector('.rnaam').textContent, e.classList.contains('actief')].join()));
+    const schiet = async () => { await antwoord(p); await p.keyboard.press('Digit4'); await p.keyboard.press('Space', { delay: 80 }); };
+    await p.click('[data-doe=spelen]'); assert(await p.isVisible('#naam0') && !(await p.isVisible('#spelers')));
+    await p.click('[data-doe=ieder]'); assert(!(await p.isVisible('#naam0')) && !(await p.isVisible('#figuren0')) && await p.isVisible('#beurttijd'));
+    const knop = n => p.locator('#aantal button').nth(n - 3);
+    for (const n of [3, 6]) { await knop(n).click(); assert.strictEqual(new Set(await namen()).size, n); }
+    await p.waitForTimeout(150); await p.foto('100-ieder-zes'); await p.locator('#arenas').scrollIntoViewIfNeeded(); await p.foto('101-ieder-arenas');
+    for (let i = 0; i < 9; i++) { await p.locator('.speler').nth(i % 6).locator('button').nth(i % 2).click(); assert.strictEqual(new Set(await namen()).size, 6); }
+    await knop(4).click();
+    const kies = await namen();
+    await p.locator('.speler input').nth(0).fill('Noor'); await p.locator('.speler input').nth(2).fill('Noor');
+    await p.click('[data-doe=ploegen]'); assert(await p.isVisible('#naam0') && !(await p.isVisible('#spelers'))); await p.click('[data-doe=ieder]');
+    await p.click('#formulier [type=submit]');
+    const wie = ['Noor', kies[1], 'Noor 3', kies[3]];
+    assert.deepStrictEqual(await p.lees('m => [m.teams.map(t => t.naam), m.wereld.robots.map(r => BB.FIGUREN[r.figuur].naam)]'), [wie, kies]);
+    await p.waitForTimeout(100); assert.strictEqual(await p.textContent('#melding-kop'), 'Noor is aan zet');
+    await schiet(); await p.waitForFunction(() => BB.app.match.team === 1);
+    assert.deepStrictEqual(await rijen(), wie.map((n, i) => [i, n, i === 1].join()));
+    await antwoord(p); await p.waitForTimeout(2700); await p.foto('103-ieder-spel');
+    await uit(2); await p.keyboard.press('Digit4'); await p.keyboard.press('Space', { delay: 80 });
+    await p.waitForFunction(() => BB.app.match.team === 3);                      // speler 3 ligt eruit en slaat over
+    await schiet(); await p.waitForFunction(() => BB.app.match.team === 0);
+    assert.strictEqual(await p.lees('m => m.ronde'), 2);
+    await uit(1, 3); await antwoord(p); await p.keyboard.press('Digit4'); await p.keyboard.press('Space', { delay: 80 });
+    await p.waitForFunction(() => BB.app.scherm === 'einde', null, { timeout: 20000 });
+    await p.waitForTimeout(200); await p.foto('104-ieder-einde');
+    assert.deepStrictEqual([await p.textContent('#einde-titel'), await p.textContent('#einde-tekst')], ['Noor wint', 'Als laatste over na 2 rondes, met nog 100 HP.']);
+    await p.click('[data-doe=rematch]');
+    assert.deepStrictEqual(await p.lees('m => [m.ieder, m.team, m.ronde, m.teams.map(t => t.naam), m.wereld.robots.every(r => r.hp === 100)]'), [true, 1, 1, wie, true]);
+    await p.keyboard.press('Escape'); await p.click('#s-pauze [data-doe=menu]');   // terug naar twee ploegen: niets blijft hangen
+    await p.click('[data-doe=spelen]'); await p.click('[data-doe=ploegen]'); await p.click('#formulier [type=submit]'); await p.waitForTimeout(100);
+    assert.deepStrictEqual((await rijen()).map(r => r.split(',')[0]), ['0', '0', '0', '1', '1', '1']); assert(await p.isVisible('.ploegnaam'));
+  });
+
+  for (const [naam, viewport] of [['liggend', { width: 740, height: 360 }], ['staand', { width: 390, height: 780 }]])
+    await test(`ieder op telefoon ${naam}: zes spelers passen in beeld`, async () => {
+      const p = await verse({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+      await p.tap('[data-doe=spelen]'); await p.tap('[data-doe=ieder]'); await p.locator('#aantal button').nth(3).tap();
+      await p.locator('#spelers').scrollIntoViewIfNeeded(); await p.waitForTimeout(100); await p.foto('105-ieder-kaarten-' + naam);
+      for (const [l, r, h, breed] of await p.$$eval('.speler, .speler button, .speler input, .speler select', k => k.map(e => { const v = e.getBoundingClientRect(); return [v.left, v.right, v.height, e.scrollWidth > e.clientWidth + 1]; })))
+        assert(l >= 0 && r <= viewport.width && h >= 44 && !breed, 'spelerkaart: ' + [l, r, h, breed]);
+      assert(await p.$eval('#s-instellen', e => e.scrollWidth <= e.clientWidth));
+      await p.locator('.speler input').nth(5).fill('Maximiliaan!');
+      await p.locator('#formulier [type=submit]').scrollIntoViewIfNeeded(); await p.tap('#formulier [type=submit]');
+      await antwoord(p); await p.waitForTimeout(2700); await p.foto('106-ieder-spel-' + naam);
+      const vak = await p.$$eval('#hud .robot', k => k.map(e => { const v = e.getBoundingClientRect(), o = e.closest('.ploeg').getBoundingClientRect(); return v.width > 20 && v.left >= o.left && v.right <= o.right + 1 && v.bottom <= o.bottom + 1 && !!e.querySelector('.teken').offsetWidth; }));
+      assert.deepStrictEqual(vak, Array(6).fill(true));
+    });
+
   await test('gadgets: elk van de tien werkt met zijn eigen toets en legt zichzelf uit', async () => {
     const p = await verse();
     await p.click('[data-doe=oefenen]'); await p.locator('#figuren0 .figuur').nth(7).click(); await p.foto('05-oefenen-instellen');

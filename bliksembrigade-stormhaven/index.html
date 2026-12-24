@@ -48,7 +48,7 @@
 <main>
   <section class="scherm" id="s-menu">
     <h1><span>Bliksembrigade</span> Stormhaven</h1>
-    <p class="intro">Twee ploegen onderhoudsrobots, één drijvende schroothaven. Lees de stormvlaag, sla de grond weg en blijf als laatste droog.</p>
+    <p class="intro">Opwindfiguren van blik op een drijvende schroothaven. Speel met twee ploegen of ieder voor zich, lees de stormvlaag en blijf als laatste droog.</p>
     <nav>
       <button type="button" class="hoofd" data-doe="spelen" data-eerst>Op dezelfde computer</button>
       <button type="button" class="hoofd" data-doe="online">Online tegen elkaar</button>
@@ -83,6 +83,8 @@
   <section class="scherm breed" id="s-instellen" hidden>
     <h2 id="instel-titel">Nieuwe match</h2>
     <form id="formulier">
+      <fieldset id="spelvorm"><legend>Hoe spelen jullie?</legend>
+        <div class="keuzes"><button type="button" data-doe="ploegen" aria-pressed="true">Twee ploegen</button><button type="button" data-doe="ieder" aria-pressed="false">Ieder voor zich</button></div></fieldset>
       <div class="velden">
         <label class="veld p0"><span>▲ Ploeg 1</span><input id="naam0" maxlength="16" autocomplete="off" placeholder="De Klinknagels"></label>
         <label class="veld p1"><span>● Ploeg 2</span><input id="naam1" maxlength="16" autocomplete="off" placeholder="De Zoutlopers"></label>
@@ -94,6 +96,7 @@
         <fieldset class="p0"><legend><span>▲ Figuur van ploeg 1</span></legend><div id="figuren0" class="figuren"></div></fieldset>
         <fieldset class="p1"><legend><span>● Figuur van ploeg 2</span></legend><div id="figuren1" class="figuren"></div></fieldset>
       </div>
+      <fieldset id="spelers"><legend>Hoeveel spelers?</legend><div class="keuzes" id="aantal"></div><div id="spelerkaarten"></div></fieldset>
       <fieldset><legend>Arena</legend><div id="arenas"></div></fieldset>
       <div class="rij"><button type="submit" class="hoofd" id="start-knop" data-eerst>Start</button><button type="button" data-doe="terug">Terug</button></div>
     </form>
@@ -113,7 +116,8 @@
         <div><dt>Scrollen of knijpen</dt><dd>In- en uitzoomen</dd></div>
       </dl>
       <ul>
-        <li><b>Stormvlaag</b> Blijft een hele ronde gelijk: beide ploegen schieten met dezelfde wind.</li>
+        <li><b>Stormvlaag</b> Blijft een hele ronde gelijk: iedereen schiet met dezelfde wind.</li>
+        <li><b>Ieder voor zich</b> 3 tot 6 spelers, elk met één figuur en eigen gadgets. Wie als laatste overblijft, wint.</li>
         <li><b>Na je actie</b> heb je nog 3 seconden om weg te lopen.</li>
         <li><b>Online</b> Elke computer heeft één ploeg. Pauzeer je tijdens je beurt, dan wacht de andere ploeg.</li>
       </ul>

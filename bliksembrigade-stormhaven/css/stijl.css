@@ -1,6 +1,6 @@
 :root {
   --plaat: #17211df0; --rand: #4c6253; --tekst: #f3e6cd; --zacht: #c3b79d;
-  --koper: #e2924b; --p0: #f2b13c; --p1: #74cbdc; --alarm: #ff7b4d;
+  --koper: #e2924b; --p0: #f2b13c; --p1: #74cbdc; --p2: #93d468; --p3: #f79ac6; --p4: #b7a4ff; --p5: #f6f0e2; --alarm: #ff7b4d;
   --letter: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -30,14 +30,13 @@ nav { display: grid; gap: .6rem; width: min(17rem, 100%); }
 .scherm button:active { transform: translateY(2px); }
 .scherm button.hoofd { background: var(--koper); border-color: #f6bd84; color: #22130c; }
 .scherm button.hoofd:hover { background: #f0a65f; }
-#s-einde[data-ploeg="0"] h2 { color: var(--p0); }
-#s-einde[data-ploeg="1"] h2 { color: var(--p1); }
+#s-einde h2 { color: var(--p); }
 #einde-tekst { max-width: 32em; color: #ecdcc0; }
 
 form { display: grid; gap: 1.2rem; max-width: 60rem; }
 .velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .9rem; }
 .oefenen .velden:not(.ploegfiguren), .oefenen .p1 { display: none; }
-.netspel .p0, .netspel .p1, .samen #s-pauze [data-doe=reset] { display: none; }
+.oefenen #spelvorm, .netspel #spelvorm, #s-instellen:not(.ieder) #spelers, .ieder .p0, .ieder .p1, .ieder .ploegfiguren, .netspel .p0, .netspel .p1, .samen #s-pauze [data-doe=reset] { display: none; }
 .kort { max-width: 20rem; }
 .twee { grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
 .twee fieldset { padding: .8rem 1rem 1rem; background: var(--plaat); border: 1px solid var(--rand); border-radius: 4px; }
@@ -60,6 +59,13 @@ legend { padding: 0 0 .4rem; font-weight: 600; }
 .figuren { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: .4rem; }
 #figuren0, #figuren1 { grid-template-columns: repeat(4, 1fr); }
 #figuren-online { max-width: 42rem; }
+.ieder .velden { max-width: 19rem; }
+#spelerkaarten { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 46%), 1fr)); gap: .6rem; margin-top: .7rem; }
+.speler { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem .8rem; padding: .6rem .7rem .7rem; background: var(--plaat); border: 1px solid var(--rand); border-top: 4px solid var(--p); border-radius: 4px; }
+.wissel { display: grid; grid-template-columns: 44px 60px 44px; align-items: center; justify-items: center; }
+.scherm .wissel button { width: 44px; min-height: 48px; padding: 0; font-size: 1rem; }
+.wissel canvas { width: 60px; } .wissel span { grid-column: 1 / -1; font-size: .88rem; font-weight: 600; }
+.gegevens { flex: 1 1 7.5rem; display: grid; gap: .5rem; } .gegevens .veld:first-child span { color: var(--p); } .gegevens select { padding-inline: .3rem; }
 .figuur { position: relative; display: grid; justify-items: center; padding: .25rem .1rem .3rem; background: var(--plaat); border: 2px solid var(--rand); border-radius: 4px; cursor: pointer; }
 .figuur canvas { width: 60px; }
 .figuur span, .p0 .figuur span, .p1 .figuur span { font-size: .88rem; font-weight: 600; color: var(--tekst); }
@@ -75,6 +81,9 @@ legend { padding: 0 0 .4rem; font-weight: 600; }
 .arena:hover { border-color: #7d957f; }
 .arena:has(:checked) { border-color: var(--koper); background: #33261cf5; }
 .arena:has(:focus-visible) { outline: 3px solid var(--p0); outline-offset: 2px; }
+.keuzes { display: flex; flex-wrap: wrap; gap: .45rem; }
+.scherm .keuzes button { min-width: 46px; min-height: 46px; padding: .3rem .8rem; font-size: 1rem; }
+.scherm .keuzes button[aria-pressed=true] { background: var(--koper); border-color: #f6bd84; color: #22130c; }
 .rij { display: flex; flex-wrap: wrap; gap: .7rem; }
 .kolommen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: 1.2rem 3rem; max-width: 62rem; }
 dl, .kolommen ul { display: grid; gap: .55rem; padding: 0; list-style: none; align-content: start; }
@@ -91,13 +100,17 @@ h3 { font-size: 1.4rem; line-height: 1.1; }
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 #hud button { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .boven { display: grid; grid-template-columns: minmax(0, 15rem) 1fr minmax(0, 15rem) auto; gap: 10px; align-items: start; }
-.ploeg { padding: 7px 10px 8px; opacity: .84; border-left: 5px solid var(--p); min-width: 0; }
-#ploeg0 { --p: var(--p0); } #ploeg1 { --p: var(--p1); }
+.ploeg { --p: var(--rand); padding: 7px 10px 8px; opacity: .84; border-left: 5px solid var(--p); min-width: 0; }
+[data-ploeg="0"] { --p: var(--p0); } [data-ploeg="1"] { --p: var(--p1); } [data-ploeg="2"] { --p: var(--p2); }
+[data-ploeg="3"] { --p: var(--p3); } [data-ploeg="4"] { --p: var(--p4); } [data-ploeg="5"] { --p: var(--p5); }
 .ploeg.aan { opacity: 1; border-color: var(--p); }
 .ploegnaam { display: flex; gap: .4em; font-weight: 700; }
 .ploegnaam .tekst { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .teken { color: var(--p); }
 .robot { display: grid; grid-template-columns: 3.6em 1fr 1.9em; gap: 7px; align-items: center; font-size: .86rem; color: var(--zacht); }
+.robot .teken, .los .ploegnaam { display: none; }
+.los .robot { grid-template-columns: 1em minmax(0, 6.4em) 1fr 1.9em; font-size: .95rem; } .los .robot .teken { display: inline; }
+.rnaam { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .robot.actief { color: #fff6e0; font-weight: 700; }
 .robot.weg { opacity: .5; text-decoration: line-through; }
 .balk { height: 7px; background: #0a0f0d; border-radius: 2px; overflow: hidden; }
@@ -152,6 +165,7 @@ h3 { font-size: 1.4rem; line-height: 1.1; }
 @media (max-height: 480px) {
   .ploeg { padding: 4px 8px; } .robots { display: flex; gap: 6px; } .robot { flex: 1; grid-template-columns: 1fr; gap: 0; }
   .robot .rnaam { display: none; } .robot .hp { text-align: left; font-size: .8rem; line-height: 1.1; }
+  .los .robot { grid-template-columns: auto 1fr; gap: 1px 5px; } .los .balk { grid-column: 1 / -1; order: -1; }
   .midden { padding: 2px 10px; } #klok { font-size: 1.6rem; } #windzak canvas { width: 80px; }
   .toets { height: 48px; min-width: 48px; } .vuur { width: 74px; height: 74px; }
   .scherm { gap: .7rem; padding-block: .8rem; }
@@ -167,6 +181,7 @@ h3 { font-size: 1.4rem; line-height: 1.1; }
   .boven { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .midden { order: 3; justify-self: start; } .hoek { order: 4; justify-self: end; grid-auto-flow: column; }
   .robot { grid-template-columns: 3.3em 1fr 1.7em; font-size: .78rem; gap: 4px; }
+  .los .robot { grid-template-columns: 1em minmax(0, 4.6em) 1fr 1.7em; font-size: .82rem; }
   .onder { grid-template-columns: auto auto; justify-content: space-between; }
   .paneel { grid-column: 1 / -1; order: -1; }
   .toets { min-width: 52px; height: 58px; } .vuur { width: 84px; height: 84px; }

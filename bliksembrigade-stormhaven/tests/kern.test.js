@@ -111,8 +111,9 @@ const tests = {
     }
   },
   'volledige match tot een winnaar, daarna herstelt een rematch alles'() {
+    let s = 1; const toeval = () => (s = s * 48271 % 2147483647) / 2147483647;   // vaste wind: deze speler loopt niet en raakt bij pech lang niets
     for (const arena of BB.ARENAS) {
-      const m = nieuw({ arena });
+      const m = nieuw({ arena, toeval });
       const volgorde = [];
       for (let b = 0; b < 400 && m.fase !== 'einde'; b++) {
         naarSturen(m);
@@ -362,6 +363,66 @@ const tests = {
     const m = nieuw(); naarSturen(m);
     const r = m.robot; r.x = 300; r.y = 760; r.vx = r.vy = 0;
     tot(m, () => r.y === 704 && r.x < 280, { links: true, spring: true }, 4);
+  },
+  'ieder voor zich: 3 tot 6 spelers staan in elke arena apart, vrij en op vaste grond'() {
+    for (const arena of BB.ARENAS) for (let n = 3; n <= 6; n++) for (let keer = 0; keer < 12; keer++) {
+      const namen = Array.from({ length: n }, (_, i) => 'S' + i), m = nieuw({ arena, namen, figuren: namen.map((_, i) => i), modus: 'ieder' });
+      const r = m.wereld.robots, x = r.map(q => q.x), waar = `${arena.id}, ${n} spelers`;
+      assert.deepStrictEqual([r.map(q => q.naam), r.map(q => q.team), r.map(q => q.figuur)], [namen, namen.map((_, i) => i), namen.map((_, i) => i)], waar);
+      assert(r.every(q => m.wereld.staat(q)) && new Set(x).size === n, waar);
+      assert(x.some(v => v < 1000) && x.some(v => v > 1000), waar + ': iedereen op dezelfde helft');
+      naarSturen(m);
+      assert(r.every(q => q.hp === 100 && q.leeft), waar);
+    }
+  },
+  'ieder voor zich: om de beurt, wie uitvalt slaat over, wind gelijk per ronde, eigen voorraad'() {
+    const m = nieuw({ namen: ['A', 'B', 'C', 'D'], figuren: [0, 1, 2, 3], modus: 'ieder', start: 1 }), rij = [], wind = {};
+    const speel = () => {
+      naarSturen(m);
+      rij.push(m.robot.naam + m.ronde);
+      (wind[m.ronde] = wind[m.ronde] || new Set()).add(m.wereld.wind);
+      const v = m.teams[m.volgende].naam;
+      schiet(m, ANKER, 0, 0); naarBeurt(m);
+      return v;
+    };
+    for (let i = 0; i < 4; i++) assert.strictEqual(speel(), 'CDAB'[i]);
+    assert.deepStrictEqual(m.teams.map(t => t.voorraad[ANKER]), [1, 1, 1, 1]);
+    for (const t of m.teams) t.voorraad[ANKER] = 9;
+    speel();                                                       // B2; dan valt C uit bij de aankondiging van zijn beurt
+    m.wereld.schakelUit(m.teams[2].robots[0], 'schade'); naarSturen(m);
+    schiet(m, ANKER, 0, 0); naarBeurt(m);
+    speel(); speel();
+    m.wereld.schakelUit(m.teams[1].robots[0], 'schade');
+    naarSturen(m); schiet(m, ANKER, 0, 0); naarBeurt(m);            // B begint de ronde en valt ook uit
+    speel(); speel(); speel();
+    assert.deepStrictEqual(rij, ['B1', 'C1', 'D1', 'A1', 'B2', 'D2', 'A2', 'D3', 'A3', 'D4']);
+    assert(Object.values(wind).every(w => w.size === 1));
+  },
+  'ieder voor zich: de laatste wint, samen uitvallen is gelijkspel, met twee over speel je verder'() {
+    for (const [weg, fase, winnaar] of [[[0, 1, 3], 'einde', 2], [[1, 2, 3], 'einde', 0], [[0, 1, 2, 3], 'einde', -1], [[1, 2], 'aankondiging', null]]) {
+      const m = nieuw({ namen: ['A', 'B', 'C', 'D'], figuren: [0, 1, 2, 3], modus: 'ieder' }); naarSturen(m);
+      schiet(m, ANKER, 0, 0);
+      for (const t of weg) m.wereld.schakelUit(m.teams[t].robots[0], 'schade');
+      naarBeurt(m);
+      assert.deepStrictEqual([m.fase, m.winnaar], [fase, winnaar]);
+      if (!winnaar && fase !== 'einde') assert.strictEqual(m.robot.naam, 'D');
+    }
+  },
+  'ieder voor zich: volledige matchen met willekeurige spelers raken in elke arena uitgespeeld'() {
+    let s = 5; const rnd = () => { s = (s * 48271) % 2147483647; return (s % 1000003) / 1000003; };
+    BB.ARENAS.forEach((arena, a) => { for (const n of [3, 6]) {
+      const namen = Array.from({ length: n }, (_, i) => 'S' + i), m = nieuw({ arena, namen, figuren: namen.map(() => 0), modus: 'ieder', start: a % n, toeval: rnd });
+      for (const r of m.wereld.robots) r.hp = 40;
+      let beurten = 0;
+      for (; m.fase !== 'einde' && beurten < 400; beurten++) {
+        naarSturen(m);
+        assert(m.robot.leeft && m.robot.team === m.team);
+        m.kiesGadget(Math.floor(rnd() * 10));
+        m.robot.kijk = rnd() < 0.5 ? 1 : -1; m.robot.hoek = rnd() * 80; m.begintLaden(); m.lading = 0.2 + rnd() * 0.8; m.vuur(); naarBeurt(m);
+      }
+      assert.strictEqual(m.fase, 'einde', `${arena.id}, ${n} spelers`);
+      assert.deepStrictEqual(m.teams.flatMap((_, t) => m.levend(t).length ? [t] : []), m.winnaar < 0 ? [] : [m.winnaar]);
+    } });
   },
   'oefenstand: onbeperkte voorraad en tijd, zelfde robot blijft aan zet'() {
     const m = nieuw({ modus: 'oefenen' }); naarSturen(m);

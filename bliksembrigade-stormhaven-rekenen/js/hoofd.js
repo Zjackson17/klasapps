@@ -6,7 +6,7 @@
   const STANDAARD = ['De Klinknagels', 'De Zoutlopers'];
   const canvas = $('veld');
   const weergave = new BB.Weergave(canvas);
-  let match, instelling, scherm = 'menu', terugNaar = 'menu', modus = 'duel', arenaKeus = 0;
+  let match, instelling, scherm = 'menu', terugNaar = 'menu', modus = 'duel', vorm = 'duel', arenaKeus = 0;
   let vorige = 0, rest = 0, stilstand = 0, melding = 0, stil = 0;
   let samen = null;                // online: koppelt deze match aan die op het andere toestel
 
@@ -24,10 +24,15 @@
     else if (document.activeElement) document.activeElement.blur();
   }
 
-  function openInstellen(nieuweModus) {
+  function zetModus(nieuweModus) {
     modus = nieuweModus;
-    $('s-instellen').classList.toggle('oefenen', modus === 'oefenen');
-    $('s-instellen').classList.toggle('netspel', modus === 'online');
+    for (const [klasse, m] of [['oefenen', 'oefenen'], ['netspel', 'online'], ['ieder', 'ieder']]) $('s-instellen').classList.toggle(klasse, modus === m);
+    for (const [knop, m] of [['ploegen', 'duel'], ['ieder', 'ieder']]) document.querySelector(`[data-doe=${knop}]`).setAttribute('aria-pressed', vorm === m);
+    kaartjes.forEach((c, i) => BB.teken.kaartje(c, BB.ARENAS[i], 240, 118, modus === 'ieder'));
+  }
+
+  function openInstellen(nieuweModus) {
+    zetModus(nieuweModus);
     $('instel-titel').textContent = { oefenen: 'Oefenen', online: 'Nieuw spel online' }[modus] || 'Nieuwe match';
     $('start-knop').textContent = modus === 'online' ? 'Maak de code' : 'Start';
     toon('instellen');
@@ -38,7 +43,8 @@
     invoer.wis();
     match = samen = null;          // gebeurtenissen tijdens de opbouw horen nog bij niemand
     const toeval = keuzes.zaad ? BB.teken.toeval(keuzes.zaad) : Math.random;   // enkel een online match heeft een zaad
-    const nieuw = new BB.Match({ ...keuzes, toeval, vraag: BB.sommen.reeks(keuzes.sommen, toeval), meld: gebeurtenis });
+    const reeksen = [].concat(keuzes.sommen).map(s => BB.sommen.reeks(s, toeval));   // ieder voor zich: een eigen reeks per speler
+    const nieuw = new BB.Match({ ...keuzes, toeval, vraag: t => reeksen[t % reeksen.length](), meld: gebeurtenis });
     match = nieuw;
     if (keuzes.zaad) samen = new BB.Samenspel(match, BB.online.ploeg, s => BB.online.stuur({ t: 'zet', s }),
       () => stopOnline('De twee computers lopen niet meer gelijk. Maak een nieuw spel.'));
@@ -46,6 +52,7 @@
     weergave.nieuweMatch(match);
     rest = stilstand = stil = 0;
     $('reset').hidden = !match.oefenen;
+    $('hud').classList.toggle('los', match.ieder);
     toonVraag();
     toon('spel');
     kondigAan();
@@ -68,9 +75,11 @@
 
   const windTekst = w => w ? `${w > 0 ? '→' : '←'} ${Math.abs(w * 10).toFixed(0)}` : 'windstil';
 
+  const wieSpeelt = () => match.ieder ? match.robot.naam : `${match.ploeg.naam}: ${match.robot.naam}`;
+
   function kondigAan() {
     const r = match.robot, wind = match.wereld.wind;
-    zeg(match.oefenen ? 'Oefenstand: raak de doelwitten' : samen && samen.eigen ? `Jouw beurt: ${r.naam} is aan zet` : `${match.ploeg.naam}: ${r.naam} is aan zet`,
+    zeg(match.oefenen ? 'Oefenstand: raak de doelwitten' : samen && samen.eigen ? `Jouw beurt: ${r.naam} is aan zet` : `${wieSpeelt()} is aan zet`,
       match.nieuweRonde ? `Stormvlaag ${windTekst(wind)}${wind ? (wind > 0 ? ' naar rechts' : ' naar links') : ''}` : '', 2.6);
     BB.geluid.speel('beurt');
   }
@@ -88,12 +97,12 @@
     if (!v) return;
     $('melding').classList.remove('zicht');
     $('vraag').dataset.ploeg = match.team;
-    zet('vraag-wie', `${match.ploeg.naam}: ${match.robot.naam}`);
+    zet('vraag-wie', wieSpeelt());
     zet('vraag-som', `${v.q} = ${k === null ? '?' : getal(v.a)}`);
     const ik = magSturen(), wie = match.ploeg.naam;
     zet('vraag-uitslag', k === null ? (ik ? 'Juist? Dan mag je vuren.' : `${wie} zoekt het antwoord.`)
       : k === v.goed ? (ik ? 'Juist! Je mag vuren.' : `Juist! ${wie} mag vuren.`)
-      : `Fout. De beurt gaat naar ${match.teams[1 - match.team].naam}.`);
+      : `Fout. De beurt gaat naar ${match.teams[match.volgende].naam}.`);
     antwoordKnoppen.forEach(({ knop, tekst }, i) => {
       zetIn(tekst, getal(v.opties[i]));
       knop.disabled = k !== null || !ik;
@@ -104,7 +113,8 @@
   function toonEinde() {
     const w = match.winnaar;
     zet('einde-titel', w < 0 ? 'Gelijkspel' : `${match.teams[w].naam} wint`);
-    zet('einde-tekst', w < 0 ? 'De laatste robots vielen samen uit.'
+    zet('einde-tekst', w < 0 ? 'De laatste figuren vielen samen uit.'
+      : match.ieder ? `Als laatste over na ${match.ronde} ${match.ronde === 1 ? 'ronde' : 'rondes'}, met nog ${match.teams[w].robots[0].hp} HP.`
       : `Nog op de been na ${match.ronde} ${match.ronde === 1 ? 'ronde' : 'rondes'}: ` + match.levend(w).map(r => `${r.naam} (${r.hp} HP)`).join(', '));
     $('s-einde').dataset.ploeg = w;
     $('rematch').hidden = false;
@@ -212,21 +222,26 @@
     const lijst = maak('div', 'robots', p);
     const robots = [0, 1, 2].map(() => {
       const rij = maak('div', 'robot', lijst);
-      return { rij, naam: maak('span', 'rnaam', rij), balk: maak('i', '', maak('span', 'balk', rij)), hp: maak('span', 'hp', rij) };
+      return { rij, teken: maak('span', 'teken', rij), naam: maak('span', 'rnaam', rij), balk: maak('i', '', maak('span', 'balk', rij)), hp: maak('span', 'hp', rij) };
     });
     return { p, tekst, robots };
   });
   const zetIn = (e, tekst) => { if (e.textContent !== tekst) e.textContent = tekst; };
+  const zetPloeg = (e, t) => { if (e.dataset.ploeg !== String(t)) e.dataset.ploeg = t; };
 
   function werkPaneelBij() {
-    const m = match, aanZet = m.fase === 'sturen' && magSturen();
+    const m = match, aanZet = m.fase === 'sturen' && magSturen(), helft = Math.ceil(m.teams.length / 2);
     ploegRijen.forEach(({ p, tekst, robots }, t) => {
       zetIn(tekst, (samen && samen.ploeg === t ? 'Jij: ' : '') + m.teams[t].naam);
-      p.classList.toggle('aan', m.team === t);
-      robots.forEach(({ rij, naam, balk, hp }, i) => {
-        const r = m.teams[t].robots[i];
+      // ieder voor zich: de spelers staan verdeeld over de twee panelen, elk met zijn eigen kleur
+      const lijst = m.ieder ? m.teams.slice(t * helft, (t + 1) * helft).map(s => s.robots[0]) : m.teams[t].robots, actief = lijst.includes(m.robot);
+      p.classList.toggle('aan', actief);
+      zetPloeg(p, !m.ieder ? t : actief ? m.team : -1);
+      robots.forEach(({ rij, teken, naam, balk, hp }, i) => {
+        const r = lijst[i];
         rij.hidden = !r;
         if (!r) return;
+        zetPloeg(rij, r.team); zetIn(teken, BB.PLOEGEN[r.team].teken);
         zetIn(naam, r.doelwit ? `Doel ${i + 1}` : r.naam); zetIn(hp, r.leeft ? String(r.hp) : '×');
         balk.style.width = r.hp + '%';
         rij.classList.toggle('weg', !r.leeft);
@@ -257,14 +272,15 @@
 
   // ---------- knoppen en formulier ----------
 
-  BB.ARENAS.forEach((a, i) => {
+  const kaartjes = BB.ARENAS.map((a, i) => {
     const label = maak('label', 'arena', $('arenas'));
     const keuze = maak('input', '', label);
     keuze.type = 'radio'; keuze.name = 'arena'; keuze.checked = !i;
     keuze.addEventListener('change', () => { arenaKeus = i; });
-    BB.teken.kaartje(plaatje(240, 118, label), a, 240, 118);
+    const c = plaatje(240, 118, label);
     maak('strong', '', label, a.naam);
     maak('small', '', label, a.tekst);
+    return c;
   });
 
   // ---------- keuze van de opgaven ----------
@@ -303,13 +319,18 @@
   }
   werkKeuzeBij();
 
+  function tekenFiguur(c, figuur, ploeg, nr = 0) {
+    c.save(); c.translate(30, 55); c.scale(1.1, 1.1); c.clearRect(-40, -60, 80, 80);
+    BB.teken.robot(c, { x: 0, y: 0, kijk: 1, hoek: 0, hp: 100, team: ploeg, nr, figuur }, { knijp: 0, kantel: 0, stap: 0, zwiep: 0, blij: 0, mep: 0 }, 1, 0, null);
+    c.restore();
+  }
+
   // Rij met alle figuren; geeft een functie terug die de keuze leest. ploeg: null tekent zonder ploegkleur.
   function figuurKeuze(id, ploeg, eerste) {
     BB.FIGUREN.forEach((f, i) => {
       const label = maak('label', 'figuur', $(id)), keuze = maak('input', '', label), c = plaatje(60, 58, label);
       keuze.type = 'radio'; keuze.name = id; keuze.value = i; keuze.checked = i === eerste;
-      c.translate(30, 55); c.scale(1.1, 1.1);
-      BB.teken.robot(c, { x: 0, y: 0, kijk: 1, hoek: 0, hp: 100, team: ploeg, nr: 0, figuur: i }, { knijp: 0, kantel: 0, stap: 0, zwiep: 0, blij: 0, mep: 0 }, 1, 0, null);
+      tekenFiguur(c, i, ploeg);
       maak('span', '', label, f.naam);
     });
     return () => Number($(id).querySelector(':checked').value);
@@ -317,10 +338,67 @@
   const figuur0 = figuurKeuze('figuren0', 0, 1), figuur1 = figuurKeuze('figuren1', 1, 3), figuurOnline = figuurKeuze('figuren-online', null, 1);
   const isFiguur = i => Number.isInteger(i) && !!BB.FIGUREN[i];
 
+  // ---------- ieder voor zich: 3 tot 6 spelers, elk een eigen kaart ----------
+
+  let aantal = 4;
+  const aantalKnoppen = [3, 4, 5, 6].map(n => {
+    const knop = maak('button', '', $('aantal'), String(n));
+    knop.type = 'button';
+    knop.addEventListener('click', () => { aantal = n; werkSpelersBij(); });
+    return knop;
+  });
+  const spelers = BB.PLOEGEN.map(({ teken }, i) => {
+    const kaart = maak('div', 'speler', $('spelerkaarten')), wissel = maak('div', 'wissel', kaart), s = { kaart, figuur: [1, 3, 2, 5, 6, 4][i] };
+    kaart.dataset.ploeg = i;
+    const pijl = (tekst, label, stap) => {
+      const knop = maak('button', '', wissel, tekst);
+      knop.type = 'button';
+      knop.setAttribute('aria-label', `${label} figuur voor speler ${i + 1}`);
+      knop.addEventListener('click', () => {
+        const n = BB.FIGUREN.length;
+        do s.figuur = (s.figuur + stap + n) % n; while (spelers.slice(0, aantal).some(q => q !== s && q.figuur === s.figuur));   // elk figuur één keer
+        werkSpelersBij();
+      });
+    };
+    pijl('◀', 'Vorig', -1);
+    s.c = plaatje(60, 58, wissel);
+    pijl('▶', 'Volgend', 1);
+    s.fnaam = maak('span', '', wissel);
+    const gegevens = maak('div', 'gegevens', kaart), veld = maak('label', 'veld', gegevens);
+    maak('span', '', veld, `${teken} Speler ${i + 1}`);
+    s.naam = maak('input', '', veld);
+    s.naam.maxLength = 12; s.naam.autocomplete = 'off';
+    const jaar = maak('label', 'veld', gegevens);
+    maak('span', '', jaar, 'Opgaven');
+    s.jaar = maak('select', '', jaar);
+    ['zoals boven', ...S.LEERJAREN.map((_, j) => `leerjaar ${j + 1}`)].forEach((tekst, j) => { maak('option', '', s.jaar, tekst).value = j; });
+    return s;
+  });
+
+  function werkSpelersBij() {
+    aantalKnoppen.forEach((k, i) => k.setAttribute('aria-pressed', aantal === i + 3));
+    spelers.forEach((s, i) => {
+      s.kaart.hidden = i >= aantal;
+      while (i < aantal && spelers.slice(0, i).some(q => q.figuur === s.figuur)) s.figuur = (s.figuur + 1) % BB.FIGUREN.length;
+      tekenFiguur(s.c, s.figuur, i, i % 3);
+      s.fnaam.textContent = s.naam.placeholder = BB.FIGUREN[s.figuur].naam;
+    });
+  }
+  werkSpelersBij();
+
+  // Wie geen naam typt, heet zoals zijn figuur.
+  function losseSpelers() {
+    const mee = spelers.slice(0, aantal), namen = [];
+    mee.forEach((s, i) => { const n = s.naam.value.trim() || BB.FIGUREN[s.figuur].naam; namen.push(namen.includes(n) ? `${n} ${i + 1}` : n); });
+    const opgaven = mee.map(s => Number(s.jaar.value)).map(jaar => jaar ? { jaar, ops: S.standaard(jaar), tot: 0 } : { ...sommen });
+    return { namen, figuren: mee.map(s => s.figuur), sommen: opgaven };
+  }
+
   $('formulier').addEventListener('submit', e => {
     e.preventDefault();
     const namen = modus === 'oefenen' ? ['Oefenploeg', 'Doelwitten'] : ploegnamen($('naam0').value, $('naam1').value);
     const keuzes = { arena: BB.ARENAS[arenaKeus], namen, figuren: [figuur0(), figuur1()], beurttijd: Number($('beurttijd').value), modus, start: 0, sommen: { ...sommen } };
+    if (modus === 'ieder') Object.assign(keuzes, losseSpelers());
     if (modus === 'online') maakOnline(keuzes); else start(keuzes);
   });
 
@@ -385,13 +463,15 @@
   });
   addEventListener('pagehide', () => BB.online.sluit());
 
-  function rematch() {             // de andere ploeg begint
-    const k = { ...instelling, start: 1 - instelling.start };
+  function rematch() {             // de volgende begint
+    const k = { ...instelling, start: (instelling.start + 1) % instelling.namen.length };
     if (samen) beginOnline(k); else start(k);
   }
 
   const DOE = {
-    spelen: () => openInstellen('duel'),
+    spelen: () => openInstellen(vorm),
+    ploegen: () => zetModus(vorm = 'duel'),
+    ieder: () => zetModus(vorm = 'ieder'),
     online: () => { zet('online-fout', ''); toon('online'); },
     maken: () => openInstellen('online'),
     oefenen: () => openInstellen('oefenen'),

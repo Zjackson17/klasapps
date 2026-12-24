@@ -1,6 +1,6 @@
 # Bliksembrigade: Stormhaven Rekenen
 
-Een beurtgebaseerd 2D-artilleriespel voor twee ploegen, op dezelfde computer of online op twee computers. Twee ploegen van drie onderhoudsrobots strijden op een drijvende schroothaven. Dit is de rekenversie van Bliksembrigade: Stormhaven: je mag pas vuren na een juist antwoord.
+Een beurtgebaseerd 2D-artilleriespel met opwindfiguren van blik op een drijvende schroothaven. Speel met twee ploegen van drie figuren, op dezelfde computer of online op twee computers, of ieder voor zich met 3 tot 6 spelers op één computer. Dit is de rekenversie van Bliksembrigade: Stormhaven: je mag pas vuren na een juist antwoord.
 
 ## Opgaven kiezen
 
@@ -8,7 +8,8 @@ Vóór elke match kies je het leerjaar (1 tot 6), de bewerkingen (plus, min, maa
 
 - Elke beurt start met een som en vier antwoorden. Nadenken kost geen beurttijd.
 - Juist: je mag lopen, mikken en één gadget gebruiken.
-- Fout: de oplossing verschijnt en de andere ploeg is aan de beurt.
+- Fout: de oplossing verschijnt en de volgende is aan de beurt.
+- Bij ieder voor zich kan elke speler opgaven van een eigen leerjaar krijgen.
 - In de oefenstand komen geen sommen.
 
 ## Starten
@@ -43,17 +44,26 @@ Twee computers volstaan: elke computer heeft één ploeg en om de beurt is een p
 
 ## Spelregels
 
-- Een ronde telt één beurt per ploeg. De stormvlaag blijft de hele ronde gelijk.
+- Een ronde telt één beurt per ploeg, of één per speler bij ieder voor zich. De stormvlaag blijft de hele ronde gelijk.
 - Per beurt gebruik je één gadget. Daarna heb je nog 3 seconden om weg te lopen.
-- Water schakelt een robot meteen uit. Een hoge val kost HP.
-- Wie als laatste robots overhoudt, wint. Valt iedereen samen uit, dan is het gelijkspel.
-- Bij een rematch begint de andere ploeg.
+- Water schakelt een figuur meteen uit. Een hoge val kost HP.
+- Wie als laatste figuren overhoudt, wint. Valt iedereen samen uit, dan is het gelijkspel.
+- Bij een rematch begint de andere ploeg, of de volgende speler.
+
+## Ieder voor zich
+
+Kies **Op dezelfde computer** en dan **Ieder voor zich**. Er spelen 3 tot 6 spelers mee, elk met één figuur, een eigen kleur en een eigen voorraad gadgets.
+
+- Wie geen naam typt, heet zoals zijn figuur. Elk figuur komt maar één keer voor.
+- Om de beurt, in de volgorde van de spelers. Wie uitgeschakeld is, slaat over.
+- De startplaatsen worden bij elke match opnieuw verdeeld.
+- Wie als laatste overblijft, wint. Online kan enkel met twee ploegen.
 
 | Gadget | Toets | Voorraad | Werking |
 | --- | --- | --- | --- |
 | Spijkerbol | 1 | onbeperkt | Licht, drijft sterk af, ontploft bij inslag |
 | Veerpot | 2 | 3 | Stuitert en ontploft na 3 seconden, grote krater |
-| Magneetpuls | 3 | 3 | Duwt robots weg, geen schade aan HP of terrein |
+| Magneetpuls | 3 | 3 | Duwt figuren weg, geen schade aan HP of terrein |
 | Ankerklem | 4 | 2 | Je schiet niet, maar klemt je vast: tot je volgende beurt duwt elke klap je nog maar een kwart zo hard. HP verlies je wel |
 | Knikkerton | 5 | 2 | Barst open in vijf knikkers die elk apart ontploffen |
 | Boorkever | 6 | 2 | Graaft hoogstens 150 px door muur of grond en ontploft aan de andere kant |
@@ -64,7 +74,7 @@ Twee computers volstaan: elke computer heeft één ploeg en om de beurt is een p
 
 ## Figuren
 
-Elke ploeg kiest vooraf een figuur: Blikkie, Kwaak, Oehoe, Knip, Slier, Waggel, Vonk of Snor. Online kiest elke computer zijn eigen figuur. Het figuur verandert enkel het uiterlijk. De drie robots van een ploeg herken je aan helm, muts en pet.
+Elke ploeg kiest vooraf een figuur: Blikkie, Kwaak, Oehoe, Knip, Slier, Waggel, Vonk of Snor. Online kiest elke computer zijn eigen figuur. Het figuur verandert enkel het uiterlijk. De drie figuren van een ploeg herken je aan helm, muts en pet.
 
 ## Arena's
 
