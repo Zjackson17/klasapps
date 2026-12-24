@@ -50,8 +50,8 @@
       if (!this.haken.bezig() || e.ctrlKey || e.metaKey || e.altKey) return;
       this.stopScroll(e);
       if (e.repeat) return;        // na wis() telt een toets pas weer na opnieuw indrukken
-      const cijfer = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
-      if (cijfer) return this.haken.gadget(cijfer[1] - 1);
+      const cijfer = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+      if (cijfer) return this.haken.gadget((Number(cijfer[1]) + 9) % 10);   // 1 tot 9, en 0 is de tiende
       const actie = PLAATSEN[e.code] || LETTERS[e.key.toLowerCase()];
       if (actie) this.druk(e.code, actie);
     }

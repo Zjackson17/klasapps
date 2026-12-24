@@ -4,7 +4,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 for (const f of ['arenas', 'terrein', 'simulatie', 'sommen', 'beurten', 'online'])
   vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), { filename: f + '.js' });
 const BB = globalThis.BB, DT = BB.DT, STIL = {};
-const [SPIJKER, VEER, PULS, ANKER] = [0, 1, 2, 3];
+const [SPIJKER, VEER, PULS, ANKER, KNIKKERS, KEVER, PAKJES, PAN, KETEL, POORT] = BB.GADGETS.map((_, i) => i);
+const VOORRAAD = [Infinity, 3, 3, 2, 2, 2, 1, 3, 1, 2];
 
 const logboek = [];
 const nieuw = (opties = {}) => {
@@ -45,7 +46,7 @@ function tweeToestellen(arena, zaad, { hapering = 0, hp = 100, max = 900 } = {})
     if (k.eigen) for (let n = 0; n < 2 && k.eigen; n++) {
       if (rnd() < 1 / 40) houdt = Math.floor(rnd() * 32);
       if (m.fase === 'vraag' && rnd() < 1 / 60) k.doe(ANTWOORD + (m.vraag.goed + (rnd() < 0.25 ? 1 : 0)) % 4);
-      if (rnd() < 1 / 150) k.doe(GADGET + Math.floor(rnd() * 4));
+      if (rnd() < 1 / 150) k.doe(GADGET + Math.floor(rnd() * BB.GADGETS.length));
       if (rnd() < 1 / 120) k.doe(LAAD);
       if (m.lading !== null && rnd() < 1 / 60) k.doe(rnd() < 0.1 ? STOP : VUUR);
       k.doe(houdt);
@@ -88,7 +89,7 @@ const tests = {
     speel(p); assert.deepStrictEqual([p.fout(), p.b.eigen, p.a.eigen], [0, true, false]);
     p = paar(); p.a.match.klok = p.b.match.klok = 2; p.b.match.wereld.robots[4].x += 1e-6;
     speel(p); assert.strictEqual(p.fout(), 1);
-    for (const onzin of [[35], [44], [54], [-1], [1.5], [null], ['a', 0], 'tekst', null, {}, ...(BB.sommen ? [] : [[50]])]) {
+    for (const onzin of [[35], [39], [54], [-1], [1.5], [null], ['a', 0], 'tekst', null, {}, ...(BB.sommen ? [] : [[50]])]) {
       p = paar(); p.b.ontvang(onzin); assert.deepStrictEqual([p.fout(), p.b.rij.length], [1, 0], JSON.stringify(onzin));
     }
     p = paar(); p.a.ontvang([0]); assert.strictEqual(p.fout(), 1);      // de overkant is niet aan zet
@@ -139,7 +140,7 @@ const tests = {
       const vers = nieuw({ arena });
       assert(vast(m.wereld.terrein) < vast(vers.wereld.terrein));
       assert(vers.wereld.robots.every(r => r.hp === 100 && r.leeft));
-      assert.deepStrictEqual(vers.teams.map(t => t.voorraad), [[Infinity, 3, 3, 2], [Infinity, 3, 3, 2]]);
+      assert.deepStrictEqual(vers.teams.map(t => t.voorraad), [VOORRAAD, VOORRAAD]);
       assert.strictEqual(vers.klok, 30);
     }
   },
@@ -251,19 +252,104 @@ const tests = {
     assert(doel.x > x + 40 && doel.hp === 100);
     assert(voor.every((c, i) => c === m.wereld.terrein.cellen[i]));
   },
-  'Ankerklem dempt één terugslag en vervalt bij de volgende eigen beurt'() {
+  'Ankerklem dempt elke terugslag tot de volgende eigen beurt'() {
     const duw = anker => {
       const m = nieuw(), r = m.teams[1].robots[1]; r.anker = anker;
       m.wereld.ontplof({ gadget: BB.GADGETS[PULS] }, r.x - 30, r.y - 10);
-      return [Math.hypot(r.vx, r.vy), r.anker];
+      const v = Math.hypot(r.vx, r.vy);
+      r.vx = r.vy = 0;
+      m.wereld.ontplof({ gadget: BB.GADGETS[PULS] }, r.x - 30, r.y - 10);
+      assert(Math.abs(Math.hypot(r.vx, r.vy) - v) < 1e-9, 'de tweede klap duwt even hard');
+      return [v, r.anker];
     };
     const [vrij] = duw(false), [vast, over] = duw(true);
-    assert(Math.abs(vast / vrij - 0.25) < 1e-9 && over === false);
+    assert(Math.abs(vast / vrij - 0.25) < 1e-9 && over === true);
     const m = nieuw(); naarSturen(m);
     const r = m.robot; schiet(m, ANKER, 0, 0);
     let beurten = 0;
     while (m.robot !== r || beurten === 0) { naarBeurt(m); if (m.robot !== r) assert(r.anker); beurten++; if (m.robot === r) break; naarSturen(m); schiet(m, SPIJKER, 88, 0.06 + 0.3); m.wereld.projectielen = []; }
     assert.strictEqual(r.anker, false);
+  },
+  'Knikkerton: vijf knikkers ontploffen elk apart, ook na een voltreffer niet meteen op dezelfde robot'() {
+    const m = nieuw(); naarSturen(m);
+    schiet(m, KNIKKERS, 60, 0.35);
+    tot(m, () => gemeld('klap') === 1);
+    assert.strictEqual(m.wereld.projectielen.length, 5);
+    tot(m, () => !m.wereld.projectielen.length);
+    assert.strictEqual(gemeld('klap') + gemeld('plons'), 6);
+    const n = nieuw(), r = n.teams[1].robots[1];
+    n.wereld.ontplof({ gadget: BB.GADGETS[KNIKKERS] }, r.x, r.y - 13);
+    assert.strictEqual(r.hp, 75);
+  },
+  'Boorkever graaft door een muur en ontploft erachter; een Spijkerbol blijft ervoor'() {
+    const probeer = (gadget, dik) => {
+      const m = nieuw(); naarSturen(m);
+      const w = m.wereld; w.terrein.cellen.fill(0); w.wind = 0;
+      w.terrein.vul([[300, 600], [900, 600], [900, 700], [300, 700]]);
+      w.terrein.vul([[500, 300], [500 + dik, 300], [500 + dik, 600], [500, 600]]);
+      Object.assign(m.robot, { x: 440, y: 600, kijk: 1 });
+      schiet(m, gadget, 10, 0.9);
+      tot(m, () => gemeld('klap') === 1);
+      return [logboek.find(([s]) => s === 'klap')[1].x, w.terrein];
+    };
+    assert(probeer(SPIJKER, 60)[0] < 500);
+    const [x, t] = probeer(KEVER, 60);
+    assert(x > 540 && x < 575, 'ontplofte op ' + x);
+    assert(Array.from({ length: 60 }, (_, i) => i).every(i => [...Array(60)].some((_, j) => !t.vast(500 + i, 540 + j))), 'geen doorlopende gang');
+    assert(probeer(KEVER, 400)[0] < 700, 'de veer raakt op');
+  },
+  'Pakjesregen: vijf pakjes vallen rond het signaal, onder een dak ben je veilig'() {
+    const m = nieuw(); naarSturen(m);
+    const w = m.wereld, r = m.teams[1].robots[1]; w.wind = 0;
+    w.terrein.cellen.fill(0);
+    w.terrein.vul([[200, 700], [1800, 700], [1800, 760], [200, 760]]);
+    w.terrein.vul([[900, 300], [1200, 300], [1200, 380], [900, 380]]);
+    Object.assign(r, { x: 1040, y: 700 });
+    w.inslag({ gadget: BB.GADGETS[PAKJES] }, 1040, 690);
+    assert.deepStrictEqual([w.projectielen.length, gemeld('signaal')], [5, 1]);
+    tot(m, () => !w.projectielen.length, STIL, 5);
+    const x = logboek.filter(([s]) => s === 'klap').map(([, g]) => g.x);
+    assert(x.length === 5 && x.every(v => Math.abs(v - 1040) <= 72.01) && r.hp === 100);
+    w.terrein.krater(1040, 340, 150);
+    w.inslag({ gadget: BB.GADGETS[PAKJES] }, 1040, 690);
+    tot(m, () => !w.projectielen.length, STIL, 5);
+    assert(r.hp < 100);
+  },
+  'Koekenpan raakt enkel wie vlak voor je staat, en slaat in de mikrichting'() {
+    const mep = (dx, hoek) => {
+      const m = nieuw(); naarSturen(m);
+      const r = m.teams[1].robots[1];
+      Object.assign(r, { x: m.robot.x + dx, y: m.robot.y }); m.robot.kijk = 1;
+      schiet(m, PAN, hoek, 1);
+      return [r.hp, r.vx, r.vy, gemeld('mep'), gemeld('mis')];
+    };
+    const [hp, vx, vy, raak] = mep(30, 45);
+    assert(hp === 70 && raak === 1 && vx > 400 && vy < -400);
+    assert.deepStrictEqual(mep(70, 45).slice(3), [0, 1]);
+    assert.deepStrictEqual(mep(-30, 45).slice(3), [0, 1]);
+  },
+  'Stoomketel: blijft liggen, wie wegloopt is na 4 s ongedeerd, wie blijft staan niet'() {
+    for (const [stuur, veilig] of [[{ links: true }, true], [STIL, false]]) {
+      const m = nieuw(); naarSturen(m);
+      const w = m.wereld, r = m.robot; w.terrein.cellen.fill(0);
+      w.terrein.vul([[100, 700], [1900, 700], [1900, 900], [100, 900]]);
+      Object.assign(r, { x: 900, y: 700, vx: 0, vy: 0 });
+      const p = schiet(m, KETEL, 20, 1), t = tot(m, () => gemeld('klap') === 1, stuur, 6);
+      assert(Math.abs(t - 4) < 0.05 && Math.abs(p.x - 900) < 30, `${t} s op ${p.x}`);
+      assert.strictEqual(r.hp === 100, veilig, 'HP ' + r.hp);
+    }
+  },
+  'Flitspoort verhuist de schutter in elke arena naar een vrije plaats, zonder schade'() {
+    for (const arena of BB.ARENAS) for (const [hoek, kracht] of [[30, 0.5], [60, 0.9], [80, 0.4], [-20, 0.6], [15, 1]]) {
+      const m = nieuw({ arena }); naarSturen(m);
+      const r = m.robot, w = m.wereld, voor = w.terrein.cellen.slice();
+      schiet(m, POORT, hoek, kracht);
+      tot(m, () => !w.projectielen.length, STIL, 12);
+      const flits = logboek.find(([s]) => s === 'flits');
+      if (flits) assert(!w.botst(r.x, r.y) && r.x === flits[1].naarX, `${arena.id} ${hoek}`);
+      else assert(gemeld('plons') + gemeld('mis') === 1);
+      assert(r.hp === 100 && voor.every((c, i) => c === w.terrein.cellen[i]));
+    }
   },
   'afwikkeling heeft een bovengrens'() {
     const m = nieuw(); naarSturen(m);
@@ -308,7 +394,7 @@ const tests = {
     m.antwoord(m.vraag.goed);                            // een tweede antwoord telt niet
     naarBeurt(m);
     assert.deepStrictEqual([m.team, m.robot.naam, m.ronde, gemeld('schot'), gemeld('antwoord')], [1, 'Moer', 1, 0, 1]);
-    assert.deepStrictEqual(m.teams[0].voorraad, [Infinity, 3, 3, 2]);
+    assert.deepStrictEqual(m.teams[0].voorraad, VOORRAAD);
     naarVraag(); m.antwoord(m.vraag.goed); naarSturen(m);
     assert.strictEqual(m.team, 1);
     schiet(m, SPIJKER, 45, 0.3);

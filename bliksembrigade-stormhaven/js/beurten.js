@@ -10,8 +10,9 @@
 
   class Match {
     // modus: 'duel' of 'oefenen'; start: index van de ploeg die begint
+    // figuren: per ploeg een plaats in BB.FIGUREN, enkel voor het uiterlijk
     // toeval: functie die een getal van 0 tot 1 geeft; online hebben beide toestellen dezelfde
-    constructor({ arena, namen, beurttijd = 30, modus = 'duel', start = 0, toeval = Math.random, meld = () => {} }) {
+    constructor({ arena, namen, figuren = [0, 1], beurttijd = 30, modus = 'duel', start = 0, toeval = Math.random, meld = () => {} }) {
       this.toeval = toeval;
       this.arena = arena;
       this.oefenen = modus === 'oefenen';
@@ -25,7 +26,7 @@
         gadget: 0,
         laatste: -1,             // index van de robot die het laatst aan de beurt was
         robots: arena.starts[t].map(([x, y], i) => this.wereld.voegRobotToe({
-          team: t, naam: NAMEN[t][i], x, y, kijk: t ? -1 : 1, doelwit: this.oefenen && t === 1 }))
+          team: t, nr: i, figuur: figuren[t], naam: NAMEN[t][i], x, y, kijk: t ? -1 : 1, doelwit: this.oefenen && t === 1 }))
       }));
       if (this.oefenen) {        // één robot oefent, op de open startplek
         const [r, ...rest] = this.teams[0].robots;
@@ -90,12 +91,13 @@
 
     vuur() {
       if (this.fase !== 'sturen' || this.lading === null) return;
-      const g = this.gadget, r = this.robot, kracht = Math.max(0.06, this.lading);
+      const g = this.gadget, r = this.robot, kracht = g.zelf ? 0 : Math.max(0.06, this.lading);
       this.ploeg.voorraad[this.ploeg.gadget]--;
-      if (g.zelf) {
+      if (g.anker) {
         r.anker = true;
         this.meld('anker', { robot: r });
-      } else {
+      } else if (g.slag) this.wereld.sla(r, g, kracht);
+      else {
         const p = this.wereld.maakProjectiel(r, g, kracht);
         this.wereld.projectielen.push(p);
         this.meld('schot', { x: p.x, y: p.y, gadget: g });
@@ -107,7 +109,7 @@
     // Eerste stuk van de baan, met exact dezelfde start en stapfunctie als het schot.
     voorspel(kracht, stappen = 66) {
       const g = this.gadget, baan = [];
-      if (g.zelf) return baan;
+      if (g.zelf || g.slag) return baan;
       const p = this.wereld.maakProjectiel(this.robot, g, Math.max(0.06, kracht));
       for (let i = 0; i < stappen; i++) {
         this.wereld.integreer(p);

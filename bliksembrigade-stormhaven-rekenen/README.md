@@ -36,7 +36,7 @@ Twee computers volstaan: elke computer heeft één ploeg en om de beurt is een p
 | Mikken | ↑ / ↓, kort tikken is fijner | ▲ ▼ |
 | Schieten | Spatie inhouden, dan loslaten | Vuur inhouden, dan loslaten |
 | Antwoord kiezen | 1 tot 4 | Tik op het antwoord |
-| Gadget kiezen | 1 tot 4 | Tik op het gadget |
+| Gadget kiezen | 1 tot 9 en 0 | Open de kist en tik op het gadget |
 | Pauze | Esc | II |
 | Rondkijken | Slepen op het veld | Eén vinger slepen |
 | Zoomen | Scrollen | Twee vingers knijpen |
@@ -49,12 +49,22 @@ Twee computers volstaan: elke computer heeft één ploeg en om de beurt is een p
 - Wie als laatste robots overhoudt, wint. Valt iedereen samen uit, dan is het gelijkspel.
 - Bij een rematch begint de andere ploeg.
 
-| Gadget | Voorraad | Werking |
-| --- | --- | --- |
-| Spijkerbol | onbeperkt | Licht, drijft sterk af, ontploft bij inslag |
-| Veerpot | 3 | Zwaar, stuitert, barst na 3 seconden, grote krater |
-| Magneetpuls | 3 | Duwt robots weg, geen schade aan HP of terrein |
-| Ankerklem | 2 | Dempt je eerstvolgende terugslag met driekwart |
+| Gadget | Toets | Voorraad | Werking |
+| --- | --- | --- | --- |
+| Spijkerbol | 1 | onbeperkt | Licht, drijft sterk af, ontploft bij inslag |
+| Veerpot | 2 | 3 | Stuitert en ontploft na 3 seconden, grote krater |
+| Magneetpuls | 3 | 3 | Duwt robots weg, geen schade aan HP of terrein |
+| Ankerklem | 4 | 2 | Je schiet niet, maar klemt je vast: tot je volgende beurt duwt elke klap je nog maar een kwart zo hard. HP verlies je wel |
+| Knikkerton | 5 | 2 | Barst open in vijf knikkers die elk apart ontploffen |
+| Boorkever | 6 | 2 | Graaft hoogstens 150 px door muur of grond en ontploft aan de andere kant |
+| Pakjesregen | 7 | 1 | Vijf pakjes vallen uit de lucht waar het signaal landt; een dak beschermt |
+| Koekenpan | 8 | 3 | Mep van dichtbij: 30 HP en een verre vlucht in de mikrichting |
+| Stoomketel | 9 | 1 | Je zet hem neer; na 4 seconden volgt de zwaarste knal |
+| Flitspoort | 0 | 2 | Geen schade: je verhuist naar de plek waar hij landt |
+
+## Figuren
+
+Elke ploeg kiest vooraf een figuur: Blikkie, Kwaak, Oehoe, Knip, Slier, Waggel, Vonk of Snor. Online kiest elke computer zijn eigen figuur. Het figuur verandert enkel het uiterlijk. De drie robots van een ploeg herken je aan helm, muts en pet.
 
 ## Arena's
 
@@ -65,7 +75,7 @@ Dok 17, De Kraanwerf, Brugge, Londen, Parijs en Egypte.
 - `js/arenas.js`, `js/terrein.js`: arenagegevens en het terreinraster
 - `js/simulatie.js`: fysica en gadgetwaarden; `js/beurten.js`: beurtverloop
 - `js/sommen.js`: leerjaren en rekenopgaven
-- `js/tekening.js`, `js/weergave.js`: vormen, camera en effecten
+- `js/tekening.js`, `js/figuren.js`, `js/weergave.js`: vormen, figuren, camera en effecten
 - `js/invoer.js`, `js/geluid.js`, `js/hoofd.js`: bediening, klanken, schermen en spellus
 - `js/online.js`: online spelen; `js/peerjs.min.js`: PeerJS 1.5.5, MIT-licentie in `js/peerjs.LICENSE.txt`
 

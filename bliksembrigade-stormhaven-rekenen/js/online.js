@@ -6,13 +6,13 @@
   // ---------- opdrachten: één getal per tijdstap of per druk op een knop ----------
 
   const RICHTING = ['links', 'rechts', 'spring', 'op', 'neer'];   // een tijdstap is 0..31, één bit per richting
-  const STAPPEN = 32, LAAD = 32, STOP = 33, VUUR = 34, GADGET = 40, ANTWOORD = 50;
+  const STAPPEN = 32, LAAD = 32, STOP = 33, VUUR = 34, GADGET = 40, ANTWOORD = 50;   // dus hoogstens tien gadgets
   const PAK = 6;                 // zoveel stappen gaan er samen in één bericht: 20 berichten per seconde
   const VOORRAAD = 30, MEER = 15, MEEST = 90;   // stappen die de kijker achterloopt: 0,25 s, en meer als de wifi hapert
 
   const masker = stuur => RICHTING.reduce((m, r, i) => m | (stuur[r] ? 1 << i : 0), 0);
   const geldig = c => Number.isInteger(c) &&
-    (c >= 0 && c <= VUUR || c >= GADGET && c < GADGET + 4 || !!BB.sommen && c >= ANTWOORD && c < ANTWOORD + 4);
+    (c >= 0 && c <= VUUR || c >= GADGET && c < GADGET + BB.GADGETS.length || !!BB.sommen && c >= ANTWOORD && c < ANTWOORD + 4);
 
   function voerUit(match, c) {
     if (c < STAPPEN) {
@@ -87,7 +87,7 @@
 
   // ---------- verbinding: PeerJS brengt de toestellen samen, daarna praten ze met elkaar ----------
 
-  const VERSIE = 1, GEDULD = 15000;
+  const VERSIE = 2, GEDULD = 15000;
   const VOORVOEGSEL = BB.sommen ? 'stormhaven-rekenen-' : 'stormhaven-';   // een code van het ene spel past niet op het andere
   const GEEN_NET = 'Online spelen lukt nu niet. Kijk of dit toestel internet heeft.';
   const NEE = { vol: 'Met deze code spelen al twee ploegen.', versie: 'De twee toestellen hebben niet dezelfde versie. Herlaad de pagina op allebei.' };
@@ -112,7 +112,7 @@
 
   const stuur = d => { if (net && net.conn && net.conn.open) net.conn.send(d); };
 
-  // haken: { code(code), mee(naam), bericht(d), weg(tekst) }
+  // haken: { code(code), mee(naam, figuur), bericht(d), weg(tekst) }
   async function open(id, ploeg, haken, klaar, fouten) {
     sluit();
     const mijn = net = { ploeg, haken, peer: null, conn: null };
@@ -143,18 +143,19 @@
         const nee = mijn.conn ? 'vol' : d.v !== VERSIE ? 'versie' : '';
         if (nee) { conn.send({ t: 'nee', reden: nee }); setTimeout(() => conn.close(), 1000); return; }
         koppel(mijn, conn);
-        haken.mee(d.naam);
+        haken.mee(d.naam, d.figuur);
       }));
       haken.code(code);
     }, { 'unavailable-id': () => maak(haken) });   // code al in gebruik: neem een andere
   }
 
-  function doeMee(code, naam, haken) {
+  // wie: { naam, figuur } van de ploeg op dit toestel
+  function doeMee(code, wie, haken) {
     const bericht = d => d.t === 'nee' ? net.weg(NEE[d.reden] || NEE.versie) : haken.bericht(d);
     open(`${VOORVOEGSEL}gast-${Math.random().toString(36).slice(2)}`, 1, { ...haken, bericht }, mijn => {
       const conn = mijn.peer.connect(VOORVOEGSEL + code, { reliable: true, serialization: 'json' });
       koppel(mijn, conn);
-      conn.on('open', () => conn.send({ t: 'hallo', v: VERSIE, naam }));
+      conn.on('open', () => conn.send({ ...wie, t: 'hallo', v: VERSIE }));
     }, { 'peer-unavailable': mijn => mijn.weg(`Er is geen spel met code ${code}. Kijk de code na.`) });
   }
 

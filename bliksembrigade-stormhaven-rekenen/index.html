@@ -38,6 +38,7 @@
     </div>
     <div class="paneel">
       <div class="meters plaat"><span>Hoek <b id="hoek"></b></span><span class="kracht"><i id="krachtbalk"></i></span><span>Kracht <b id="kracht"></b></span></div>
+      <button type="button" id="kist" class="gadget" data-doe="kist" tabindex="-1" aria-expanded="false" aria-controls="gadgets" title="Gadget kiezen"></button>
       <div id="gadgets"></div>
     </div>
     <div class="duim rechts">
@@ -68,6 +69,7 @@
     <p id="online-fout" role="alert"></p>
     <form id="meedoen">
       <label class="veld kort"><span>Naam van jouw ploeg</span><input id="naam-online" maxlength="16" autocomplete="off" placeholder="Geen echte naam nodig"></label>
+      <fieldset><legend>Figuur van jouw ploeg</legend><div id="figuren-online" class="figuren"></div></fieldset>
       <div class="velden twee">
         <fieldset><legend>Eerste computer</legend><p>Kies de arena. Daarna krijg je een code.</p><button type="button" class="hoofd" data-doe="maken" data-eerst>Nieuw spel maken</button></fieldset>
         <fieldset><legend>Tweede computer</legend><p><label for="code-in">Typ de code van de andere ploeg.</label></p>
@@ -100,6 +102,10 @@
         <fieldset class="vol"><legend>Hoe groot zijn de getallen</legend><div class="keuzes" id="groottes"></div></fieldset>
         <p class="vol" id="opgave-tekst" role="status"></p>
       </div>
+      <div class="velden ploegfiguren">
+        <fieldset class="p0"><legend><span>▲ Figuur van ploeg 1</span></legend><div id="figuren0" class="figuren"></div></fieldset>
+        <fieldset class="p1"><legend><span>● Figuur van ploeg 2</span></legend><div id="figuren1" class="figuren"></div></fieldset>
+      </div>
       <fieldset><legend>Arena</legend><div id="arenas"></div></fieldset>
       <div class="rij"><button type="submit" class="hoofd" id="start-knop" data-eerst>Start</button><button type="button" data-doe="terug">Terug</button></div>
     </form>
@@ -113,22 +119,21 @@
         <div><dt><kbd>W</kbd></dt><dd>Springen (op azerty ook <kbd>Z</kbd>)</dd></div>
         <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Mikken; kort tikken is fijner</dd></div>
         <div><dt><kbd>Spatie</kbd></dt><dd>Inhouden voor kracht, loslaten om te schieten</dd></div>
-        <div><dt><kbd>1</kbd> tot <kbd>4</kbd></dt><dd>Antwoord kiezen, daarna je gadget</dd></div>
+        <div><dt><kbd>1</kbd> tot <kbd>4</kbd></dt><dd>Antwoord kiezen</dd></div>
+        <div><dt><kbd>1</kbd> tot <kbd>9</kbd> en <kbd>0</kbd></dt><dd>Daarna: gadget kiezen</dd></div>
         <div><dt><kbd>Esc</kbd></dt><dd>Pauze</dd></div>
         <div><dt>Slepen op het veld</dt><dd>Rondkijken</dd></div>
         <div><dt>Scrollen of knijpen</dt><dd>In- en uitzoomen</dd></div>
       </dl>
       <ul>
         <li><b>Opgave</b> Elke beurt start met een som. Juist: je mag vuren. Fout: de andere ploeg is aan de beurt. De klok start pas na een juist antwoord.</li>
-        <li><b>Spijkerbol</b> Licht, drijft sterk af, ontploft bij inslag. Onbeperkt.</li>
-        <li><b>Veerpot</b> Zwaar, stuitert en barst na 3 seconden. Grote krater.</li>
-        <li><b>Magneetpuls</b> Duwt robots opzij, zonder schade aan terrein of HP.</li>
-        <li><b>Ankerklem</b> Dempt je eerstvolgende terugslag tot je volgende beurt.</li>
         <li><b>Stormvlaag</b> Blijft een hele ronde gelijk: beide ploegen schieten met dezelfde wind.</li>
         <li><b>Na je actie</b> heb je nog 3 seconden om weg te lopen.</li>
         <li><b>Online</b> Elke computer heeft één ploeg. Pauzeer je tijdens je beurt, dan wacht de andere ploeg.</li>
       </ul>
     </div>
+    <h3>Gadgets</h3>
+    <ul id="gadget-uitleg"></ul>
     <div class="rij"><button type="button" class="hoofd" data-doe="terug" data-eerst>Terug</button></div>
   </section>
 
@@ -160,6 +165,7 @@
 <script src="js/sommen.js"></script>
 <script src="js/beurten.js"></script>
 <script src="js/tekening.js"></script>
+<script src="js/figuren.js"></script>
 <script src="js/weergave.js"></script>
 <script src="js/geluid.js"></script>
 <script src="js/invoer.js"></script>

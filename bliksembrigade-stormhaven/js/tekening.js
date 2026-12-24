@@ -328,7 +328,7 @@
     return d;
   }
 
-  // ---------- ploegen, gadgets en robots ----------
+  // ---------- ploegen en gadgets ----------
 
   BB.PLOEGEN = [
     { kleur: '#f2b13c', donker: '#7a4a12', teken: '▲' },
@@ -360,77 +360,51 @@
       c.lineWidth = r * 0.55; c.strokeStyle = '#8f3d55'; c.beginPath(); c.arc(0, r * 0.1, r * 0.65, Math.PI, 0); c.stroke();
       c.beginPath(); c.moveTo(-r * 0.65, r * 0.1); c.lineTo(-r * 0.65, r * 0.6); c.moveTo(r * 0.65, r * 0.1); c.lineTo(r * 0.65, r * 0.6); c.stroke();
       c.strokeStyle = '#e9e2d3'; c.beginPath(); c.moveTo(-r * 0.65, r * 0.6); c.lineTo(-r * 0.65, r); c.moveTo(r * 0.65, r * 0.6); c.lineTo(r * 0.65, r); c.stroke();
+    } else if (id === 'knikkerton') {
+      c.fillStyle = '#9a6a3a'; c.beginPath(); c.roundRect(-r * 0.8, -r * 0.5, r * 1.6, r * 1.45, r * 0.3); c.fill();
+      c.fillStyle = '#d9b06a'; c.fillRect(-r * 0.86, -r * 0.2, r * 1.72, r * 0.2); c.fillRect(-r * 0.86, r * 0.5, r * 1.72, r * 0.2);
+      [['#e2574c', -0.5, -0.6], ['#4fa3d9', 0.05, -0.8], ['#8bd05a', 0.55, -0.55]].forEach(([k, x, y]) => { c.fillStyle = k; cirkel(c, x * r, y * r, r * 0.36); c.fill(); });
+    } else if (id === 'knikker') {
+      c.fillStyle = '#4fa3d9'; cirkel(c, 0, 0, r); c.fill();
+      c.strokeStyle = '#ffd65c'; c.lineWidth = r * 0.4; c.beginPath(); c.arc(-r * 0.3, 0, r * 0.65, -0.9, 0.9); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.8)'; cirkel(c, -r * 0.35, -r * 0.4, r * 0.22); c.fill();
+    } else if (id === 'boorkever') {   // de boor wijst naar rechts, in de vliegrichting
+      c.strokeStyle = '#2b2f33'; c.lineWidth = r * 0.16; c.beginPath();
+      for (const x of [-0.6, -0.15, 0.3]) { c.moveTo(x * r, 0); c.lineTo((x - 0.15) * r, r); }
+      c.stroke();
+      c.fillStyle = '#2f8f7c'; c.beginPath(); c.ellipse(-r * 0.2, 0, r * 0.95, r * 0.68, 0, 0, TAU); c.fill();
+      c.strokeStyle = '#175246'; c.beginPath(); c.moveTo(-r * 1.1, -r * 0.05); c.lineTo(r * 0.4, -r * 0.05); c.stroke();
+      c.fillStyle = '#d5dbe0'; pad(c, [[r * 0.6, -r * 0.55], [r * 1.65, 0], [r * 0.6, r * 0.55]]); c.fill();
+      c.strokeStyle = '#7d878f'; c.beginPath(); c.moveTo(r * 0.85, -r * 0.4); c.lineTo(r * 0.95, r * 0.35); c.moveTo(r * 1.15, -r * 0.25); c.lineTo(r * 1.22, r * 0.2); c.stroke();
+    } else if (id === 'pakjesregen') { // signaallamp
+      c.fillStyle = '#3d4650'; c.beginPath(); c.roundRect(-r * 0.6, r * 0.25, r * 1.2, r * 0.7, r * 0.15); c.fill();
+      c.fillStyle = '#ff5a4a'; c.beginPath(); c.arc(0, r * 0.3, r * 0.55, Math.PI, 0); c.fill();
+      c.strokeStyle = '#ffd27a'; c.beginPath();
+      for (const a of [-2.5, -2, -1.57, -1.14, -0.64]) { c.moveTo(Math.cos(a) * r * 0.75, r * 0.3 + Math.sin(a) * r * 0.75); c.lineTo(Math.cos(a) * r * 1.25, r * 0.3 + Math.sin(a) * r * 1.25); }
+      c.stroke();
+    } else if (id === 'pakje') {
+      c.fillStyle = '#d99a55'; c.fillRect(-r * 0.85, -r * 0.75, r * 1.7, r * 1.6);
+      c.fillStyle = '#d8453a'; c.fillRect(-r * 0.17, -r * 0.75, r * 0.34, r * 1.6); c.fillRect(-r * 0.85, -r * 0.1, r * 1.7, r * 0.3);
+      c.strokeStyle = '#d8453a'; c.beginPath(); c.ellipse(-r * 0.32, -r * 0.95, r * 0.32, r * 0.2, 0.4, 0, TAU); c.ellipse(r * 0.32, -r * 0.95, r * 0.32, r * 0.2, -0.4, 0, TAU); c.stroke();
+    } else if (id === 'koekenpan') {   // de steel wijst terug naar de hand
+      c.strokeStyle = '#7b4a2b'; c.lineWidth = r * 0.36; c.beginPath(); c.moveTo(-r * 1.3, 0); c.lineTo(-r * 0.5, 0); c.stroke();
+      c.fillStyle = '#2b3036'; cirkel(c, r * 0.3, 0, r * 0.95); c.fill();
+      c.fillStyle = '#59636d'; cirkel(c, r * 0.3, 0, r * 0.72); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.35)'; cirkel(c, r * 0.05, -r * 0.28, r * 0.2); c.fill();
+    } else if (id === 'stoomketel') {
+      c.fillStyle = '#4c565e'; c.fillRect(r * 0.15, -r * 1.3, r * 0.4, r * 0.6);
+      c.fillStyle = '#c4452f'; c.beginPath(); c.roundRect(-r * 0.9, -r * 0.8, r * 1.8, r * 1.65, r * 0.6); c.fill();
+      c.fillStyle = '#7f2516'; c.fillRect(-r * 0.9, r * 0.35, r * 1.8, r * 0.2);
+      c.fillStyle = '#fff6e0'; cirkel(c, 0, -r * 0.18, r * 0.42); c.fill();
+      c.strokeStyle = '#1a1d22'; c.lineWidth = r * 0.14; c.beginPath(); c.moveTo(0, -r * 0.18); c.lineTo(r * 0.26, -r * 0.36); c.stroke();
+    } else if (id === 'flitspoort') {
+      for (const [k, s, a] of [['#7a4fd0', 1, 0], ['#c58bff', 0.68, 2], ['#f3e6ff', 0.36, 4]]) { c.strokeStyle = k; c.lineWidth = r * 0.3; c.beginPath(); c.arc(0, 0, r * s, a, a + 4.7); c.stroke(); }
     } else {
       c.lineWidth = r * 0.32; c.strokeStyle = '#c9d3c6'; c.beginPath();
       c.moveTo(0, -r); c.lineTo(0, r * 0.2);
       c.moveTo(-r * 0.95, r * 0.95); c.lineTo(-r * 0.75, r * 0.2); c.lineTo(r * 0.75, r * 0.2); c.lineTo(r * 0.95, r * 0.95); c.stroke();
       c.fillStyle = '#6c8a63'; c.fillRect(-r * 0.42, -r * 0.45, r * 0.84, r * 0.7);
     }
-  }
-
-  // beeld: { knijp, kantel, stap, zwiep } — alleen uiterlijk, de simulatie weet hier niets van.
-  function robot(c, r, beeld, tijd, wind, actief) {
-    const ploeg = BB.PLOEGEN[r.team];
-    c.save();
-    c.translate(r.x, r.y);
-    if (r.anker) {                 // klemmen grijpen in de grond
-      c.strokeStyle = '#c9d3c6'; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath();
-      for (const k of [-1, 1]) { c.moveTo(k * 9, -9); c.lineTo(k * 17, -6); c.lineTo(k * 15, 3); }
-      c.stroke();
-    }
-    c.scale(1 + beeld.knijp * 0.5, 1 - beeld.knijp);
-    c.translate(0, -13); c.rotate(beeld.kantel); c.translate(0, 13);
-
-    if (r.doelwit) return doelwit(c);
-
-    const pas = Math.sin(beeld.stap) * 2.4;
-    c.fillStyle = '#1b2320';
-    c.beginPath(); c.roundRect(-10 + pas, -6 + Math.max(0, pas) * 0.6, 8, 6, 2); c.roundRect(2 - pas, -6 + Math.max(0, -pas) * 0.6, 8, 6, 2); c.fill();
-
-    // antenne buigt mee met de vlaag
-    const buig = wind * 11 + Math.sin(tijd * (4 + Math.abs(wind) * 14) + r.x) * (0.6 + Math.abs(wind) * 1.8) + beeld.zwiep;
-    const tx = -7 * r.kijk + buig, ty = -39 + Math.abs(buig) * 0.35;
-    c.strokeStyle = '#222b26'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-7 * r.kijk, -25); c.quadraticCurveTo(-7 * r.kijk, -33, tx, ty); c.stroke();
-    ploegteken(c, r.team, tx, ty, 3.4);
-
-    // kubusvormige romp
-    c.fillStyle = verloop(c, -26, -4, '#7f9b72', '#5f7d59', '#435d45');
-    c.beginPath(); c.roundRect(-12, -26, 24, 21, 3.5); c.fill();
-    c.fillStyle = 'rgba(232,244,214,.3)'; c.fillRect(-9, -25.2, 18, 1.6);
-    c.save(); c.beginPath(); c.roundRect(-12, -26, 24, 21, 3.5); c.clip();
-    c.fillStyle = ploeg.donker; c.fillRect(-12, -12, 24, 7);
-    c.fillStyle = ploeg.kleur;
-    if (r.team) for (let i = -10; i <= 10; i += 5) { cirkel(c, i, -8.5, 1.7); c.fill(); }
-    else for (let i = -16; i < 14; i += 7) { pad(c, [[i, -5], [i + 3.5, -5], [i + 8, -12], [i + 4.5, -12]]); c.fill(); }
-    c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(r.kijk > 0 ? -12 : 8, -26, 4, 21);
-    c.restore();
-    c.strokeStyle = '#1b2620'; c.lineWidth = 1.3; c.beginPath(); c.roundRect(-12, -26, 24, 21, 3.5); c.stroke();
-
-    // vizier met twee ogen
-    c.fillStyle = '#101917'; c.beginPath(); c.roundRect(-8 + r.kijk * 2, -23, 16, 9, 2.5); c.fill();
-    const dicht = (tijd * 0.6 + r.x * 0.013) % 3 < 0.07 || beeld.knijp > 0.12;
-    const oogh = dicht ? 1.2 : r.hp < 35 ? 2.6 : 4.4;
-    c.fillStyle = r.hp < 35 ? '#ff9a5c' : '#ffe7ae';
-    for (const k of [-3.6, 2]) c.fillRect(k + r.kijk * 3, -18.6 - oogh / 2, 3, oogh);
-
-    if (actief) {                  // werparm met het gekozen gadget
-      const a = -r.hoek * Math.PI / 180;
-      c.save(); c.translate(0, -14); c.scale(r.kijk, 1); c.rotate(a);
-      c.fillStyle = '#2a3530'; c.beginPath(); c.roundRect(4, -3, 15, 6, 2); c.fill();
-      c.fillStyle = '#97a98c'; c.fillRect(6, -2, 10, 1.4);
-      c.translate(20, 0); gadget(c, actief.id, 4.6);
-      c.restore();
-    } else {
-      c.fillStyle = '#2f3d35'; c.beginPath(); c.roundRect(r.kijk > 0 ? 7 : -13, -14, 6, 5, 2); c.fill();
-    }
-    c.restore();
-  }
-
-  function doelwit(c) {
-    c.fillStyle = '#3b2a22'; c.fillRect(-2, -8, 4, 8); c.fillRect(-9, -3, 18, 3);
-    for (const [r, k] of [[12, '#e9dcc2'], [8.5, '#a9432a'], [5, '#e9dcc2'], [2, '#a9432a']]) { c.fillStyle = k; cirkel(c, 0, -15, r); c.fill(); }
-    c.strokeStyle = '#231712'; c.lineWidth = 1.3; cirkel(c, 0, -15, 12); c.stroke();
-    c.restore();
   }
 
   // Windzak voor het bedieningspaneel: strekt zich met de sterkte en wijst mee met de vlaag.
@@ -463,5 +437,5 @@
     c.restore();
   }
 
-  BB.teken = { Terreinbeeld, achterbouw, skyline, wolken, robot, gadget, ploegteken, windzak, kaartje, verloop, cirkel, pad, doek, toeval };
+  BB.teken = { Terreinbeeld, achterbouw, skyline, wolken, gadget, ploegteken, windzak, kaartje, verloop, cirkel, pad, doek, toeval };
 })(globalThis.BB = globalThis.BB || {});

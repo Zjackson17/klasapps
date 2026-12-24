@@ -97,9 +97,10 @@
     if (!match) return;
     weergave.gebeurtenis(soort, g);
     BB.geluid.speel(soort, g);
-    if (soort === 'klap') stilstand = 0.05;
+    if (soort === 'klap' && g.gadget.krater > 26 || soort === 'mep') stilstand = 0.05;
     else if (soort === 'leeg') magSturen() && zeg(`${g.gadget.naam} is op`, 'Kies een ander gadget');
     else if (soort === 'fase') {
+      toonKist(false);
       if (g.fase === 'aankondiging') return;
       if (g.fase === 'sturen') invoer.wis();   // de vorige speler houdt niets meer vast
       if (g.fase === 'einde') match.oefenen ? start(instelling) : toonEinde();
@@ -112,7 +113,7 @@
     vuurIn: () => opdracht(LAAD),
     vuurUit: () => { if (scherm === 'spel') opdracht(VUUR); },
     vuurWeg: () => { if (match) opdracht(STOP); },
-    gadget: i => opdracht(GADGET + i),
+    gadget: i => kies(i),
     pauze: escape
   });
 
@@ -139,16 +140,36 @@
     return c;
   }
 
+  // Kiest een gadget en zegt meteen wat het doet.
+  function kies(i) {
+    opdracht(GADGET + i);
+    if (!magSturen() || match.fase !== 'sturen' || match.ploeg.gadget !== i) return;
+    toonKist(false);
+    zeg(BB.GADGETS[i].naam, BB.GADGETS[i].uitleg, 3);
+  }
+
+  // Op een smal scherm zitten de gadgets in een kist die je open tikt.
+  function toonKist(open) {
+    $('gadgets').classList.toggle('open', open);
+    $('kist').setAttribute('aria-expanded', open);
+  }
+  const kist = { c: plaatje(40, 34, $('kist')), naam: maak('span', 'naam', $('kist')), n: maak('span', 'voorraad', $('kist')), g: null };
+  kist.c.translate(20, 17);
+
   const gadgetKnoppen = BB.GADGETS.map((g, i) => {
     const k = maak('button', 'gadget', $('gadgets'));
     k.type = 'button'; k.tabIndex = -1; k.title = g.uitleg;
-    maak('kbd', '', k, String(i + 1));
+    maak('kbd', '', k, String((i + 1) % 10));
     const c = plaatje(40, 34, k);
     c.translate(20, 17); BB.teken.gadget(c, g.id, 10);
     maak('span', 'naam', k, g.naam);
     const n = maak('span', 'voorraad', k);
-    k.addEventListener('pointerdown', e => { e.preventDefault(); if (scherm === 'spel') opdracht(GADGET + i); });
-    k.addEventListener('click', e => { if (e.detail === 0 && scherm === 'spel') opdracht(GADGET + i); });   // hulptechnologie
+    k.addEventListener('pointerdown', e => { e.preventDefault(); if (scherm === 'spel') kies(i); });
+    k.addEventListener('click', e => { if (e.detail === 0 && scherm === 'spel') kies(i); });   // hulptechnologie
+    const uitleg = maak('li', '', $('gadget-uitleg')), d = plaatje(40, 34, uitleg), tekst = maak('span', '', uitleg);
+    d.translate(20, 17); BB.teken.gadget(d, g.id, 11);
+    maak('b', '', tekst, g.naam);
+    tekst.append(`${g.uitleg} ${g.voorraad === Infinity ? 'Onbeperkt.' : g.voorraad + ' per match.'}`);
     return { k, n, g };
   });
   const zakC = plaatje(120, 44, $('windzak'));
@@ -195,6 +216,9 @@
       const label = `${g.naam}, ${v === Infinity ? 'onbeperkt' : v + ' over'}. ${g.uitleg}`;
       if (k.getAttribute('aria-label') !== label) k.setAttribute('aria-label', label);
     });
+    const g = m.gadget, v = m.ploeg.voorraad[m.ploeg.gadget];
+    if (kist.g !== g) { kist.g = g; kist.c.clearRect(-20, -17, 40, 34); BB.teken.gadget(kist.c, g.id, 10); zetIn(kist.naam, g.naam); }
+    zetIn(kist.n, v === Infinity ? '∞' : String(v));
     zet('hoek', `${Math.round(m.robot.hoek)}°`);
     zet('kracht', `${Math.round((m.lading || 0) * 100)}%`);
     $('krachtbalk').style.width = (m.lading || 0) * 100 + '%';
@@ -213,10 +237,24 @@
     maak('small', '', label, a.tekst);
   });
 
+  // Rij met alle figuren; geeft een functie terug die de keuze leest. ploeg: null tekent zonder ploegkleur.
+  function figuurKeuze(id, ploeg, eerste) {
+    BB.FIGUREN.forEach((f, i) => {
+      const label = maak('label', 'figuur', $(id)), keuze = maak('input', '', label), c = plaatje(60, 58, label);
+      keuze.type = 'radio'; keuze.name = id; keuze.value = i; keuze.checked = i === eerste;
+      c.translate(30, 55); c.scale(1.1, 1.1);
+      BB.teken.robot(c, { x: 0, y: 0, kijk: 1, hoek: 0, hp: 100, team: ploeg, nr: 0, figuur: i }, { knijp: 0, kantel: 0, stap: 0, zwiep: 0, blij: 0, mep: 0 }, 1, 0, null);
+      maak('span', '', label, f.naam);
+    });
+    return () => Number($(id).querySelector(':checked').value);
+  }
+  const figuur0 = figuurKeuze('figuren0', 0, 1), figuur1 = figuurKeuze('figuren1', 1, 3), figuurOnline = figuurKeuze('figuren-online', null, 1);
+  const isFiguur = i => Number.isInteger(i) && !!BB.FIGUREN[i];
+
   $('formulier').addEventListener('submit', e => {
     e.preventDefault();
     const namen = modus === 'oefenen' ? ['Oefenploeg', 'Doelwitten'] : ploegnamen($('naam0').value, $('naam1').value);
-    const keuzes = { arena: BB.ARENAS[arenaKeus], namen, beurttijd: Number($('beurttijd').value), modus, start: 0 };
+    const keuzes = { arena: BB.ARENAS[arenaKeus], namen, figuren: [figuur0(), figuur1()], beurttijd: Number($('beurttijd').value), modus, start: 0 };
     if (modus === 'online') maakOnline(keuzes); else start(keuzes);
   });
 
@@ -253,15 +291,15 @@
     wacht('Nieuw spel online', 'Even geduld, je krijgt een code.');
     BB.online.maak({
       code: c => wacht('Jullie code', 'Kies op de andere computer “Online tegen elkaar” en typ deze code. Het spel start dan vanzelf.', c),
-      mee: naam => beginOnline({ ...keuzes, namen: ploegnamen($('naam-online').value, naam) }),
+      mee: (naam, figuur) => beginOnline({ ...keuzes, namen: ploegnamen($('naam-online').value, naam), figuren: [figuurOnline(), isFiguur(figuur) ? figuur : 0] }),
       bericht, weg: stopOnline
     });
   }
 
-  function leesStart({ arena, namen, beurttijd, start, zaad, nr }) {
+  function leesStart({ arena, namen, figuren, beurttijd, start, zaad, nr }) {
     const tijden = [...$('beurttijd').options].map(o => Number(o.value));
-    return BB.ARENAS[arena] && Array.isArray(namen) && tijden.includes(beurttijd) && [0, 1].includes(start) && Number.isInteger(zaad) && zaad > 0
-      ? { arena: BB.ARENAS[arena], namen: [0, 1].map(t => String(namen[t]).slice(0, 18)), beurttijd, modus: 'online', start, zaad, nr } : null;
+    return BB.ARENAS[arena] && Array.isArray(namen) && Array.isArray(figuren) && figuren.length === 2 && figuren.every(isFiguur) && tijden.includes(beurttijd) && [0, 1].includes(start) && Number.isInteger(zaad) && zaad > 0
+      ? { arena: BB.ARENAS[arena], namen: [0, 1].map(t => String(namen[t]).slice(0, 18)), figuren, beurttijd, modus: 'online', start, zaad, nr } : null;
   }
 
   function bericht(d) {
@@ -277,7 +315,7 @@
     e.preventDefault();
     const code = $('code-in').value;
     wacht('Meespelen', `Ik zoek het spel met code ${code}.`);
-    BB.online.doeMee(code, $('naam-online').value, { bericht, weg: stopOnline });
+    BB.online.doeMee(code, { naam: $('naam-online').value, figuur: figuurOnline() }, { bericht, weg: stopOnline });
   });
   addEventListener('pagehide', () => BB.online.sluit());
 
@@ -293,6 +331,7 @@
     oefenen: () => openInstellen('oefenen'),
     besturing: () => { terugNaar = scherm; toon('besturing'); },
     terug: escape,
+    kist: () => toonKist(!$('gadgets').classList.contains('open')),
     pauze: pauzeer,
     hervat: () => toon('spel'),
     menu: () => { stopOnline(); toon('menu'); },
@@ -319,7 +358,7 @@
 
   const vingers = new Map();
   const spreiding = () => { const [a, b] = [...vingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); vingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
+  canvas.addEventListener('pointerdown', e => { toonKist(false); canvas.setPointerCapture(e.pointerId); vingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
   canvas.addEventListener('pointermove', e => {
     const v = vingers.get(e.pointerId);
     if (!v || scherm !== 'spel') return;

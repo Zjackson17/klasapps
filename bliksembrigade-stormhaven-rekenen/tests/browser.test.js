@@ -142,7 +142,7 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     assert.strictEqual(await p.textContent('#einde-titel'), ['Roest', 'Zout'][w] + ' wint');
     await p.click('[data-doe=rematch]');
     assert.deepStrictEqual(await p.lees('m => [m.teams.map(t => t.naam), m.wereld.robots.map(r => r.hp), m.teams[0].voorraad.slice(1), m.klok, m.ronde, m.team, m.wereld.terrein.cellen.reduce((s, c) => s + c, 0) === new BB.Terrein(m.arena).cellen.reduce((s, c) => s + c, 0)]'),
-      [['Roest', 'Zout'], [100, 100, 100, 100, 100, 100], [3, 3, 2], 15, 1, 1, true]);
+      [['Roest', 'Zout'], [100, 100, 100, 100, 100, 100], [3, 3, 2, 2, 2, 1, 3, 1, 2], 15, 1, 1, true]);
     console.log(`          (${beurten} beurten gespeeld)`);
   });
 
@@ -185,6 +185,38 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     await p.fase('vraag'); assert((await p.lees('m => m.vraag.q')).includes('×'));
   });
 
+  await test('figuren: elke ploeg kiest er een, een rematch behoudt ze', async () => {
+    const p = await verse(), figuren = () => p.lees('m => m.wereld.robots.map(r => r.figuur)');
+    await p.click('[data-doe=spelen]');
+    assert.strictEqual(await p.locator('#figuren0 .figuur').count(), 8);
+    await p.locator('#figuren0 .figuur').nth(4).click(); await p.locator('#figuren1 .figuur').nth(6).click();
+    await p.waitForTimeout(200); await p.foto('04-figuren-gekozen');
+    await p.click('#formulier [type=submit]');
+    assert.deepStrictEqual(await figuren(), [4, 4, 4, 6, 6, 6]);
+    await p.evaluate(() => { const m = BB.app.match; m.teams[1].robots.forEach(r => m.wereld.schakelUit(r, 'schade')); });
+    await antwoord(p); await p.keyboard.press('Space', { delay: 150 });
+    await p.waitForFunction(() => BB.app.scherm === 'einde', null, { timeout: 20000 });
+    await p.click('[data-doe=rematch]');
+    assert.deepStrictEqual(await figuren(), [4, 4, 4, 6, 6, 6]);
+  });
+
+  await test('gadgets: elk van de tien werkt met zijn eigen toets en legt zichzelf uit', async () => {
+    const p = await verse();
+    await p.click('[data-doe=oefenen]'); await p.locator('#figuren0 .figuur').nth(7).click(); await p.foto('05-oefenen-instellen');
+    await p.click('#formulier [type=submit]');
+    for (const [i, id] of (await p.evaluate(() => BB.GADGETS.map(g => g.id))).entries()) {
+      await p.fase('sturen');
+      await p.evaluate(() => { const m = BB.app.match, [r] = m.teams[0].robots; Object.assign(r, { hp: 100, hoek: 45, kijk: 1 }); });
+      if (id === 'koekenpan') await p.evaluate(() => { const m = BB.app.match, [d] = m.levend(1); Object.assign(d, { x: m.robot.x + 30, y: m.robot.y }); });
+      await p.keyboard.press('Digit' + (i + 1) % 10);
+      assert.deepStrictEqual(await p.lees('m => [m.gadget.id, document.getElementById("melding-sub").textContent === m.gadget.uitleg]'), [id, true]);
+      await p.keyboard.down('Space'); await p.waitForTimeout(650); await p.foto(`90-${i}-${id}-a`); await p.keyboard.up('Space');
+      if (id !== 'ankerklem' && id !== 'koekenpan') await p.waitForFunction(() => { const l = BB.app.match.wereld.projectielen; return !l.length || l[0].boort || l[0].gadget.id === 'pakje' && l[0].y > 200 || l[0].gadget.id === 'knikker'; }, null, { polling: 'raf', timeout: 12000 });
+      await p.waitForTimeout(id === 'pakjesregen' ? 250 : 90); await p.foto(`90-${i}-${id}-b`);
+      if (await p.lees('m => !m.levend(0).length || !m.levend(1).length')) { await p.fase('aankondiging'); await p.click('#reset'); }
+    }
+  });
+
   await test('gelijkspel en tijdverlies tonen het juiste gevolg', async () => {
     const p = await verse(); await match(p);
     await p.evaluate(() => { BB.app.match.klok = 0.2; });
@@ -220,6 +252,12 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
       for (const b of await p.$$eval('.antwoord', k => k.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height, e.scrollWidth > e.clientWidth]; }))) assert(b[0] >= 44 && b[1] >= 44 && !b[2], 'antwoordknop: ' + b);
       await p.locator('.antwoord').nth(await p.lees('m => m.vraag.goed')).tap();
       await p.fase('sturen'); await p.waitForTimeout(2700); await p.foto(`62-spel-${naam}`);
+      await p.tap('#kist'); await p.waitForTimeout(80); await p.foto(`64-kist-${naam}`);
+      const lade = await p.$$eval('#gadgets .gadget', k => k.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('.gadget') === e, e.scrollWidth > e.clientWidth]; }));
+      assert.strictEqual(lade.length, 10);
+      for (const [l, t, r, b, vrij, breed] of lade) assert(l >= 0 && t >= 0 && r <= viewport.width && b <= viewport.height && r - l >= 44 && b - t >= 44 && vrij && !breed, 'gadget in de kist: ' + [l, t, r, b, vrij, breed]);
+      await p.locator('#gadgets .gadget').nth(5).tap();
+      assert.strictEqual(await p.lees('m => m.gadget.id'), 'boorkever'); assert(!(await p.isVisible('#gadgets')));
       const vakken = await p.evaluate(() => [...document.querySelectorAll('#hud button')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [e.dataset.actie || e.dataset.doe || e.title, r.left, r.top, r.right, r.bottom]; }));
       for (const [n, l, t, r, b] of vakken) assert(l >= 0 && t >= 0 && r <= viewport.width && b <= viewport.height && r - l >= 40 && b - t >= 40, `${n} buiten beeld of te klein: ${[l, t, r, b]}`);
       vakken.forEach((a, i) => vakken.slice(i + 1).forEach(b => assert(a[3] <= b[1] + 1 || b[3] <= a[1] + 1 || a[4] <= b[2] + 1 || b[4] <= a[2] + 1, `${a[0]} overlapt ${b[0]}`)));
@@ -273,16 +311,16 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     const net = netwerk(150), a = await verse({}, net), b = await verse({ viewport: { width: 1024, height: 700 } }, net);
     const meedoen = async (p, code) => { await p.fill('#code-in', code); await p.click('#meedoen [type=submit]'); };
     const reken = await a.evaluate(() => !!BB.sommen), team = (p, t) => p.waitForFunction(t => BB.app.match.team === t && BB.app.scherm === 'spel', t, { timeout: 30000 });
-    await a.click('[data-doe=online]'); await a.fill('#naam-online', 'Roest'); await a.foto('80-online');
+    await a.click('[data-doe=online]'); await a.fill('#naam-online', 'Roest'); await a.locator('#figuren-online .figuur').nth(5).click(); await a.foto('80-online');
     await a.click('[data-doe=maken]'); assert(!(await a.isVisible('#naam0'))); await a.foto('81-online-instellen');
     await a.locator('.arena').nth(4).click(); await a.selectOption('#beurttijd', '60'); await a.click('#formulier [type=submit]');
     await a.waitForFunction(() => /^\d{4}$/.test(document.getElementById('code').textContent)); await a.foto('82-online-code');
     const code = await a.textContent('#code');
-    await b.click('[data-doe=online]'); await b.fill('#naam-online', 'Zout');
+    await b.click('[data-doe=online]'); await b.fill('#naam-online', 'Zout'); await b.locator('#figuren-online .figuur').nth(6).click();
     await meedoen(b, code === '1234' ? '1235' : '1234'); await b.waitForSelector('#online-fout:not(:empty)');
     assert(/^Er is geen spel met code \d{4}\./.test(await b.textContent('#online-fout'))); await b.foto('83-online-foute-code');
     await meedoen(b, code); await team(a, 0); await team(b, 0);
-    for (const p of [a, b]) assert.deepStrictEqual(await p.lees('m => [m.teams[0].naam, m.teams[1].naam, m.arena === BB.ARENAS[4], m.beurttijd]'), ['Roest', 'Zout', true, 60]);
+    for (const p of [a, b]) assert.deepStrictEqual(await p.lees('m => [m.teams[0].naam, m.teams[1].naam, m.arena === BB.ARENAS[4], m.beurttijd, m.wereld.robots.map(r => r.figuur).join("")]'), ['Roest', 'Zout', true, 60, '555666']);
     assert.strictEqual(await a.lees('m => m.wereld.wind'), await b.lees('m => m.wereld.wind'));
     const c = await verse({}, net);                                           // een derde computer raakt er niet bij
     await c.click('[data-doe=online]'); await meedoen(c, code); await c.waitForSelector('#online-fout:not(:empty)');

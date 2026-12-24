@@ -35,7 +35,7 @@
       this.match = match;
       this.huid = new T.Terreinbeeld(match.arena, match.wereld.terrein);
       this.achter = T.achterbouw(match.arena);
-      this.beelden = new Map(match.wereld.robots.map(r => [r, { knijp: 0, kantel: 0, stap: 0, zwiep: 0 }]));
+      this.beelden = new Map(match.wereld.robots.map(r => [r, { knijp: 0, kantel: 0, stap: 0, zwiep: 0, blij: 0, bang: false, mep: 0, doel: null }]));
       this.deeltjes = [];
       this.ringen = [];
       this.teksten = [];
@@ -82,19 +82,39 @@
       } else if (soort === 'schade') {
         this.tekst(g.robot.x, g.robot.y - 54, '−' + g.punten, '#ffd9a0');
         if (beeld) beeld.zwiep = 9;
+        for (const [r, b] of this.beelden) if (r.team !== g.robot.team) b.blij = 1.3;   // de andere ploeg juicht
       } else if (soort === 'uit') {
         const { x, y } = g.robot;
         if (g.reden === 'water') this.plons(x);
         else {
           this.schok(0.3);
-          this.spat(26, x, y - 13, (a, v) => ({ vx: Math.cos(a) * v * 260, vy: Math.sin(a) * v * 260 - 120, duur: 0.8 + v * 0.6, r: 2 + v * 3, kleur: v < 0.4 ? '#5f7d59' : v < 0.7 ? '#222b26' : BB.PLOEGEN[g.robot.team].kleur }));
+          this.spat(26, x, y - 13, (a, v) => ({ vx: Math.cos(a) * v * 260, vy: Math.sin(a) * v * 260 - 120, duur: 0.8 + v * 0.6, r: 2 + v * 3, kleur: v < 0.4 ? BB.FIGUREN[g.robot.figuur].kleur : v < 0.7 ? '#222b26' : BB.PLOEGEN[g.robot.team].kleur }));
         }
         this.tekst(x, Math.min(y, WATER) - 30, g.robot.doelwit ? 'Raak!' : g.robot.naam + ' valt uit', '#f4e6cc');
         this.vast = { x, y: Math.min(y, WATER) - 40, t: 1 };
       } else if (soort === 'landing' && beeld) beeld.knijp = Math.min(0.32, g.kracht / 1500);
       else if (soort === 'sprong' && beeld) beeld.knijp = -0.14;
-      else if (soort === 'anker') this.tekst(g.robot.x, g.robot.y - 54, 'Klem vast', '#dfe8d8');
-      else if (soort === 'ankerHoudt') this.tekst(g.robot.x, g.robot.y - 70, 'Klem houdt!', '#dfe8d8');
+      else if (soort === 'anker') this.tekst(g.robot.x, g.robot.y - 54, 'Vastgeklemd!', '#dfe8d8');
+      else if (soort === 'ankerHoudt') this.tekst(g.robot.x, g.robot.y - 70, 'De klem houdt!', '#dfe8d8');
+      else if (soort === 'signaal') {
+        for (let i = 0; i < 3; i++) this.ringen.push({ x: g.x, y: g.y, t: -i * 0.15, duur: 0.6, r: 60 });
+        this.tekst(g.x, g.y - 40, 'Pakjes onderweg!', '#ffd27a');
+        this.vast = { x: g.x, y: g.y - 90, t: 3 };
+      } else if (soort === 'mep') {
+        this.schok(0.4);
+        this.beelden.get(g.door).mep = 1;
+        this.tekst(g.robot.x, g.robot.y - 74, 'BOINK!', '#fff1cf');
+        this.spat(12, g.robot.x, g.robot.y - 14, (a, v) => ({ vx: Math.cos(a) * (120 + v * 160), vy: Math.sin(a) * (120 + v * 160), duur: 0.4, r: 2.6, kleur: '#ffd27a', val: 0 }));
+      } else if (soort === 'mis') {
+        beeld.mep = 1;
+        this.tekst(g.robot.x, g.robot.y - 60, 'Mis!', '#fff1cf');
+      } else if (soort === 'flits') {
+        for (const [x, y] of [[g.x, g.y], [g.naarX, g.naarY]]) {
+          for (let i = 0; i < 3; i++) this.ringen.push({ x, y: y - 13, t: -i * 0.08, duur: 0.45, r: 44 });
+          this.spat(16, x, y - 13, (a, v) => ({ vx: Math.cos(a) * v * 170, vy: Math.sin(a) * v * 170, duur: 0.6, r: 2.6, kleur: v < 0.5 ? '#c58bff' : '#f3e6ff', val: 0 }));
+        }
+        this.vast = { x: g.naarX, y: g.naarY - 40, t: 0.9 };
+      }
       else if (soort === 'fase') { this.vrij = false; if (g.fase !== 'afwikkeling') this.vast = null; }
     }
 
@@ -120,11 +140,15 @@
       this.ringen = this.ringen.filter(r => r.t < r.duur);
       for (const t of this.teksten) { t.t += dt; t.y -= 26 * dt; }
       this.teksten = this.teksten.filter(t => t.t < 1.5);
-      for (const p of m.wereld.projectielen) if (!p.ligt)
+      for (const p of m.wereld.projectielen) if (p.boort)
+        this.spat(2, p.x, p.y, (a, v) => ({ vx: -p.vx * v + Math.cos(a) * 60, vy: -p.vy * v + Math.sin(a) * 60 - 60, duur: 0.5, r: 1.5 + v * 2, kleur: '#6b3a26' }));
+      else if (!p.ligt)
         this.spat(1, p.x, p.y, () => ({ vx: 0, vy: 0, duur: 0.4, r: 2.4, kleur: 'rgba(240,222,190,.35)', val: 0 }));
       const demp = Math.exp(-dt * 9);
       for (const [r, b] of this.beelden) {
-        b.knijp *= demp; b.zwiep *= Math.exp(-dt * 4);
+        b.knijp *= demp; b.zwiep *= Math.exp(-dt * 4); b.mep *= Math.exp(-dt * 7); b.blij = Math.max(0, b.blij - dt);
+        b.doel = m.wereld.projectielen[0] || null;    // iedereen volgt het schot, en schrikt als het dichtbij komt
+        b.bang = !!b.doel && Math.hypot(b.doel.x - r.x, b.doel.y - r.y) < 230;
         b.stap = r.opGrond && Math.abs(r.vx) > 20 ? b.stap + dt * 17 : 0;
         const doel = r.opGrond ? 0 : klem(r.vx / 700, -0.5, 0.5);
         b.kantel += (doel - b.kantel) * (1 - demp);
@@ -133,7 +157,7 @@
     }
 
     volg(dt) {
-      const m = this.match, p = m.wereld.projectielen[0];
+      const m = this.match, p = m.wereld.projectielen.find(q => q.gadget.id !== 'pakje');   // pakjes: het beeld wacht op de landingsplaats
       let doel, tempo = 4;
       if (this.vast) { this.vast.t -= dt; if (this.vast.t <= 0) this.vast = null; }
       if (this.vrij) return;
@@ -226,6 +250,11 @@
 
     tekenBaan(c, m) {
       const laden = m.lading !== null, baan = m.voorspel(laden ? m.lading : 0.6);
+      if (m.gadget.slag) {         // bereik van de mep
+        const { x, y, kijk } = m.robot;
+        c.fillStyle = 'rgba(255,241,207,.22)'; c.strokeStyle = 'rgba(255,241,207,.75)'; c.lineWidth = 1.5;
+        c.beginPath(); c.roundRect(kijk > 0 ? x : x - m.gadget.slag, y - 34, m.gadget.slag, 38, 10); c.fill(); c.stroke();
+      }
       for (let i = 5; i < baan.length; i += 6) {
         c.fillStyle = laden ? '#fff1cf' : 'rgba(255,241,207,.6)';
         c.globalAlpha = 1 - i / 70;
@@ -245,7 +274,8 @@
 
     tekenProjectiel(c, p) {
       c.save(); c.translate(p.x, p.y);
-      c.save(); c.rotate(p.ligt ? 0 : p.x * 0.05); T.gadget(c, p.gadget.id, p.gadget.straal * 1.4); c.restore();
+      const recht = p.ligt || p.gadget.id === 'pakje' || p.gadget.id === 'stoomketel';
+      c.save(); c.rotate(recht ? 0 : p.gadget.boor ? Math.atan2(p.vy, p.vx) : p.x * 0.05); T.gadget(c, p.gadget.id, p.gadget.straal * 1.4); c.restore();
       if (p.gadget.lont) {         // zichtbare lont: aftellend getal en krimpende boog
         c.strokeStyle = '#ffd27a'; c.lineWidth = 2.6; c.beginPath();
         c.arc(0, 0, 14, -Math.PI / 2, -Math.PI / 2 + TAU * p.lont / p.gadget.lont); c.stroke();
@@ -282,7 +312,7 @@
     tekenLabels(c, m, z) {
       for (const r of m.wereld.robots) {
         if (!r.leeft) continue;
-        const actief = r === m.robot && m.fase !== 'einde', y = r.y - 46, b = 40 / z, h = 5 / z;
+        const actief = r === m.robot && m.fase !== 'einde', y = r.y - 54, b = 40 / z, h = 5 / z;
         T.ploegteken(c, r.team, r.x - b / 2 - 8 / z, y + h / 2, 5 / z);
         c.fillStyle = 'rgba(20,12,10,.8)'; c.fillRect(r.x - b / 2 - 1 / z, y - 1 / z, b + 2 / z, h + 2 / z);
         c.fillStyle = BB.PLOEGEN[r.team].kleur; c.fillRect(r.x - b / 2, y, b * r.hp / 100, h);
