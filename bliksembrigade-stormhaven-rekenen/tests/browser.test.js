@@ -213,8 +213,11 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     for (let i = 0; i < 9; i++) { await p.locator('.speler').nth(i % 6).locator('button').nth(i % 2).click(); assert.strictEqual(new Set(await namen()).size, 6); }
     await knop(4).click();
     const kies = await namen();
+    assert.deepStrictEqual(await p.$$eval('.wie select', k => k.map(e => e.value)), ['mens', ...Array(5).fill('computer')]);
+    assert(await p.locator('.speler input').nth(0).isVisible() && !(await p.locator('.speler input').nth(2).isVisible()));
+    for (const i of [1, 2, 3]) await p.locator('.wie select').nth(i).selectOption('mens');   // vier mensen op één computer
     await p.locator('.speler input').nth(0).fill('Noor'); await p.locator('.speler input').nth(2).fill('Noor');
-    await p.locator('#jaren button').nth(0).click(); await p.locator('.speler select').nth(1).selectOption('3');
+    await p.locator('#jaren button').nth(0).click(); await p.locator('.speler').nth(1).locator('.mens select').selectOption('3');
     await p.click('[data-doe=ploegen]'); assert(await p.isVisible('#naam0') && !(await p.isVisible('#spelers'))); await p.click('[data-doe=ieder]');
     await p.click('#formulier [type=submit]');
     const wie = ['Noor', kies[1], 'Noor 3', kies[3]];
@@ -245,6 +248,7 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     await test(`ieder op telefoon ${naam}: zes spelers passen in beeld`, async () => {
       const p = await verse({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
       await p.tap('[data-doe=spelen]'); await p.tap('[data-doe=ieder]'); await p.locator('#aantal button').nth(3).tap();
+      for (let i = 1; i < 6; i++) await p.locator('.wie select').nth(i).selectOption('mens');
       await p.locator('#spelers').scrollIntoViewIfNeeded(); await p.waitForTimeout(100); await p.foto('105-ieder-kaarten-' + naam);
       for (const [l, r, h, breed] of await p.$$eval('.speler, .speler button, .speler input, .speler select', k => k.map(e => { const v = e.getBoundingClientRect(); return [v.left, v.right, v.height, e.scrollWidth > e.clientWidth + 1]; })))
         assert(l >= 0 && r <= viewport.width && h >= 44 && !breed, 'spelerkaart: ' + [l, r, h, breed]);
@@ -381,7 +385,7 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     assert.strictEqual(await a.lees('m => m.wereld.wind'), await b.lees('m => m.wereld.wind'));
     const c = await verse({}, net);                                           // een derde computer raakt er niet bij
     await c.click('[data-doe=online]'); await meedoen(c, code); await c.waitForSelector('#online-fout:not(:empty)');
-    assert.strictEqual(await c.textContent('#online-fout'), 'Met deze code spelen al twee ploegen.'); await c.context().close();
+    assert.strictEqual(await c.textContent('#online-fout'), 'Dit spel is al vol of al begonnen.'); await c.context().close();
 
     if (reken) {
       await b.fase('vraag'); await b.waitForTimeout(200); await b.foto('84-online-kijken-vraag');
@@ -422,11 +426,119 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     await antwoord(b); await b.keyboard.press('Space', { delay: 200 }); await team(a, 0);
     await a.keyboard.press('Escape'); await a.click('#s-pauze [data-doe=menu]');
     await b.waitForSelector('#online-fout:not(:empty)', { timeout: 20000 }); await b.foto('88-online-weg');
-    assert.strictEqual(await b.textContent('#online-fout'), 'De verbinding met de andere ploeg is weg.');
+    assert.strictEqual(await b.textContent('#online-fout'), 'De verbinding met de andere computer is weg.');
     await match(a);                                                             // daarna werkt spelen op dezelfde computer gewoon
     assert.strictEqual(await a.lees('(m, a) => a.samen'), null);
   });
 
+  await test('tegen de computer: jij bestuurt één figuur, de computer speelt de rest', async () => {
+    const p = await verse();
+    await p.click('[data-doe=spelen]'); await p.click('[data-doe=ieder]'); await p.locator('#aantal button').nth(0).click();
+    await p.selectOption('#windkeuze', 'uit'); await p.waitForTimeout(150); await p.foto('110-computer-kiezen');
+    await p.click('#formulier [type=submit]'); await p.waitForTimeout(100);
+    assert(/^Jouw beurt: /.test(await p.textContent('#melding-kop')) && await p.textContent('#melding-sub') === '');
+    assert.deepStrictEqual([await p.lees('m => m.wereld.wind'), await p.textContent('#wind')], [0, 'windstil']);
+    assert.deepStrictEqual(await p.$$eval('#hud .rnaam', k => k.filter(e => e.offsetParent).map(e => e.textContent === 'Jij')), [true, false, false]);
+    await antwoord(p); await p.keyboard.press('Digit4'); await p.keyboard.press('Space', { delay: 80 });
+    for (const t of [1, 2]) {
+      await p.waitForFunction(t => BB.app.match.team === t, t);
+      const voor = await p.lees('m => m.teams.map(t => t.gadget)');
+      assert(/ is aan zet$/.test(await p.textContent('#melding-kop')) && !/^Jouw/.test(await p.textContent('#melding-kop')));
+      await p.keyboard.down('Space'); await p.keyboard.press('Digit3'); await p.waitForTimeout(700); await p.keyboard.up('Space');   // jij kunt nu niets doen
+      assert.strictEqual(await p.lees('m => m.teams[0].gadget'), voor[0]); assert.notStrictEqual(await p.lees('m => m.ploeg.gadget'), 2);
+      if (t === 1) { await p.waitForFunction(() => BB.app.match.team === 2 || BB.app.match.lading > 0.05 || BB.app.match.fase === 'afwikkeling', null, { timeout: 30000 }); await p.foto('111-computer-speelt'); }
+    }
+    await p.evaluate(() => { const m = BB.app.match; m.wereld.schakelUit(m.teams[0].robots[0], 'schade'); });       // jij ligt eruit: de rest gaat sneller
+    await p.waitForFunction(() => BB.app.match.team === 1 && BB.app.match.fase === 'aankondiging', null, { timeout: 30000 }); await p.waitForTimeout(60);
+    assert.deepStrictEqual(await p.lees('m => [m.ronde, m.wereld.wind]'), [2, 0]);
+    assert.strictEqual(await p.textContent('#melding-sub'), 'De computers spelen het snel uit.');
+    const [t0, s0] = await p.evaluate(() => { let n = 0; const m = BB.app.match, stap = m.stap; m.stap = s => { n++; stap.call(m, s); }; window.tel = () => n; return [performance.now(), 0]; });
+    await p.waitForTimeout(1500); const tempo = await p.evaluate(([t0]) => tel() / 120 / ((performance.now() - t0) / 1000), [t0, s0]);
+    assert(tempo > 2, 'niet sneller: ' + tempo);
+    await p.waitForFunction(() => BB.app.scherm === 'einde', null, { timeout: 90000 }); await p.click('#rematch');
+    assert.deepStrictEqual(await p.lees('m => [m.ronde, m.team, m.wereld.robots.every(r => r.hp === 100)]'), [1, 1, true]);
+  });
+  await test('wind tijdens de match: uit en weer aan in de pauze', async () => {
+    const p = await verse(); await match(p);
+    const stand = () => p.lees('m => [m.metWind, m.wereld.wind]'), [, vlaag] = await stand(), knop = () => p.textContent('#windknop');
+    const wissel = async () => { await p.keyboard.press('Escape'); await p.click('#windknop'); };
+    await wissel(); assert.strictEqual(await knop(), 'Wind uit'); await p.waitForTimeout(150); await p.foto('130-wind-pauze'); await p.click('[data-doe=hervat]');
+    await p.waitForFunction(() => !BB.app.match.metWind); await p.waitForTimeout(100); await p.foto('131-wind-uit');
+    assert.deepStrictEqual([await stand(), await p.textContent('#wind'), await p.textContent('#melding-kop')], [[false, 0], 'windstil', 'Wind uit']);
+    await wissel(); assert.strictEqual(await knop(), 'Wind aan'); await p.click('[data-doe=hervat]');
+    await p.waitForFunction(() => BB.app.match.metWind); assert.deepStrictEqual(await stand(), [true, vlaag]);
+    await wissel(); await p.click('#s-pauze [data-doe=reset]'); await p.waitForTimeout(100); assert.strictEqual((await stand())[0], false);   // de keuze blijft
+    const klein = await verse({ viewport: { width: 740, height: 360 }, hasTouch: true }); await match(klein); await klein.keyboard.press('Escape'); await klein.waitForTimeout(150); await klein.foto('132-wind-telefoon');
+    await klein.click('#windknop'); assert.strictEqual(await klein.textContent('#windknop'), 'Wind uit');
+  });
+  await test('online wind: computer 1 schakelt om, ook als de ander aan de beurt is', async () => {
+    const net = netwerk(120), [a, b] = await Promise.all([verse({}, net), verse({}, net)]), samen = aan => Promise.all([a, b].map(p => p.waitForFunction(aan => BB.app.match.metWind === aan, aan, { timeout: 15000 })));
+    await a.click('[data-doe=online]'); await a.click('[data-doe=maken]'); await a.click('#formulier [type=submit]');
+    await a.waitForFunction(() => /^\d{4}$/.test(document.getElementById('code').textContent));
+    await b.click('[data-doe=online]'); await b.fill('#code-in', await a.textContent('#code')); await b.click('#meedoen [type=submit]');
+    await antwoord(a); const vlaag = await a.lees('m => m.wereld.wind');
+    await a.keyboard.press('Escape'); await a.click('#windknop'); await a.click('[data-doe=hervat]'); await samen(false);
+    await b.keyboard.press('Escape'); assert(await b.isDisabled('#windknop')); assert.strictEqual(await b.textContent('#windknop'), 'Wind uit (computer 1 kiest)'); await b.waitForTimeout(150); await b.foto('133-wind-gast'); await b.click('[data-doe=hervat]');
+    await a.keyboard.press('Digit4'); await a.keyboard.press('Space', { delay: 80 });
+    await b.waitForFunction(() => BB.app.match.team === 1); await antwoord(b);
+    await a.keyboard.press('Escape'); await a.click('#windknop'); await a.click('[data-doe=hervat]'); await samen(true);                      // b is aan de beurt
+    for (const p of [a, b]) assert.deepStrictEqual(await p.lees('(m, x) => [m.team, m.wereld.wind, !!x.samen]'), [1, vlaag, true]);
+    await b.keyboard.press('Digit4'); await b.keyboard.press('Space', { delay: 80 }); await Promise.all([a, b].map(p => p.waitForFunction(() => BB.app.match.team === 0, null, { timeout: 30000 })));
+    assert.strictEqual(await b.lees('m => JSON.stringify(m.wereld.robots.map(r => [r.x, r.y, r.hp]))'), await a.lees('m => JSON.stringify(m.wereld.robots.map(r => [r.x, r.y, r.hp]))'));
+  });
+  await test('volledig scherm: aan en uit vanuit het menu en de pauze', async () => {
+    const p = await verse(), knop = plek => p.textContent(plek + ' [data-doe=volledig]');
+    assert(await p.isVisible('#s-menu [data-doe=volledig]')); await p.click('#s-menu [data-doe=volledig]');
+    await p.waitForFunction(() => document.fullscreenElement === document.documentElement); await p.waitForTimeout(200);
+    assert.deepStrictEqual([await knop('#s-menu'), await knop('#s-pauze')], ['Volledig scherm uit', 'Volledig scherm uit']);
+    await match(p); assert.strictEqual(await p.lees('(m, a) => a.scherm'), 'spel');
+    await p.keyboard.press('Escape'); if (!(await p.isVisible('#s-pauze'))) await p.keyboard.press('Escape');       // de eerste Esc kan het volledig scherm sluiten
+    if (await p.evaluate(() => !!document.fullscreenElement)) await p.click('#s-pauze [data-doe=volledig]');
+    await p.waitForFunction(() => !document.fullscreenElement); await p.waitForTimeout(100); assert.strictEqual(await knop('#s-pauze'), 'Volledig scherm');
+  });
+  await test('online ieder voor zich: drie computers en een lege plaats, wie wegvalt wordt overgenomen', async () => {
+    const net = netwerk(120), [a, b, c] = await Promise.all([verse({}, net), verse({}, net), verse({ viewport: { width: 1024, height: 700 } }, net)]);
+    const team = (p, t) => p.waitForFunction(t => BB.app.match.team === t && BB.app.scherm === 'spel', t, { timeout: 40000 });
+    const stand = p => p.lees('m => JSON.stringify([m.ronde, m.wereld.wind, m.wereld.robots.map(r => [r.hp, r.x, r.y])])');
+    await a.click('[data-doe=online]'); await a.fill('#naam-online', 'Ank'); await a.click('[data-doe=maken]');
+    await a.click('[data-doe=ieder]'); assert(await a.isVisible('#aantal') && await a.isVisible('#windkeuze') && !(await a.isVisible('#spelerkaarten'))); await a.waitForTimeout(100); await a.foto('120-online-ieder');
+    await a.locator('#aantal button').nth(1).click(); await a.click('#formulier [type=submit]');
+    await a.waitForFunction(() => /^\d{4}$/.test(document.getElementById('code').textContent)); assert(!(await a.isVisible('#begin')));
+    const code = await a.textContent('#code');
+    for (const [p, naam] of [[b, 'Bas'], [c, 'Bas']]) {                       // zelfde naam en zelfde figuur: het spel maakt ze verschillend
+      await p.click('[data-doe=online]'); await p.fill('#naam-online', naam); await p.fill('#code-in', code); await p.click('#meedoen [type=submit]');
+      await p.waitForFunction(() => document.querySelectorAll('#wie-mee li').length > 1);
+    }
+    await a.waitForFunction(() => document.querySelectorAll('#wie-mee li').length === 3); await a.foto('121-online-lijst'); await c.foto('122-online-gast');
+    await a.click('#begin'); await Promise.all([a, b, c].map(p => team(p, 0)));
+    const wie = await a.lees('m => m.teams.map(t => t.naam)'); assert.deepStrictEqual(wie.slice(0, 3), ['Ank', 'Bas', 'Bas 3']);
+    for (const p of [a, b, c]) assert.deepStrictEqual(await p.lees('m => [m.teams.map(t => t.naam), new Set(m.wereld.robots.map(r => r.figuur)).size, m.ieder]'), [wie, 4, true]);
+    assert.deepStrictEqual(await Promise.all([a, b, c].map(p => p.$$eval('#hud .rnaam', k => k.filter(e => e.offsetParent).findIndex(e => e.textContent === 'Jij')))), [0, 1, 2]);
+    const schiet = async p => { await antwoord(p); await p.keyboard.press('Digit4'); await p.keyboard.press('Space', { delay: 80 }); };
+    await schiet(a); await Promise.all([a, b, c].map(p => team(p, 1))); await b.waitForTimeout(100); assert(/^Jouw beurt: /.test(await b.textContent('#melding-kop')));
+    await schiet(b); await Promise.all([a, b, c].map(p => team(p, 2))); await schiet(c);
+    await Promise.all([a, b, c].map(p => team(p, 3))); await c.waitForTimeout(2500); await c.foto('123-online-computer');   // de vierde speler is de computer
+    await Promise.all([a, b, c].map(p => team(p, 0))); assert.deepStrictEqual([await stand(b), await stand(c)], [await stand(a), await stand(a)]);
+    await schiet(a); await team(b, 1); await antwoord(b); await b.context().close();                                          // valt weg midden in de eigen beurt
+    await c.waitForFunction(() => document.getElementById('melding-kop').textContent === 'Bas is weg', null, { timeout: 30000 }); await c.foto('124-online-weg');
+    await Promise.all([a, c].map(p => team(p, 2))); assert.strictEqual(await stand(c), await stand(a)); await schiet(c);
+    await Promise.all([a, c].map(p => team(p, 0))); assert.strictEqual(await stand(c), await stand(a));
+    await a.context().close(); await c.waitForSelector('#online-fout:not(:empty)', { timeout: 30000 });
+    assert.strictEqual(await c.textContent('#online-fout'), 'De verbinding met de andere computer is weg.');
+  });
+  await test('online stilgevallen: wie 30 seconden niet reageert in de eigen beurt, wordt overgenomen', async () => {
+    const net = netwerk(50), [a, b] = await Promise.all([verse({}, net), verse({}, net)]);
+    await a.click('[data-doe=online]'); await a.click('[data-doe=maken]'); await a.click('[data-doe=ieder]'); await a.locator('#aantal button').nth(0).click(); await a.click('#formulier [type=submit]');
+    await a.waitForFunction(() => /^\d{4}$/.test(document.getElementById('code').textContent));
+    await b.click('[data-doe=online]'); await b.fill('#naam-online', 'Bas'); await b.fill('#code-in', await a.textContent('#code')); await b.click('#meedoen [type=submit]');
+    await a.waitForSelector('#begin:not([hidden])'); await a.click('#begin');
+    await antwoord(a); await a.keyboard.press('Digit4'); await a.keyboard.press('Space', { delay: 80 });
+    await b.waitForFunction(() => BB.app.match.team === 1); await antwoord(b); await b.keyboard.press('Escape');
+    await a.waitForTimeout(20000); assert.strictEqual(await a.textContent('#melding-kop'), 'Wachten op Bas');
+    await a.waitForFunction(() => document.getElementById('melding-kop').textContent === 'Bas is weg', null, { timeout: 25000 });
+    await a.waitForFunction(() => BB.app.match.team === 2, null, { timeout: 30000 });
+    await b.waitForSelector('#online-fout:not(:empty)');
+  });
   await test('beeldsnelheid', async () => {
     const p = await verse(); await match(p, 3);
     const fps = await p.evaluate(() => new Promise(k => { let n = 0; const t = performance.now(); (function f() { n++; performance.now() - t < 2000 ? requestAnimationFrame(f) : k(n / 2); })(); }));

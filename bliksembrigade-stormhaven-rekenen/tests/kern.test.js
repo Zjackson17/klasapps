@@ -1,7 +1,7 @@
 // Test de spelkern zonder browser:  node tests/kern.test.js
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-for (const f of ['arenas', 'terrein', 'simulatie', 'sommen', 'beurten', 'online'])
+for (const f of ['arenas', 'terrein', 'simulatie', 'sommen', 'beurten', 'online', 'computer'])
   vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), { filename: f + '.js' });
 const BB = globalThis.BB, DT = BB.DT, STIL = {};
 const [SPIJKER, VEER, PULS, ANKER, KNIKKERS, KEVER, PAKJES, PAN, KETEL, POORT] = BB.GADGETS.map((_, i) => i);
@@ -26,31 +26,79 @@ function schiet(m, gadget, hoek, kracht) {
   return m.wereld.projectielen[0];
 }
 
+const reeks = s => () => { s = (s * 48271) % 2147483647; return (s % 1000003) / 1000003; };
+const { STAPPEN, LAAD, STOP, VUUR, WIND, GADGET, ANTWOORD } = BB.opdracht;
+
+// Een speler die maar wat drukt, twee tijdstappen lang.
+function rommel(k, rnd, hand) {
+  const m = k.match;
+  for (let n = 0; n < 2 && k.eigen; n++) {
+    if (rnd() < 1 / 40) hand.houdt = Math.floor(rnd() * 32);
+    if (m.fase === 'vraag' && rnd() < 1 / 60) k.doe(ANTWOORD + (m.vraag.goed + (rnd() < 0.25 ? 1 : 0)) % 4);
+    if (rnd() < 1 / 150) k.doe(GADGET + Math.floor(rnd() * BB.GADGETS.length));
+    if (rnd() < 1 / 120) k.doe(LAAD);
+    if (m.lading !== null && rnd() < 1 / 60) k.doe(rnd() < 0.1 ? STOP : VUUR);
+    k.doe(hand.houdt);
+  }
+}
+const alles = m => JSON.stringify([m.team, m.klok, m.ronde, m.wereld.wind, m.wereld.robots, m.teams.map(t => [t.voorraad, t.gadget])]);
+
+// Ieder voor zich online: toestel 0 is de maker. Die geeft alles door en speelt voor de computers. Toestel `weg` valt midden in een beurt uit.
+function ster(arena, zaad, { mensen, n, weg = 0 }) {
+  const rnd = reeks(zaad + 7), hand = { houdt: 0 }, lijn = Array.from({ length: mensen }, () => Array.from({ length: mensen }, () => [])), rest = Array(mensen).fill(0);
+  let nu = 0, ongelijk = 0, over = false, pcBeurten = 0, wissels = 0;
+  const zend = (van, naar, s) => { const l = lijn[van][naar]; l.push([Math.max(l.length ? l[l.length - 1][0] : 0, nu + 0.02 + rnd() * 0.15), JSON.stringify(s)]); };
+  const kant = lijn.map((_, i) => {
+    const toeval = reeks(zaad), toestel = Array.from({ length: n }, (_, t) => t < mensen ? t : 0);
+    const m = new BB.Match({ arena, namen: ['A', 'B', 'C', 'D', 'E', 'F'].slice(0, n), figuren: [0, 1, 2, 3, 4, 5], modus: 'ieder', toeval, ...(BB.sommen && { vraag: BB.sommen.reeks({ jaar: 3, ops: ['+', '×'], tot: 0 }, toeval) }) });
+    for (const r of m.wereld.robots) r.hp = 40;
+    const k = new BB.Samenspel(m, t => toestel[t] === i, s => { if (i) zend(i, 0, s); else for (let j = 1; j < mensen; j++) zend(0, j, s); }, () => ongelijk++);
+    return Object.assign(k, { toestel, leeft: true, computer: toestel.map((_, t) => t >= mensen), brein: new BB.Computer(m, reeks(zaad + 99)) });
+  });
+  for (; nu < 900 && !ongelijk && kant.some(k => k.leeft && k.match.fase !== 'einde'); nu += 1 / 60) kant.forEach((k, i) => {
+    const m = k.match;
+    if (!k.leeft) return;
+    if (i && i === weg && !over && k.eigen && m.fase !== 'aankondiging' && m.faseTijd > 0.3) {
+      over = true; k.leeft = false; lijn[weg][0].length = 0;                    // wat nog onderweg was, is verloren
+      kant[0].toestel[weg] = 0; kant[0].computer[weg] = true; kant[0].vult = false;
+      return;
+    }
+    lijn.forEach((l, van) => {
+      while (l[i].length && l[i][0][0] <= nu) {
+        const s = JSON.parse(l[i].shift()[1]);
+        if (!i) for (let j = 1; j < mensen; j++) if (j !== van) zend(0, j, s);
+        k.ontvang(s);
+      }
+    });
+    const wens = Math.floor(nu / 7) % 2 === 0;                                    // de wind gaat om de zeven seconden uit of aan, wie er ook speelt
+    if (k.eigen && m.metWind !== wens && m.magWind) { k.doe(WIND + wens); k.brein.beurt = ''; wissels++; }
+    if (k.eigen && k.computer[m.team]) {
+      if (m.fase === 'aankondiging' && !m.faseTijd) pcBeurten++;
+      for (let s = 0; s < 2 && k.eigen && k.computer[m.team]; s++) { let c; do k.doe(c = k.brein.volgende()); while (c >= STAPPEN); }
+    } else if (k.eigen) rommel(k, rnd, hand);
+    else if (m.fase !== 'einde') for (rest[i] += k.tempo() / 60; rest[i] >= DT; rest[i] -= DT) if (!k.volg()) rest[i] = 0;
+  });
+  return { kant: kant.filter(k => k.leeft), ongelijk, over, pcBeurten, wissels, traagst: Math.max(...kant.map(k => k.voorraad)) };
+}
+
 // Twee toestellen met elk een eigen match en daartussen onregelmatige wifi. Een willekeurige speler bedient wie aan zet is.
 function tweeToestellen(arena, zaad, { hapering = 0, hp = 100, max = 900 } = {}) {
-  const reeks = s => () => { s = (s * 48271) % 2147483647; return (s % 1000003) / 1000003; };
-  const rnd = reeks(zaad + 7), { LAAD, STOP, VUUR, GADGET, ANTWOORD } = BB.opdracht;
+  const rnd = reeks(zaad + 7), hand = { houdt: 0 };
   const uit = { ongelijk: 0, beurten: 0, leeg: 0, traagst: 0 }, onderweg = [[], []];
-  let nu = 0, houdt = 0;
+  let nu = 0;
   uit.kant = [0, 1].map(i => {
     const toeval = reeks(zaad), m = new BB.Match({ arena, namen: ['A', 'B'], toeval, meld: s => { if (!i && s === 'beurt') uit.beurten++; },
       ...(BB.sommen && { vraag: BB.sommen.reeks({ jaar: 3, ops: ['+', '×'], tot: 0 }, toeval) }) });
     for (const r of m.wereld.robots) r.hp = hp;
     const lijn = onderweg[1 - i];
-    return new BB.Samenspel(m, i, s => lijn.push([Math.max(lijn.length ? lijn[lijn.length - 1][0] : 0, nu + 0.02 + rnd() * hapering), JSON.stringify(s)]), () => uit.ongelijk++);
+    return new BB.Samenspel(m, t => t === i, s => lijn.push([Math.max(lijn.length ? lijn[lijn.length - 1][0] : 0, nu + 0.02 + rnd() * hapering), JSON.stringify(s)]), () => uit.ongelijk++);
   });
   const rest = [0, 0];
   for (; nu < max && !uit.ongelijk && uit.kant.some(k => k.match.fase !== 'einde'); nu += 1 / 60) uit.kant.forEach((k, i) => {
     const m = k.match;
     while (onderweg[i].length && onderweg[i][0][0] <= nu) k.ontvang(JSON.parse(onderweg[i].shift()[1]));
-    if (k.eigen) for (let n = 0; n < 2 && k.eigen; n++) {
-      if (rnd() < 1 / 40) houdt = Math.floor(rnd() * 32);
-      if (m.fase === 'vraag' && rnd() < 1 / 60) k.doe(ANTWOORD + (m.vraag.goed + (rnd() < 0.25 ? 1 : 0)) % 4);
-      if (rnd() < 1 / 150) k.doe(GADGET + Math.floor(rnd() * BB.GADGETS.length));
-      if (rnd() < 1 / 120) k.doe(LAAD);
-      if (m.lading !== null && rnd() < 1 / 60) k.doe(rnd() < 0.1 ? STOP : VUUR);
-      k.doe(houdt);
-    } else if (m.fase !== 'einde') {
+    if (k.eigen) rommel(k, rnd, hand);
+    else if (m.fase !== 'einde') {
       const vulde = k.vult, tempo = k.tempo();
       if (!vulde && k.vult) uit.leeg++;            // midden in een beurt zonder stappen gevallen: dat zie je als een hapering
       for (rest[i] += tempo / 60; rest[i] >= DT; rest[i] -= DT) if (!k.volg()) rest[i] = 0;
@@ -62,13 +110,60 @@ function tweeToestellen(arena, zaad, { hapering = 0, hp = 100, max = 900 } = {})
 }
 
 const tests = {
+  'online ieder voor zich: drie tot zes toestellen blijven gelijk, met computers erbij en als er iemand wegvalt'() {
+    BB.ARENAS.forEach((arena, i) => {
+      const [mensen, n, weg] = [[3, 3, 0], [2, 4, 1], [4, 6, 2], [6, 6, 5], [3, 5, 2], [5, 6, 0]][i];
+      const { kant, ongelijk, over, pcBeurten, wissels, traagst } = ster(arena, 31 + i, { mensen, n, weg });
+      assert(wissels > 2, 'de wind wisselde maar ' + wissels + ' keer');
+      assert.deepStrictEqual([ongelijk, over], [0, weg > 0], arena.id);
+      assert(kant.length === mensen - (weg > 0) && kant.every(k => k.match.fase === 'einde'), arena.id + ': niet uitgespeeld');
+      assert.strictEqual(new Set(kant.map(k => alles(k.match))).size, 1, arena.id);
+      for (const k of kant) assert.strictEqual(Buffer.compare(k.match.wereld.terrein.cellen, kant[0].match.wereld.terrein.cellen), 0, arena.id);
+      assert(pcBeurten > 0 === n > mensen || weg, arena.id + ': de computer speelde niet mee');
+      assert(traagst <= 75, 'de kijkers lopen te ver achter: ' + traagst);
+    });
+  },
+  'computer: speelt in elke arena een match uit, kiest enkel wat hij heeft en mikt op anderen'() {
+    let schoten = 0, raak = 0, eigen = 0, goed = 0, vragen = 0;
+    BB.ARENAS.forEach((arena, i) => {
+      const toeval = reeks(5 + i), m = nieuw({ arena, modus: 'ieder', namen: ['A', 'B', 'C', 'D'].slice(0, 3 + i % 2), figuren: [0, 1, 2, 3], toeval, ...(BB.sommen && { vraag: BB.sommen.reeks({ jaar: 2, ops: ['+'], tot: 0 }, toeval) }),
+        meld: (s, g) => { logboek.push([s, g]); if (s === 'schade') g.robot === m.robot ? eigen++ : raak++; if (s === 'schot') schoten++; if (s === 'antwoord') { vragen++; goed += g.goed; } } });
+      const pc = new BB.Computer(m, reeks(50 + i));
+      let stappen = 0;
+      for (let c; m.fase !== 'einde' && stappen < 900 / DT; stappen++) do BB.opdracht.voerUit(m, c = pc.volgende()); while (c >= STAPPEN);
+      assert.strictEqual(m.fase, 'einde', arena.id);
+      assert.strictEqual(gemeld('leeg'), 0, arena.id);
+      assert(m.teams.every(t => t.voorraad.every(v => v >= 0)));
+    });
+    assert(raak > schoten * 0.4 && raak > eigen * 4, `${schoten} schoten, ${raak} raak, ${eigen} op zichzelf`);
+    if (vragen) assert(goed > vragen * 0.6 && goed < vragen, `${goed} van ${vragen} juist`);
+  },
+  'wind uit: elke ronde windstil, en online toch gelijk toeval'() {
+    const m = nieuw({ wind: false });
+    for (let i = 0; i < 6; i++) { naarSturen(m); assert.strictEqual(m.wereld.wind, 0); m.klok = DT; m.stap(STIL); naarBeurt(m); }
+    assert.strictEqual(m.ronde, 4);
+    const p = nieuw(); let wind = 0;
+    for (let i = 0; i < 6; i++) { naarSturen(p); wind += Math.abs(p.wereld.wind); p.klok = DT; p.stap(STIL); naarBeurt(p); }
+    assert(wind > 0);
+  },
+  'wind wisselen tijdens de match: dezelfde vlaag komt terug, nooit midden in een schot'() {
+    const m = nieuw({ toeval: reeks(3) }), gelijk = nieuw({ toeval: reeks(3) }), { wind } = m.wereld;
+    assert(wind && m.magWind);
+    m.zetWind(false); assert.deepStrictEqual([m.wereld.wind, m.metWind, gemeld('wind')], [0, false, 1]);
+    m.zetWind(true); assert.strictEqual(m.wereld.wind, wind);
+    naarSturen(m); m.begintLaden(); assert(!m.magWind);
+    m.stap(STIL); m.vuur(); assert(!m.magWind); naarBeurt(m); assert(m.magWind);
+    m.zetWind(false);
+    while (m.ronde < 3) { naarSturen(m); m.klok = DT; m.stap(STIL); naarBeurt(m); assert.strictEqual(m.wereld.wind, 0); }
+    while (gelijk.ronde < 3) { naarSturen(gelijk); gelijk.klok = DT; gelijk.stap(STIL); naarBeurt(gelijk); }
+    if (!BB.sommen) { m.zetWind(true); assert.strictEqual(m.wereld.wind, gelijk.wereld.wind); }   // het toeval loopt gewoon door
+  },
   'online: twee toestellen komen in elke arena na elke beurt exact gelijk uit'() {
     let samen = 0;
     BB.ARENAS.forEach((arena, i) => {
       const { kant: [a, b], ongelijk, beurten } = tweeToestellen(arena, 11 + i, { hapering: 0.15, hp: 30 });
       assert.strictEqual(ongelijk, 0, arena.id);
       assert.deepStrictEqual([a.match.fase, b.match.fase, a.match.winnaar], ['einde', 'einde', b.match.winnaar], arena.id);
-      const alles = m => JSON.stringify([m.team, m.klok, m.ronde, m.wereld.wind, m.wereld.robots, m.teams.map(t => [t.voorraad, t.gadget])]);
       assert.strictEqual(alles(a.match), alles(b.match), arena.id);
       assert.deepStrictEqual(Buffer.compare(a.match.wereld.terrein.cellen, b.match.wereld.terrein.cellen), 0, arena.id);
       samen += beurten;
@@ -83,13 +178,13 @@ const tests = {
     }
   },
   'online: een afwijking of onzin van de overkant stopt de match, en buiten je beurt doe je niets'() {
-    const paar = () => { const uit = []; let fout = 0; const [a, b] = [0, 1].map(i => new BB.Samenspel(nieuw({ toeval: () => 0.3 }), i, s => uit.push(s), () => fout++)); return { a, b, uit, fout: () => fout }; };
+    const paar = () => { const uit = []; let fout = 0; const [a, b] = [0, 1].map(i => new BB.Samenspel(nieuw({ toeval: () => 0.3 }), t => t === i, s => uit.push(s), () => fout++)); return { a, b, uit, fout: () => fout }; };
     const speel = ({ a, b, uit }) => { while (a.eigen) a.doe(0); for (const s of uit) b.ontvang(s); while (!b.eigen && b.volg()); };
     let p = paar(); p.a.match.beurttijd = p.b.match.beurttijd = p.a.match.klok = p.b.match.klok = 2;
     speel(p); assert.deepStrictEqual([p.fout(), p.b.eigen, p.a.eigen], [0, true, false]);
     p = paar(); p.a.match.klok = p.b.match.klok = 2; p.b.match.wereld.robots[4].x += 1e-6;
     speel(p); assert.strictEqual(p.fout(), 1);
-    for (const onzin of [[35], [39], [54], [-1], [1.5], [null], ['a', 0], 'tekst', null, {}, ...(BB.sommen ? [] : [[50]])]) {
+    for (const onzin of [[37], [39], [54], [-1], [1.5], [null], ['a', 0], 'tekst', null, {}, ...(BB.sommen ? [] : [[50]])]) {
       p = paar(); p.b.ontvang(onzin); assert.deepStrictEqual([p.fout(), p.b.rij.length], [1, 0], JSON.stringify(onzin));
     }
     p = paar(); p.a.ontvang([0]); assert.strictEqual(p.fout(), 1);      // de overkant is niet aan zet

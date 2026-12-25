@@ -54,19 +54,20 @@
       <button type="button" class="hoofd" data-doe="online">Online tegen elkaar</button>
       <button type="button" data-doe="oefenen">Oefenen</button>
       <button type="button" data-doe="besturing">Besturing</button>
+      <button type="button" data-doe="volledig" aria-pressed="false">Volledig scherm</button>
     </nav>
   </section>
 
   <section class="scherm breed" id="s-online" hidden>
     <h2>Online tegen elkaar</h2>
-    <p class="intro">Twee computers, elk één ploeg. Om de beurt is een ploeg aan zet, en je ziet alles wat de andere ploeg doet.</p>
+    <p class="intro">Speel met twee ploegen op twee computers, of ieder voor zich op twee tot zes computers. Je ziet alles wat de anderen doen.</p>
     <p id="online-fout" role="alert"></p>
     <form id="meedoen">
-      <label class="veld kort"><span>Naam van jouw ploeg</span><input id="naam-online" maxlength="16" autocomplete="off" placeholder="Geen echte naam nodig"></label>
-      <fieldset><legend>Figuur van jouw ploeg</legend><div id="figuren-online" class="figuren"></div></fieldset>
+      <label class="veld kort"><span>Jouw naam of ploegnaam</span><input id="naam-online" maxlength="16" autocomplete="off" placeholder="Geen echte naam nodig"></label>
+      <fieldset><legend>Jouw figuur</legend><div id="figuren-online" class="figuren"></div></fieldset>
       <div class="velden twee">
-        <fieldset><legend>Eerste computer</legend><p>Kies de arena. Daarna krijg je een code.</p><button type="button" class="hoofd" data-doe="maken" data-eerst>Nieuw spel maken</button></fieldset>
-        <fieldset><legend>Tweede computer</legend><p><label for="code-in">Typ de code van de andere ploeg.</label></p>
+        <fieldset><legend>Eerste computer</legend><p>Kies hoe jullie spelen. Daarna krijg je een code.</p><button type="button" class="hoofd" data-doe="maken" data-eerst>Nieuw spel maken</button></fieldset>
+        <fieldset><legend>Andere computers</legend><p><label for="code-in">Typ de code van de eerste computer.</label></p>
           <div class="rij"><input id="code-in" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required title="De code heeft vier cijfers"><button type="submit">Meespelen</button></div></fieldset>
       </div>
       <div class="rij"><button type="button" data-doe="terug">Terug</button></div>
@@ -77,7 +78,8 @@
     <h2 id="wacht-titel"></h2>
     <strong id="code" aria-live="polite"></strong>
     <p id="wacht-tekst" role="status"></p>
-    <nav><button type="button" data-doe="terug" data-eerst>Annuleren</button></nav>
+    <ul id="wie-mee" aria-live="polite" aria-label="Wie doet er mee"></ul>
+    <nav><button type="button" class="hoofd" id="begin" data-doe="begin" hidden>Start het spel</button><button type="button" data-doe="terug" data-eerst>Annuleren</button></nav>
   </section>
 
   <section class="scherm breed" id="s-instellen" hidden>
@@ -91,12 +93,13 @@
         <label class="veld"><span>Beurttijd</span>
           <select id="beurttijd"><option value="15">15 seconden</option><option value="20">20 seconden</option><option value="30" selected>30 seconden</option><option value="45">45 seconden</option><option value="60">60 seconden</option></select>
         </label>
+        <label class="veld"><span>Wind</span><select id="windkeuze"><option value="aan">aan</option><option value="uit">uit</option></select></label>
       </div>
       <div class="velden ploegfiguren">
         <fieldset class="p0"><legend><span>▲ Figuur van ploeg 1</span></legend><div id="figuren0" class="figuren"></div></fieldset>
         <fieldset class="p1"><legend><span>● Figuur van ploeg 2</span></legend><div id="figuren1" class="figuren"></div></fieldset>
       </div>
-      <fieldset id="spelers"><legend>Hoeveel spelers?</legend><div class="keuzes" id="aantal"></div><div id="spelerkaarten"></div></fieldset>
+      <fieldset id="spelers"><legend>Hoeveel spelers?</legend><div class="keuzes" id="aantal"></div><p class="net">De computer speelt de plaatsen die leeg blijven.</p><div id="spelerkaarten"></div></fieldset>
       <fieldset><legend>Arena</legend><div id="arenas"></div></fieldset>
       <div class="rij"><button type="submit" class="hoofd" id="start-knop" data-eerst>Start</button><button type="button" data-doe="terug">Terug</button></div>
     </form>
@@ -116,10 +119,10 @@
         <div><dt>Scrollen of knijpen</dt><dd>In- en uitzoomen</dd></div>
       </dl>
       <ul>
-        <li><b>Stormvlaag</b> Blijft een hele ronde gelijk: iedereen schiet met dezelfde wind.</li>
-        <li><b>Ieder voor zich</b> 3 tot 6 spelers, elk met één figuur en eigen gadgets. Wie als laatste overblijft, wint.</li>
+        <li><b>Stormvlaag</b> Blijft een hele ronde gelijk: iedereen schiet met dezelfde wind. In de pauze zet je de wind uit of weer aan.</li>
+        <li><b>Ieder voor zich</b> 3 tot 6 spelers, elk met één figuur en eigen gadgets. Kies per speler: een mens of de computer. Wie als laatste overblijft, wint.</li>
         <li><b>Na je actie</b> heb je nog 3 seconden om weg te lopen.</li>
-        <li><b>Online</b> Elke computer heeft één ploeg. Pauzeer je tijdens je beurt, dan wacht de andere ploeg.</li>
+        <li><b>Online</b> Elke computer heeft één ploeg of één speler. Pauzeer je tijdens je beurt, dan wachten de anderen.</li>
       </ul>
     </div>
     <h3>Gadgets</h3>
@@ -132,7 +135,9 @@
     <nav>
       <button type="button" class="hoofd" data-doe="hervat" data-eerst>Verder spelen</button>
       <button type="button" data-doe="besturing">Besturing</button>
+      <button type="button" data-doe="wind" id="windknop" aria-pressed="true">Wind aan</button>
       <button type="button" data-doe="geluid" aria-pressed="true">Geluid aan</button>
+      <button type="button" data-doe="volledig" aria-pressed="false">Volledig scherm</button>
       <button type="button" data-doe="reset">Opnieuw beginnen</button>
       <button type="button" data-doe="menu">Naar het menu</button>
     </nav>
@@ -159,6 +164,7 @@
 <script src="js/geluid.js"></script>
 <script src="js/invoer.js"></script>
 <script src="js/online.js"></script>
+<script src="js/computer.js"></script>
 <script src="js/hoofd.js"></script>
 </body>
 </html>

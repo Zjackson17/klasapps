@@ -35,8 +35,8 @@ nav { display: grid; gap: .6rem; width: min(17rem, 100%); }
 
 form { display: grid; gap: 1.2rem; max-width: 60rem; }
 .velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .9rem; }
-.oefenen .velden:not(.ploegfiguren), .oefenen .p1, .oefenen #opgaven { display: none; }
-.oefenen #spelvorm, .netspel #spelvorm, #s-instellen:not(.ieder) #spelers, .ieder .p0, .ieder .p1, .ieder .ploegfiguren, .netspel .p0, .netspel .p1, .samen #s-pauze [data-doe=reset] { display: none; }
+.oefenen .velden:not(.ploegfiguren) .veld:not(:last-child), .oefenen .p1, .oefenen #opgaven { display: none; }
+.oefenen #spelvorm, .netspel #spelerkaarten, #s-instellen:not(.netspel) .net, .pc .mens, #s-instellen:not(.ieder) #spelers, .ieder .p0, .ieder .p1, .ieder .ploegfiguren, .netspel .p0, .netspel .p1, .samen #s-pauze [data-doe=reset] { display: none; }
 .kort { max-width: 20rem; }
 .twee { grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
 .twee fieldset { padding: .8rem 1rem 1rem; background: var(--plaat); border: 1px solid var(--rand); border-radius: 4px; }
@@ -59,7 +59,9 @@ legend { padding: 0 0 .4rem; font-weight: 600; }
 .figuren { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); gap: .4rem; }
 #figuren0, #figuren1 { grid-template-columns: repeat(4, 1fr); }
 #figuren-online { max-width: 42rem; }
-.ieder .velden { max-width: 19rem; }
+.ieder .velden, .netspel .velden, .oefenen .velden:not(.ploegfiguren) { width: min(100%, 30rem); } #spelers .net { margin-top: .6rem; }
+#wie-mee { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; padding: 0; list-style: none; } #wie-mee:empty { display: none; }
+#wie-mee li { padding: .4rem .8rem; background: var(--plaat); border: 1px solid var(--rand); border-radius: 4px; font-weight: 600; }
 #spelerkaarten { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 46%), 1fr)); gap: .6rem; margin-top: .7rem; }
 .speler { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem .8rem; padding: .6rem .7rem .7rem; background: var(--plaat); border: 1px solid var(--rand); border-top: 4px solid var(--p); border-radius: 4px; }
 .wissel { display: grid; grid-template-columns: 44px 60px 44px; align-items: center; justify-items: center; }
@@ -189,7 +191,7 @@ h3 { font-size: 1.4rem; line-height: 1.1; }
   .midden { padding: 2px 10px; } #klok { font-size: 1.6rem; } #windzak canvas { width: 80px; }
   .toets { height: 48px; min-width: 48px; } .vuur { width: 74px; height: 74px; }
   .scherm { gap: .7rem; padding-block: .8rem; }
-  #s-menu nav { grid-template-columns: repeat(2, auto); width: max-content; }
+  #s-menu nav, #s-pauze nav { grid-template-columns: repeat(2, auto); width: max-content; }
   #code { font-size: 4rem; }
   #vraag { gap: .35rem; padding-block: .5rem .7rem; width: min(40rem, calc(100vw - 24px)); } #vraag-som { font-size: 2rem; }
   #antwoorden { grid-template-columns: repeat(4, 1fr); } .antwoord { min-height: 58px; padding: .9rem .2rem 0; font-size: 1.2rem; }

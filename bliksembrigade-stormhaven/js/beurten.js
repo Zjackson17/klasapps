@@ -11,9 +11,11 @@
   class Match {
     // modus: 'duel', 'ieder' (ieder voor zich: elke ploeg is één speler, 3 tot 6) of 'oefenen'; start: index van de ploeg die begint
     // figuren: per ploeg een plaats in BB.FIGUREN, enkel voor het uiterlijk
-    // toeval: functie die een getal van 0 tot 1 geeft; online hebben beide toestellen dezelfde
-    constructor({ arena, namen, figuren = [0, 1], beurttijd = 30, modus = 'duel', start = 0, toeval = Math.random, meld = () => {} }) {
+    // wind: false speelt zonder stormvlaag, tot zetWind(true)
+    // toeval: functie die een getal van 0 tot 1 geeft; online hebben alle toestellen dezelfde
+    constructor({ arena, namen, figuren = [0, 1], beurttijd = 30, modus = 'duel', start = 0, wind = true, toeval = Math.random, meld = () => {} }) {
       this.toeval = toeval;
+      this.metWind = wind;
       this.arena = arena;
       this.oefenen = modus === 'oefenen';
       this.ieder = modus === 'ieder';
@@ -80,7 +82,8 @@
         if (this.beurtInRonde === this.teams.length) {   // iedereen speelde met dezelfde vlaag
           this.beurtInRonde = 0;
           this.ronde++;
-          this.wereld.wind = Math.round(this.toeval() * 20 - 10) / 10;
+          this.vlaag = Math.round(this.toeval() * 20 - 10) / 10;
+          this.wereld.wind = this.metWind ? this.vlaag : 0;
           this.nieuweRonde = true;
         }
         this.team = (this.start + this.beurtInRonde++) % this.teams.length;
@@ -107,6 +110,14 @@
       if (!this.ploeg.voorraad[i]) { this.meld('leeg', { gadget: BB.GADGETS[i] }); return false; }
       this.ploeg.gadget = i;
       return true;
+    }
+
+    // De vlaag van de ronde blijft bewaard: uit en weer aan geeft dezelfde wind, dus niemand klikt tot de wind goed zit.
+    get magWind() { return this.lading === null && this.fase !== 'afwikkeling'; }   // nooit midden in een schot
+    zetWind(aan) {
+      this.metWind = aan;
+      this.wereld.wind = aan ? this.vlaag : 0;
+      this.meld('wind', { aan });
     }
 
     begintLaden() { if (this.fase === 'sturen' && this.lading === null) this.lading = 0; }
