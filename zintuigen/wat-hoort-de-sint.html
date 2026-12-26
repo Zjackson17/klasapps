@@ -66,7 +66,7 @@
   /* ---------- Nachtlucht ---------- */
   .sky {
     position: fixed;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
@@ -444,7 +444,7 @@
 
   .sea {
     position: absolute;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     background: linear-gradient(#D7ECF8 0%, #D7ECF8 52%, #5E9AD0 52%, #2F6299 100%);
   }
   .sea .boat {
@@ -608,7 +608,7 @@
   .teacher-tip { margin: 0; font-size: 1.05rem; color: var(--inkt-zacht); text-align: center; }
 
   /* ---------- Effecten ---------- */
-  .fx { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+  .fx { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 70; pointer-events: none; overflow: hidden; }
   .flyer { position: absolute; pointer-events: none; }
   .pn {
     width: 28px;
@@ -1113,7 +1113,7 @@
       comp.connect(actx.destination);
       sounds = buildSounds(actx, makeNoise(actx));
     }
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state !== 'running') actx.resume(); // een iPad zet hem op 'interrupted' als het scherm even uit ging
     return actx;
   }
 
@@ -1242,7 +1242,7 @@
     const isSint = o.who === 'sint';
     const sints = isSint ? [...document.querySelectorAll('.screen:not([hidden]) .sint')] : [];
     return new Promise(resolve => {
-      if (!voiceOn || !synth) {
+      if (!voiceOn || !synth || document.hidden) {
         setTimeout(resolve, Math.max(900, text.length * 45));
         return;
       }
@@ -1287,8 +1287,12 @@
     });
   }
 
-  // De stem stopt als je de pagina verlaat
+  // De stem stopt als je de pagina verlaat. In een ander tabblad is het stil en gaat het verhaal zonder klank verder
   window.addEventListener('pagehide', stopSpeech);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopSpeech();
+    if (master) master.gain.value = document.hidden ? 0 : 0.85;
+  });
 
   // Elke nieuwe actie start een nieuwe 'flow'. Oude stappen die nog wachten, stoppen dan.
   let flow = 0;
@@ -1530,8 +1534,12 @@
 
   const TITLES = { start: 'Wat hoort de Sint?', menu: 'Wat hoort de Sint?', oor: 'Het oor', raad: 'Raad het geluid', richting: 'Links of rechts?' };
   let screen = 'start';
+  // Na een wissel van scherm telt een tik even niet: zo opent de tweede tik van een dubbele tik niet meteen iets anders
+  let wissel = -1000;
+  document.addEventListener('click', e => { if (e.timeStamp - wissel < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   function show(name) {
     screen = name;
+    wissel = performance.now();
     document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== 'screen-' + name; });
     $('topbar').hidden = name === 'start';
     $('screen-title').textContent = TITLES[name];
@@ -1878,6 +1886,7 @@
 
   async function endRaad() {
     const t = newFlow();
+    wissel = performance.now();
     $('raad-game').hidden = true;
     $('raad-end').hidden = false;
     const endShoe = $('end-shoe');
@@ -1990,7 +1999,8 @@
     clearHouses();
     setEyes(false);
     $('rich-next').hidden = true;
-    $('rich-listen').hidden = false;
+    $('rich-listen').hidden = false; // staat op de plaats van Verder
+    wissel = performance.now();
     say(r.obj.question, { caption: $('rich-caption') }).then(() => { if (alive(t)) playRich(t); });
   }
 

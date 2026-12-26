@@ -246,7 +246,7 @@
     /* Startscherm */
     .start-screen {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0; /* geen inset: Chrome van voor 2021 en iPads voor 14.5 kennen dat niet */
       z-index: 80;
       display: flex;
       flex-direction: column;
@@ -390,7 +390,7 @@ img,video{max-width:100%;height:auto}
 .fixed{position:fixed}
 .absolute{position:absolute}
 .relative{position:relative}
-.inset-0{inset:0px}
+.inset-0{top:0;right:0;bottom:0;left:0}
 .right-4{right:1rem}
 .top-4{top:1rem}
 .right-3{right:0.75rem}
@@ -843,7 +843,7 @@ img,video{max-width:100%;height:auto}
         master.connect(comp);
         comp.connect(actx.destination);
       }
-      if (actx.state === 'suspended') actx.resume();
+      if (actx.state !== 'running') actx.resume(); // een iPad zet hem op 'interrupted' als het scherm even uit ging
       return actx;
     }
 
@@ -1005,8 +1005,9 @@ img,video{max-width:100%;height:auto}
       else synth.speak(u);
     }
 
-    // De stem stopt als je de pagina verlaat
+    // De stem stopt als je de pagina verlaat of een ander tabblad opent
     window.addEventListener('pagehide', stopSpeech);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeech(); });
 
     /* ---------- Animatiehulpjes ---------- */
 

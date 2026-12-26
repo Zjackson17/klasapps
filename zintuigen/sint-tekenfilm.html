@@ -36,7 +36,8 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: none;
   }
-  #scene { position: fixed; inset: 0; }
+  /* geen inset: Chrome van voor 2021 en iPads voor 14.5 kennen dat niet */
+  #scene { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
   #scene canvas { display: block; width: 100%; height: 100%; outline: none; }
   button {
     font: inherit;
@@ -51,7 +52,7 @@
 
   .ui {
     position: fixed;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     pointer-events: none;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -163,7 +164,7 @@
   /* Startscherm */
   #start {
     position: absolute;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -243,12 +244,14 @@
     justify-content: center;
     gap: 14px;
     width: min(900px, calc(100% - 32px));
+    pointer-events: none; /* de lege plek naast de knoppen laat tikken door: op een liggende gsm staan links en rechts daar */
   }
+  .dock > * { pointer-events: auto; }
 
   .dock.zij { left: max(16px, env(safe-area-inset-left, 0px)); transform: none; justify-content: flex-start; width: auto; }
 
   /* Keuzebellen in het raadspel: een onzichtbare knop bovenop elke 3D-bel */
-  #opts { position: absolute; inset: 0; pointer-events: none; }
+  #opts { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
   .opt {
     position: absolute;
     border: none;
@@ -353,7 +356,7 @@
   .dot.on { background: var(--mantel); transform: scale(1.3); }
 
   /* Filmpje: zo werkt je oor */
-  #film { position: absolute; inset: 0; pointer-events: none; }
+  #film { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
   #film .scherm {
     position: absolute;
     right: max(16px, env(safe-area-inset-right, 0px));
@@ -369,7 +372,6 @@
   #film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000000; }
   .film-sub { margin: 0; padding: 12px 18px; background: #2A2238; color: #FFF6E4; font-size: clamp(1.05rem, 1.7vw, 1.4rem); line-height: 1.3; text-align: center; }
   .film-sub:empty { display: none; }
-  #film .dock { pointer-events: auto; }
   #les .zegt { margin: 0; font-size: clamp(1.1rem, 1.8vw, 1.4rem); color: var(--mantel-d); font-style: italic; min-height: 1.3em; }
 
   #tip {
@@ -395,7 +397,7 @@
 
   #laden {
     position: absolute;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     display: grid;
     place-items: center;
     color: var(--maan);
@@ -753,6 +755,7 @@
       }
       if (fallbackUrl['stem:' + id]) {
         const el = new Audio(fallbackUrl['stem:' + id]);
+        el.muted = document.hidden;
         voiceEl = el;
         talkFake = true;
         // Een bestand dat niet speelt: één keer met de computerstem, tenzij de zin al gestopt is
@@ -816,13 +819,14 @@
     }
     if (fallbackUrl['sfx:' + id]) {
       const el = new Audio(fallbackUrl['sfx:' + id]);
+      el.muted = document.hidden;
       el.volume = Math.min(1, o.vol == null ? 1 : o.vol);
       let klaar;
       sfxEnd = new Promise(r => { klaar = r; });
       el.onended = el.onerror = klaar;
       el.play().catch(() => klaar());
       setTimeout(klaar, 8000); // enkel als 'ended' nooit komt
-      const rec = { stop: () => { el.pause(); klaar(); } };
+      const rec = { el, stop: () => { el.pause(); klaar(); } };
       curSfx.push(rec);
       return 3; // schatting: de echte duur is hier nog niet bekend, wachten doe je met afterSfx
     }
@@ -1864,7 +1868,7 @@
     if (!drag) return;
     const wasTap = !drag.moved;
     drag = null;
-    if (!wasTap || e.target !== renderer.domElement) return;
+    if (!wasTap || e.target !== renderer.domElement || teSnel(e)) return;
     const nd = new THREE.Vector2(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     ray.setFromCamera(nd, camera);
     const hitSint = ray.intersectObject(sint.root, true).length > 0;
@@ -1904,8 +1908,13 @@
   /* ======================= Schermen ======================= */
 
   let screen = 'laden';
+  // Na een wissel van scherm telt een tik even niet: zo opent de tweede tik van een dubbele tik niet meteen iets anders
+  let wissel = -1000;
+  const teSnel = e => e.timeStamp - wissel < 450;
+  document.addEventListener('click', e => { if (teSnel(e)) { e.stopPropagation(); e.preventDefault(); } }, true);
   function showUI(name) {
     screen = name;
+    wissel = performance.now();
     $('start').hidden = name !== 'start';
     $('topbar').hidden = name === 'start' || name === 'laden';
     $('menu').hidden = name !== 'menu';
@@ -2371,7 +2380,8 @@
     horse.group.visible = false;
     richBells.forEach(b => { b.group.visible = false; });
     $('rich-next').hidden = true;
-    $('rich-listen').hidden = false;
+    $('rich-listen').hidden = false; // staat op de plaats van Verder
+    wissel = performance.now();
     setEyes(false, true);
     setPose('praat');
     await say(r.obj === 'paard' ? 'rich_paard' : 'rich_bel');
@@ -2657,6 +2667,17 @@
   });
   $('film-again').addEventListener('click', () => { ui.tap(); playFilm(); });
   $('film-menu').addEventListener('click', () => { ui.tap(); goMenu(false); });
+
+  // In een ander tabblad is het stil: het filmpje wacht tot je terug bent, de Sint speelt zonder klank verder
+  let filmVerder = false;
+  vid.addEventListener('play', () => { if (document.hidden) { filmVerder = true; vid.pause(); } });
+  document.addEventListener('visibilitychange', () => {
+    const weg = document.hidden;
+    if (weg) { filmVerder = !vid.paused; vid.pause(); }
+    else if (filmVerder) vid.play().catch(() => { /* geblokkeerd */ });
+    if (master) master.gain.value = weg ? 0 : 0.95;
+    [voiceEl, ...curSfx.map(s => s.el)].forEach(el => { if (el) el.muted = weg; });
+  });
 
   /* ======================= Kopbalk ======================= */
 
