@@ -14,6 +14,7 @@
   header button[aria-pressed="true"] { background: #f39c12; border-color: #f39c12; font-weight: bold; }
   main { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; align-items: flex-start; }
   main > section { max-width: 100%; box-sizing: border-box; }
+  #tonen, #oefenen { flex: 1 1 24rem; max-width: max-content; } /* op een liggende tablet naast het voorwerp, niet eronder */
   section { background: #fff; border-radius: .8rem; padding: 1rem; box-shadow: 0 1px 4px #0002; }
   #podium { position: relative; width: 360px; max-width: 100%; }
   #drie { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -30,6 +31,7 @@
   .optie.juist { border-color: #1e8449; background: #d5f5e3; }
   .optie.fout { border-color: #c0392b; background: #fadbd8; }
   #feedback { min-height: 1.5em; font-weight: bold; margin: .8rem 0; }
+  #laden { padding: 0 1rem; font-size: 1.3rem; }
   small { color: #555; }
   footer { padding: 0 1rem 1rem; }
   [hidden] { display: none !important; }
@@ -47,7 +49,8 @@
     </select>
   </label>
 </header>
-<main>
+<p id="laden">Even geduld, de figuren worden geladen…</p>
+<main hidden>
   <section>
     <h2>Het voorwerp</h2>
     <div id="podium"><svg id="iso" role="img" tabindex="0"></svg><canvas id="drie" aria-hidden="true"></canvas></div>
@@ -140,6 +143,7 @@ function laad() {
   scene = new L.Scene(); scene.add(new L.HemisphereLight(0xffffff, 0xb8c0c8, 3));
   lamp = new L.DirectionalLight(0xffffff, 2.4); scene.add(lamp);
   groot = new L.WebGLRenderer({ canvas: $('drie'), antialias: true, alpha: true }); groot.setSize(640, 900, false);
+  $('drie').addEventListener('webglcontextrestored', tekenIso); // een iPad gooit het 3D-beeld soms weg als je even een andere app opent
   klein = new L.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   return Promise.all(Object.entries(FIGUREN).map(([naam, [m, tijd, maat]]) => new Promise((ok, fout) =>
     new L.GLTFLoader().parse(Uint8Array.from(atob(MODELLEN[m]), c => c.charCodeAt(0)).buffer, '', g => {
@@ -318,9 +322,10 @@ function verdraai(dx, dy) {
   }
   tekenIso();
 }
-$('iso').onpointerdown = e => { $('iso').setPointerCapture(e.pointerId); sleep = [e.clientX, e.clientY]; };
-$('iso').onpointermove = e => { if (sleep) { verdraai(e.clientX - sleep[0], e.clientY - sleep[1]); sleep = [e.clientX, e.clientY]; } };
-$('iso').onpointerup = $('iso').onpointercancel = () => sleep = null;
+// Enkel de eerste vinger draait: met twee tegelijk zou de figuur heen en weer springen.
+$('iso').onpointerdown = e => { if (sleep && !e.isPrimary) return; $('iso').setPointerCapture(e.pointerId); sleep = [e.clientX, e.clientY, e.pointerId]; };
+$('iso').onpointermove = e => { if (sleep?.[2] === e.pointerId) { verdraai(e.clientX - sleep[0], e.clientY - sleep[1]); sleep = [e.clientX, e.clientY, e.pointerId]; } };
+$('iso').onpointerup = $('iso').onpointercancel = e => { if (sleep?.[2] === e.pointerId) { sleep = null; stap = 0; } };
 $('iso').onkeydown = e => {
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d) { e.preventDefault(); verdraai(...d.map(n => n * (isBlok() ? 60 : 15))); }
@@ -348,7 +353,11 @@ Promise.resolve().then(laad).then(() => {
   console.error(e);
   [...$('voorwerp').options].forEach(o => o.disabled = o.value !== 'Blokken');
   $('voorwerp').value = voorwerp = 'Blokken';
-}).then(() => { klaar = true; teken(); });
+}).then(() => {
+  klaar = true; $('laden').hidden = true; document.querySelector('main').hidden = false;
+  voorwerp = $('voorwerp').value; // na 'Vorige' zet de browser soms de vorige keuze terug in de lijst
+  start(); // koos iemand tijdens het laden al Oefenen, dan staat de eerste vraag er meteen
+});
 </script>
 </body>
 </html>
