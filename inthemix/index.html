@@ -8,6 +8,19 @@
     <link rel="stylesheet" crossorigin href="/klasapps/inthemix/assets/index-B8p7ZAdm.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <p id="start-niet" hidden style="font: 18px/1.5 system-ui, sans-serif; max-width: 40em; margin: 0; padding: 32px">
+        <strong>Inthemix start niet.</strong> Deze app opent enkel met internet, op
+        <a href="https://zjackson17.github.io/klasapps/inthemix/" style="color: inherit">zjackson17.github.io/klasapps/inthemix</a>,
+        en niet vanaf een USB-stick. Zit je al op die pagina? Wacht dan nog even, laad ze opnieuw of probeer een recente Chrome of Edge.
+      </p>
+    </div>
+    <script>
+      // Vanaf een USB-stick, zonder internet of in een te oude browser start de app niet: dan verschijnt de zin hierboven. Start ze wel, dan ruimt React die zin op.
+      setTimeout(function () {
+        var zin = document.getElementById('start-niet');
+        if (zin) zin.hidden = false;
+      }, location.protocol === 'file:' ? 0 : 5000);
+    </script>
   </body>
 </html>
