@@ -55,6 +55,7 @@ Alle teksten staan los van de code, in twee bestanden.
 | Bestand | Wat staat erin |
 | --- | --- |
 | `data/missies.js` | Missies, briefings, opdrachten, chats, kaartjes, verhalen, kernzinnen, badges, lesfiches en minimumdoelen |
+| `data/stem.js` en `stem/` | De ingesproken zinnen voor de voorleesknop |
 | `data/config.js` | Appnaam, merknaam, kleuren, licentietekst, hulplijnen, agentnamen en de voorleesstem |
 
 Zo pas je iets aan:
@@ -111,7 +112,9 @@ Alle personen, apps, nummers en adressen zijn verzonnen. Webadressen in de opdra
 
 ## Voorlezen
 
-De voorleesknop gebruikt de spraak van het toestel (Web Speech API). De app kiest een Vlaamse stem (nl-BE) en valt anders terug op een Nederlandse stem (nl-NL). Hoor je niets of een anderstalige stem, installeer dan een Nederlandse stem via de taalinstellingen van het toestel.
+De teksten zijn vooraf ingesproken met een Vlaamse computerstem. De opnames staan in de map `stem` en werken zonder internet. `data/stem.js` bevat hun namen. Kopieer je de app, neem dan ook de map `stem` mee.
+
+Wijzig je een zin in `data/missies.js`, dan past de opname niet meer. Het toestel leest die zin dan zelf voor (Web Speech API): met een Vlaamse stem (nl-BE), of anders met een Nederlandse (nl-NL).
 
 ## Mapstructuur
 

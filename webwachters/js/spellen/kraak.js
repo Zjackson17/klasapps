@@ -78,8 +78,8 @@
         ]),
         WW.leesKnop(function () {
           var lijst = Array.prototype.map.call(sloten.children, function (li) { return li.textContent; });
-          return ['Jouw wachtwoord is nu: ' + huidigWachtwoord() + '.', meterTekst.textContent, stand.textContent]
-            .concat(lijst.length ? ['Sloten op je kluis: ' + lijst.join(', ') + '.'] : []);
+          return ['Jouw wachtwoord is nu:'].concat(woorden.length ? woorden.concat(staart.split('').map(WW.leesTeken)) : [huidigWachtwoord()], meterTekst.textContent, stand.textContent)
+            .concat(lijst.length ? ['Sloten op je kluis:'].concat(lijst) : []);
         }, { label: 'Lees voor hoe sterk je kluis is' })
       ]),
       sloten
@@ -98,7 +98,7 @@
       return [vraag.textContent].concat(Array.prototype.map.call(keuzes.querySelectorAll('.keuze, .tegel'), function (k) {
         var letter = k.querySelector('.keuze-letter');
         var tekst = k.querySelector('.keuze-tekst, .tegel-tekst');
-        return (letter ? letter.textContent + ': ' : '') + (tekst ? tekst.textContent : k.textContent);
+        return (letter ? letter.textContent + ': ' : '') + WW.leesTeken((tekst || k).textContent);
       }));
     }, { label: 'Lees de vraag en de keuzes voor' });
     var keuzes = el('div', { klas: 'kraak-keuzes' });

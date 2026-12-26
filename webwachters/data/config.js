@@ -108,7 +108,7 @@ window.WW_CONFIG = {
     { naam: 'Meesterwachter', icoon: '👑', vanaf: 0.9 }
   ],
 
-  /* Voorlezen: eerst een Vlaamse stem, anders een Nederlandse. */
+  /* Voorlezen: eerst de opnames uit de map stem. Voor een zin zonder opname leest het toestel: een Vlaamse stem, anders een Nederlandse. */
   spraak: {
     taal: 'nl-BE',
     terugval: 'nl-NL',

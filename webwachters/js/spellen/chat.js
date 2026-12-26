@@ -20,7 +20,7 @@
     var wie = b.van === 'Jij' ? 'Jij' : b.van;
     var foto = b.foto ? ' Er hoort een foto bij: ' + b.foto.tekst + '.' : '';
     if (!t) return wie + ' stuurt een emoji.' + foto;
-    return wie + ' schrijft: ' + t + foto;
+    return wie + ' schrijft: ' + t + (foto && !/[.!?…]$/.test(t) ? '.' : '') + foto;
   }
 
   function telefoon(o, opties) {

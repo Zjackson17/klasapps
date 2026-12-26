@@ -1,6 +1,6 @@
 /*
   Webwachters: kern van de app
-  Navigatie tussen de modi, voortgang (localStorage), voorlezen (Web Speech API)
+  Navigatie tussen de modi, voortgang (localStorage), voorlezen (opnames, anders Web Speech API)
   en de missiespeler. Spelvormen staan in js/spellen/, inhoud in data/missies.js.
 */
 (function () {
@@ -272,7 +272,8 @@
   WW.teller = null; // telt missers en reeksen tijdens een missie
 
   /* ------------------------------------------------------------------ */
-  /* Voorlezen (Web Speech API, nl-BE met terugval nl-NL)                */
+  /* Voorlezen: eerst de opnames uit de map stem, anders de stem van het */
+  /* toestel (Web Speech API, nl-BE met terugval nl-NL)                  */
   /* ------------------------------------------------------------------ */
   var EMOJI_RE;
   try {
@@ -284,8 +285,45 @@
     return String(t || '').replace(EMOJI_RE, ' ').replace(/[▸◂•]/g, ' ').replace(/\s+/g, ' ').trim();
   };
 
+  /* Een los teken heeft een naam nodig om voorgelezen te worden. */
+  var TEKENNAMEN = { '!': 'uitroepteken', '?': 'vraagteken', '#': 'hekje', '-': 'streepje', '*': 'sterretje', '&': 'en-teken',
+    '+': 'plusteken', '%': 'procent', '@': 'apenstaartje', '$': 'dollarteken', '=': 'is gelijk aan' };
+  WW.leesTeken = function (t) { return TEKENNAMEN[t] || t; };
+
+  /* De opnames in de map stem, met hun namen in data/stem.js. */
+  var OPNAMES = {};
+  String(window.WW_STEM || '').split(' ').forEach(function (n) { if (n) OPNAMES[n] = true; });
+  var GEEN_LETTER = null;
+  try { GEEN_LETTER = new RegExp('[^\\p{L}\\d?]', 'gu'); } catch (e) { /* oude browser: dan leest het toestel voor */ }
+
+  /* De naam van een opname volgt uit de letters en cijfers van de zin. Hoofdletters en leestekens tellen niet mee, een vraagteken wel. */
+  function opnameNaam(t) {
+    var kaal = t.toLowerCase().replace(GEEN_LETTER, '');
+    var h = 5381;
+    for (var i = 0; i < kaal.length; i++) h = ((h * 33) ^ kaal.charCodeAt(i)) >>> 0;
+    return kaal ? h.toString(36) : '';
+  }
+
+  /* Knipt een tekst in opnames, telkens de langste die past. Geeft null als er een stuk ontbreekt. */
+  WW.opnamesVan = function (t) {
+    if (!GEEN_LETTER) return null;
+    var z = t.match(/.+?[.!?…:]+["'’”»)]*(?=\s|$)|.+$/g) || [];
+    var uit = [];
+    for (var i = 0, j = 0; i < z.length; i = j) {
+      var naam = '';
+      for (j = z.length; j > i; j--) {
+        naam = opnameNaam(z.slice(i, j).join(''));
+        if (!naam || OPNAMES[naam]) break;
+      }
+      if (j === i) return null;
+      if (naam) uit.push({ opname: naam, tekst: z.slice(i, j).join(' ').trim() });
+    }
+    return uit;
+  };
+
   var spraak = (function () {
-    var synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+    var synth = ('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') ? window.speechSynthesis : null;
+    var clip = typeof window.Audio === 'function' ? new window.Audio() : null;
     var stem = null;
     var token = 0;
     var actief = null; // { knop, bijEinde }
@@ -344,45 +382,70 @@
 
     function stop() {
       token++;
+      if (clip) { clip.onended = clip.onerror = null; clip.pause(); }
       if (synth) { try { synth.cancel(); } catch (e) { /* negeer */ } }
       rondAf();
     }
 
+    /* De stem van het toestel, voor een zin zonder opname. */
+    function zegToestel(tekst, mijn, door) {
+      if (!synth) { setTimeout(door, 0); return; }
+      if (!stem) kiesStem();
+      var cfg = CFG.spraak || {};
+      var u = new window.SpeechSynthesisUtterance(tekst);
+      u.lang = stem ? stem.lang : (cfg.taal || 'nl-BE');
+      if (stem) { try { u.voice = stem; } catch (e) { /* stem niet bruikbaar, taal volstaat */ } }
+      u.rate = cfg.tempo || 1;
+      u.onend = u.onerror = door;
+      actief.zin = u; // vasthouden: anders ruimt Chrome de zin soms op voor het einde
+      setTimeout(function () { if (mijn === token) synth.speak(u); }, 60);
+    }
+
+    function speelOpname(stuk, erna, mijn, door) {
+      function reserve() { if (mijn === token) { clip.onended = clip.onerror = null; zegToestel(stuk.tekst, mijn, door); } }
+      clip.onended = door;
+      clip.onerror = reserve; // de map stem ontbreekt
+      clip.src = 'stem/' + stuk.opname + '.mp3';
+      var start = clip.play();
+      if (start && start.catch) start.catch(function (e) { if (e && e.name === 'NotAllowedError') reserve(); });
+      if (erna && erna.opname) { var klaar = new window.Audio(); klaar.preload = 'auto'; klaar.src = 'stem/' + erna.opname + '.mp3'; }
+    }
+
     function lees(fragmenten, opties) {
       opties = opties || {};
-      if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') {
+      var lijst = [];
+      fragmenten.forEach(function (f, i) {
+        var schoon = WW.zonderEmoji(f);
+        if (!schoon) return;
+        var opnames = clip ? WW.opnamesVan(schoon) : null;
+        (opnames || splits(schoon)).forEach(function (s) {
+          lijst.push(opnames ? { tekst: s.tekst, opname: s.opname, i: i } : { tekst: s, i: i });
+        });
+      });
+      if (!synth && !lijst.some(function (s) { return s.opname; })) {
         WW.melding('Voorlezen werkt niet in deze browser. Probeer Chrome, Edge of Safari.');
         return false;
       }
       stop();
       var mijn = ++token;
-      var lijst = [];
-      fragmenten.forEach(function (f, i) {
-        var schoon = WW.zonderEmoji(f);
-        if (!schoon) return;
-        splits(schoon).forEach(function (s) { lijst.push({ tekst: s, i: i }); });
-      });
       if (!lijst.length) return false;
-      if (!stem) kiesStem();
       actief = { knop: opties.knop, bijEinde: opties.bijEinde };
       zetKnop(opties.knop, true);
-      var cfg = CFG.spraak || {};
-      setTimeout(function () {
+      var vorige = -1;
+      function zeg(n) {
         if (mijn !== token) return;
-        lijst.forEach(function (stuk, n) {
-          var u = new window.SpeechSynthesisUtterance(stuk.tekst);
-          u.lang = stem ? stem.lang : (cfg.taal || 'nl-BE');
-          if (stem) { try { u.voice = stem; } catch (e) { /* stem niet bruikbaar, taal volstaat */ } }
-          u.rate = cfg.tempo || 1;
-          u.onstart = function () {
-            if (mijn === token && typeof opties.bijFragment === 'function') opties.bijFragment(stuk.i);
-          };
-          if (n === lijst.length - 1) {
-            u.onend = u.onerror = function () { if (mijn === token) rondAf(); };
-          }
-          synth.speak(u);
-        });
-      }, 60);
+        var stuk = lijst[n];
+        if (!stuk) { rondAf(); return; }
+        if (stuk.i !== vorige) {
+          vorige = stuk.i;
+          if (typeof opties.bijFragment === 'function') opties.bijFragment(stuk.i);
+        }
+        var gedaan = false;
+        function door() { if (!gedaan) { gedaan = true; zeg(n + 1); } }
+        if (stuk.opname) speelOpname(stuk, lijst[n + 1], mijn, door);
+        else zegToestel(stuk.tekst, mijn, door);
+      }
+      zeg(0);
       return true;
     }
 
@@ -786,7 +849,8 @@
             ]),
             el('a', { href: '#/leerling/agent', klas: 'pas-wissel', tekst: 'Niet jouw naam? Kies een andere agentnaam.' })
           ]),
-          WW.leesKnop(['Welkom, ' + a.naam + '!', 'Je verdiende ' + aantal + ' van de ' + lijst.length + ' badges en ' + rang.sterren + ' sterren.', 'Jouw rang is ' + rang.naam + '. ' + rangTekst, 'Kies een missie. Los ze op in volgorde.'])
+          WW.leesKnop(['Welkom, ' + a.naam + '!', 'Je verdiende ' + aantal + ' van de ' + lijst.length + ' badges.', 'Je hebt ' + rang.sterren + (rang.sterren === 1 ? ' ster.' : ' sterren.'), 'Jouw rang is ' + rang.naam + '.']
+            .concat(rang.volgende ? ['Nog ' + rang.volgende.nodig + (rang.volgende.nodig === 1 ? ' ster.' : ' sterren.'), 'Dan word je ' + rang.volgende.naam + '.'] : [rangTekst], 'Kies een missie. Los ze op in volgorde.'))
         ])
       ]);
       var klaarPaneel = voortgang.allesKlaar(a.naam) ? el('section', { klas: 'certificaat-wenk' }, [
@@ -842,10 +906,10 @@
       var tekst = [
         'Certificaat Webwachter.',
         'Dit certificaat is voor ' + a.naam + '.',
-        a.naam + ' volbracht alle ' + getalWoord(lijst.length) + ' missies van de ' + (CFG.appNaam || 'Webwachters') + '-academie en weet hoe je veilig en vriendelijk online bent.',
-        'Rang: ' + voortgang.rang(a.naam).naam + ', met ' + voortgang.totaalSterren(a.naam) + ' sterren.',
-        'Verdiende badges: ' + lijst.map(function (mi) { return mi.badge ? mi.badge.naam : mi.titel; }).join(', ') + '.',
-        'Datum: ' + datum + '.'
+        'Je volbracht alle ' + getalWoord(lijst.length) + ' missies van de ' + (CFG.appNaam || 'Webwachters') + '-academie. Je weet hoe je veilig en vriendelijk online bent.',
+        'Jouw rang is ' + voortgang.rang(a.naam).naam + '.',
+        'Je hebt ' + voortgang.totaalSterren(a.naam) + ' sterren.',
+        'Verdiende badges: ' + lijst.map(function (mi) { return mi.badge ? mi.badge.naam : mi.titel; }).join(', ') + '.'
       ];
       voegToe(doel, [
         el('div', { klas: 'certificaat-acties' }, [

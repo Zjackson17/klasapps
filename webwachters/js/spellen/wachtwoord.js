@@ -43,7 +43,7 @@
       { tekst: 'Minstens 4 woorden', ok: woorden >= 4 },
       { tekst: 'Hoofdletters en kleine letters', ok: mix },
       { tekst: 'Een cijfer', ok: cijfer },
-      { tekst: 'Een teken, zoals ! of ?', ok: teken },
+      { tekst: 'Een teken, zoals ! of ?', lees: 'Een teken, zoals een uitroepteken of een vraagteken', ok: teken },
       { tekst: 'Geen bekend wachtwoord en geen jaartal', ok: lengte > 0 && !bekend && !jaartal }
     ];
     /* Zeer sterk is hetzelfde als alles op de lijst in orde. */
@@ -143,7 +143,7 @@
         el('section', { klas: 'ww-kluis', 'aria-label': 'Wachtwoordkluis' }, [
           el('div', { klas: 'kluis-rij' }, [kluis, el('div', { klas: 'met-lees' }, [kluisTekst, WW.leesKnop(function () {
             var a = analyse(veld.value);
-            return [kluisTekst.textContent, 'Sterkte: ' + NIVEAUS[a.niveau].toLowerCase() + '.'].concat(a.checks.map(function (c) { return c.tekst + (c.ok ? ': in orde.' : ': nog niet.'); }));
+            return [kluisTekst.textContent, 'Sterkte: ' + NIVEAUS[a.niveau].toLowerCase() + '.'].concat(a.checks.map(function (c) { return (c.lees || c.tekst) + (c.ok ? ': in orde.' : ': nog niet.'); }));
           }, { label: 'Lees de sterkte voor' })])]),
           el('label', { klas: 'ww-label', 'for': veld.id, tekst: 'Jouw oefenwachtwoord' }),
           veld,
