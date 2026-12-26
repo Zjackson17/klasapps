@@ -81,6 +81,8 @@ figure { margin: 0; container-type: inline-size; }
     var(--papier);
   box-shadow: 0 1px 0 var(--ruit), 0 10px 24px -18px var(--inkt);
 }
+/* Een iPad met iPadOS 15 of Chrome voor 105 kent cqi niet: dan volgt het ruitje de breedte van het scherm. */
+@supports not (width: 1cqi) { .schrift { --r: clamp(28px, calc(50vw / var(--kol, 11)), 56px); } }
 #schema { display: grid; width: max-content; font: 400 calc(var(--r) * .8)/1 var(--f-hand); }
 .c { position: relative; display: grid; place-items: center; padding: 3px; background-clip: content-box; border-radius: 6px; }
 .lab { align-items: end; padding-bottom: calc(var(--r) * .12); font: 700 calc(var(--r) * .3)/1 var(--f-tekst); color: var(--grijs); }
