@@ -4,6 +4,10 @@
   const { b: WB, h: WH, water: WATER } = BB.WERELD;
   const TAU = Math.PI * 2;
 
+  // Oudere borden en iPads kennen roundRect niet: dan zijn de hoeken recht, maar het spel start wel.
+  const C2D = CanvasRenderingContext2D.prototype;
+  if (!C2D.roundRect) C2D.roundRect = function (x, y, b, h) { this.rect(x, y, b, h); };
+
   // Vast toevalspatroon: een arena ziet er bij elke start hetzelfde uit.
   function toeval(zaad) {
     let s = zaad;

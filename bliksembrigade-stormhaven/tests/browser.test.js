@@ -78,8 +78,8 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     await p.keyboard.down('ArrowUp'); await p.waitForTimeout(400); await p.keyboard.up('ArrowUp');
     assert(await p.lees('m => m.robot.hoek') > h0 + 5);
     await p.keyboard.press('Digit2'); assert.strictEqual(await p.lees('m => m.gadget.id'), 'veerpot');
-    await p.keyboard.down('Space'); await p.waitForTimeout(600);
-    assert(await p.lees('m => m.lading > 0.2')); await p.foto('20-laden');
+    await p.keyboard.down('Space'); await p.waitForFunction(() => BB.app.match.lading > 0.2);   // niet op echte tijd: een drukke pc speelt trager
+    await p.foto('20-laden');
     await p.keyboard.up('Space');
     assert.strictEqual(await p.lees('m => m.fase'), 'afwikkeling');
     assert.strictEqual(await p.lees('m => m.teams[0].voorraad[1]'), 2);
@@ -480,7 +480,8 @@ const BEELD = process.argv[2], FILTER = new RegExp(process.argv[3] || '');
     await b.click('[data-doe=online]'); await b.fill('#naam-online', 'Bas'); await b.fill('#code-in', await a.textContent('#code')); await b.click('#meedoen [type=submit]');
     await a.waitForSelector('#begin:not([hidden])'); await a.click('#begin');
     await antwoord(a); await a.keyboard.press('Digit4'); await a.keyboard.press('Space', { delay: 80 });
-    await b.waitForFunction(() => BB.app.match.team === 1); await antwoord(b); await b.keyboard.press('Escape');
+    // b pauzeert 0,1 s na het begin van zijn beurt: a heeft dan te weinig stappen om verder te spelen, maar moet toch merken dat b stilvalt
+    await b.evaluate(() => new Promise(klaar => (function f() { const m = BB.app.match; if (m.team === 1 && m.faseTijd >= 0.1) { document.querySelector('[data-doe=pauze]').click(); klaar(); } else requestAnimationFrame(f); })()));
     await a.waitForTimeout(20000); assert.strictEqual(await a.textContent('#melding-kop'), 'Wachten op Bas');
     await a.waitForFunction(() => document.getElementById('melding-kop').textContent === 'Bas is weg', null, { timeout: 25000 });
     await a.waitForFunction(() => BB.app.match.team === 2, null, { timeout: 30000 });
