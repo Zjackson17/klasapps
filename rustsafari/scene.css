@@ -1,6 +1,6 @@
 .scene-world {
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   isolation: isolate;
   z-index: 2;
   pointer-events: none;
@@ -12,7 +12,7 @@
 
 .scene-shelters {
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
 }
 
 .shelter {
@@ -24,7 +24,7 @@
 .shelter::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   background: url("./assets/shelters.webp") var(--shelter-sprite) / 400% 200% no-repeat;
 }
 
@@ -37,7 +37,7 @@
   mask-image: linear-gradient(transparent 40%, #000 55%);
 }
 .shelter-canopy {
-  position: absolute; inset: 0;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   background: url("./assets/shelters.webp") var(--shelter-sprite) / 400% 200% no-repeat;
   -webkit-mask-image: linear-gradient(#000 60%, transparent 72%);
   mask-image: linear-gradient(#000 60%, transparent 72%);
@@ -57,7 +57,7 @@
 .animal-art { filter: url(#visitor-detail) drop-shadow(0 0 calc(var(--effect-height, 600px) / 300) var(--rim)); backface-visibility: visible; }
 /* A soft halo points out each new arrival, then fades. */
 .actor:has(> .visitor-arrival)::after {
-  content: ""; position: absolute; inset: -30%; z-index: -1; border-radius: 50%;
+  content: ""; position: absolute; top: -30%; right: -30%; bottom: -30%; left: -30%; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, #fffbe0d9, #fffbe000);
   animation: arrival-halo 6s ease-out both;
 }
@@ -97,11 +97,11 @@
 .scene-status {
   text-align: center;
 }
-.landscape-wind { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.landscape-wind { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .landscape-wind[data-active="true"] { opacity: 1; }
 .scene-camera {
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   background: inherit;
   transform: none;
   pointer-events: none;
@@ -113,7 +113,7 @@
 }
 .camera-paused .shelter-canopy { animation-play-state: paused; }
 
-.scene-leaves { display: none; position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
+.scene-leaves { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; z-index: 1; pointer-events: none; }
 .stage:is([data-habitat="savanna"], [data-habitat="forest"], [data-habitat="jungle"], [data-habitat="dinos"]) .scene-leaves { display: block; }
 .stage[data-habitat="savanna"] { --leaf-column: 0%; }
 .stage[data-habitat="forest"] { --leaf-column: 33.333333%; }
@@ -141,7 +141,7 @@
 .camera-paused .wind-leaf { animation-play-state: paused; }
 @media (max-width: 600px) { .wind-leaf { width: 20px; } }
 
-.scene-atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.scene-atmosphere { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; z-index: 1; }
 .scene-atmosphere i {
  position: absolute; left: var(--x); top: var(--y); width: var(--size, 4px); height: var(--size, 4px); border-radius: 50%;
  background: #fff9d9; opacity: .5;
@@ -199,7 +199,7 @@
  animation-name: star-return; animation-direction: normal; animation-timing-function: ease-in-out;
 }
 .stage[data-habitat="space"] .scene-atmosphere i:nth-child(4n)::after {
- content: ''; position: absolute; inset: -3px; background: #fff6d7;
+ content: ''; position: absolute; top: -3px; right: -3px; bottom: -3px; left: -3px; background: #fff6d7;
  clip-path: polygon(48% 0, 56% 43%, 100% 50%, 56% 57%, 50% 100%, 44% 57%, 0 50%, 44% 43%);
 }
 @keyframes star-return {
@@ -267,13 +267,13 @@ body.presenting .last-visitor { margin-top: 0; padding: 0 clamp(18px, 3vw, 50px)
 
 /* Aanraakscherm: elk doel minstens 44 px, het uitzicht blijft bijna gelijk. */
 input[type="range"] { height: 44px; margin: 0; background: linear-gradient(#cdd2bd, #cdd2bd) center / 100% 4px no-repeat; }
-.switch::before { content: ""; position: absolute; inset: -13px -8px; }
+.switch::before { content: ""; position: absolute; top: -13px; right: -8px; bottom: -13px; left: -8px; }
 @media (any-pointer: coarse) {
   .mic-actions .small-button { min-height: 44px; }
   .icon-button { min-width: 44px; min-height: 44px; }
   .scene-actions .breath-button, .segmented button, .settings select, .custom-field input,
   .small-button, .text-button, .rarity-filters button, .mode-option { min-height: 44px; }
-  .site-header nav a::before { content: ""; position: absolute; inset: -12px -6px; }
+  .site-header nav a::before { content: ""; position: absolute; top: -12px; right: -6px; bottom: -12px; left: -6px; }
   .help-details details { padding: 0; }
   .help-details summary { min-height: 44px; }
   input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
@@ -291,3 +291,14 @@ input[type="range"] { height: 44px; margin: 0; background: linear-gradient(#cdd2
   .brand { font-size: 21px; gap: 8px; }
 }
 @media (max-width: 350px) { .version { display: none; } }
+
+/* Chrome en Edge voor 88 en iPadOS 14 kennen aspect-ratio niet: daar geeft een opvulling het landschap en de dieren hun hoogte. */
+@supports not (aspect-ratio: 1) {
+  .stage { min-height: 280px; }
+  .stage::before { content: ""; display: block; padding-top: 64.5%; }
+  body.presenting .stage::before { display: none; }
+  .animal-art { height: auto; padding-top: 100%; }
+  .collection-sprite::before { content: ""; display: block; padding-top: 100%; }
+  .shelter::after { position: relative; display: block; padding-top: 133.333%; }
+  .wind-leaf { height: var(--leaf-size, 32px); }
+}

@@ -1,5 +1,7 @@
 (() => {
 'use strict';
+// Chrome en Edge voor 86 kennen replaceChildren niet.
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...nodes){this.textContent='';this.append(...nodes);};
 const modules = {};
 modules['session'] = (() => {
 const DEFAULTS = Object.freeze({ duration: 600, interval: 60, mode: 'timer', track: 'piano', volume: 30, sensitivity: 35, habitat:'savanna', movement:true,animalMix:'surprise' });
