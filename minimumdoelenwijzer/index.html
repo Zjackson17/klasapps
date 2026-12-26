@@ -220,6 +220,9 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;padding:3px 7px;border-
 /* ---------- detailvenster ---------- */
 .detail-dialog{width:min(700px, 100% - 32px);max-height:90vh;border:0;padding:0;border-radius:20px;color:var(--ink);background:var(--surface);box-shadow:0 30px 90px rgba(22,36,30,.28)}
 .detail-dialog::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
+/* Safari voor 15.4 (oudere iPad) kent dialog niet: zo is het venster daar ook verborgen, en open ligt het over de bladzijde */
+dialog:not([open]){display:none}
+dialog[open]{display:block;position:fixed;top:0;right:0;bottom:0;left:0;height:fit-content;margin:auto;overflow:auto;z-index:50}
 .dialog-close{position:absolute;top:14px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:22px;line-height:1;z-index:2}
 .detail-inner{padding:34px 36px 30px}
 .detail-inner h2{font-family:var(--display);font-size:clamp(28px,4vw,36px);font-weight:600;letter-spacing:-.02em;margin:8px 0 0;line-height:1.08;padding-right:30px}
@@ -470,6 +473,8 @@ footer a{font-weight:600}
   .figures{grid-template-columns:repeat(3,minmax(0,1fr))}
   .home-grid{grid-template-columns:minmax(0,1fr)}
 }
+/* smal venster of ingezoomd: het menu past net niet op de gewone maat */
+@media (max-width:1000px){.topbar{gap:12px}.nav-link{padding-inline:8px;font-size:14px}}
 @media (max-width:900px){
   .topbar{flex-wrap:wrap;gap:6px 10px;padding-block:10px 6px}
   .topnav{order:3;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -815,6 +820,8 @@ details.how p{margin-top:8px;font-size:14px;line-height:1.6;color:var(--muted);m
 }
 @media (min-width:901px){
   .pk-tools .filter-toggle{display:none}
+  /* de kolom blijft staan en is hoger dan het scherm: zonder eigen schuifbalk zie je de onderste filters pas na de hele lijst */
+  .filters{max-height:calc(100vh - 88px - env(safe-area-inset-top,0px));overflow-y:auto;padding:0 11px 0 4px;margin-left:-4px}
 }
 @media (max-width:700px){
   /* onderbalk met zes tabs: het menu past dan volledig in beeld */
@@ -2923,11 +2930,15 @@ function richText(t){
 function vakPill(v){ return '<span class="pill"><span class="dot" style="--dot:' + VAKCLR[v] + '"></span>' + esc(VAKNAAM[v] || '') + '</span>'; }
 
 /* ---------- bewaard en notities (alleen in deze browser) ---------- */
-var savedSet = {};
+var savedSet, notes;
 function shortKey(k){ return String(k).split('|').slice(0, 3).join('|'); }
-arr(load('mdw.saved', [])).forEach(function(k){ k = shortKey(k); if (keyIndex[k] != null) savedSet[k] = 1; });
-var notes = load('mdw.notes', {}); if (!notes || typeof notes !== 'object' || Array.isArray(notes)) notes = {};
-Object.keys(notes).forEach(function(k){ var s = shortKey(k); if (s !== k){ if (!notes[s]) notes[s] = notes[k]; delete notes[k]; } });
+function leesBewaard(){
+  savedSet = {};
+  arr(load('mdw.saved', [])).forEach(function(k){ k = shortKey(k); if (keyIndex[k] != null) savedSet[k] = 1; });
+  notes = load('mdw.notes', {}); if (!notes || typeof notes !== 'object' || Array.isArray(notes)) notes = {};
+  Object.keys(notes).forEach(function(k){ var s = shortKey(k); if (s !== k){ if (!notes[s]) notes[s] = notes[k]; delete notes[k]; } });
+}
+leesBewaard();
 function isSaved(d){ return !!savedSet[d.key]; }
 function toggleSaved(d){
   if (savedSet[d.key]) delete savedSet[d.key]; else savedSet[d.key] = 1;
@@ -2940,6 +2951,15 @@ function updSaved(){
   $('savedButton').setAttribute('aria-label', 'Bewaard ' + n + (n === 1 ? ' doel' : ' doelen'));
 }
 updSaved();
+/* Staat de app in twee tabbladen open, dan neemt dit tabblad over wat het andere bewaart. Anders wist het dat bij de volgende notitie. */
+function neemOver(){
+  var voor = Object.keys(savedSet).join();
+  leesBewaard(); updSaved();
+  if (current === 'doelen' && voor !== Object.keys(savedSet).join()) render();
+  if (current === 'bewaard') renderBewaard();
+}
+window.addEventListener('storage', function(e){ if (e.key === 'mdw.saved' || e.key === 'mdw.notes') neemOver(); });
+window.addEventListener('pageshow', function(e){ if (e.persisted) neemOver(); });
 
 /* ---------- navigatie tussen weergaven ---------- */
 var VIEWS = Array.prototype.slice.call(document.querySelectorAll('.view'));
