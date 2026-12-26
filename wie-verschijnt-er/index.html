@@ -68,6 +68,13 @@ function ui() {
   $('count').textContent = photos.length ? `${idx + 1} / ${photos.length}` : '';
 }
 
+// Een wit blad, met de foto erop: zonder dat wit krijgt een png met doorzichtige achtergrond zwarte vegen.
+function blad(im) {
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (im) ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
+}
+
 function show(i) {
   idx = i; running = false; img = null; ui();
   const im = new Image();
@@ -77,10 +84,9 @@ function show(i) {
     canvas.width = Math.round(im.naturalWidth * s);
     canvas.height = Math.round(im.naturalHeight * s);
     // Zelfde taak als het wit maken hieronder, dus de foto is nooit even zichtbaar.
-    ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
+    blad(im);
     px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    blad();
     img = im; p = 0; acc = 0; running = true;
     canvas.hidden = false; $('start').hidden = true; ui();
   };
@@ -112,9 +118,9 @@ function tick(t) {
 }
 requestAnimationFrame(tick);
 
-function onthul() { running = false; p = 1; ctx.drawImage(img, 0, 0, canvas.width, canvas.height); ui(); }
+function onthul() { running = false; p = 1; blad(img); ui(); }
 
-$('pick').onclick = () => $('file').click();
+$('pick').onclick = () => { $('file').value = ''; $('file').click(); }; // leegmaken: anders gebeurt er niets als je dezelfde foto's nog eens kiest
 $('file').onchange = e => {
   if (!e.target.files.length) return;
   photos.forEach(u => URL.revokeObjectURL(u));
