@@ -375,7 +375,7 @@ body[data-modus="splitsen"] #btn-nieuw {
 .dak::before {
   content: "";
   position: absolute;
-  inset: 0.3rem 0.4rem 0 0.4rem;
+  top: 0.3rem; right: 0.4rem; bottom: 0; left: 0.4rem;
   background: var(--dak);
   clip-path: polygon(12.5% 0, 87.5% 0, 100% 100%, 0 100%);
 }
@@ -716,7 +716,7 @@ body[data-modus="splitsen"] #btn-nieuw {
 /* ---------- paneel met alle splitsingen (staat verborgen tot je erom vraagt) ---------- */
 .paneel {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   z-index: 20;
   display: flex;
   align-items: center;

@@ -478,7 +478,7 @@ function zetKant(i, k) {
 
 /* ---------- alle splitsingen (verborgen achter een knop) ---------- */
 function bouwOverzicht() {
-  el.chips.replaceChildren();
+  el.chips.textContent = '';
   el.paneelTitel.textContent = staat.n ? `Alle splitsingen van ${staat.n}` : 'Alle splitsingen';
   for (let a = 0; a <= staat.n; a++) {
     const knop = document.createElement('button');
