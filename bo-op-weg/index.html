@@ -2273,7 +2273,7 @@ Object.keys(SPEL.extra).forEach(id => { if (SPEL.borden[id]) Object.assign(SPEL.
 </script>
 <style>
 :root{
-  --ivoor:#F7F2EC; --papier:#FFFDF9; --houtskool:#1D1D1B; --olijf:#706C58; --walnoot:#5A4030;
+  --ivoor:#F7F2EC; --papier:#FFFFFF; --houtskool:#1D1D1B; --olijf:#706C58; --walnoot:#5A4030;
   --olijf-l:#A8A292; --zand:#C4B49E; --zand-l:#E9E1D5; --lijn:rgba(112,108,88,.28);
   --goed:#2E7D32; --goed-bg:#E6F2E6; --fout:#B3261E; --fout-bg:#FBEAE8; --ster:#C4942B;
   --font:"DejaVu Sans", Verdana, "Segoe UI", Arial, sans-serif;
@@ -2431,7 +2431,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .sterren svg{width:78px;height:78px}
 .regels{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:0 1 auto;min-height:0}
 .einde-kaart h2{font-size:24px}
-.regels li{font-size:21px;line-height:1.3;padding:10px 14px;border-radius:12px;background:var(--ivoor);border-left:6px solid var(--walnoot)}
+.regels li{font-size:21px;line-height:1.3;padding:10px 2px;border-top:2px solid var(--lijn)}
 #stage.klas .regels li{font-size:24px}
 .einde-knoppen{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto}
 .einde-zij{display:flex;align-items:flex-end;justify-content:center}
@@ -2443,12 +2443,16 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .bord-kaart svg.groot{width:330px;height:330px;filter:drop-shadow(0 6px 0 rgba(29,29,27,.12))}
 .bord-kaart .paal{width:16px;height:120px;background:linear-gradient(90deg,#8d8f93,#c7c9cc,#8d8f93);border-radius:4px;margin-top:-14px}
 .bord-kaart .bordnaam{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);margin:0;padding:8px 20px;border-radius:12px;background:var(--houtskool);color:var(--ivoor);text-align:center;font-weight:700;font-size:28px;white-space:nowrap}
-.bord-kaart.tekst-kaart{justify-content:center;gap:18px;padding:0 70px;box-sizing:border-box;text-align:center;
-  background:repeating-linear-gradient(135deg,var(--papier) 0 22px,var(--ivoor) 22px 44px)}
-.tekst-kaart .kaart-label{margin:0;font-size:20px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olijf)}
-.tekst-kaart .zoek-tekst{margin:0;font-family:var(--serif);font-size:44px;line-height:1.2;color:var(--houtskool);text-wrap:balance}
-#stage.klas .tekst-kaart .zoek-tekst{font-size:50px}
-.tekst-kaart .zoek-sub{margin:0;font-size:22px;color:var(--walnoot)}
+.bord-kaart.tekst-kaart{padding:0 40px;box-sizing:border-box;gap:0;justify-content:flex-end}
+/* de betekenis staat op een tekstbord: altijd houtskool, want een blauw of rood bord zou het antwoord verraden */
+.tekstbord{margin:auto 0 0;max-width:100%;min-width:56%;box-sizing:border-box;padding:26px 44px 30px;border-radius:26px;background:var(--houtskool);color:var(--ivoor);
+  box-shadow:inset 0 0 0 7px var(--houtskool),inset 0 0 0 11px var(--ivoor),0 6px 0 rgba(29,29,27,.12);text-align:center}
+.tekstbord .kaart-label{margin:0 0 10px;font-size:22px;font-weight:700;color:var(--zand)}
+.tekstbord .zoek-tekst{margin:0;font-size:36px;font-weight:700;line-height:1.28;text-wrap:balance}
+#stage.klas .tekstbord .zoek-tekst{font-size:41px}
+.tekstbord .zoek-sub{margin:12px 0 0;font-size:23px;line-height:1.3;color:var(--ivoor)}
+.tekst-kaart .stempel{top:auto;bottom:16px;width:100px;height:100px}
+.tekst-kaart .paal{flex:0 1 120px;min-height:44px;margin:0 0 auto;border-radius:0 0 4px 4px}
 .bord-kaart.fout{box-shadow:0 0 0 7px var(--fout)}
 .bord-kaart.goed{box-shadow:0 0 0 7px var(--goed)}
 
@@ -2461,8 +2465,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .bolletjes{display:flex;gap:8px}
 .bolletjes i{width:26px;height:26px;border-radius:50%;border:3px solid var(--olijf);box-sizing:border-box}
 .bolletjes i.aan{background:var(--goed);border-color:var(--goed)}
-.melding{min-height:56px;margin:0;font-size:21px;line-height:1.3;padding:10px 14px;border-radius:12px;background:var(--ivoor)}
-.melding:empty{background:transparent}
+.melding{min-height:56px;margin:0;box-sizing:border-box;font-size:21px;line-height:1.3;padding:12px 16px;border-radius:14px;background:var(--papier);box-shadow:0 0 0 2px var(--lijn)}
+.melding:empty{background:transparent;box-shadow:none}
 .plek{cursor:pointer}
 .plek .ring{fill:rgba(255,255,255,0);stroke:transparent;stroke-width:5}
 .plek:hover .ring{stroke:rgba(90,64,48,.45);stroke-dasharray:8 7}
@@ -2475,9 +2479,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
 
 .stempel{position:absolute;right:18px;top:18px;width:118px;height:118px;pointer-events:none;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 .stempel svg{width:100%;height:100%}
-.regels.twee{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.regels.drie{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.regels.twee li,.regels.drie li{font-size:18px;padding:8px 12px}
+.regels.twee{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.regels.drie{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 26px}
+.regels.twee li,.regels.drie li{font-size:18px;padding:9px 2px}
 #stage.klas .regels.twee li,#stage.klas .regels.drie li{font-size:19px}
 .einde.lang{grid-template-columns:1fr}
 .einde.lang .einde-zij{display:none}
@@ -2485,8 +2489,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .einde.lang .einde-kaart{padding:24px 32px;gap:10px}
 .einde.lang .einde-kaart h1{font-size:44px}
 .einde.lang .sterren svg{width:60px;height:60px}
-.regels.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.regels.vier li,#stage.klas .regels.vier li{font-size:17px;line-height:1.28;padding:7px 11px}
+.regels.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:0 24px}
+.regels.vier li,#stage.klas .regels.vier li{font-size:17px;line-height:1.28;padding:8px 2px}
 .fb ul{margin:0;padding-left:24px;font-size:calc(var(--t-fb) - 3px);line-height:1.35}
 .zoek-vraag{font-size:calc(var(--t-vraag) - 8px) !important}
 
@@ -2561,8 +2565,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .start .keuzekant{gap:12px}
 .extra-rij{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .extra{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:76px;padding:10px 16px;
-  border:3px solid var(--walnoot);border-radius:18px;background:var(--zand-l);cursor:pointer;box-sizing:border-box}
-.extra:hover{background:#fff;border-color:var(--houtskool)}
+  border:3px solid var(--walnoot);border-radius:18px;background:var(--papier);cursor:pointer;box-sizing:border-box}
+.extra:hover{border-color:var(--houtskool)}
 .extra strong{font-size:22px}
 .extra span{font-size:16px;line-height:1.25;color:#3b3a36}
 .waarschuwing{margin:0;padding:10px 14px;border-radius:12px;background:var(--fout-bg);box-shadow:inset 0 0 0 2px var(--fout);font-size:17px;line-height:1.3}
@@ -2599,18 +2603,20 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .bb-kaart[aria-pressed="true"]{border-color:var(--houtskool);box-shadow:inset 0 0 0 2px var(--houtskool);background:#fff}
 .bb-spelen{display:flex;gap:12px}
 .bb-spelen .knop{flex:1;min-height:64px;font-size:20px}
-.bb-detail{background:var(--papier);border-radius:22px;box-shadow:0 0 0 2px var(--lijn);padding:16px 22px 18px;display:flex;flex-direction:column;gap:9px;overflow:auto;min-height:0;box-sizing:border-box}
-.bb-groot{display:flex;justify-content:center;padding-top:2px}
-.bb-groot svg{width:132px;height:132px;filter:drop-shadow(0 6px 0 rgba(29,29,27,.12))}
-.bb-titel{display:flex;align-items:center;gap:12px}
-.bb-titel h2{flex:1;font-size:26px;line-height:1.15}
-.bb-titel .lees{--knop:64px}
-.bb-blok{font-size:18px;line-height:1.28}
-.bb-blok b{display:block;margin-bottom:2px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--olijf)}
-.bb-blok.praat{padding:8px 12px;border-radius:12px;background:var(--ivoor);border-left:6px solid var(--walnoot)}
+.bb-detail{background:var(--papier);border-radius:22px;box-shadow:0 0 0 2px var(--lijn);padding:16px 22px 14px;display:flex;flex-direction:column;gap:7px;overflow:auto;min-height:0;box-sizing:border-box}
+.bb-kop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 16px}
+.bb-kop>svg{grid-row:span 2;width:118px;height:118px;filter:drop-shadow(0 5px 0 rgba(29,29,27,.12))}
+.bb-kop .chips{grid-column:2 / 4;align-self:start}
+.bb-kop h2{font-size:25px;line-height:1.15;hyphens:auto}
+.bb-kop .lees{--knop:64px}
+.bb-blok{padding-top:7px;border-top:2px solid var(--lijn);font-size:18px;line-height:1.3}
+.bb-blok b{display:block;font-size:16px;color:var(--olijf)}
+.bb-blok.praat b{display:flex;align-items:center;gap:8px;color:var(--walnoot)}
+.bb-blok.praat svg{width:22px;height:22px;flex:0 0 22px}
 .bb-detail .bron{margin:0;font-size:13px;line-height:1.3;color:var(--olijf)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0}
-.chip{padding:3px 12px;border-radius:999px;background:var(--zand-l);font-size:16px;font-weight:700}
+.chip{padding:2px 11px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--olijf-l);font-size:16px;font-weight:700}
+.bb-blok.wie{display:flex;align-items:center;gap:12px}
 
 /* sorteerspel */
 .sorteer{display:flex;flex-direction:column;gap:12px;height:100%;min-height:0}
@@ -2622,10 +2628,10 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .sort-tegel.weg{visibility:hidden}
 .sort-emmers{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;flex:1;min-height:0}
 .sort-emmer{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:12px 14px;border:3px dashed var(--olijf);border-radius:18px;
-  background:var(--zand-l);cursor:pointer;min-height:0;overflow:hidden;box-sizing:border-box}
-.sort-emmer:hover{background:#fff}
+  background:var(--papier);cursor:pointer;min-height:0;overflow:hidden;box-sizing:border-box}
+.sort-emmer:hover{border-color:var(--houtskool)}
 .sort-emmer strong{font-size:20px;line-height:1.15}
-.sort-emmer .v{font-size:15px;line-height:1.25;color:#3b3a36}
+.sort-emmer .v{font-size:17px;line-height:1.3;color:#3b3a36}
 .sort-emmer .binnen{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
 .sort-emmer .binnen svg{width:44px;height:44px}
 .sort-emmer.fout{animation:schud .5s ease;border-color:var(--fout)}
@@ -2740,7 +2746,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .fb.bijna .fb-kop strong{color:var(--walnoot)}
 .start .niveaus{gap:8px}
 .start .niveau{padding:6px 12px}
-.zelf-rapport{position:absolute;inset:0;z-index:2;background:rgba(255,253,249,.97);padding:22px 28px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;animation:in .3s ease}
+.zelf-rapport{position:absolute;inset:0;z-index:2;background:rgba(255,255,255,.97);padding:22px 28px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;animation:in .3s ease}
 .zelf-rapport p{margin:0;font-size:21px;line-height:1.3;font-weight:700;color:var(--fout)}
 .fb .zelf-lijst,.zelf-lijst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:18px;line-height:1.28}
 .zelf-rapport .zelf-lijst{font-size:20px;gap:11px}
@@ -2780,8 +2786,12 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .compact .bord-kaart svg.groot{width:calc(var(--b)*.4);height:calc(var(--b)*.4)}
 .compact .bord-kaart .paal{height:calc(var(--b)*.12);margin-top:-12px}
 .compact .bord-kaart .bordnaam{bottom:8px;font-size:21px;width:max-content;max-width:92%;box-sizing:border-box;white-space:normal}
-.compact .bord-kaart.tekst-kaart{padding:0 26px;gap:10px}
-.compact .tekst-kaart .zoek-tekst,#stage.klas.compact .tekst-kaart .zoek-tekst{font-size:calc(14px + var(--b)*.028)}
+.compact .bord-kaart.tekst-kaart{padding:14px 14px 0;height:auto;min-height:calc(var(--b)*.6)}
+.compact .tekstbord{min-width:70%;padding:20px 26px 22px;border-radius:22px;box-shadow:inset 0 0 0 5px var(--houtskool),inset 0 0 0 8px var(--ivoor),0 5px 0 rgba(29,29,27,.12)}
+.compact .tekstbord .kaart-label{font-size:18px;margin-bottom:6px}
+.compact .tekstbord .zoek-tekst,#stage.klas.compact .tekstbord .zoek-tekst{font-size:calc(14px + var(--b)*.02)}
+.compact .tekstbord .zoek-sub{font-size:19px;margin-top:8px}
+.compact .bord-kaart.tekst-kaart .paal{flex:1 1 34px;height:auto;max-height:calc(var(--b)*.13);margin-top:0}
 .compact .stempel{width:calc(var(--b)*.14);height:calc(var(--b)*.14)}
 .compact .vraagbalk{flex:0 0 auto;min-height:88px;padding:8px 10px 8px 18px;gap:12px}
 .compact .zelf .vraagbalk{order:-1}
@@ -2817,7 +2827,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .compact .bb-detail{overflow:visible}
 .compact .bb-spelen .knop,.compact .knop.klein,.compact .lk-tabel .knop,.compact .leerjaar-knop{min-height:62px}
 .compact .bb-spelen .knop svg{width:26px;height:26px}
-.compact .bb-blok b,.compact .bb-detail .bron,.compact .lk-tabel th{font-size:15px}
+.compact .bb-detail .bron,.compact .lk-tabel th{font-size:15px}
 .compact .sort-tegels{grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}
 .compact .sort-tegel{min-height:0}
 .compact .sort-tegel svg{width:100%;height:auto;max-width:100px}
@@ -3617,123 +3627,137 @@ function sceneSVG(sc) {
     <g class="l-fx"></g>`;
 }
 
-/* ---------- fiets van opzij (niveau 3) */
+/* ---------- fiets van opzij (niveau 3): elk onderdeel groot en vastgemaakt, zodat je ziet of het er is en of het stuk is */
 const PLEKKEN = {
-  'bel':          [[606, 250, 36]],
-  'remmen':       [[726, 404, 36, 'voor'], [296, 404, 36, 'achter']],
-  'licht-voor':   [[726, 328, 36]],
-  'licht-achter': [[204, 368, 36]],
-  'refl-voor':    [[684, 258, 32]],
-  'refl-achter':  [[196, 440, 36]],
-  'pedalen':      [[548, 594, 40]],
-  'wielen':       [[290, 520, 70], [730, 520, 70]]
+  'wielen':       [[262, 516, 106], [742, 516, 106]],
+  'remmen':       [[730, 394, 52, 'voor'], [338, 414, 58, 'achter']],
+  'pedalen':      [[446, 614, 52], [496, 466, 44]],
+  'bel':          [[660, 178, 46]],
+  'refl-voor':    [[748, 226, 42]],
+  'licht-voor':   [[766, 316, 44]],
+  'licht-achter': [[122, 330, 46]],
+  'refl-achter':  [[86, 462, 46]]
 };
 function fietsZijSVG(f) {
-  const F = f.fouten || {}, k = f.kleur, kd = donker(k, -.2);
-  const heeft = d => !(F[d] === 'ontbreekt');
-  const stuk = d => F[d] === 'stuk';
+  const F = f.fouten || {}, k = f.kleur, kd = donker(k, -.35), kl = donker(k, .4);
+  const heeft = d => F[d] !== 'ontbreekt', stuk = d => F[d] === 'stuk';
   const remStuk = w => stuk('remmen') && (f.rem || 'voor') === w;
-  const wiel = (cx, cy) => {
+  const AX = 262, VX = 742, AY = 516, RAND = '#3A3D42', STAAL = '#A9B0B6', PLAAT = '#7C8288';
+  const punt = (cx, r, gr) => [r1(cx + r * Math.cos(gr * Math.PI / 180)), r1(AY - r * Math.sin(gr * Math.PI / 180))];
+  /* een metalen stang met een donkere rand */
+  const stang = (d, w, kleur) => `<path d="${d}" stroke="${RAND}" stroke-width="${w + 4}"/><path d="${d}" stroke="${kleur || STAAL}" stroke-width="${w}"/>`;
+  const vijs = (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${RAND}"/>`;
+  /* reflector rond 0,0: donkere houder met een gekleurd plaatje, gebroken met een hoek af */
+  const reflector = (w, h, vul, glans, breuk) => {
+    const a = w / 2, b = h / 2;
+    let net = '';
+    for (let y = -b + 9; y < b - 4; y += 9) net += `M${-a + 4} ${r1(y)}H${a - 4}`;
+    return `<rect x="${-a - 5}" y="${-b - 5}" width="${w + 10}" height="${h + 10}" rx="8" fill="${RAND}"/>` + (breuk
+      ? `<path d="M${-a} ${-b}H${a}V${-b * .2}L${a * .1} ${b * .05}L${a * .45} ${b * .5}L${-a * .3} ${b}H${-a}Z" fill="${vul}"/>
+         <path d="M${-a * .5} ${-b}L${-a * .05} ${-b * .3}L${-a * .55} ${b * .15}L${-a * .1} ${b * .6}" fill="none" stroke="${RAND}" stroke-width="3.5" stroke-linejoin="round"/>
+         <path d="M${a * .5} ${b + 16}l14 4l-9 11zM${-a * .2} ${b + 24}l12 -4l2 13z" fill="${vul}" stroke="${RAND}" stroke-width="2" stroke-linejoin="round"/>`
+      : `<rect x="${-a}" y="${-b}" width="${w}" height="${h}" rx="4" fill="${vul}"/><path d="${net}" stroke="${glans}" stroke-width="3"/>`);
+  };
+  const wiel = (cx, hoeken, met) => {
     let spaken = '';
-    for (let a = 0; a < 180; a += 15) {
-      const rad = a * Math.PI / 180, dx = Math.cos(rad) * 108, dy = Math.sin(rad) * 108;
-      spaken += `<line x1="${r1(cx - dx)}" y1="${r1(cy - dy)}" x2="${r1(cx + dx)}" y2="${r1(cy + dy)}"/>`;
-    }
-    const refl = heeft('wielen') && !(stuk('wielen') && cx > 500) ? `<rect x="${cx + 52}" y="${cy - 56}" width="30" height="12" rx="5" fill="#F29A1F" stroke="#B86C0D" stroke-width="2" transform="rotate(-45 ${cx + 67} ${cy - 50})"/>
-      <rect x="${cx - 82}" y="${cy + 44}" width="30" height="12" rx="5" fill="#F29A1F" stroke="#B86C0D" stroke-width="2" transform="rotate(-45 ${cx - 67} ${cy + 50})"/>` : '';
-    return `<g><circle cx="${cx}" cy="${cy}" r="125" fill="none" stroke="#2A2A2A" stroke-width="16"/>
-      <circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#B9BCC0" stroke-width="5"/>
-      <g stroke="#9EA2A7" stroke-width="2">${spaken}</g>${refl}
-      <circle cx="${cx}" cy="${cy}" r="12" fill="#6E7075"/></g>`;
+    for (let a = 7.5; a < 360; a += 15) { const [x, y] = punt(cx, 122, a); spaken += `M${cx} ${AY}L${x} ${y}`; }
+    return `<circle cx="${cx}" cy="${AY}" r="149" fill="none" stroke="#26282B" stroke-width="18"/>
+      <circle cx="${cx}" cy="${AY}" r="131" fill="none" stroke="#7C8288" stroke-width="20"/><circle cx="${cx}" cy="${AY}" r="131" fill="none" stroke="#D3D8DC" stroke-width="15"/>
+      <path d="${spaken}" stroke="#8D949A" stroke-width="2"/>
+      ${met ? hoeken.map(h => { const [x, y] = punt(cx, 84, h); return `<g transform="translate(${x} ${y}) rotate(${90 - h})"><rect x="-31" y="-12" width="62" height="24" rx="11" fill="#FF9A1F" stroke="#A85C06" stroke-width="3.5"/><path d="M-19 -3H19M-19 4H19" stroke="#FFD9A3" stroke-width="3" stroke-linecap="round"/></g>`; }).join('') : ''}
+      <circle cx="${cx}" cy="${AY}" r="15" fill="#5A5E63" stroke="${RAND}" stroke-width="3"/><circle cx="${cx}" cy="${AY}" r="5" fill="#D3D8DC"/>`;
   };
-  const kabel = w => {
-    const [x0, y0] = w === 'voor' ? [590, 294] : [584, 300];
-    if (remStuk(w)) {
-      return w === 'voor'
-        ? `<path d="M590 294 C640 300 690 330 700 360 Q705 385 690 400 Q678 412 684 432" fill="none" stroke="#1D1D1B" stroke-width="3.5"/>`
-        : `<path d="M584 300 C520 320 470 334 430 350 Q400 380 420 400 Q440 418 410 440" fill="none" stroke="#1D1D1B" stroke-width="3.5"/>`;
-    }
-    return w === 'voor'
-      ? `<path d="M${x0} ${y0} C650 300 715 330 724 392" fill="none" stroke="#1D1D1B" stroke-width="3.5"/>`
-      : `<path d="M${x0} ${y0} C520 318 450 330 436 342 L302 394" fill="none" stroke="#1D1D1B" stroke-width="3.5"/>`;
+  const pedaal = (x, y, s, met) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-46" y="-14" width="92" height="28" rx="6" fill="#26282B"/>
+      ${[-26, 26].map(q => met ? `<rect x="${q - 15}" y="-9" width="30" height="18" rx="3" fill="#FF9A1F" stroke="#A85C06" stroke-width="2.5"/><path d="M${q - 9} 0H${q + 9}" stroke="#FFD9A3" stroke-width="3"/>`
+        : `<rect x="${q - 15}" y="-9" width="30" height="18" rx="3" fill="#4F545A" stroke="#8D949A" stroke-width="2"/>`).join('')}
+      <circle r="8" fill="${STAAL}" stroke="${RAND}" stroke-width="3"/></g>`;
+  /* velgrem: een arm over de band met een zwart remblokje op de velg; stuk: kabel geknapt, arm los, blokje weg van de velg */
+  const rem = (cx, hoek, van, w) => {
+    const los = remStuk(w), v = w === 'voor', [x, y] = los ? punt(cx, v ? 92 : 104, v ? hoek - 7 : 34) : punt(cx, 131, hoek), [bx, by] = punt(cx, 172, hoek);
+    const arm = los ? `M${van[0]} ${van[1]}Q${v ? bx : van[0] + 16} ${v ? by + 6 : van[1] + 40} ${x} ${y}` : `M${van[0]} ${van[1]}Q${bx} ${by - 12} ${x} ${y}`;
+    return stang(arm, 10) + `<g transform="translate(${x} ${y}) rotate(${los ? (v ? 56 : 104) : 90 - hoek})"><rect x="-25" y="-10" width="50" height="20" rx="5" fill="#17181A" stroke="#F2F4F5" stroke-width="2.5"/>${los ? '<path d="M-6 -10L2 0L-5 10" fill="none" stroke="#F2F4F5" stroke-width="3"/>' : ''}</g>
+      <circle cx="${van[0]}" cy="${van[1]}" r="8" fill="${PLAAT}" stroke="${RAND}" stroke-width="3"/>`;
   };
-  const klauw = (x, y, w) => remStuk(w)
-    ? `<path d="M${x - 16} ${y - 6} L${x - 22} ${y + 18} M${x + 16} ${y - 6} L${x + 24} ${y + 16}" stroke="#6E7075" stroke-width="6" stroke-linecap="round"/><rect x="${x - 8}" y="${y - 14}" width="16" height="10" rx="3" fill="#6E7075"/>`
-    : `<path d="M${x - 16} ${y - 6} L${x - 12} ${y + 14} M${x + 16} ${y - 6} L${x + 12} ${y + 14}" stroke="#6E7075" stroke-width="6" stroke-linecap="round"/><rect x="${x - 8}" y="${y - 14}" width="16" height="10" rx="3" fill="#6E7075"/>
-       <rect x="${x - 18}" y="${y + 10}" width="10" height="12" rx="2" fill="#1D1D1B"/><rect x="${x + 8}" y="${y + 10}" width="10" height="12" rx="2" fill="#1D1D1B"/>`;
+  const rafel = (x, y, r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0L13 -9M0 0L17 0M0 0L13 9" stroke="#17181A" stroke-width="2.6" stroke-linecap="round"/>`;
+  const kabels = `<g fill="none" stroke="#17181A" stroke-width="4.5" stroke-linecap="round">
+      ${remStuk('voor') ? `<path d="M636 220C622 262 624 280 634 296"/><path d="M700 344C690 326 694 312 708 306"/>` : '<path d="M636 220C616 276 652 316 696 342"/>'}
+      ${remStuk('achter') ? `<path d="M636 220C606 268 566 286 536 292"/><path d="M372 382C376 352 396 330 420 312"/>` : '<path d="M636 220C592 282 480 300 432 318C392 332 380 352 372 380"/>'}
+    </g>${remStuk('voor') ? rafel(634, 296, 62) + rafel(708, 306, -28) : ''}${remStuk('achter') ? rafel(536, 292, 168) + rafel(420, 312, -40) : ''}`;
+  const boog = (cx, r, van, tot) => { const [x0, y0] = punt(cx, r, van), [x1, y1] = punt(cx, r, tot); return `M${x0} ${y0}A${r} ${r} 0 0 0 ${x1} ${y1}`; };
+  const kader = [['M262 516L470 540', 13], ['M262 516L417 336', 13], ['M470 540L414 322', 21], ['M422 350L668 316', 21], ['M470 540L680 346', 23], ['M662 296L686 354', 26], ['M686 354C700 402 712 442 742 516', 17]];
+  const bel = !heeft('bel')
+    ? `<rect x="650" y="192" width="20" height="22" rx="5" fill="${PLAAT}" stroke="${RAND}" stroke-width="3"/>${vijs(660, 200)}`
+    : `<rect x="651" y="190" width="18" height="20" rx="4" fill="${PLAAT}" stroke="${RAND}" stroke-width="3"/>` + (stuk('bel')
+      ? `<g stroke="${RAND}" stroke-width="3" stroke-linejoin="round"><path d="M660 190l9 -9l-14 -7l14 -7l-12 -8" fill="none" stroke-width="3.5"/>
+           <path d="M624 192Q622 148 652 143L648 158L637 166L650 178L642 192Z" fill="#C3C9CE"/>
+           <path d="M0 -46Q34 -42 34 0L6 0L-2 -12L9 -22L-3 -32Z" fill="#C3C9CE" transform="translate(676 192) rotate(34)"/></g>`
+      : `<path d="M690 190L712 178" stroke="${RAND}" stroke-width="8" stroke-linecap="round"/><circle cx="713" cy="177" r="7" fill="${RAND}"/>
+         <path d="M626 188Q626 142 660 142Q694 142 694 188Z" fill="#DCE1E5" stroke="${RAND}" stroke-width="3.5"/><rect x="620" y="184" width="80" height="11" rx="5.500" fill="#A9B0B6" stroke="${RAND}" stroke-width="3"/>
+         <circle cx="660" cy="140" r="6" fill="#A9B0B6" stroke="${RAND}" stroke-width="3"/><path d="M638 176Q639 157 655 153" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`);
+  const huis = '<path d="M730 300Q730 294 738 293L772 286Q784 284 784 296V338Q784 350 772 348L738 341Q730 340 730 334Z" fill="#33363A" stroke="#17181A" stroke-width="3"/>';
+  const lichtVoor = `<g fill="none" stroke-linecap="round">${stang('M678 332L724 318', 9)}</g><rect x="718" y="298" width="13" height="38" rx="3" fill="${PLAAT}" stroke="${RAND}" stroke-width="3"/>` + (!heeft('licht-voor')
+    ? vijs(724.5, 308) + vijs(724.5, 326) + '<path d="M731 316C752 318 742 342 758 350" fill="none" stroke="#17181A" stroke-width="4" stroke-linecap="round"/>'
+    : stuk('licht-voor')
+      ? `<path d="M728 334C716 362 742 366 744 350" fill="none" stroke="#17181A" stroke-width="4" stroke-linecap="round"/><g transform="rotate(26 730 316)">${huis}
+           <path d="M784 288L796 298L785 308L799 320L786 330L790 346L784 347Z" fill="#DCE6EC" stroke="#17181A" stroke-width="3" stroke-linejoin="round"/><path d="M746 300L758 314L748 322L762 338" fill="none" stroke="#D3D8DC" stroke-width="3.500" stroke-linejoin="round"/></g>
+         <path d="M780 384l15 3l-8 12zM802 372l13 -5l1 14zM764 392l11 5l-10 9z" fill="#DCE6EC" stroke="${RAND}" stroke-width="2.500" stroke-linejoin="round"/>`
+      : `<path d="M792 298L1000 226V420L792 336Z" fill="url(#fietsstraal)"/>${huis}<ellipse cx="787" cy="317" rx="11" ry="31" fill="#FFF3B0" stroke="#D9A514" stroke-width="4"/><path d="M784 300Q780 316 784 332" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`);
+  const lichtAchter = `<rect x="136" y="311" width="13" height="38" rx="3" fill="${PLAAT}" stroke="${RAND}" stroke-width="3"/>` + (!heeft('licht-achter')
+    ? vijs(142.5, 321) + vijs(142.5, 339) + '<path d="M136 330C116 332 126 354 110 360" fill="none" stroke="#17181A" stroke-width="4" stroke-linecap="round"/>'
+    : stuk('licht-achter')
+      ? `<rect x="118" y="307" width="20" height="46" rx="5" fill="#33363A" stroke="#17181A" stroke-width="3"/><path d="M118 310L104 313L112 322L96 329L110 337L99 345L118 350Z" fill="#6E1C22" stroke="#17181A" stroke-width="3" stroke-linejoin="round"/>
+         <path d="M88 372l14 4l-9 11zM108 382l12 -4l1 13zM74 392l12 1l-7 11z" fill="#C8172A" stroke="${RAND}" stroke-width="2.500" stroke-linejoin="round"/>`
+      : `<circle cx="102" cy="330" r="62" fill="url(#rodegloed)"/><rect x="118" y="307" width="20" height="46" rx="5" fill="#33363A" stroke="#17181A" stroke-width="3"/>
+         <path d="M119 308Q80 310 80 330Q80 350 119 352Z" fill="#EE1C2E" stroke="#8E0F18" stroke-width="3.500"/><path d="M110 319Q95 321 94 331" fill="none" stroke="#FFB3BA" stroke-width="5" stroke-linecap="round"/>`);
+  const reflVoor = `<g fill="none" stroke-linecap="round">${stang('M664 240L726 228', 7)}</g><rect x="720" y="207" width="11" height="38" rx="3" fill="${PLAAT}" stroke="${RAND}" stroke-width="3"/>` + (heeft('refl-voor')
+    ? `<g transform="translate(752 226)">${reflector(34, 46, '#FFFFFF', '#B4C2CC', stuk('refl-voor'))}</g>` : vijs(725.5, 216) + vijs(725.5, 236));
+  const reflAchter = `<rect x="94" y="443" width="13" height="38" rx="3" fill="${PLAAT}" stroke="${RAND}" stroke-width="3"/>` + (heeft('refl-achter')
+    ? `<g transform="translate(78 462)">${reflector(32, 50, '#DB1530', '#FF8B9A', stuk('refl-achter'))}</g>` : vijs(100.5, 452) + vijs(100.5, 472));
   return `
-    <rect width="1000" height="783" fill="#F1EBE2"/>
-    <rect y="648" width="1000" height="135" fill="#E2D9CB"/>
-    <line x1="0" y1="648" x2="1000" y2="648" stroke="#C4B49E" stroke-width="3"/>
-    <ellipse cx="510" cy="652" rx="400" ry="16" fill="rgba(0,0,0,.12)"/>
-    ${wiel(290, 520)}${wiel(730, 520)}
-    <path d="M178 452 A128 128 0 0 1 400 420" fill="none" stroke="${kd}" stroke-width="10" stroke-linecap="round"/>
-    <path d="M620 420 A128 128 0 0 1 845 470" fill="none" stroke="${kd}" stroke-width="10" stroke-linecap="round"/>
-    <path d="M430 380 H220 M240 380 L270 470 M400 380 L300 505" stroke="#6E7075" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <g stroke="${k}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <path d="M290 520 L480 530 L436 334 Z"/>
-      <path d="M445 348 L664 340 L480 530"/>
-      <path d="M664 340 L678 392 L730 520"/>
+    <defs><linearGradient id="fietsstraal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFDF5E" stop-opacity=".95"/><stop offset="1" stop-color="#FFEFA8" stop-opacity="0"/></linearGradient></defs>
+    <rect width="1000" height="783" fill="#D9E4EA"/>
+    <rect y="640" width="1000" height="143" fill="#B9C0C5"/><path d="M0 640H1000" stroke="#98A1A7" stroke-width="4"/>
+    <ellipse cx="502" cy="676" rx="430" ry="15" fill="rgba(0,0,0,.18)"/>
+    <g fill="none" stroke-linecap="round">${stang('M470 540L496 466', 11, '#7C8288')}</g>${pedaal(496, 466, .82, heeft('pedalen'))}
+    ${wiel(AX, [75, 255], heeft('wielen'))}${wiel(VX, [48, 228], heeft('wielen') && !stuk('wielen'))}
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M${punt(AX, 172, 172).join(' ')}L${AX} ${AY}" stroke="${PLAAT}" stroke-width="4"/>
+      ${[boog(AX, 172, 33, 176), boog(VX, 172, 22, 124)].map(d => `<path d="${d}" stroke="${RAND}" stroke-width="16"/><path d="${d}" stroke="${kd}" stroke-width="11"/>`).join('')}
+      ${stang('M196 330L262 516', 7, PLAAT)}${stang('M404 330H150', 9, PLAAT)}
+      <path d="M262 497L470 493M262 535L470 587" stroke="#33363A" stroke-width="7" stroke-dasharray="7 3" stroke-linecap="butt"/>
+      ${kader.map(([d, w]) => `<path d="${d}" stroke="${kd}" stroke-width="${w + 5}"/>`).join('')}
+      ${kader.map(([d, w]) => `<path d="${d}" stroke="${k}" stroke-width="${w}"/>`).join('')}
+      <path d="M432 345L650 315M486 520L664 355" stroke="${kl}" stroke-width="4" opacity=".7"/>
+      ${stang('M416 324L406 288', 11)}${stang('M665 300L656 246', 13)}
+      ${stang('M656 246C704 240 702 202 660 203L616 211', 11)}
+      <path d="M632 208L572 219" stroke="#26282B" stroke-width="20"/><path d="M614 205L617 217M600 208L603 220M586 210L589 222" stroke="#5A5E63" stroke-width="3"/>
+      ${stang('M642 214C634 238 610 246 578 250', 8, '#D3D8DC')}
     </g>
-    <path d="M436 334 L426 296" stroke="#6E7075" stroke-width="10" stroke-linecap="round"/>
-    <path d="M388 290 Q420 280 458 292 L448 304 L396 302 Z" fill="#2A2A2A"/>
-    <path d="M662 336 L650 272" stroke="#6E7075" stroke-width="10" stroke-linecap="round"/>
-    <path d="M652 272 Q630 262 600 270 Q586 276 590 292" fill="none" stroke="#4A4C50" stroke-width="9" stroke-linecap="round"/>
-    <rect x="578" y="284" width="22" height="16" rx="6" fill="#2A2A2A" transform="rotate(20 589 292)"/>
-    ${kabel('voor')}${kabel('achter')}
-    ${klauw(724, 402, 'voor')}${klauw(298, 402, 'achter')}
-    <circle cx="480" cy="530" r="40" fill="none" stroke="#6E7075" stroke-width="6"/><circle cx="480" cy="530" r="14" fill="#6E7075"/>
-    <path d="M300 520 L462 494 M300 522 L470 568" stroke="#4A4C50" stroke-width="4"/>
-    <line x1="480" y1="530" x2="540" y2="590" stroke="#4A4C50" stroke-width="10" stroke-linecap="round"/>
-    <line x1="480" y1="530" x2="426" y2="474" stroke="#8A8C90" stroke-width="8" stroke-linecap="round"/>
-    <rect x="410" y="466" width="36" height="12" rx="3" fill="#8A8C90"/>
-    <rect x="522" y="584" width="54" height="16" rx="3" fill="#2A2A2A"/>
-    ${heeft('pedalen') ? `<rect x="524" y="586" width="12" height="12" rx="2" fill="#F29A1F"/>${stuk('pedalen') ? '' : `<rect x="562" y="586" width="12" height="12" rx="2" fill="#F29A1F"/>`}` : ''}
-    ${heeft('bel') ? (stuk('bel')
-      ? `<g><rect x="600" y="254" width="12" height="10" fill="#6E7075"/><path d="M590 256 Q590 240 598 236 L604 246 L610 234 Q622 236 622 256 Z" fill="#AEB2B7" stroke="#8A8E94" stroke-width="2"/>
-           <path d="M598 238 L602 248 L597 256 M612 238 L609 250" stroke="#1D1D1B" stroke-width="2.2" fill="none" stroke-linejoin="round"/></g>`
-      : `<g><rect x="600" y="254" width="12" height="10" fill="#6E7075"/><path d="M590 256 Q590 234 606 234 Q622 234 622 256 Z" fill="#C9CDD2" stroke="#8A8E94" stroke-width="2"/><path d="M620 252 L634 246" stroke="#4A4C50" stroke-width="4" stroke-linecap="round"/></g>`) : ''}
-    ${heeft('refl-voor') ? (stuk('refl-voor')
-      ? `<g><rect x="674" y="252" width="10" height="16" fill="#6E7075"/><path d="M682 251 Q682 246 687 246 L700 246 L700 258 L692 262 L698 274 L687 274 Q682 274 682 269 Z" fill="#FFFFFF" stroke="#9EA2A7" stroke-width="2"/>
-           <path d="M686 250 L691 258 L686 266" stroke="#1D1D1B" stroke-width="2.2" fill="none" stroke-linejoin="round"/></g>`
-      : `<g><rect x="674" y="252" width="10" height="16" fill="#6E7075"/><rect x="682" y="246" width="18" height="28" rx="5" fill="#FFFFFF" stroke="#9EA2A7" stroke-width="2"/><path d="M686 252 H696 M686 260 H696 M686 268 H696" stroke="#D9DCDF" stroke-width="2"/></g>`)
-                          : `<rect x="674" y="252" width="10" height="16" fill="#6E7075"/>`}
-    ${heeft('licht-voor')
-      ? (stuk('licht-voor')
-        ? `<g transform="rotate(38 712 330)"><rect x="700" y="318" width="24" height="24" rx="5" fill="#4A4C50"/><path d="M724 320 Q738 330 724 340 Z" fill="#6E7075"/>
-             <path d="M726 322 L732 330 L727 336" stroke="#1D1D1B" stroke-width="2" fill="none"/></g>
-           <path d="M704 336 Q690 360 700 372" fill="none" stroke="#1D1D1B" stroke-width="2.5"/>
-           <path d="M728 350 L736 358 M732 346 L742 350" stroke="#8A8E94" stroke-width="3" stroke-linecap="round"/>`
-        : `<g><rect x="690" y="318" width="10" height="12" fill="#6E7075"/><rect x="698" y="314" width="26" height="26" rx="6" fill="#4A4C50"/>
-             <path d="M724 316 Q742 327 724 338 Z" fill="#FFF3C4" stroke="#C9B874" stroke-width="2"/></g>`)
-      : `<rect x="690" y="318" width="10" height="12" fill="#6E7075"/>`}
-    ${heeft('licht-achter') ? (stuk('licht-achter')
-      ? `<g><rect x="196" y="360" width="22" height="18" rx="5" fill="#4A4C50"/><path d="M198 362 L192 366 L196 369 L186 372 L198 376 Z" fill="#7A1F18" stroke="#4A0E0A" stroke-width="2"/>
-           <path d="M189 380 L184 388 M194 382 L196 391" stroke="#8E1B14" stroke-width="3" stroke-linecap="round"/></g>`
-      : `<g><rect x="196" y="360" width="22" height="18" rx="5" fill="#4A4C50"/><path d="M198 362 Q182 369 198 376 Z" fill="#E0392B" stroke="#8E1B14" stroke-width="2"/></g>`)
-                             : `<rect x="210" y="364" width="10" height="8" fill="#6E7075"/>`}
-    ${heeft('refl-achter') ? (stuk('refl-achter')
-      ? `<g><rect x="196" y="424" width="12" height="10" fill="#6E7075"/><path d="M176 429 Q176 424 181 424 L202 424 L202 438 L192 442 L200 456 L181 456 Q176 456 176 451 Z" fill="#C8102E" stroke="#7E0A1D" stroke-width="2"/>
-           <path d="M182 428 L190 440 L183 452" stroke="#1D1D1B" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M198 460 L202 468 M190 462 L188 470" stroke="#C8102E" stroke-width="3" stroke-linecap="round"/></g>`
-      : `<g><rect x="196" y="424" width="12" height="10" fill="#6E7075"/><rect x="176" y="424" width="26" height="32" rx="5" fill="#C8102E" stroke="#7E0A1D" stroke-width="2"/><path d="M181 432 H197 M181 440 H197 M181 448 H197" stroke="#E4576A" stroke-width="2"/></g>`)
-                            : `<rect x="196" y="424" width="12" height="10" fill="#6E7075"/>`}
-  `;
+    <path d="M346 268C366 256 420 262 466 270C478 273 476 288 462 290C432 291 424 302 402 306C374 310 336 296 346 268Z" fill="#33363A" stroke="#17181A" stroke-width="3"/><path d="M362 273Q392 266 430 273" fill="none" stroke="#7C8288" stroke-width="5" stroke-linecap="round"/>
+    ${kabels}
+    <g fill="none" stroke-linecap="round">${rem(VX, 96, [698, 344], 'voor')}${rem(AX, 61, [372, 382], 'achter')}</g>
+    <circle cx="470" cy="540" r="46" fill="none" stroke="${RAND}" stroke-width="13"/><circle cx="470" cy="540" r="46" fill="none" stroke="${STAAL}" stroke-width="7"/>
+    <path d="M470 494V586M424 540H516" stroke="${STAAL}" stroke-width="7"/><g fill="none" stroke-linecap="round">${stang('M470 540L446 612', 12)}</g><circle cx="470" cy="540" r="15" fill="${STAAL}" stroke="${RAND}" stroke-width="3"/>
+    ${pedaal(446, 614, 1, heeft('pedalen') && !stuk('pedalen'))}
+    ${reflVoor}${bel}${lichtVoor}${lichtAchter}${reflAchter}`;
 }
 function aangeradenSVG() {
-  return `<g class="plek aangeraden" data-info="helm" tabindex="0" role="button" aria-label="Fietshelm">
-      <path d="M70 140 H330" stroke="#8B6B55" stroke-width="8" stroke-linecap="round"/>
-      <circle cx="120" cy="140" r="7" fill="#5A4030"/><circle cx="260" cy="140" r="7" fill="#5A4030"/>
-      <path d="M78 212 Q78 150 120 150 Q162 150 162 212 Z" fill="#706C58"/><path d="M92 212 H150" stroke="#4E4B3E" stroke-width="6"/>
-      <path d="M104 160 L100 206 M136 160 L140 206" stroke="#A8A292" stroke-width="5" stroke-linecap="round"/>
-      <circle class="ring" cx="120" cy="186" r="52"/>
+  return `<path d="M60 40 H340" stroke="#6E7378" stroke-width="8" stroke-linecap="round"/>
+    <g class="plek aangeraden" data-info="helm" tabindex="0" role="button" aria-label="Fietshelm">
+      <circle cx="124" cy="40" r="7" fill="#3A3D42"/>
+      <path d="M92 116L122 156L150 114" fill="none" stroke="#3A3D42" stroke-width="5" stroke-linejoin="round"/><rect x="114" y="149" width="16" height="11" rx="3" fill="#3A3D42"/>
+      <path d="M60 114C58 74 88 48 126 48C164 48 188 78 190 110C174 120 152 112 134 117C110 124 84 122 60 114Z" fill="#2F6FA8" stroke="#1B4468" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M84 84Q98 66 118 64M92 102Q112 84 142 83M144 66Q162 74 170 92" fill="none" stroke="#1B4468" stroke-width="9" stroke-linecap="round"/>
+      <circle class="ring" cx="124" cy="102" r="62"/>
     </g>
     <g class="plek aangeraden" data-info="hesje" tabindex="0" role="button" aria-label="Fluohesje">
-      <path d="M232 150 L246 146 L260 172 L274 146 L288 150 L300 176 L292 250 L228 250 L220 176 Z" fill="#DDF33A" stroke="#A9BD1E" stroke-width="2"/>
-      <rect x="224" y="206" width="72" height="9" fill="#EEF1F3"/><rect x="226" y="222" width="68" height="6" fill="#C3C8CC"/>
-      <circle class="ring" cx="260" cy="198" r="56"/>
+      <circle cx="272" cy="40" r="7" fill="#3A3D42"/>
+      <path d="M240 50L256 45L272 74L288 45L304 50L320 80L310 162H234L224 80Z" fill="#DDF33A" stroke="#8FA312" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M272 74V162" stroke="#8FA312" stroke-width="3"/><path d="M230 112H314M232 134H312" stroke="#F4F6F7" stroke-width="13"/><path d="M230 105H315M231 119H313M232 127H312M233 141H311" stroke="#9AA1A7" stroke-width="2"/>
+      <circle class="ring" cx="272" cy="104" r="64"/>
     </g>
-    <rect x="45" y="266" width="310" height="38" rx="10" fill="#FFFDF9" stroke="#A8A292" stroke-width="2"/>
-    <text x="200" y="292" text-anchor="middle" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="19" font-weight="700" fill="#5A4030">aangeraden, niet verplicht</text>`;
+    <rect x="45" y="176" width="310" height="40" rx="10" fill="#FFFFFF" stroke="#98A1A7" stroke-width="2"/>
+    <text x="200" y="203" text-anchor="middle" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="20" font-weight="700" fill="#1D1D1B">aangeraden, niet verplicht</text>`;
 }
 function plekkenSVG() {
   let s = '';
@@ -4216,7 +4240,7 @@ function bordVorm(id) {
 }
 
 /* fietsen: willekeurige fouten, meer fouten als het goed gaat */
-const FIETS_KLEUREN = ['#A8452F', '#3E6E9E', '#5E7F55', '#8E5B9E', '#D7792A', '#2B2B2B', '#C0392B', '#2F8F8A'];
+const FIETS_KLEUREN = ['#A8452F', '#3E6E9E', '#5E7F55', '#8E5B9E', '#C2557F', '#4B5563', '#C0392B', '#2F8F8A']; /* geen oranje: dat zijn de reflectoren */
 const kies1 = a => a[Math.floor(Math.random() * a.length)];
 function maakFiets(n, moeite) {
   const fouten = {};
@@ -4708,6 +4732,8 @@ function schud(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floo
 const klein = s => s.charAt(0).toLowerCase() + s.slice(1);
 /* bij ‘Verboden voor fietsers’ is de betekenis gewoon de naam: na de naam zeggen we die zin niet nog eens */
 const naNaam = B => B.betekenis === B.naam + '.' ? '' : ' ' + B.betekenis;
+/* een tekst op een bord met een paal, op de plaats waar anders het verkeersbord staat */
+const tekstKaart = (label, tekst, sub) => `<div class="bord-kaart tekst-kaart"><div class="tekstbord"><p class="kaart-label">${label}</p><p class="zoek-tekst">${tekst}</p>${sub ? `<p class="zoek-sub">${sub}</p>` : ''}</div><div class="paal"></div></div>`;
 function toonBord(herhaal) {
   ANIM.token++; Stem.stop();
   const n = S.niveau;
@@ -4731,11 +4757,11 @@ function toonBord(herhaal) {
     knoppen = tekstKnoppen(f => SPEL.families[f].naam);
     lees = vraag + ' ' + S.opties.map((f, j) => 'Keuze ' + (j + 1) + ': ' + SPEL.families[f].naam).join('. ');
   } else if (q.vorm === 'zoek') {
-    links = `<div class="bord-kaart tekst-kaart"><p class="kaart-label">Betekenis</p><p class="zoek-tekst">${B.betekenis}</p></div>`;
+    links = tekstKaart('Betekenis', B.betekenis);
     vraag = 'Welk bord hoort bij deze betekenis?'; kop = 'Kies het juiste bord'; knoppen = bordKnoppen();
     lees = 'Welk bord hoort bij deze betekenis? ' + B.betekenis + ' Kies bord 1, 2 of 3.';
   } else if (q.vorm === 'welk') {
-    links = `<div class="bord-kaart tekst-kaart"><p class="kaart-label">Zoek een</p><p class="zoek-tekst">${F.enkel}</p><p class="zoek-sub">Kijk goed naar de vorm en de kleur.</p></div>`;
+    links = tekstKaart('Zoek een', F.enkel, 'Kijk goed naar de vorm en de kleur.');
     vraag = `Welk bord is een ${F.enkel}?`; kop = 'Kies het juiste bord'; knoppen = bordKnoppen();
     lees = vraag + ' Kies bord 1, 2 of 3.';
   } else {
@@ -4799,7 +4825,7 @@ function toonFiets() {
   zetKop(n); zetVoortgang(aantal(), S.i);
   const instr = `Tik op wat ontbreekt of stuk is. Er zijn ${fouten} fouten.`;
   scherm.innerHTML = `<section class="spel">
-    <div class="links"><div class="scene-kaart vol"><svg class="zoek" viewBox="0 0 1000 783" role="group" aria-label="Fiets ${S.i + 1}">${fietsZijSVG(f)}${aangeradenSVG()}${plekkenSVG()}</svg></div></div>
+    <div class="links"><div class="scene-kaart vol" style="background:#D9E4EA"><svg class="zoek" viewBox="0 0 1000 783" role="group" aria-label="Fiets ${S.i + 1}">${fietsZijSVG(f)}${aangeradenSVG()}${plekkenSVG()}</svg></div></div>
     <aside class="paneel"><p class="eyebrow">${eyebrow('Fiets', f)}</p><h2>Zoek de fouten</h2>
       <div class="paneel-inhoud" id="paneel">
         <div class="vraagbalk"><p class="vraag zoek-vraag">${instr}</p>${leesKnop(instr + ' Een helm en een fluohesje zijn aangeraden, niet verplicht. Op Het Grote Fietsexamen draagt iedereen ze wel.')}</div>
@@ -4933,9 +4959,20 @@ function toonEinde() {
 }
 
 /* ---------- bediening: muis, touch en toetsenbord */
+/* op een klein scherm telt een tik net naast een onderdeel ook: we nemen het dichtste binnen 26 pixels */
+function dichtstePlek(e) {
+  const zoek = e.target.closest('svg.zoek'), m = zoek && zoek.getScreenCTM();
+  if (!m) return null;
+  let beste = null, min = 26;
+  $$('.plek .ring', scherm).forEach(r => {
+    const d = Math.hypot(m.a * r.cx.baseVal.value + m.e - e.clientX, m.d * r.cy.baseVal.value + m.f - e.clientY);
+    if (d < min) { min = d; beste = r.closest('.plek'); }
+  });
+  return beste;
+}
 stage.addEventListener('click', e => {
   Geluid.init();
-  const plek = e.target.closest ? e.target.closest('.plek') : null;
+  const plek = e.target.closest ? e.target.closest('.plek') || dichtstePlek(e) : null;
   if (plek) {
     if (plek.dataset.deel) tikDeel(plek.dataset.deel, plek.dataset.sub);
     else if (plek.dataset.info) toonInfo(plek.dataset.info);
@@ -5131,14 +5168,13 @@ const bordenVan = f => bordenNu().filter(id => SPEL.borden[id].familie === f);
 function bbDetail(id) {
   const B = SPEL.borden[id], F = SPEL.families[B.familie];
   const wie = (B.wie || ['voet', 'fiets']).map(w => `<span class="chip">${WIE_NAAM[w]}</span>`).join('');
-  return `<div class="bb-groot"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(B.naam)}">${bordSVG(id)}</svg></div>
-    <div class="bb-titel"><h2>${B.naam}</h2>${leesKnop(`${B.naam}.${naNaam(B)} ${B.gedrag || ''}`)}</div>
-    <p class="chips"><span class="chip">${F.enkel}</span><span class="chip">Wegcode ${bordCode(id)}</span><span class="chip">Vanaf het ${bordJaar(id)}e leerjaar</span></p>
+  return `<div class="bb-kop"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(B.naam)}">${bordSVG(id)}</svg><h2>${B.naam}</h2>${leesKnop(`${B.naam}.${naNaam(B)} ${B.gedrag || ''}`)}
+      <p class="chips"><span class="chip">${F.enkel}</span><span class="chip">Wegcode ${bordCode(id)}</span><span class="chip">Vanaf het ${bordJaar(id)}e leerjaar</span></p></div>
     <div class="bb-blok"><b>Vorm en kleur</b>${bordVorm(id)}</div>
     <div class="bb-blok"><b>Wat betekent het?</b>${B.betekenis}</div>
     <div class="bb-blok"><b>Wat doe ik?</b>${B.gedrag || ''}</div>
-    <div class="bb-blok"><b>Voor wie?</b><span class="chips">${wie}</span></div>
-    <div class="bb-blok praat"><b>Praat samen</b>${B.praatvraag || F.praat}</div>
+    <div class="bb-blok wie"><b>Voor wie?</b><span class="chips">${wie}</span></div>
+    <div class="bb-blok praat"><b>${PRAAT_IC}Praat samen</b>${B.praatvraag || F.praat}</div>
     <p class="bron">${BORD_GETEKEND.includes(id) ? 'Voor dit spel getekend naar de Belgische wegcode, geen officiële afbeelding.' : 'Officieel bord uit de Belgische wegcode (publiek domein, via Wikimedia Commons).'}</p>`;
 }
 function toonBordenboek(fam) {
@@ -5227,8 +5263,8 @@ function toonBingo(nieuw) {
   const b = S.bingo, B = b.huidig ? SPEL.borden[b.huidig] : null;
   zetTopbar('Verkeersbingo', 'Bordenboek'); zetVoortgang(null);
   let links, vraag;
-  if (!B) { links = '<div class="bord-kaart tekst-kaart"><p class="kaart-label">Verkeersbingo</p><p class="zoek-tekst">Trek een kaartje. De leerlingen zoeken het bord op hun bingokaart.</p></div>'; vraag = 'Deel eerst de bingokaarten uit.'; }
-  else if (!b.toon) { links = `<div class="bord-kaart tekst-kaart"><p class="kaart-label">Welk bord hoort hierbij?</p><p class="zoek-tekst">${B.betekenis}</p></div>`; vraag = 'Welk bord hoort bij deze betekenis?'; }
+  if (!B) { links = tekstKaart('Verkeersbingo', 'Trek een kaartje. De leerlingen zoeken het bord op hun bingokaart.'); vraag = 'Deel eerst de bingokaarten uit.'; }
+  else if (!b.toon) { links = tekstKaart('Welk bord hoort hierbij?', B.betekenis); vraag = 'Welk bord hoort bij deze betekenis?'; }
   else { links = `<div class="bord-kaart"><svg class="groot" viewBox="0 0 200 200" role="img" aria-label="${esc(B.naam)}">${bordSVG(b.huidig)}</svg><div class="paal"></div><p class="bordnaam">${B.naam}</p></div>`; vraag = B.naam + '.' + naNaam(B); }
   const gezien = b.getrokken.filter(id => id !== b.huidig || b.toon);
   const thumbs = gezien.map(id => `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(SPEL.borden[id].naam)}">${bordSVG(id)}</svg>`).join('');
