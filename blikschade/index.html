@@ -25,7 +25,7 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:6px 16px;color:inherit}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
-.hud{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;padding:10px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+.hud{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:start;gap:8px;padding:10px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
 .links{display:flex;flex-direction:column;gap:1px;align-items:flex-start}
 /* tekst zonder kaders met een donkere schaduw, zoals in het origineel */
 .hl{display:flex;gap:18px;white-space:nowrap;color:#fff;font-weight:800;font-size:clamp(15px,2.3vw,21px);line-height:1.5;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 6px rgba(0,0,0,.4)}
@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-o
 #tellen.klaar{font-size:min(17vw,150px);color:#52e06e}
 .scr{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(22,24,29,.6);overflow:auto;touch-action:pan-y}
 .card{background:var(--card);border:4px solid #16181d;border-radius:24px;box-shadow:0 8px 0 #16181d;padding:18px 22px 22px;width:min(600px,100%);max-height:100%;overflow:auto}
-h1{font-size:clamp(40px,9vw,60px);line-height:1;margin:0;color:var(--red);font-weight:800}
+h1{font-size:clamp(30px,9vw,60px);line-height:1;margin:0;color:var(--red);font-weight:800}
 h2{font-size:30px;line-height:1.05;margin:0 0 6px;font-weight:800}
 .sub{margin:4px 0 8px}
 label,.lab{font-weight:700;display:block;margin:10px 0 4px}
@@ -123,7 +123,7 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
 }
 .row4 .kies b{display:block;font-size:24px;line-height:1}
 #groottes .kies{font-size:12px;min-height:44px}
-#groottes .kies b{font-size:17px;white-space:nowrap}
+#groottes .kies b{font-size:clamp(13px,3.7vw,17px);white-space:nowrap}
 .kleur{height:48px;border-radius:50%;border:4px solid transparent;padding:0}
 .kleur[aria-pressed=true]{border-color:#16181d;box-shadow:0 0 0 3px var(--yel)}
 #jaarTekst{font-size:15px;margin:4px 0 0;opacity:.85}
@@ -147,9 +147,12 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
 .fout{margin:6px 0 0;padding-left:20px;font-size:16px}
 #stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.6);touch-action:none}
 #knop{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.85);border:3px solid #16181d;pointer-events:none}
-@media(max-width:640px){
+/* gsm en tablet rechtop: naast de tijd en de knoppen past een lange som niet, dus staat ze eronder */
+@media(max-width:950px),(max-width:1000px) and (max-height:480px){
   .hud{grid-template-columns:1fr auto;grid-template-areas:'l r' 's s'}
   .links{grid-area:l}.rechts{grid-area:r}#som{grid-area:s;justify-self:center}
+}
+@media(max-width:640px){
   #stand{font-size:13px;min-width:120px}
   #toast{top:clamp(150px,26vh,200px)}
   .row{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -165,7 +168,7 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
 .klaar .lampen i{background-image:var(--lampGo)}
 @media(prefers-reduced-motion:reduce){#tellen.pop span{animation:none}}
 /* met twee op één scherm staan de cijfers van elke speler onder zijn eigen beeld */
-.hud.duo #punten,.hud.duo .hl:has(#goed),.hud.duo #munten,.hud.duo #stand{display:none}
+.hud.duo .links .hl:not(.tijd),.hud.duo #stand{display:none}
 /* pauze: de som is weg en de arena wazig, zo is er geen extra denktijd */
 .hud.pauze #som{visibility:hidden}
 #pauze{backdrop-filter:blur(16px) saturate(.8);-webkit-backdrop-filter:blur(16px) saturate(.8)}
@@ -205,6 +208,7 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
   #einde .big{margin:6px 0;gap:6px}#einde .big div{padding:2px;font-size:12px}#einde .big b{font-size:20px}
   .onder{padding:6px 14px 10px}.onder .go,.onder .alt{min-height:44px}
 }
+@media(max-width:1000px) and (max-height:480px){.hud{grid-template-areas:'l r' 's r'}#som{font-size:32px}}
 /* knoppen met een plaatje: geluid, muziek, commentator, volledig scherm */
 .knoppen button{display:grid;place-items:center}.knoppen svg,.schakel svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .knoppen #pauzeKnop{font-size:18px}
@@ -351,7 +355,7 @@ function zetFoto(type, kleur) {
   f.style.left = p.x + FOTO[0] * s + 'px'; f.style.top = p.y + FOTO[1] * s + 'px'; f.style.width = (FOTO[2] - FOTO[0]) * s + 'px';
   if (f.getAttribute('src') !== src) f.src = src;
 }
-{ const l = (k, d) => { try { return JSON.parse(localStorage.getItem('blikschade2-' + k)) || d; } catch { return d; } }; zetFoto(l('voertuig', 'sport'), l('kleur', 'oranje')); }
+{ const l = (k, d) => { try { return JSON.parse(localStorage.getItem('blikschade2-' + k)) || d; } catch { return d; } }; zetFoto(l('voertuig', 'sport'), l('kleur', 'oranje')); document.getElementById('naam').value = l('naam', ''); }
 // wie al op Rijden klikt terwijl het spel nog laadt: onthouden en straks starten
 document.getElementById('start').onclick = e => { if (document.getElementById('naam').value.trim()) { window.vroegStart = true; e.target.textContent = 'Even wachten'; } };
 </script>
@@ -412,7 +416,7 @@ function getal(n) { return n >= 10000 ? n.toLocaleString('nl-BE') : String(n); }
 
 /* ================= opslag en geluid ================= */
 const opslag = {
-  get(k, d) { try { const v = localStorage.getItem('blikschade2-' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem('blikschade2-' + k)); return v !== null && typeof v === typeof d ? v : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('blikschade2-' + k, JSON.stringify(v)); } catch {} },
 };
 let ac = null, geluid = opslag.get('geluid', true);
@@ -523,9 +527,9 @@ function planMuziek() {
 // elke beeldstap: hoe luid het publiek en de muziek nu klinken
 function achtergrondBij() {
   if (!achter) return;
-  const spel = st.fase === 'play' || st.fase === 'end', pauze = st.fase === 'pause';
-  let p = geluid && (spel || pauze) ? PUBLIEK_VOL * (pauze ? .4 : 1) : 0; // het publiek blijft zacht op de achtergrond; een juist antwoord krijgt een melodietje, geen gejuich
-  let m = muziek && (spel || pauze) ? MUZIEK_VOL * (pauze ? .5 : 1) : 0;
+  const pauze = st.fase === 'pause', hoor = !document.hidden && (st.fase === 'play' || st.fase === 'end' || pauze);
+  let p = geluid && hoor ? PUBLIEK_VOL * (pauze ? .4 : 1) : 0; // het publiek blijft zacht op de achtergrond; een juist antwoord krijgt een melodietje, geen gejuich
+  let m = muziek && hoor ? MUZIEK_VOL * (pauze ? .5 : 1) : 0;
   const t = ac.currentTime, demp = praatBezig() ? .45 : 1; p *= demp; m *= demp;
   if (Math.abs(p - achter.pNu) > .001) { achter.pg.gain.setTargetAtTime(p, t, .35); achter.pNu = p; }
   if (Math.abs(m - achter.mNu) > .001) { achter.mg.gain.setTargetAtTime(m, t, .4); achter.mNu = m; }
@@ -889,6 +893,7 @@ const st = {
   jaar: opslag.get('jaar', 1), modus: opslag.get('modus', 'alleen'), duur: opslag.get('duur', 120), fase: 'menu',
   extra: opslag.get('extra', true) !== false, voertuig: opslag.get('voertuig', 'sport'), voertuig2: opslag.get('voertuig2', 'gezin'),
 };
+if (!LEVELS[st.jaar - 1]) st.jaar = 1;
 st.ops = [].concat(opslag.get('ops', []) || []).filter(o => o in BEWERKINGEN);
 if (!st.ops.length) st.ops = standaardOps(st.jaar);
 st.tot = GROOTTES.includes(opslag.get('tot', 0)) ? opslag.get('tot', 0) : 0;
@@ -905,6 +910,7 @@ const isStandaard = () => standaardOps(st.jaar).join() === Object.keys(BEWERKING
 const scoreSleutel = () => (isStandaard() ? String(st.jaar) : `${st.jaar} ${Object.keys(BEWERKINGEN).filter(o => st.ops.includes(o)).join('')}`) + (st.tot ? ` tot${st.tot}` : '');
 const MODI = { alleen: 'Alleen tegen 4 rivalen', duo: 'Met twee op één toestel', samen: 'Samen online' };
 const DUREN = { 120: '2 minuten', 180: '3 minuten', 300: '5 minuten' };
+if (!(st.modus in MODI)) st.modus = 'alleen'; if (!(st.duur in DUREN)) st.duur = 120; if (!(st.kleur in KLEUREN)) st.kleur = 'oranje';
 let rit = null, net = null;
 
 function maakAuto(id, naam, kleur, mens, i, n, type = 'sport') {
@@ -1066,7 +1072,7 @@ function waarschuw(soort) {
   const n = verteller.nu, t = ac ? ac.currentTime : 0, nu = praatBezig() && n && n.bronnen.find(q => q.tot > t); if (!nu) return vertel([id], 3);
   const groep = n.bronnen.filter(q => q.deel === nu.deel), volgend = n.bronnen.find(q => q.deel > nu.deel);
   const rest = volgend ? n.rij.slice(volgend.deel).filter(x => typeof x === 'number' || !/^(rij-|kop-|jij-kop|uitd-)/.test(x)) : [];
-  vertel([id, ...(rest.some(x => typeof x === 'string' && x !== WISSEL) ? rest : [])], 3, groep.at(-1));
+  vertel([id, ...(rest.some(x => typeof x === 'string' && x !== WISSEL) ? rest : [])], 3, groep[groep.length - 1]);
 }
 function zwijg() { stopStem(); verteller.vrij = 0; if (verteller.oud) { verteller.oud.gain.value = 0; verteller.oud = null; } verteller.straks = null; verteller.tot = 0; }
 // een kleine gebeurtenis: niet te vaak hetzelfde
@@ -4309,7 +4315,7 @@ function teken(dt) {
 
 /* ================= HUD ================= */
 let toastTimer = 0;
-function zeg(t, kleur, tijd = 1.6) { const e = $('toast'); e.textContent = t; e.style.color = kleur ? new T.Color(kleur).lerp(new T.Color('#ffffff'), .3).getStyle() : '#ffd21a'; animeer(e, 'on'); toastTimer = tijd; }
+function zeg(t, kleur, tijd = 1.6) { const e = $('toast'), onder = $('som').offsetTop + $('som').offsetHeight + 6; e.style.top = ''; if (e.offsetTop < onder) e.style.top = onder + 'px'; e.textContent = t; e.style.color = kleur ? new T.Color(kleur).lerp(new T.Color('#ffffff'), .3).getStyle() : '#ffd21a'; animeer(e, 'on'); toastTimer = tijd; }
 // een animatie opnieuw starten: klas weg, even meten, klas terug
 function animeer(el, klas) { el.classList.remove('pop', 'mis', klas); void el.offsetWidth; el.classList.add(klas); }
 function hud() {
@@ -4423,6 +4429,7 @@ function stuurAlle(d) { if (net && net.rol === 'maker') for (const c of net.conn
 
 function wachtScherm(titel, uitleg) {
   toonScherm('wacht');
+  $('codeGroot').hidden = $('netStart').hidden = true; $('spelers').replaceChildren(); // nooit de code of de namen van een vorig spel
   $('wachtTitel').textContent = titel; $('wachtUitleg').textContent = uitleg;
 }
 function netFout(tekst) {
@@ -4437,11 +4444,12 @@ function verlaat() {
   try { for (const c of n.conns?.values() || []) c.close(); } catch {}
   try { n.peer?.destroy(); } catch {}
 }
-function geenOnline() { netFout('Samen online werkt alleen op de klasapps-site, niet in dit voorbeeld.'); }
+function geenOnline() { netFout(navigator.onLine === false ? 'Online spelen lukt nu niet. Kijk of het toestel internet heeft.' : 'Samen online werkt alleen op de klasapps-site, niet in dit voorbeeld.'); }
 
 async function maakSpel() {
   wachtScherm('Spel maken', 'Even geduld.');
-  try { await laadPeer(); } catch { return geenOnline(); }
+  try { await laadPeer(); } catch { return st.fase === 'wacht' && geenOnline(); }
+  if (st.fase !== 'wacht') return; // intussen op Stoppen gedrukt
   const code = String(R(1000, 9999));
   let peer;
   try { peer = new Peer(PEER_VOORVOEGSEL + code, peerOpties()); } catch { return geenOnline(); }
@@ -4450,6 +4458,8 @@ async function maakSpel() {
   peer.on('open', () => { if (net === mijn) lobby(); });
   peer.on('error', e => {
     if (net !== mijn) return;
+    // wie al meedoet, hangt rechtstreeks aan dit toestel. Valt enkel de server weg, dan rijdt iedereen gewoon door
+    if (mijn.conns.size) return void setTimeout(() => { if (net === mijn && peer.disconnected) peer.reconnect(); }, 3000);
     if (e.type === 'unavailable-id') { verlaat(); maakSpel(); }
     else if (e.type !== 'peer-unavailable') netFout('Online spelen lukt nu niet. Kijk of het toestel internet heeft.');
   });
@@ -4458,7 +4468,7 @@ async function maakSpel() {
     c.on('close', () => gastWeg(mijn, c.peer));
     c.on('error', () => gastWeg(mijn, c.peer));
   });
-  setTimeout(() => { if (net === mijn && !mijn.peer.open) netFout('Online spelen lukt nu niet. Kijk of het toestel internet heeft.'); }, 15000);
+  setTimeout(() => { if (net === mijn && !mijn.peer.open && !mijn.conns.size) netFout('Online spelen lukt nu niet. Kijk of het toestel internet heeft.'); }, 15000);
 }
 
 function vanGast(mijn, c, d) {
@@ -4495,7 +4505,7 @@ function lobby() {
   if (!net || net.rol !== 'maker') return;
   const info = { t: 'lobby', spelers: net.spelers, jaar: st.jaar, soms: st.tot ? `${opsTekst(st.ops)} tot ${totTekst(st.tot)}` : opsTekst(st.ops), duur: st.duur, maker: st.naam, extra: st.extra };
   stuurAlle(info);
-  if (net.inLobby) toonLobby(info);
+  if (net.inLobby && !rit) toonLobby(info); // staat de uitslag nog in beeld, dan blijft die staan
 }
 function toonLobby(info) {
   const maker = net && net.rol === 'maker';
@@ -4659,8 +4669,8 @@ async function doeMee() {
   if (code.length !== 4) { $('code').focus(); zeg('Typ de code van 4 cijfers', '#d62d20', 2); return; }
   bewaarMenu();
   wachtScherm('Meedoen', 'Verbinden met het spel.');
-  $('codeGroot').hidden = true; $('netStart').hidden = true; $('spelers').replaceChildren();
-  try { await laadPeer(); } catch { return geenOnline(); }
+  try { await laadPeer(); } catch { return st.fase === 'wacht' && geenOnline(); }
+  if (st.fase !== 'wacht') return; // intussen op Stoppen gedrukt
   let peer;
   try { peer = new Peer(peerOpties()); } catch { return geenOnline(); }
   net = { rol: 'gast', peer, code, ikId: null, conn: null, binnen: false };
@@ -4674,7 +4684,7 @@ async function doeMee() {
     c.on('close', () => { if (net === mijn) netFout('Het spel is gestopt of de verbinding is weg.'); });
   });
   peer.on('error', e => {
-    if (net !== mijn) return;
+    if (net !== mijn || mijn.binnen) return; // eenmaal binnen is de server niet meer nodig
     netFout(e.type === 'peer-unavailable' ? `Er is geen spel met code ${code}. Kijk de code na.` : 'Verbinden lukt niet. Kijk of het toestel internet heeft.');
   });
   setTimeout(() => { if (net === mijn && !mijn.binnen) netFout('Verbinden lukt niet. Kijk de code na en probeer opnieuw.'); }, 15000);
@@ -4735,6 +4745,7 @@ function voertuigKnoppen(el, actief, attr, kleur) {
   }).join('');
 }
 function vulMenu() {
+  const knop = document.activeElement, rij = knop?.closest('#menu .row, #menu .row3, #menu .row4'), plek = rij ? [...rij.children].indexOf(knop) : -1;
   $('naam').value = st.naam; $('naam2').value = st.naam2;
   $('kleuren').innerHTML = KLEURNAMEN.map(k => `<button class="kleur" data-k="${k}" aria-label="${k}" aria-pressed="${k === st.kleur}" style="background:${KLEUREN[k]}"></button>`).join('');
   if (!VOERTUIGEN[st.voertuig]) st.voertuig = 'sport';
@@ -4762,9 +4773,10 @@ function vulMenu() {
   }[st.modus];
   vulTop($('topMenu'));
   vraagPlaatjes(); zetFoto(st.voertuig, st.kleur);
+  if (plek >= 0) rij.children[plek]?.focus({ preventScroll: true }); // de knoppen zijn nieuw: wie met toetsen kiest, blijft staan waar hij stond
 }
 function vulTop(ol) {
-  const lijst = (opslag.get(SCORES, {})[scoreSleutel()] || []).filter(r => r.juist > 0).slice(0, 5);
+  const lijst = [].concat(opslag.get(SCORES, {})[scoreSleutel()] || []).filter(r => r.juist > 0).slice(0, 5);
   ol.replaceChildren();
   if (!lijst.length) return;
   const kop = document.createElement('li'); kop.className = 'kop'; kop.textContent = `Beste ritten leerjaar ${st.jaar}${somKeuze() ? ', ' + somKeuze() : ''} op dit toestel`; ol.append(kop);
@@ -4777,7 +4789,7 @@ function vulTop(ol) {
   });
 }
 // zoals in de Unreal-versie: hoofdletters, letters, cijfers en spaties, hoogstens 12 tekens
-const schoon = t => t.toUpperCase().replace(/[^A-Z0-9À-Ý ]/g, '').replace(/ +/g, ' ').trim().slice(0, 12);
+const schoon = t => t.toUpperCase().replace(/[^\p{L}\p{M}0-9 ]/gu, '').replace(/ +/g, ' ').trim().slice(0, 12);
 function bewaarMenu() { for (const k of ['naam', 'naam2', 'kleur', 'jaar', 'modus', 'duur', 'ops', 'tot', 'voertuig', 'voertuig2']) opslag.set(k, st[k]); }
 
 function start() {
@@ -4794,7 +4806,7 @@ function start() {
 function einde() {
   // wie het meest juist heeft, wint. Bij gelijke stand: minste fout, dan punten.
   const rang = [...rit.autos].sort(rangOrde).map(a => ({ naam: a.naam, kleur: a.kleur, juist: a.juist, fout: a.fout, punten: a.punten, mens: a.mens, type: a.type }));
-  const pers = a => ({ naam: a.naam, juist: a.juist, fout: a.fout, punten: a.punten, munten: a.munten, fouten: a.fouten });
+  const pers = a => ({ naam: a.naam, kleur: a.kleur, juist: a.juist, fout: a.fout, punten: a.punten, munten: a.munten, fouten: a.fouten });
   if (net && net.rol === 'maker') {
     net.inLobby = true;
     for (const [id, c] of net.conns) { const a = rit.autos.find(x => x.id === id); stuur(c, { t: 'einde', rang, ik: a ? [pers(a)] : [] }); }
@@ -4803,14 +4815,15 @@ function einde() {
 }
 function toonEinde(rang, ik) {
   zetEre(rang); toonScherm('end'); vertelEinde(rang, ik);
-  const [win = { naam: '', mens: true }, tweede] = rang, gelijk = tweede && !rangOrde(win, tweede), ikWin = !gelijk && ik.some(a => a.naam === win.naam) && win.mens !== false;
+  const isIk = a => a.mens !== false && ik.some(b => b.naam === a.naam && (b.kleur || a.kleur) === a.kleur); // twee kinderen met dezelfde naam: de kleur beslist
+  const [win = { naam: '', mens: true }, tweede] = rang, gelijk = tweede && !rangOrde(win, tweede), ikWin = !gelijk && isIk(win);
   $('eindTitel').textContent = !win.juist ? 'Nog geen juiste poort' : gelijk ? 'Gelijke stand!' : win.mens === false ? `${win.naam} wint deze keer` : `${win.naam} wint!`;
   ere.leeg = !win.juist; // zonder juiste poort geen beker en geen snippers
   if (win.juist) ikWin || gelijk ? wijsje([67, 72, 76, 79, 76, 84], .13, .12, .35) : wijsje([72, 76, 79], .14, .1, .3);
   let plaats = 0;
   $('uitslag').replaceChildren(...rang.map((a, i) => {
     if (!i || rangOrde(rang[i - 1], a)) plaats = i + 1; // wie gelijk staat, krijgt dezelfde plaats
-    const li = document.createElement('li'); if (ik.some(b => b.naam === a.naam) && a.mens !== false) li.className = 'ik';
+    const li = document.createElement('li'); if (isIk(a)) li.className = 'ik';
     const m = document.createElement('b'); m.className = win.juist ? 'plaats p' + plaats : 'plaats'; m.textContent = plaats;
     const c = document.createElement('i'); c.style.background = a.kleur;
     const n = document.createElement('span'); n.textContent = a.naam;
@@ -4822,7 +4835,7 @@ function toonEinde(rang, ik) {
   const fouten = ik.flatMap(a => (a.fouten || []).map(f => ({ ...f, naam: a.naam })));
   $('foutBlok').hidden = !fouten.length;
   $('fouten').replaceChildren(...fouten.map(f => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = `${f.q} = ${getal(f.a)}`; li.append(b, ` ${ik.length > 1 ? f.naam + ' koos' : 'jij koos'} ${getal(f.jij)}`); return li; }));
-  const sc = opslag.get(SCORES, {}), sl = scoreSleutel(); const l = sc[sl] || [], beste = l[0];
+  const sc = opslag.get(SCORES, {}), sl = scoreSleutel(); const l = [].concat(sc[sl] || []), beste = l[0];
   const nieuw = ik.filter(a => a.juist > 0).map(a => ({ naam: a.naam, punten: a.punten || 0, juist: a.juist, fout: a.fout, d: Date.now() }));
   $('record').hidden = !nieuw.some(a => a.juist > 0 && beste && rangOrde(a, beste) < 0);
   l.push(...nieuw); l.sort(rangOrde); sc[sl] = l.slice(0, 20); opslag.set(SCORES, sc);
@@ -4860,8 +4873,8 @@ for (const id of ['naam', 'naam2']) {
 }
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') doeMee(); });
 $('doeMee').addEventListener('click', doeMee);
-// geluid mag pas na een klik of toets: dan starten het publiek en de muziek
-for (const e of ['pointerdown', 'keydown']) document.addEventListener(e, startAchtergrond, { passive: true });
+// geluid mag pas na een klik of toets: dan starten het publiek en de muziek. Op een iPad telt een vinger pas bij het loslaten (click)
+for (const e of ['pointerdown', 'click', 'keydown']) document.addEventListener(e, startAchtergrond, { passive: true });
 $('start').addEventListener('click', start);
 $('netStart').addEventListener('click', netStart);
 $('netStop').addEventListener('click', naarBegin);
@@ -4876,7 +4889,7 @@ for (const id of ['stemKnop', 'stemMenu', 'stemPauze']) $(id).addEventListener('
 for (const id of ['extraMenu', 'extraPauze']) $(id).addEventListener('click', () => { zetExtra(!st.extra); bewaarHot(); });
 for (const id of ['schermKnop', 'schermMenu', 'schermPauze']) $(id).addEventListener('click', () => { wisselScherm(); $(id).blur(); });
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, knoppenBij);
-addEventListener('pagehide', zwijg); document.addEventListener('visibilitychange', () => { if (document.hidden) zwijg(); });
+addEventListener('pagehide', zwijg); document.addEventListener('visibilitychange', () => { if (document.hidden) zwijg(); achtergrondBij(); });
 knoppenBij();
 document.addEventListener('visibilitychange', () => { if (document.hidden && st.fase === 'play' && !net) toonScherm('pause'); });
 document.fonts?.ready?.then(() => { arenaVersie++; });
