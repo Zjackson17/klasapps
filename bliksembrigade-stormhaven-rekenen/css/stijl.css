@@ -6,7 +6,7 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #2e1a1a; color: var(--tekst); font: 16px/1.4 var(--letter); }
-#veld { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#veld { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #veld:active { cursor: grabbing; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -15,7 +15,7 @@ button { cursor: pointer; }
 kbd { display: inline-block; min-width: 1.7em; padding: .05em .4em; text-align: center; font: inherit; font-size: .88em; background: #2c3a33; border: 1px solid var(--rand); border-bottom-width: 3px; border-radius: 4px; }
 
 /* ---------- schermen ---------- */
-.scherm { position: fixed; inset: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 1.2rem;
+.scherm { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 1.2rem;
   padding: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, 7vw); }
 #s-menu { background: linear-gradient(90deg, #1a100ee0 0, #1a100e99 38%, #1a100e00 72%); }
 .breed, .smal { background: #150e0cd9; }
@@ -24,13 +24,14 @@ h1 { font-size: clamp(2.7rem, 8.5vw, 6.4rem); line-height: .92; font-weight: 700
 h1 span { display: block; font-size: .42em; letter-spacing: 0; color: var(--koper); margin-bottom: .18em; }
 h2 { font-size: clamp(1.7rem, 4.5vw, 2.8rem); line-height: 1.05; }
 .intro { max-width: 27em; font-size: 1.12rem; color: #ecdcc0; }
+#s-menu .intro { text-shadow: 0 0 2px #1a100e, 0 0 3px #1a100e, 0 0 5px #1a100e, 0 0 9px #1a100e; }   /* op een smal scherm loopt de tekst over de zon */
 nav { display: grid; gap: .6rem; width: min(17rem, 100%); }
 .scherm button { min-height: 48px; padding: .55rem 1.3rem; font-size: 1.1rem; font-weight: 600; background: var(--plaat); border: 1px solid var(--rand); border-radius: 4px; transition: background .12s, transform .12s; }
 .scherm button:hover { background: #2a3a32; }
 .scherm button:active { transform: translateY(2px); }
 .scherm button.hoofd { background: var(--koper); border-color: #f6bd84; color: #22130c; }
 .scherm button.hoofd:hover { background: #f0a65f; }
-#s-einde h2 { color: var(--p); }
+#s-einde h2 { color: var(--p); overflow-wrap: anywhere; }
 #einde-tekst { max-width: 32em; color: #ecdcc0; }
 
 form { display: grid; gap: 1.2rem; max-width: 60rem; }
@@ -83,6 +84,7 @@ legend { padding: 0 0 .4rem; font-weight: 600; }
 .arena:hover { border-color: #7d957f; }
 .arena:has(:checked) { border-color: var(--koper); background: #33261cf5; }
 .arena:has(:focus-visible) { outline: 3px solid var(--p0); outline-offset: 2px; }
+@supports not selector(:has(*)) { .figuur :checked + canvas, .arena :checked + canvas { outline: 3px solid var(--koper); outline-offset: -3px; } }   /* oudere browsers: zo zie je toch wat gekozen is */
 #opgaven { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: .9rem 1.6rem; }
 .vol { grid-column: 1 / -1; }
 .keuzes { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -101,7 +103,7 @@ h3 { font-size: 1.4rem; line-height: 1.1; }
 #gadget-uitleg canvas { width: 46px; }
 
 /* ---------- bedieningspaneel ---------- */
-#hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none;
+#hud { position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none;
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 #hud button { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .boven { display: grid; grid-template-columns: minmax(0, 15rem) 1fr minmax(0, 15rem) auto; gap: 10px; align-items: start; }
@@ -165,7 +167,7 @@ h3 { font-size: 1.4rem; line-height: 1.1; }
 #vraag-wie { font-weight: 700; color: var(--p); }
 #vraag-som { font-size: clamp(2rem, 8vw, 3.4rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
 #vraag-uitslag { font-size: 1.1rem; }
-#antwoorden { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#antwoorden { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .antwoord { position: relative; min-height: 64px; padding: 0 2.2rem; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; background: #2c3a33; border: 2px solid #6d8572; border-radius: 4px; }
 .antwoord:hover:enabled { background: #40564a; }
 .antwoord:disabled { cursor: default; }
@@ -212,5 +214,7 @@ h3 { font-size: 1.4rem; line-height: 1.1; }
   .toets { min-width: 52px; height: 58px; } .vuur { width: 84px; height: 84px; }
   dl div { grid-template-columns: 1fr; gap: 0; }
   #s-menu { background: linear-gradient(0deg, #1a100ed0 20%, #1a100e88); }
+  #vraag { top: 58%; }   /* onder de klok en de pauzeknop, en plaats voor antwoorden tot 1 miljoen */
+  .antwoord { padding: .9rem .2rem 0; } .antwoord kbd { left: 4px; top: 3px; border-bottom-width: 1px; } .antwoord::after { right: 6px; top: 1px; font-size: 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

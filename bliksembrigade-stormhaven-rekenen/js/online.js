@@ -135,6 +135,9 @@
   function koppel(mijn, lijn, bericht, weg) {
     lijn.on('data', d => { if (net === mijn && d && typeof d === 'object') bericht(d); });
     for (const s of ['close', 'error']) lijn.on(s, () => { if (net === mijn) weg(); });
+    // Een toestel dat plots wegvalt (laptop dicht, wifi weg) meldt zich niet af. PeerJS merkt dat niet, de browser na ongeveer 15 s wel.
+    const rtc = lijn.peerConnection;
+    rtc.addEventListener('connectionstatechange', () => { if (rtc.connectionState === 'failed') lijn.close(); });
   }
 
   // plaatsen: hoeveel toestellen er hoogstens meedoen, dat van de maker inbegrepen

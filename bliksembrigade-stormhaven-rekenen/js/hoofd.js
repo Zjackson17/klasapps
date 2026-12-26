@@ -603,7 +603,7 @@
   const vensterWeg = () => samen ? invoer.wis() : pauzeer();   // online kijk je verder, enkel de toetsen gaan los
   addEventListener('blur', vensterWeg);
   document.addEventListener('visibilitychange', () => { if (document.hidden) vensterWeg(); });
-  for (const s of ['pointerdown', 'keydown']) addEventListener(s, BB.geluid.wek);
+  for (const s of ['pointerdown', 'click', 'keydown']) addEventListener(s, BB.geluid.wek);   // een iPad laat geluid pas toe bij click
 
   const vingers = new Map();
   const spreiding = () => { const [a, b] = [...vingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -644,7 +644,7 @@
     const dt = Math.min(0.1, (nu - vorige) / 1000);
     vorige = nu;
     if (scherm === 'spel') {
-      stil = hier() || samen.rij.length ? 0 : stil + dt;
+      stil = hier() || samen.tempo() ? 0 : stil + dt;      // ook als er nog enkele stappen wachten: te weinig om verder te spelen
       if (stil > 2) zeg(`Wachten op ${match.ploeg.naam}`, '', 0.5);
       if (stil > WEGBLIJF && match.ieder && BB.online.toestel === 0) BB.online.zetUit(instelling.toestel[match.team]);
       if (stilstand > 0) stilstand -= dt;      // korte stop bij een inslag, enkel in beeldtijd
