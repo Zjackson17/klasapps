@@ -103,7 +103,6 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
   #menu h1{font-size:40px}
   #menu label,#menu .lab{margin:5px 0 2px}
   #menu input{padding:5px 14px}
-  #menu .kleur{height:42px}
   #menu .go{margin-top:10px;min-height:52px;font-size:24px}
   #menu .vk img{aspect-ratio:17/9}
   #menu #modi .kies{font-size:13px;min-height:44px;padding:2px 6px}
@@ -124,7 +123,11 @@ input{font:inherit;font-size:20px;width:100%;padding:8px 14px;border-radius:14px
 .row4 .kies b{display:block;font-size:24px;line-height:1}
 #groottes .kies{font-size:12px;min-height:44px}
 #groottes .kies b{font-size:clamp(13px,3.7vw,17px);white-space:nowrap}
-.kleur{height:48px;border-radius:50%;border:4px solid transparent;padding:0}
+#kleuren{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kleur{height:48px;border-radius:24px;border:4px solid transparent;padding:0}
+/* met een muis mogen ze lager, dan moet je op een lage laptop niet meer schuiven */
+@media(min-width:760px) and (hover:hover) and (pointer:fine){#menu .kleur{height:42px;min-height:0}}
+@media(min-width:760px) and (max-height:700px) and (hover:hover) and (pointer:fine){#menu .kleur{height:33px}}
 .kleur[aria-pressed=true]{border-color:#16181d;box-shadow:0 0 0 3px var(--yel)}
 #jaarTekst{font-size:15px;margin:4px 0 0;opacity:.85}
 .go{display:block;width:100%;margin-top:16px;background:var(--red);color:#fff;font-size:26px;font-weight:800;min-height:60px;box-shadow:0 5px 0 #16181d;border:3px solid #16181d}
@@ -537,7 +540,7 @@ function achtergrondBij() {
 
 /* ================= de arena ================= */
 const HALF = 120;
-const KLEUREN = { oranje: '#ff7300', blauw: '#1d6fe0', rood: '#e8251a', geel: '#ffd21f', groen: '#1f9d55', paars: '#8b3fd9' };
+const KLEUREN = { oranje: '#ff7300', blauw: '#1d6fe0', rood: '#e8251a', geel: '#ffd21f', groen: '#1f9d55', paars: '#8b3fd9', roze: '#ff5fa2', grijs: '#6b7480' };
 const KLEURNAMEN = Object.keys(KLEUREN);
 const ZONES = [
   { naam: 'SCHANSEN', sx: 1, sy: 1, kleur: '#5d6470' },
@@ -892,6 +895,7 @@ const st = {
   naam: opslag.get('naam', ''), naam2: opslag.get('naam2', ''), kleur: opslag.get('kleur', 'oranje'),
   jaar: opslag.get('jaar', 1), modus: opslag.get('modus', 'alleen'), duur: opslag.get('duur', 120), fase: 'menu',
   extra: opslag.get('extra', true) !== false, voertuig: opslag.get('voertuig', 'sport'), voertuig2: opslag.get('voertuig2', 'gezin'),
+  eigenKleur: opslag.get('eigenKleur', opslag.get('kleur', 'oranje') !== 'oranje'), // koos het kind zelf een kleur, of staat de eerste er nog
 };
 if (!LEVELS[st.jaar - 1]) st.jaar = 1;
 st.ops = [].concat(opslag.get('ops', []) || []).filter(o => o in BEWERKINGEN);
@@ -1005,9 +1009,11 @@ async function pakStem(q) {
   } catch {}
   S.b64 = ''; laadStem();
 }
-const kleurId = a => { const q = a && Object.entries(KLEUREN).find(([, h]) => h === a.kleur); return q ? q[0] : null; };
+// enkel als er één wagen in die kleur rijdt en er een opname van bestaat. Anders zeggen ze alleen de som
+const kleurId = a => { const q = a && Object.entries(KLEUREN).find(([, h]) => h === a.kleur); return q && heeftZin('kop-' + q[0]) && !(rit && rit.autos.filter(x => x.kleur === a.kleur).length > 1) ? q[0] : null; };
 // "jij" als er op dit toestel één speler rijdt en hij het is, anders de kleur
 const ikke = a => !!a && isEigen(a.id) && rit.autos.filter(x => isEigen(x.id)).length === 1;
+const kopZin = a => ikke(a) ? 'jij-kop' : kleurId(a) && 'kop-' + kleurId(a);
 const getalNr = g => +String(g).replace(/\D/g, '');
 function telWoorden(n, slot) {
   if (n <= 20) return [(slot ? 'u' : 'm') + n]; if (n < 100) return ['u' + n];
@@ -1092,7 +1098,7 @@ function vertelEv(e) {
     // even wachten: dan staat de nieuwe som in beeld en klopt de stand
     setTimeout(() => {
       if (!rit || st.fase !== 'play' || nr !== verteller.nr) return; const [l, m] = [...rit.autos].sort(rangOrde);
-      if (l && l.juist > 1 && m && l.juist > m.juist && verteller.leider !== l.id) { const kl = kleurId(l); if ((verteller.leider !== null || l.juist > 2) && !e.n) rij.push(.15, ikke(l) ? 'jij-kop' : 'kop-' + kl); verteller.leider = l.id; }
+      if (l && l.juist > 1 && m && l.juist > m.juist && verteller.leider !== l.id) { const kop = kopZin(l); if (kop && (verteller.leider !== null || l.juist > 2) && !e.n) rij.push(.15, kop); verteller.leider = l.id; }
       // de tijd meldt ze op het juiste moment, ook als ze net een som aan het vertellen is
       const T0 = rit.tijd, v = verteller, meld = v.tijd < 2 && T0 > 30 && T0 < 35.5 ? 2 : v.tijd < 3 && T0 > 11 && T0 < 15 ? 3 : 0;
       if (meld) { v.tijd = meld; rij.push(.2, meld === 2 ? 't30' : 't10'); }
@@ -1117,11 +1123,11 @@ function vertelBij(dt) {
   if (merk > v.tijd) { const was = v.tijd; v.tijd = merk; if (merk === 1) return vertel(['eerste', .05, ...somWoorden(rit.som.q)], 3); if (was && (merk === 2 ? T0 > 28 : T0 > 8)) return vertel([merk === 2 ? 't30' : 't10'], 2); }
   if (nu - v.laatst < 9000 || T0 < 12) return;
   const [l, m] = [...rit.autos].sort(rangOrde), L = [['stil-1'], ['stil-2'], ['stil-3'], ['nu-2', .05, ...somWoorden(rit.som.q)]];
-  if (l && m && l.juist > 0) L.push(l.juist === m.juist ? ['gelijk'] : [ikke(l) ? 'jij-kop' : 'kop-' + kleurId(l)]);
+  const kop = l && m && l.juist > 0 && (l.juist === m.juist ? 'gelijk' : kopZin(l)); if (kop) L.push([kop]);
   vertel(kiesZin('stil', L), 1);
 }
 function vertelEinde(rang) {
-  const [w, t] = rang; if (!w) return; const gelijk = t && !rangOrde(w, t), ik = w.juist && !gelijk && ikke(rit && rit.autos.find(a => a.naam === w.naam && a.kleur === w.kleur)), k = kleurId(w);
+  const [w, t] = rang; if (!w) return; const gelijk = t && !rangOrde(w, t), ik = w.juist && !gelijk && ikke(wie(w.id)), k = kleurId(w);
   setTimeout(() => { if (st.fase === 'end') vertel(['einde', .15, ...(!w.juist ? ['einde-2'] : gelijk ? ['gelijk', .15, 'einde-1'] : ik ? ['jij-wint'] : [k ? 'wint-' + k : 0, .15, 'einde-1'])], 3); }, 900);
 }
 
@@ -4477,7 +4483,8 @@ function vanGast(mijn, c, d) {
     if (!net.inLobby || net.spelers.length >= 6) { stuur(c, { t: 'vol' }); setTimeout(() => c.close(), 500); return; }
     const naam = schoon(String(d.naam || '')) || 'SPELER';
     const bezet = net.spelers.map(s => s.kleur);
-    const kleur = KLEURNAMEN.includes(d.kleur) && !bezet.includes(d.kleur) ? d.kleur : KLEURNAMEN.find(k => !bezet.includes(k));
+    // wie zelf een kleur koos, houdt die, ook als een ander ze al heeft: de naam staat op de wagen. De anderen krijgen een vrije kleur
+    const kleur = KLEURNAMEN.includes(d.kleur) && (d.zelf === true || !bezet.includes(d.kleur)) ? d.kleur : KLEURNAMEN.find(k => !bezet.includes(k));
     if (d.v !== NETVERSIE) { stuur(c, { t: 'ev', s: 'Er is een nieuwe versie. Herlaad de pagina.', d: 6 }); setTimeout(() => { stuur(c, { t: 'vol' }); setTimeout(() => c.close(), 500); }, 4000); return; }
     net.conns.set(c.peer, c); maakSnel(c, f => vanGastSnel(c.peer, f));
     net.spelers = net.spelers.filter(s => s.id !== c.peer).concat({ id: c.peer, naam, kleur, type: String(d.type || 'sport') });
@@ -4536,7 +4543,7 @@ function netStart() {
 // De maker beslist over de sommen, de munten en de uitdagingen en beweegt de tonnen, kegels en ballen.
 // Plaatsen gaan 30 keer per seconde over een lijn die niet wacht op verloren pakketjes. Wat zeker moet aankomen
 // (som, poort, munt, uitslag) gaat over de gewone lijn. a.ver = deze wagen wordt door een ander toestel gereden.
-const NETVERSIE = 20, GOKTIJD = .25;
+const NETVERSIE = 22, GOKTIJD = .25;
 const netTijd = () => performance.now() / 1000 - net.nul;
 const mijnWagen = () => rit.autos.find(a => !a.ver);
 const LIJF = new Set(['bots', 'pyl', 'bal', 'olie', 'schans', 'boost', 'muur', 'munt']); // dit merkt elk toestel zelf aan zijn eigen wagen
@@ -4679,7 +4686,7 @@ async function doeMee() {
     if (net !== mijn) return;
     const c = peer.connect(PEER_VOORVOEGSEL + code, { reliable: true });
     mijn.conn = c;
-    c.on('open', () => { maakSnel(c, leesAlles); stuur(c, { t: 'hallo', v: NETVERSIE, naam: st.naam, kleur: st.kleur, type: st.voertuig }); });
+    c.on('open', () => { maakSnel(c, leesAlles); stuur(c, { t: 'hallo', v: NETVERSIE, naam: st.naam, kleur: st.kleur, zelf: st.eigenKleur, type: st.voertuig }); });
     c.on('data', d => vanMaker(mijn, d));
     c.on('close', () => { if (net === mijn) netFout('Het spel is gestopt of de verbinding is weg.'); });
   });
@@ -4736,7 +4743,7 @@ function knoppenRij(el, items, actief, attr) {
   el.innerHTML = Object.entries(items).map(([k, v]) => `<button class="kies" data-${attr}="${k}" aria-pressed="${String(k) === String(actief)}">${v}</button>`).join('');
 }
 // speler 2 krijgt een kleur die duidelijk verschilt van die van speler 1
-const duoKleur = () => ['oranje', 'geel', 'rood'].includes(st.kleur) ? 'blauw' : 'oranje';
+const duoKleur = () => ['oranje', 'geel', 'rood', 'roze'].includes(st.kleur) ? 'blauw' : 'oranje';
 // knop met een plaatje van het voertuig in de kleur van de speler
 function voertuigKnoppen(el, actief, attr, kleur) {
   el.innerHTML = VOERTUIGNAMEN.map(k => {
@@ -4790,7 +4797,7 @@ function vulTop(ol) {
 }
 // zoals in de Unreal-versie: hoofdletters, letters, cijfers en spaties, hoogstens 12 tekens
 const schoon = t => t.toUpperCase().replace(/[^\p{L}\p{M}0-9 ]/gu, '').replace(/ +/g, ' ').trim().slice(0, 12);
-function bewaarMenu() { for (const k of ['naam', 'naam2', 'kleur', 'jaar', 'modus', 'duur', 'ops', 'tot', 'voertuig', 'voertuig2']) opslag.set(k, st[k]); }
+function bewaarMenu() { for (const k of ['naam', 'naam2', 'kleur', 'eigenKleur', 'jaar', 'modus', 'duur', 'ops', 'tot', 'voertuig', 'voertuig2']) opslag.set(k, st[k]); }
 
 function start() {
   st.naam = schoon($('naam').value);
@@ -4805,8 +4812,8 @@ function start() {
 
 function einde() {
   // wie het meest juist heeft, wint. Bij gelijke stand: minste fout, dan punten.
-  const rang = [...rit.autos].sort(rangOrde).map(a => ({ naam: a.naam, kleur: a.kleur, juist: a.juist, fout: a.fout, punten: a.punten, mens: a.mens, type: a.type }));
-  const pers = a => ({ naam: a.naam, kleur: a.kleur, juist: a.juist, fout: a.fout, punten: a.punten, munten: a.munten, fouten: a.fouten });
+  const rang = [...rit.autos].sort(rangOrde).map(a => ({ id: a.id, naam: a.naam, kleur: a.kleur, juist: a.juist, fout: a.fout, punten: a.punten, mens: a.mens, type: a.type }));
+  const pers = a => ({ id: a.id, naam: a.naam, juist: a.juist, fout: a.fout, punten: a.punten, munten: a.munten, fouten: a.fouten });
   if (net && net.rol === 'maker') {
     net.inLobby = true;
     for (const [id, c] of net.conns) { const a = rit.autos.find(x => x.id === id); stuur(c, { t: 'einde', rang, ik: a ? [pers(a)] : [] }); }
@@ -4815,7 +4822,7 @@ function einde() {
 }
 function toonEinde(rang, ik) {
   zetEre(rang); toonScherm('end'); vertelEinde(rang, ik);
-  const isIk = a => a.mens !== false && ik.some(b => b.naam === a.naam && (b.kleur || a.kleur) === a.kleur); // twee kinderen met dezelfde naam: de kleur beslist
+  const isIk = a => ik.some(b => b.id === a.id);
   const [win = { naam: '', mens: true }, tweede] = rang, gelijk = tweede && !rangOrde(win, tweede), ikWin = !gelijk && isIk(win);
   $('eindTitel').textContent = !win.juist ? 'Nog geen juiste poort' : gelijk ? 'Gelijke stand!' : win.mens === false ? `${win.naam} wint deze keer` : `${win.naam} wint!`;
   ere.leeg = !win.juist; // zonder juiste poort geen beker en geen snippers
@@ -4853,7 +4860,7 @@ function opnieuw() {
 function naarBegin() { verlaat(); toonScherm('menu'); vulMenu(); }
 
 /* ================= knoppen ================= */
-$('kleuren').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { st.kleur = b.dataset.k; vulMenu(); bewaarHot(); } });
+$('kleuren').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { st.kleur = b.dataset.k; st.eigenKleur = true; vulMenu(); bewaarHot(); } });
 $('voertuigen').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { st.voertuig = b.dataset.v; vulMenu(); bewaarHot(); } });
 $('voertuigen2').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { st.voertuig2 = b.dataset.w; vulMenu(); bewaarHot(); } });
 $('jaren').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) { st.jaar = +b.dataset.j; st.ops = standaardOps(st.jaar); st.tot = 0; vulMenu(); bewaarHot(); } });
