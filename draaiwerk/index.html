@@ -32,6 +32,8 @@ aside:has(#parts.on) .tabs{margin-top:5px}
 @media(max-width:360px){.switches button svg{display:none}.dock #explode{font-size:12px}.dock{gap:1px}}
 .shift{font-size:15px;margin-top:16px}.shifts{display:flex;gap:7px;margin:9px 0 3px}.shifts button{flex:1;background:#f1f5fb;border:1px solid #d5deed;height:40px;font-size:17px}.shifts button.on{background:var(--blue);color:white;border-color:var(--blue)}.shifts button:not(.on):hover{background:#dce9ff}.shift span,.shift small{color:#40516c}.shift small{font-size:13px}
 @media(min-width:1001px) and (max-height:780px){.shift{margin-top:11px}.shifts button{height:36px}.shifts{margin-top:6px}}
+.bikeCount{border-bottom:1px solid var(--line);padding-bottom:7px}.bikeCount label{font-weight:600}.bikeCount select{min-width:72px}.bikeCount+.shift{margin-top:11px}.bikeCount+.setting{border:0}
+@media(min-width:1001px) and (max-height:740px){aside:has(.bikeCount) .tabs{margin-top:4px}aside:has(.bikeCount) .callout{margin:8px 0 12px}.bikeCount+.shift{margin-top:7px}}
 </style></head>
 <body><header><div class="logotype"><span id="brand"></span>Draaiwerk</div><nav id="nav" aria-label="Modellen"></nav><div class="tools"><button id="help" class="square" title="Hulp"></button><button id="full" class="square" title="Volledig scherm"></button></div></header>
 <main><section id="stage" aria-label="Interactief model">
@@ -44,7 +46,7 @@ aside:has(#parts.on) .tabs{margin-top:5px}
 <dialog id="guide"><div class="row"><h2>Zo bedien je het model</h2><button class="close" title="Sluiten"></button></div>
 <p><b>Draai en zoom.</b> Sleep over het model. Gebruik je muiswiel of beweeg twee vingers uit elkaar. Sleep met de rechtermuisknop om het model te verplaatsen. Met de knop onder het minteken herstel je het aanzicht.</p>
 <p><b>Kies Detail.</b> Bekijk de aandrijving van dichtbij. Bij het horloge zie je de twee tandwielparen naast elkaar.</p><p><b>Haal het uit elkaar.</b> Sleep de schuifknop of druk op ‘Uit elkaar’. Kies ‘Onderdelen’ en druk op een oog om een onderdeel weg te nemen. Druk opnieuw om het terug te zetten.</p>
-<p><b>Schakel op de fiets.</b> Kies een versnelling van 1 tot 5. Volg de gele reflector op het achterwiel tijdens één trapronde. In de detailstand zie je hoe de ketting van tandwiel wisselt.</p><p><b>Bekijk de beweging.</b> Klik op een onderdeel voor uitleg. Met de spatiebalk pauzeer of hervat je de animatie. Met de ronde pijl naast de afspeelknop zet je het model terug.</p>
+<p><b>Schakel op de fiets.</b> Kies eerst het aantal versnellingen. Bij één zie je een enkel achtertandwiel zonder derailleur. Bij twee tot vijf schakel je met de cijferknoppen. Volg de gele reflector op het achterwiel tijdens één trapronde. In de detailstand zie je hoe de ketting van tandwiel wisselt.</p><p><b>Bekijk de beweging.</b> Klik op een onderdeel voor uitleg. Met de spatiebalk pauzeer of hervat je de animatie. Met de ronde pijl naast de afspeelknop zet je het model terug.</p>
 <p>De modellen zijn vereenvoudigd. Ook los van elkaar volgen de onderdelen de beweging van het gemonteerde model.</p>
 <button class="primary" id="ok">Verder kijken</button></dialog>
 <script type="module">/*
@@ -605,13 +607,15 @@ function watch(){
  }
  fit=s=>pose(0,-.8*s,6.35+6.6*s,8.84+.51*s,-.19-.11*s,-.27-.77*s)
 }
-const gearing=[30,24,18,15,12];let gearIndex=2,shiftBike
+const setups=[[18],[24,12],[24,18,12],[30,24,18,12],[30,24,18,15,12]]
+let gearing=setups[0],gearIndex=0,shiftBike
 function bike(){
  const frame=part('Frame',B,'Het frame houdt de assen op hun plaats. De achtervork verbindt de trapas met het achterwiel.',0,.94,-1)
  const wheels=part('Wielen',D,'Bij het trappen draait het achterwiel mee met het achtertandwiel. Volg de gele reflector om de omwentelingen te tellen.',0,0,-3.3)
  const cranks=part('Pedalen',D,'Je duwt op de pedalen. De twee traparmen staan recht tegenover elkaar en draaien samen met het kettingblad.',0,0,3.8)
  const front=part('Kettingblad',B,'De 36 tanden op het kettingblad trekken aan de ketting. Eén omwenteling verplaatst de ketting 36 schakels.',.5,-.4,1.12)
- const rear=part('Cassette',G,'De vijf tandwielen vormen samen de cassette. De ketting ligt op het gele tandwiel. Een groter tandwiel achteraan maakt het trappen lichter.',-.5,.2,1.12)
+ const single=gearing.length===1
+ const rear=single?part('Achtertandwiel',G,'Het achtertandwiel heeft 18 tanden. De ketting schuift per trapronde 36 schakels op. Zo draait het achterwiel twee keer rond.',-.5,.2,1.12):part('Cassette',G,'De tandwielen op de achteras vormen samen de cassette. De ketting ligt op het gele tandwiel. Een groter tandwiel achteraan maakt het trappen lichter.',-.5,.2,1.12)
  const chain=part('Ketting',S,'De schakels grijpen in de tanden van beide wielen. De bovenkant van de ketting beweegt bij het trappen naar voren.',0,-1.7,2.52)
  const A=[-3.63,.43,0],F=[4.54,.43,0],L=Math.hypot(A[0],A[1]),shift=Math.atan2(-.43,3.63)
  let rot=[]
@@ -647,24 +651,69 @@ function bike(){
  bar(frame,[3.46,4.24,-1.06],[3.46,4.24,1.06],.08,gun)
  for(let z of [-1,1])bar(frame,[3.46,4.24,z*.65],[3.46,4.24,z*1.35],.128,tire)
  cyl(frame,.264,.754,gun)
- const big=group(front,0,0,.745),small=group(rear,...A)
- const pedal=group(cranks,0,0,.953)
+ const big=group(front,0,0,single?.53:.745),small=group(rear,...A)
+ const pedal=group(cranks,0,0,single?.73:.953)
  let pedals=[]
  for(let sign of [1,-1]){
-  let z=sign===1?0:-1.5
+  let z=sign===1?0:(single?-1.26:-1.5)
   box(pedal,.19,1.54,.12,ink,0,.7*sign,z,.06)
   let pp=group(pedal,0,1.395*sign,z+.32*sign);pedals.push(pp)
   box(pp,.65,.14,.57,tire,0,0,0,.055);box(pp,.41,.068,.017,gold,0,0,.286)
   cyl(pp,.083,.46,steel,0,0,-.17*sign)
  }
  screw(pedal,0,0,.085,.131)
+ if(single){
+  shiftBike=()=>{}
+  small.position.z=.53
+  const N=76
+ function length(m){
+  let r=m*18,q=r/2,b=Math.asin((r-q)/L)
+  return [2*L*cos(b)+r*(PI+2*b)+q*(PI-2*b),r,q,b]
+ }
+ let mod=.052
+ for(let i=0;i<18;i++)mod=length(mod)[0]/(N*PI)
+ let [len,r,q,beta]=length(mod),pitch=PI*mod
+ gear(big,36,mod,.116,blue,.165,6,.206,.576);gear(small,18,mod,.116,gold,.128,5,.155,.573)
+ cyl(small,.154,.37,steel,0,0,-.093);screw(small,0,0,.104,.116)
+ ring(big,.256,.1,.15,gun)
+ let path=group(chain,...A);path.rotation.z=shift;path.position.z=.53
+ const a=PI/2+beta,d1=2*r*a,d2=d1+L*cos(beta),d3=d2+q*(PI-2*beta)
+ function pos(x){
+  if(x<d1)return [L+r*cos(a-x/r),r*sin(a-x/r)]
+  if(x<d2)return [L+r*cos(a)-(x-d1)*cos(beta),-r*sin(a)+(x-d1)*sin(beta)]
+  if(x<d3)return [q*cos(-a-(x-d2)/q),q*sin(-a-(x-d2)/q)]
+  return [q*cos(a)+(x-d3)*cos(beta),q*sin(a)+(x-d3)*sin(beta)]
+ }
+ let links=[]
+ for(let i=0;i<N;i++){
+  const g=group(path)
+  cyl(g,.041,.199,gun,0,0,0,10)
+  for(let s of [-1,1])box(g,pitch+.015,.078,.031,i%2?steel:gun,pitch/2,0,s*.081,0)
+  cyl(g,.026,.018,i===0?red:chrome,0,0,.104,10)
+  links.push(g)
+ }
+ pin(front,[.58,.26,.65],[.105,-.18]);pin(rear,[A[0]-.22,.69,.65],[-.125,.19]);pin(chain,[-1.87,.94,.67],[.032,.22])
+ arrow(front,0,0,.94,.675,1,.28);arrow(rear,A[0],.43,.94,.315,1,.28)
+ anim=t=>{
+  big.rotation.z=shift+a+PI/36-t*TAU
+  small.rotation.z=shift-a+d2/q+PI/18-t*TAU*2
+  pedal.rotation.z=.81-t*TAU
+  pedals.forEach(o=>o.rotation.z=-pedal.rotation.z)
+  rot.forEach(o=>o.rotation.z=-t*TAU*2)
+  let travel=(t*36%N+N)%N
+  links.forEach((g,i)=>{let l=((i+travel)%N)*pitch,[x,y]=pos(l),[nx,ny]=pos((l+pitch)%len);g.position.set(x,y,0);g.rotation.z=Math.atan2(ny-y,nx-x)})
+ }
+ fit=s=>pose(.42,1.04,14.7+1.6*s,7.63+3*s,-.17-.3*s,-.23-.43*s)
+  return
+ }
+ const middle=(gearing.length-1)/2,cogZ=i=>.745+.142*(i-middle)
  const N=92,mod=.047,pitch=PI*mod,r=mod*18
  const derail=part('Derailleur',D,'De derailleur legt de ketting op een ander tandwiel. De twee kleine wieltjes houden de ketting gespannen.',-.45,-.66,1.97)
  gear(big,36,mod,.095,blue,.165,6,.206,.576)
  ring(big,.256,.1,.15,gun)
  cyl(big,.125,.55,steel,0,0,-.192)
  const cassette=gearing.map((n,i)=>{
-  const hub=group(small,0,0,.46+.142*i)
+  const hub=group(small,0,0,cogZ(i))
   const cog=gear(hub,n,mod,.068,gun,.103,n>15?6:0,.113,.645)
   return {hub,cog}
  })
@@ -691,7 +740,7 @@ function bike(){
  const support=box(derail,.132,1,.085,gun,0,0,0,.032)
  let teeth
  function route(k,phi){
- const z=.46+.142*k,q=mod*teeth/2,u=mod*5.5,d=.43-q-.38
+ const z=cogZ(k),q=mod*teeth/2,u=mod*5.5,d=.43-q-.38
  const cs=[[0,0,.745,r],[-3.72+1.12*sin(phi),d-1.12*cos(phi),z,u],[-3.72,d,z,-u],[-3.63,.43,z,q]]
  const ang=cs.map(([x,y,z,R],i)=>{
   let [X,Y,Z,Q]=cs[(i+1)%4]
@@ -708,7 +757,7 @@ function bike(){
  return {pieces,len}
 }
  function solve(k){
-  teeth=gearing[Math.floor(k)]+(gearing[min(4,Math.floor(k)+1)]-gearing[Math.floor(k)])*(k%1)
+  teeth=gearing[Math.floor(k)]+(gearing[min(gearing.length-1,Math.floor(k)+1)]-gearing[Math.floor(k)])*(k%1)
   let lo=-1,hi=1.18
   for(let i=0;i<24;i++){
    const phi=(lo+hi)/2
@@ -755,7 +804,7 @@ function bike(){
   cassette.forEach(({hub:part,cog},i)=>{
    const selected=Math.round(k)===i
    cog.material=finish[selected?2:i%2]
-   part.position.z=.46+.142*i+spacing*(i-2)*.24
+   part.position.z=cogZ(i)+spacing*(i-middle)*.24
    if(selected)phases[i]=hub.a+PI/teeth+(hub.at-t*36*pitch)/hub.R+spin*TAU
    part.rotation.z=phases[i]-spin*TAU
   })
@@ -764,7 +813,7 @@ function bike(){
    g.position.set(p.x,p.y,p.z)
    g.rotation.z=p.a+(p.R<0?PI:0)+PI/11+(p.at-t*36*pitch)/p.R
   })
-  pins[1].v.set(hub.x-hub.R*.58,hub.y+hub.R*.57,hub.z+.05+spacing*(k-2)*.24)
+  pins[1].v.set(hub.x-hub.R*.58,hub.y+hub.R*.57,hub.z+.05+spacing*(k-middle)*.24)
   pins[2].v.set(...pos(guide.at+guide.arc+guide.line+hub.arc+hub.line*.49))
   arcs[1].scale.setScalar(hub.R/.46)
   const travel=(t*36%N+N)%N
@@ -882,7 +931,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="c
 const models=[
  ['Tandwielen','gears',gears,8,'De tanden van het blauwe wiel duwen tegen de tanden van het gele wiel. Zo draaien ze in tegengestelde richting.','Toon één omwenteling'],
  ['Horloge','watch',watch,12,'Twee tandwielparen verbinden de minutenwijzer met de uurwijzer. In dit model duurt een uur 12 seconden op 1×.','Laat één uur verstrijken'],
- ['Fiets','bike',bike,5,'Schakel achteraan. De ketting ligt op het gele tandwiel. Vooraan blijven er 36 tanden.','Trap één keer rond'],
+ ['Fiets','bike',bike,5,'Kies hoeveel tandwielen je achteraan wilt. Vooraan blijven er 36 tanden.','Trap één keer rond'],
  ['Handmixer','mixer',mixer,3.8,'De motor drijft één tandwiel aan. Het tweede draait de andere kant op. Elke as laat een klopper draaien.','Toon één omwenteling'],
  ['Schuifpoort','gate',gate,5,'Het ronde tandwiel duwt tegen de tanden van een rechte lat. De lat neemt de poort mee naar links of rechts.','Open en sluit de poort']]
 $('brand').innerHTML='<svg viewBox="0 0 40 40"><g fill="#1555dd">'+Array.from({length:8},(_,i)=>'<rect x="16" y="1" width="8" height="10" rx="1.8" transform="rotate('+45*i+' 20 20)"/>').join('')+'<circle cx="20" cy="20" r="15.7"/></g><circle cx="20" cy="20" r="8" fill="white"/><circle cx="20" cy="20" r="3.6" fill="#1555dd"/></svg>'
@@ -925,15 +974,22 @@ function panel(){
  }else{
  let sel='<div class="speed"><select id="ratio" title="Aantal tanden van het volgwiel">'+[12,16,24,32].map(n=>'<option value="'+n+'" '+(n===ratio?'selected':'')+'>'+n+' tanden</option>').join('')+'</select>'+icon('down')+'</div>'
  const f=24/ratio,teeth=gearing[gearIndex],roll=String(36/teeth).replace('.',',')
- const shifter='<div class="shift"><div class="row"><b>Versnelling '+(gearIndex+1)+'</b><span>'+teeth+' tanden achteraan</span></div><div class="shifts" role="group" aria-label="Versnelling">'+gearing.map((n,i)=>'<button data-gear="'+i+'" title="'+n+' tanden" aria-label="Versnelling '+(i+1)+', '+n+' tanden" aria-pressed="'+(i===gearIndex)+'" class="'+(i===gearIndex?'on':'')+'">'+(i+1)+'</button>').join('')+'</div><div class="row"><small>Lichter trappen</small><small>Zwaarder trappen</small></div></div>'
+ const setup='<div class="setting bikeCount"><label for="gearCount">Aantal versnellingen</label><div class="speed"><select id="gearCount" aria-label="Aantal versnellingen">'+setups.map((g,i)=>'<option value="'+g.length+'" '+(g===gearing?'selected':'')+'>'+g.length+'</option>').join('')+'</select>'+icon('down')+'</div></div>'
+ const shifter=gearing.length===1?row(4,'18 tanden'):'<div class="shift"><div class="row"><b>Versnelling '+(gearIndex+1)+'</b><span>'+teeth+' tanden achteraan</span></div><div class="shifts" role="group" aria-label="Versnelling">'+gearing.map((n,i)=>'<button data-gear="'+i+'" title="'+n+' tanden" aria-label="Versnelling '+(i+1)+', '+n+' tanden" aria-pressed="'+(i===gearIndex)+'" class="'+(i===gearIndex?'on':'')+'">'+(i+1)+'</button>').join('')+'</div><div class="row"><small>Lichter trappen</small><small>Zwaarder trappen</small></div></div>'
  let [rows,heading,info]=[
  [row(0,'24 tanden')+row(1,sel),'1 draai '+icon('arrow')+' '+String(f).replace('.',',')+(f<=1?' draai':' draaien'),({12:'Het gele wiel heeft half zoveel tanden en draait dus twee keer zo vlug.',16:'Het blauwe wiel verplaatst 24 tanden. Voor het gele wiel is dit anderhalve omwenteling.',24:'Beide wielen hebben evenveel tanden en draaien dus even vlug.',32:'Het gele wiel heeft meer tanden. Het maakt driekwart van een draai per blauwe omwenteling.'})[ratio]],
  [row(1,'12 tanden')+row(3,'40 tanden'),'12 uur voor één ronde','Het eerste paar telt 12 en 36 tanden. Het tweede telt 10 en 40 tanden. De korte wijzer draait dus 3 × 4 = 12 keer trager.'],
- [shifter,'1 trapronde '+icon('arrow')+' '+roll+' wielrondes','36 ÷ '+teeth+' = '+roll+'. '+['Je trapt het lichtst. Handig op een helling.','Je trapt licht. Het wiel draait anderhalve keer rond.','Het achterwiel draait precies twee keer rond.','Je trapt zwaarder en rijdt verder per trapronde.','Je rijdt het verst per trapronde. Je trapt het zwaarst.'][gearIndex]],
+ [setup+shifter,'1 trapronde '+icon('arrow')+' '+roll+' wielrondes','36 ÷ '+teeth+' = '+roll+'. '+({30:'Je trapt het lichtst. Handig op een helling.',24:'Het achterwiel draait anderhalve keer rond.',18:'Volg de gele reflector. Het achterwiel draait twee keer rond.',15:'Je rijdt verder per trapronde dan met 18 tanden.',12:'Je rijdt het verst per trapronde. Je trapt het zwaarst.'})[teeth]],
  [row(2,'20 tanden')+row(3,'20 tanden'),'Even vlug, andersom','Volg de kloppers. Als de ene een volle draai naar links maakt, draait de andere precies één keer naar rechts.'],
  [row(2,'16 tanden')+row(1,'31 tanden'),'Van draaien naar schuiven','Per omwenteling schuift de poort 16 tandafstanden op. De motor draait om bij het einde van de rit.']
  ][idx]
  ui.innerHTML=rows+'<div class="callout"><div class="spinlab">'+icon(idx===4?'arrow':'arrows')+heading+'</div><p>'+info+'</p></div><button id="demo" class="primary"></button>'
+ if($('gearCount'))$('gearCount').onchange=e=>{
+   gearing=setups[Number(e.target.value)-1]
+   gearIndex=gearing.reduce((best,n,i)=>abs(n-teeth)<abs(gearing[best]-teeth)?i:best,0)
+   load(2,true)
+   $('gearCount').focus({preventScroll:true})
+ }
  ui.querySelectorAll('[data-gear]').forEach(btn=>btn.onclick=()=>{
    const next=Number(btn.dataset.gear)
    if(next===gearIndex)return
@@ -1051,7 +1107,7 @@ function draw(){
  if(detail)pose=[
  {x:0,y:-.39+(ratio-12)*.031,width:pose.width,height:pose.height*1.088,a:0,b:0},
  {x:-.5,y:0,width:6.56,height:3.51,a:-.16,b:-.12},
- {x:-1.64,y:-.227,width:7.22,height:4.29,a:-.175,b:-.3},
+ {x:-1.64,y:gearing.length===1?.06:-.227,width:7.22,height:4.29,a:-.175,b:gearing.length===1?-.11:-.3},
  {x:0,y:0,width:4.7,height:3.25,a:1.04,b:-.16},
  {x:0,y:-1.04,width:5.7,height:3.39,a:-.09,b:-.11}
  ][idx]
