@@ -17,6 +17,7 @@
     var totaal = kaarten.length;
     var index = 0;
     var bezig = false;
+    var sinds = 0;
     var kaart = null;
     var tellers = {};
 
@@ -38,7 +39,7 @@
         c.tekst ? el('span', { klas: 'veeg-knop-uitleg', tekst: c.tekst }) : null,
         el('span', { klas: 'veeg-telling' }, [el('span', { klas: 'vh', tekst: 'Kaarten hier: ' }), aantal])
       ]);
-      knop.addEventListener('click', function () { kies(c.id); });
+      knop.addEventListener('click', function () { if (Date.now() - sinds >= WW.DUBBELTIK) kies(c.id); });
       return knop;
     }
 
@@ -105,6 +106,7 @@
         void kaart.offsetWidth;
         kaart.classList.add('schud');
         WW.feedback(fb, 'bijna', 'Nog niet juist. Probeer de andere kant.', k.hint || 'Lees de kaart nog eens.', { focus: false });
+        sinds = Date.now();
       }
     }
 
@@ -115,8 +117,9 @@
       var dx = 0;
 
       k.addEventListener('pointerdown', function (e) {
-        if (bezig || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        if (sleept || bezig || (e.pointerType === 'mouse' && e.button !== 0)) return; // sleept: een tweede vinger
         if (e.target.closest && e.target.closest('.lees-knop')) return;
+        try { k.setPointerCapture(e.pointerId); } catch (x) { /* negeer */ }
         start = { x: e.clientX, id: e.pointerId };
         sleept = false;
         dx = 0;
@@ -126,7 +129,6 @@
         dx = e.clientX - start.x;
         if (!sleept && Math.abs(dx) > 10) {
           sleept = true;
-          try { k.setPointerCapture(e.pointerId); } catch (x) { /* negeer */ }
           k.classList.remove('verschijn', 'schud');
           k.style.transition = 'none';
         }
@@ -158,8 +160,8 @@
 
       k.addEventListener('keydown', function (e) {
         if (ctx.modus !== 'leerling' || cats.length !== 2) return;
-        if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); kies(cats[0].id); }
-        else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); kies(cats[1].id); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) kies(cats[0].id); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) kies(cats[1].id); }
       });
     }
 

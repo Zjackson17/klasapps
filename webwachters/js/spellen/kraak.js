@@ -142,7 +142,7 @@
     function inBeeld(element) {
       if (!element || !element.scrollIntoView || element.hidden) return;
       var r = element.getBoundingClientRect();
-      if (r.bottom > window.innerHeight - 100 || r.top < 0) {
+      if (r.bottom > window.innerHeight - 100 || r.top < baan.getBoundingClientRect().bottom) { // de baan plakt bovenaan
         try { element.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { element.scrollIntoView(); }
       }
     }
@@ -219,6 +219,7 @@
       function toonGroep() {
         var groep = groepen[g];
         var gekozen = 0;
+        sinds = Date.now();
         vraag.textContent = groep.titel;
         keuzes.innerHTML = '';
         keuzes.className = 'kraak-keuzes tegels';
@@ -228,7 +229,7 @@
             el('span', { klas: 'tegel-tekst', tekst: item.tekst })
           ]);
           t.addEventListener('click', function () {
-            if (t.disabled) return;
+            if (t.disabled || Date.now() - sinds < WW.DUBBELTIK) return;
             t.disabled = true;
             t.classList.add('gekozen');
             if (groep.teken) staart += item.tekst;

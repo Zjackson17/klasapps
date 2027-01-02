@@ -11,6 +11,7 @@
 
   function toon(doel, o, ctx) {
     var gekozen = null;
+    var sinds = 0;
     var geplaatst = 0;
     var totaal = (o.kaartjes || []).length;
     var vakken = {};
@@ -118,6 +119,8 @@
       li._knop = knop;
       knop.addEventListener('click', function () {
         if (knop._wasSlepen) { knop._wasSlepen = false; return; }
+        if (gekozen === li && Date.now() - sinds < WW.DUBBELTIK) return; // dubbele tik: het kaartje blijft gekozen
+        sinds = Date.now();
         selecteer(li);
       });
       maakSleepbaar(li, knop);
@@ -136,6 +139,7 @@
       /* Scrol mee als je het kaartje naar de rand van het scherm sleept. */
       function scrolRand() {
         if (!bewogen) { scrollLus = null; return; }
+        if (!document.body.contains(li)) { opruimen(); return; } // er kwam een ander scherm tijdens het slepen
         var rand = 70;
         var stap = 0;
         if (laatsteY > window.innerHeight - rand) stap = 14;
@@ -164,7 +168,8 @@
       }
 
       knop.addEventListener('pointerdown', function (e) {
-        if (knop.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        if (bewogen || knop.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return; // bewogen: een tweede vinger
+        try { knop.setPointerCapture(e.pointerId); } catch (x) { /* negeer */ }
         start = { x: e.clientX, y: e.clientY, id: e.pointerId };
         bewogen = false;
       });
@@ -174,7 +179,6 @@
         var dy = e.clientY - start.y;
         if (!bewogen && (dx * dx + dy * dy) > 100) {
           bewogen = true;
-          try { knop.setPointerCapture(e.pointerId); } catch (x) { /* negeer */ }
           kloon = knop.cloneNode(true);
           kloon.classList.add('sleep-kloon');
           kloon.setAttribute('aria-hidden', 'true');

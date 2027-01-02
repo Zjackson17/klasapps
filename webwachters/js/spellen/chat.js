@@ -200,7 +200,9 @@
         items[i + 1].classList.add('verschijn');
         i++;
       }
-      if (items[i].scrollIntoView) items[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      var li = items[i];
+      /* Even wachten: een nieuwe stap scrolt eerst naar boven. */
+      if (li.scrollIntoView) setTimeout(function () { li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 0);
     }
     function klaarMetLezen() {
       vraagBlok.hidden = false;

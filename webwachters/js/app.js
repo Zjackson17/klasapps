@@ -64,6 +64,32 @@
   /* Een tweede tik binnen deze tijd (ms) is een dubbele tik, geen nieuwe keuze. */
   WW.DUBBELTIK = 350;
 
+  /* De tweede tik van een dubbele tik komt soms op een nieuw scherm terecht. Op dezelfde plek telt hij dan niet.
+     timeStamp is het moment van de tik zelf, ook als een traag toestel de tik pas later verwerkt. */
+  var nieuwScherm = false;
+  var vorigeTik = null;
+  document.addEventListener('click', function (e) {
+    var v = vorigeTik;
+    if (nieuwScherm && v && e.timeStamp - v.t < WW.DUBBELTIK && Math.abs(v.x - e.clientX) + Math.abs(v.y - e.clientY) < 40) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    nieuwScherm = false;
+    vorigeTik = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+  }, true);
+
+  /* Enter ingedrukt houden is één keuze, geen reeks. */
+  document.addEventListener('keydown', function (e) { if (e.repeat && e.key === 'Enter') e.preventDefault(); }, true);
+
+  /* Wie de muis verschuift tijdens het klikken, versleept anders de link en dan telt de klik niet. */
+  document.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+  /* Lang drukken op een aanraakbord opent geen menu over het spel. In de leerkrachtenhoek en het invulvak wel. */
+  document.addEventListener('contextmenu', function (e) {
+    if (e.target.tagName !== 'INPUT' && !document.documentElement.classList.contains('modus-leerkracht')) e.preventDefault();
+  });
+
   WW.letter = function (i) { return 'ABCDEFGH'.charAt(i); };
 
   /* ------------------------------------------------------------------ */
@@ -472,6 +498,7 @@
     ]);
     knop.addEventListener('click', function (e) {
       e.stopPropagation();
+      if (e.detail > 1) return; // dubbelklik: niet meteen weer stoppen
       if (spraak.actieveKnop() === knop) { spraak.stop(); return; }
       var t = typeof bron === 'function' ? bron() : bron;
       var lijst = (Array.isArray(t) ? t : [t]).filter(Boolean);
@@ -692,6 +719,7 @@
       kop.setAttribute('tabindex', '-1');
       try { kop.focus({ preventScroll: true }); } catch (e) { kop.focus(); }
     }
+    nieuwScherm = true;
   }
 
   function paginaKop(titel, tekst) {
@@ -1280,6 +1308,7 @@
           kop.setAttribute('tabindex', '-1');
           try { kop.focus({ preventScroll: true }); } catch (e) { kop.focus(); }
         }
+        nieuwScherm = true;
         if (richting !== 0 && WW.geluid && i > 0) WW.geluid.speel('tik');
         if (staat.autoLees) {
           setTimeout(function () {
@@ -1369,15 +1398,21 @@
         }, 'Toon het antwoord');
 
         var vraagTekst = [s.vraag].concat(s.opties.map(function (t, i) { return WW.letter(i) + ': ' + t; }));
-        raster.appendChild(el('div', { klas: 'stem-paneel' }, [
+        var paneel = el('div', { klas: 'stem-paneel' }, [
           el('p', { klas: 'stem-label' }, [el('span', { 'aria-hidden': 'true', tekst: '✋ ' }), 'Stemronde']),
           el('div', { klas: 'met-lees' }, [el('h2', { klas: 'stem-vraag', tekst: s.vraag }), WW.leesKnop(vraagTekst)]),
           WW.tekstBlok('p', 'Kies met je hand of met je kaartje: A, B of C.', { klas: 'stem-instructie' }),
           kaarten,
           toonKnop,
           uitleg
-        ]));
+        ]);
+        raster.appendChild(paneel);
         doel.appendChild(raster);
+        /* Op een laag scherm vallen de antwoorden onder de onderste balk. Even wachten: een nieuwe stap scrolt eerst naar boven. */
+        setTimeout(function () {
+          var wat = paneel.scrollHeight > paneel.clientHeight + 1 ? kaarten : paneel; // op een groter scherm scrolt het paneel zelf
+          if (wat.scrollIntoView) wat.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }, 0);
       }
 
       function toonGesprek(doel, stap) {

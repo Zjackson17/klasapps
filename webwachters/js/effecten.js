@@ -20,7 +20,8 @@
       if (!AC) return null;
       try { audio = new AC(); } catch (e) { return null; }
     }
-    if (audio.state === 'suspended') { try { audio.resume(); } catch (e) { /* negeer */ } }
+    /* 'suspended', of op een iPad 'interrupted' na de slaapstand */
+    if (audio.state !== 'running') { try { audio.resume(); } catch (e) { /* negeer */ } }
     return audio;
   }
 
