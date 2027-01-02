@@ -3,48 +3,54 @@
 <title>Draaiwerk | Tandwielen in 3D</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
-:root{--ink:#17243a;--sub:#46576e;--blue:#1555dd;--line:#dde4ed;--pale:#eaf1ff;--gold:#dc911b;--paper:#f3f6fa;font:16px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink)}
-body{margin:0;background:var(--paper)}button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{border:0;background:none;font-weight:600;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;transition:background .16s,color .16s}button{border-radius:11px}button:hover,select:hover{background:#edf1f7;color:#1547bd}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #65a2ff;outline-offset:3px}svg{width:21px;height:21px;flex-shrink:0;vertical-align:middle}button.on{color:var(--blue);background:var(--pale)}header,nav,.tools,.row,.dock,.switches,.logotype,.tabs,.spinlab,.setting{display:flex;align-items:center}
+html,body{overscroll-behavior:none}:root{--ink:#17243a;--sub:#46576e;--blue:#1555dd;--line:#dde4ed;--pale:#eaf1ff;--gold:#dc911b;--paper:#f3f6fa;font:16px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+body{margin:0;background:var(--paper)}button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{border:0;background:none;font-weight:600;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;touch-action:manipulation;transition:background .16s,color .16s}button{border-radius:11px}button:hover,select:hover{background:#edf1f7;color:#1547bd}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #65a2ff;outline-offset:3px}svg{width:21px;height:21px;flex-shrink:0;vertical-align:middle}button.on{color:var(--blue);background:var(--pale)}header,nav,.tools,.row,.dock,.switches,.logotype,.tabs,.spinlab,.setting{display:flex;align-items:center}
 header{height:80px;padding:0 2.45vw;background:white;border-bottom:1px solid var(--line);justify-content:space-between;position:relative;z-index:5}
 .logotype{gap:10px;font-size:25px;letter-spacing:-1.1px;font-weight:750}.logotype svg{width:38px;height:38px}
 nav{gap:6px}nav button{padding:12px clamp(11px,1.3vw,26px);font-size:15px;color:#46566c}nav button svg{width:23px;height:23px}.tools{gap:10px}.square,.close{width:40px;height:40px}.tools button{border:1px solid var(--line);border-radius:50%}
-main{position:relative;height:calc(100dvh - 80px);min-height:570px;display:grid;grid-template-columns:1fr clamp(342px,28vw,432px);padding-right:2.45vw;align-items:center;background:radial-gradient(ellipse at 38% 38%,#fff9,transparent 71%),linear-gradient(160deg,#f6f9fc,#ecf1f7)}
-main:before{content:"";position:absolute;inset:0;background:radial-gradient(#9daec44f .95px,transparent 1.15px) center / 23px 23px;pointer-events:none;mask-image:linear-gradient(to bottom,#0008,#000 38%,#000b)}
-#stage{position:relative;height:100%;min-width:0;overflow:hidden}#space{position:absolute;inset:0;touch-action:none;cursor:grab}#space:active{cursor:grabbing}canvas,#labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#view{filter:drop-shadow(7px 21px 14px rgba(17,30,52,.19))}#labels{overflow:hidden}.pin{position:absolute;font-size:14px;background:white;box-shadow:0 3px 12px #00000012,0 1px 3px #00000010;border:1px solid #dfe5ec;border-radius:9px;padding:8px 13px;pointer-events:auto}.pin:before,.dot{content:"";width:10px;height:10px;background:var(--c);border-radius:50%;flex:none}.pin svg{position:absolute;overflow:visible;pointer-events:none;left:0;top:0;width:1px;height:1px}
+main{position:relative;height:calc(100vh - 80px);height:calc(100dvh - 80px);min-height:570px;display:grid;grid-template-columns:1fr clamp(342px,28vw,432px);padding-right:2.45vw;align-items:center;background:radial-gradient(ellipse at 38% 38%,#fff9,transparent 71%),linear-gradient(160deg,#f6f9fc,#ecf1f7)}
+main:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(#9daec44f .95px,transparent 1.15px) center / 23px 23px;pointer-events:none;mask-image:linear-gradient(to bottom,#0008,#000 38%,#000b)}
+#stage{position:relative;height:100%;min-width:0;overflow:hidden;-webkit-user-select:none;user-select:none}#space{position:absolute;top:0;right:0;bottom:0;left:0;touch-action:none;cursor:grab;outline-offset:-4px}#space:active{cursor:grabbing}canvas,#labels{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}#view{filter:drop-shadow(7px 21px 14px rgba(17,30,52,.19))}#labels{overflow:hidden}.pin{position:absolute;font-size:14px;background:white;box-shadow:0 3px 12px #00000012,0 1px 3px #00000010;border:1px solid #dfe5ec;border-radius:9px;padding:8px 13px;pointer-events:auto}.pin:before,.dot{content:"";width:10px;height:10px;background:var(--c);border-radius:50%;flex:none}.pin svg{position:absolute;overflow:visible;pointer-events:none;left:0;top:0;width:1px;height:1px}
 .switches,.zoom,.dock,.hint,#focus{position:absolute;z-index:2}.switches{left:2.45vw;top:28px;gap:10px}.switches button,.zoom,.dock,#focus{background:white;border:1px solid #dfe5ec;box-shadow:0 2px 6px #00000006,0 4px 15px #00000006}.switches button{height:42px;padding:0 14px;font-size:14px}.switches button.on{color:var(--blue);border-color:#bcd3ff;background:#f1f6ff}.switches button:hover,.zoom button:hover{background:#e5edfc}.switches svg{width:18px}.zoom{right:25px;top:28px;border-radius:12px;display:grid;padding:2px}.zoom button{width:40px;height:39px}.zoom button+button{border-top:1px solid #ebeff3;border-radius:0}.zoom button:last-child{border-radius:0 0 10px 10px}
 .dock{bottom:59px;left:50%;transform:translateX(-50%);border-radius:20px;gap:10px;padding:12px 20px 12px 13px;box-shadow:0 8px 26px #00000012,0 2px 4px #00000009}
-#play,.primary{color:white;background:var(--blue)}#play{width:48px;height:48px;border-radius:50%;flex:none;box-shadow:0 3px 6px #00000018}#play:hover,.primary:hover{background:#1046ce}#play svg{width:24px;height:24px}.speed{position:relative}.speed svg{position:absolute;right:6px;top:10px;pointer-events:none;width:15px}.speed select{font-size:15px;text-align:center;padding:0 24px 0 7px;appearance:none;border-radius:8px;height:40px}.divider{height:32px;width:1px;background:var(--line);margin:0 8px}.dock #explode{padding:8px 5px;font-size:15px}.dock input{width:clamp(100px,10vw,190px);appearance:none;height:6px;background:linear-gradient(to right,var(--blue) var(--progress,0%),#dce4ef var(--progress,0%));border-radius:5px;margin:12px 4px}.dock input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:3px solid white;box-shadow:0 1px 5px #00000042;background:var(--blue);border-radius:50%}.hint{bottom:20px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--sub);white-space:nowrap;pointer-events:none}.hint svg{height:16px;margin-right:4px}.hint span{margin:0 10px}
+#play,.primary{color:white;background:var(--blue)}#play{width:48px;height:48px;border-radius:50%;flex:none;box-shadow:0 3px 6px #00000018}#play:hover,.primary:hover{background:#1046ce}#play svg{width:24px;height:24px}.speed{position:relative}.speed svg{position:absolute;right:6px;top:10px;pointer-events:none;width:15px}.speed select{font-size:15px;text-align:center;padding:0 24px 0 7px;-webkit-appearance:none;appearance:none;border-radius:8px;height:40px}.divider{height:32px;width:1px;background:var(--line);margin:0 8px}.dock #explode{padding:8px 5px;font-size:15px}.dock input{width:clamp(100px,10vw,190px);-webkit-appearance:none;appearance:none;height:6px;background:linear-gradient(to right,var(--blue) var(--progress,0%),#dce4ef var(--progress,0%));border-radius:5px;margin:12px 4px}.dock input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border:3px solid white;box-shadow:0 1px 5px #00000042;background:var(--blue);border-radius:50%}.hint{bottom:20px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--sub);white-space:nowrap;pointer-events:none}.hint svg{height:16px;margin-right:4px}.hint span{margin:0 10px}
 aside{position:relative;background:#fff;padding:clamp(23px,2.1vw,36px);border:1px solid #dfe6ef;border-radius:24px;box-shadow:0 10px 34px #0000000a,0 2px 5px #00000004;max-height:calc(100% - 48px);overflow:auto;scrollbar-width:thin}
 .row,.setting{justify-content:space-between;gap:10px}
 .eyebrow{font-size:12px;letter-spacing:1.55px;font-weight:750;text-transform:uppercase;color:var(--blue)}
 #count{display:flex;align-items:center;gap:6px}#count i{height:5px;width:15px;border-radius:4px;background:#dfe6f0}#count i.active{background:var(--blue);width:26px}
 h1,h2,p{margin:0}h1{font-size:clamp(30px,2.65vw,42px);line-height:1.16;letter-spacing:-1.45px;margin:13px 0 12px}p{color:var(--sub);font-size:16px;line-height:1.55}.tabs{gap:24px;border-bottom:1px solid var(--line);margin:21px 0 12px}.tabs button{padding:11px 1px;color:#4d6079;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1px;font-size:15px}.tabs button.on{color:var(--blue);border-color:var(--blue);background:none}
-.setting{min-height:51px;font-size:15px}.setting+.setting{border-top:1px solid #eef1f6}.setting button{font-weight:500;gap:10px;white-space:normal;text-align:left}.setting strong{font-weight:650;white-space:nowrap}.setting select{appearance:none;padding:6px 26px 6px 10px;border:1px solid var(--line);border-radius:8px}.setting .speed svg{top:8px;right:8px}.callout{border-radius:14px;margin:14px 0 22px;background:#eef4ff;padding:17px 18px}.callout p{font-size:15px;color:#374d6e;line-height:1.48}.spinlab{font-weight:700;gap:9px;font-size:16px;margin-bottom:8px;color:#163d86;flex-wrap:wrap}.spinlab svg{width:20px}.primary{width:100%;font-size:15px;padding:13px;border-radius:12px;min-height:49px}.part{display:flex;gap:6px;align-items:center;border-bottom:1px solid #eef1f6}.part button:first-child{padding:11px 4px;justify-content:flex-start;flex:1;font-size:15px}.part .square{color:#516178}.part.off{color:#5d6878;background:#f6f7fa}.part.active button:first-child{color:var(--blue)}.detail{margin-top:14px;border-radius:11px;padding:14px;background:#f2f6fc}.detail p{font-size:15px;margin-top:3px}.textbtn{font-size:14px;color:var(--blue);padding:8px 0}.part svg{width:18px}.part .dot{margin-right:3px}
+.setting{min-height:51px;font-size:15px}.setting+.setting{border-top:1px solid #eef1f6}.setting button{font-weight:500;gap:10px;white-space:normal;text-align:left}.setting strong{font-weight:650;white-space:nowrap}.setting select{-webkit-appearance:none;appearance:none;padding:6px 26px 6px 10px;border:1px solid var(--line);border-radius:8px}.setting .speed svg{top:8px;right:8px}.callout{border-radius:14px;margin:14px 0 22px;background:#eef4ff;padding:17px 18px}.callout p{font-size:15px;color:#374d6e;line-height:1.48}.spinlab{font-weight:700;gap:9px;font-size:16px;margin-bottom:8px;color:#163d86;flex-wrap:wrap}.spinlab svg{width:20px}.primary{width:100%;font-size:15px;padding:13px;border-radius:12px;min-height:49px}.part{display:flex;gap:6px;align-items:center;border-bottom:1px solid #eef1f6}.part button:first-child{padding:11px 4px;justify-content:flex-start;flex:1;font-size:15px}.part .square{color:#516178}.part.off{color:#5d6878;background:#f6f7fa}.part.active button:first-child{color:var(--blue)}.detail{margin-top:14px;border-radius:11px;padding:14px;background:#f2f6fc}.detail p{font-size:15px;margin-top:3px}.textbtn{font-size:14px;color:var(--blue);padding:8px 0}.part svg{width:18px}.part .dot{margin-right:3px}
 dialog{border:none;border-radius:24px;color:var(--ink);padding:28px;max-width:min(460px,94%);box-shadow:0 12px 70px #00000030}dialog::backdrop{background:#0d203966;backdrop-filter:blur(5px)}dialog p{margin:14px 0}dialog b{color:var(--ink)}.close{background:var(--paper)}[hidden]{display:none!important}
-@media(min-width:1001px) and (max-height:780px){header{height:68px}main{height:calc(100dvh - 68px)}aside{padding:22px;max-height:calc(100% - 24px)}.tabs{margin:12px 0 6px}.setting{min-height:46px}.callout{margin:8px 0 15px;padding:12px 16px}h1{margin:8px 0;font-size:32px}.dock{bottom:44px;padding:9px 16px 9px 10px}.hint{bottom:12px}.part button:first-child{padding:8px 4px}}
+dialog:not([open]){display:none}.los{display:block;position:fixed;z-index:9;top:50%;left:50%;width:94%;max-height:94%;transform:translate(-50%,-50%);overflow:auto;background:white;box-shadow:0 0 0 200vmax #0d203966}
+.nogap button:not([title])>svg,.nogap .dot,.nogap .pin:before{margin-right:8px}.nogap nav>*+*,.nogap .tools>*+*,.nogap .switches>*+*,.nogap .dock>*+*,.nogap .shifts>*+*,.nogap #count>*+*{margin-left:8px}.nogap .tabs>*+*{margin-left:24px}.nogap .spinlab svg{margin:0 7px}.nogap #brand{margin-right:9px}
+@media(min-width:1001px) and (max-height:780px){header{height:68px}main{height:calc(100vh - 68px);height:calc(100dvh - 68px);min-height:480px}aside{padding:22px;max-height:calc(100% - 24px)}.tabs{margin:12px 0 6px}.setting{min-height:46px}.callout{margin:8px 0 15px;padding:12px 16px}h1{margin:8px 0;font-size:32px}.dock{bottom:44px;padding:9px 16px 9px 10px}.hint{bottom:12px}.part button:first-child{padding:8px 4px}}
 @media(max-width:1140px){nav{gap:2px}nav button{padding:11px;font-size:14px;gap:6px}.logotype{font-size:21px}.tools{gap:5px}.tools button{height:35px;width:35px}}
-@media(max-width:1000px){header{height:114px;flex-wrap:wrap;padding:6px 18px}nav{order:3;width:100%;justify-content:space-around}nav button{flex:1}.logotype svg{width:32px;height:32px}main{display:block;height:auto;padding:0 0 16px}#stage{height:clamp(450px,63dvh,740px)}aside{max-height:none;width:calc(100% - 32px);max-width:680px;margin:auto}.switches,.zoom{top:14px}.zoom{right:14px}.dock{bottom:38px}.hint{bottom:9px}}
-@media(max-width:620px){header{height:118px;padding:4px 10px;gap:3px}nav button{flex-direction:column;font-size:clamp(10px,2.9vw,13px);padding:6px 2px;gap:2px}nav button svg{width:21px;height:21px}.switches{left:12px;gap:6px}.switches button{padding:0 10px;height:36px;font-size:13px}.zoom button{width:32px;height:33px}.dock{padding:8px;gap:4px;width:calc(100% - 24px);justify-content:space-between;border-radius:16px}.dock input{min-width:46px;width:18vw;margin:0 8px 0 4px}#play{width:38px;height:38px}.dock #explode{font-size:13px;gap:5px}.dock .square{width:30px}.divider{margin:0 3px}.speed select{font-size:14px;padding:0 16px 0 2px}.speed svg{right:1px}.hint{font-size:12px}.pin{font-size:12px;padding:5px 8px;gap:5px}.dot,.pin:before{width:8px;height:8px}#stage{height:clamp(410px,56dvh,560px)}aside{padding:20px}.dock #explode svg{display:none}.tabs{margin-top:12px}}
+@media(max-width:1000px){header{height:114px;flex-wrap:wrap;padding:6px 18px}nav{order:3;width:100%;justify-content:space-around}nav button{flex:1}.logotype svg{width:32px;height:32px}main{display:block;height:auto;padding:0 0 16px}#stage{height:clamp(450px,63vh,740px);height:clamp(450px,63dvh,740px)}aside{max-height:none;width:calc(100% - 32px);max-width:680px;margin:auto}.switches,.zoom{top:14px}.zoom{right:14px}.dock{bottom:38px}.hint{bottom:9px}}
+@media(max-width:620px),(min-width:530px) and (max-width:1000px) and (max-height:500px){header{height:118px;padding:4px 10px;gap:3px}nav button{flex-direction:column;font-size:clamp(10px,2.9vw,13px);padding:6px 2px;gap:2px}nav button svg{width:21px;height:21px}.switches{left:12px;gap:6px}.switches button{padding:0 10px;height:36px;font-size:13px}.zoom button{width:32px;height:33px}.dock{padding:8px;gap:4px;width:calc(100% - 24px);justify-content:space-between;border-radius:16px}.dock input{min-width:46px;width:18vw;margin:0 8px 0 4px}#play{width:44px;height:44px}.dock #explode{font-size:13px;gap:5px}.dock .square{width:30px}.divider{margin:0 3px}.speed select{font-size:14px;padding:0 16px 0 2px}.speed svg{right:1px}.hint{font-size:12px}.pin{font-size:12px;padding:5px 8px;gap:5px}.dot,.pin:before{width:8px;height:8px}#stage{height:clamp(410px,56vh,560px);height:clamp(410px,56dvh,560px)}aside{padding:20px}.dock #explode svg{display:none}.tabs{margin-top:12px}}
 aside:has(#parts.on) #desc{display:none}
 aside:has(#parts.on) .tabs{margin-top:5px}
 @media(min-width:1001px) and (max-height:740px){aside:has(#parts.on) h1{font-size:26px}aside:has(#parts.on) .eyebrow,aside:has(#parts.on) #count{display:none}.part .square{height:34px}.detail{margin-top:8px;padding:10px}.part button:first-child{padding:6px 4px}}
-@media(max-width:620px){.switches button{padding:0 8px;gap:4px}.switches{gap:4px}.switches svg{width:15px}.switches{max-width:calc(100% - 72px)}}
+@media(max-width:620px),(min-width:530px) and (max-width:1000px) and (max-height:500px){.switches button{padding:0 8px;gap:4px}.switches{gap:4px}.switches svg{width:15px}.switches{max-width:calc(100% - 72px)}}
 @media(max-width:360px){.switches button svg{display:none}.dock #explode{font-size:12px}.dock{gap:1px}}
 .shift{font-size:15px;margin-top:16px}.shifts{display:flex;gap:7px;margin:9px 0 3px}.shifts button{flex:1;background:#f1f5fb;border:1px solid #d5deed;height:40px;font-size:17px}.shifts button.on{background:var(--blue);color:white;border-color:var(--blue)}.shifts button:not(.on):hover{background:#dce9ff}.shift span,.shift small{color:#40516c}.shift small{font-size:13px}
 @media(min-width:1001px) and (max-height:780px){.shift{margin-top:11px}.shifts button{height:36px}.shifts{margin-top:6px}}
 .bikeCount{border-bottom:1px solid var(--line);padding-bottom:7px}.bikeCount label{font-weight:600}.bikeCount select{min-width:72px}.bikeCount+.shift{margin-top:11px}.bikeCount+.setting{border:0}
 @media(min-width:1001px) and (max-height:740px){aside:has(.bikeCount) .tabs{margin-top:4px}aside:has(.bikeCount) .callout{margin:8px 0 12px}.bikeCount+.shift{margin-top:7px}}
+@media(any-pointer:coarse){.tools button,.square,.close,.part .square,.dock .square,.zoom button{width:44px;height:44px}.switches button,.speed select,.setting select,.shifts button{height:44px}.speed select{min-width:44px}.speed svg,.setting .speed svg{top:12px}.dock #explode,.part button:first-child,.setting button,.textbtn{min-height:44px}.dock input{height:44px;border:solid transparent;border-width:19px 0;background-clip:padding-box;margin:0 4px}.close,.dock .square{flex:none}.pin:after{content:"";position:absolute;top:-8px;right:0;bottom:-8px;left:0}}
+@media(any-pointer:coarse) and (max-width:620px){.zoom button{width:34px;position:relative}.zoom button:after{content:"";position:absolute;top:0;right:0;bottom:0;left:-10px}}
+@media(min-width:530px) and (max-width:1000px) and (max-height:500px){header{height:52px;flex-wrap:nowrap}nav{order:0;flex:1}nav button{padding:3px 2px;gap:0;font-size:12px}.logotype{font-size:17px;gap:6px}.logotype svg{width:26px;height:26px}main{display:grid;grid-template-columns:minmax(0,1fr) max(230px,40%);height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:0;padding:0 8px 0 0}#stage{height:100%}.dock{bottom:10px}.hint{display:none}aside{width:auto;max-height:calc(100% - 12px);margin:0;padding:14px 12px;border-radius:16px}.shifts{gap:4px}.eyebrow{letter-spacing:.5px;white-space:nowrap}h1{font-size:25px;margin:5px 0 7px}}
+@media(min-width:1500px) and (min-height:900px){header,aside,.switches,.zoom,.dock,.hint,dialog{zoom:1.25}main{height:calc(100vh - 100px);height:calc(100dvh - 100px);padding-right:3.06vw;grid-template-columns:1fr clamp(428px,35vw,540px)}aside{max-height:calc(100% - 24px)}.pin{font-size:18px;padding:10px 16px}}
 </style></head>
 <body><header><div class="logotype"><span id="brand"></span>Draaiwerk</div><nav id="nav" aria-label="Modellen"></nav><div class="tools"><button id="help" class="square" title="Hulp"></button><button id="full" class="square" title="Volledig scherm"></button></div></header>
 <main><section id="stage" aria-label="Interactief model">
-<div id="space"><canvas id="view"></canvas><div id="labels"></div></div>
+<div id="space" tabindex="0" role="group" aria-label="3D-model. Draai het met de pijltjestoetsen."><canvas id="view"></canvas><div id="labels"></div></div>
 <div class="switches"><button id="tags" class="on"></button><button id="arrows"></button><button id="detailBtn"></button></div>
 <div class="zoom"><button id="plus" title="Inzoomen"></button><button id="minus" title="Uitzoomen"></button><button id="home" title="Herstel aanzicht"></button></div>
-<div class="dock"><button id="play"></button><button id="reset" class="square" title="Terug naar de start"></button><div class="speed"><select id="speed" title="Afspeelsnelheid"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div><i class="divider"></i><button id="explode"></button><input id="spread" aria-label="Onderdelen uit elkaar schuiven" type="range" min="0" max="100" value="0"></div>
+<div class="dock"><button id="play"></button><button id="reset" class="square" title="Terug naar de start"></button><div class="speed"><select id="speed" title="Afspeelsnelheid" aria-label="Afspeelsnelheid"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div><i class="divider"></i><button id="explode"></button><input id="spread" aria-label="Onderdelen uit elkaar schuiven" type="range" min="0" max="100" value="0"></div>
 <div class="hint" id="hint"></div></section>
 <aside><div class="row"><div id="number" class="eyebrow"></div><div id="count"></div></div><h1 id="title"></h1><p id="desc"></p><div class="tabs"><button class="on" id="learn">Werking</button><button id="parts">Onderdelen</button></div><div id="content"></div></aside></main>
-<dialog id="guide"><div class="row"><h2>Zo bedien je het model</h2><button class="close" title="Sluiten"></button></div>
-<p><b>Draai en zoom.</b> Sleep over het model. Gebruik je muiswiel of beweeg twee vingers uit elkaar. Sleep met de rechtermuisknop om het model te verplaatsen. Met de knop onder het minteken herstel je het aanzicht.</p>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="row"><h2 id="guideTitle">Zo bedien je het model</h2><button class="close" title="Sluiten"></button></div>
+<p><b>Draai en zoom.</b> Sleep over het model of gebruik de pijltjestoetsen. Gebruik je muiswiel of beweeg twee vingers uit elkaar. Sleep met de rechtermuisknop om het model te verplaatsen. Met de knop onder het minteken herstel je het aanzicht.</p>
 <p><b>Kies Detail.</b> Bekijk de aandrijving van dichtbij. Bij het horloge zie je de twee tandwielparen naast elkaar.</p><p><b>Haal het uit elkaar.</b> Sleep de schuifknop of druk op ‘Uit elkaar’. Kies ‘Onderdelen’ en druk op een oog om een onderdeel weg te nemen. Druk opnieuw om het terug te zetten.</p>
 <p><b>Schakel op de fiets.</b> Kies eerst het aantal versnellingen. Bij één zie je een enkel achtertandwiel zonder derailleur. Bij twee tot vijf schakel je met de cijferknoppen. Volg de gele reflector op het achterwiel tijdens één trapronde. In de detailstand zie je hoe de ketting van tandwiel wisselt.</p><p><b>Bekijk de beweging.</b> Klik op een onderdeel voor uitleg. Met de spatiebalk pauzeer of hervat je de animatie. Met de ronde pijl naast de afspeelknop zet je het model terug.</p>
 <p>De modellen zijn vereenvoudigd. Ook los van elkaar volgen de onderdelen de beweging van het gemonteerde model.</p>
@@ -382,16 +388,30 @@ class RoundedBoxGeometry extends BoxGeometry {
 }
 
 
+{// Chrome voor 84 en iPadOS voor 14.5 kennen geen tussenruimte (gap) in een rij
+ const rij=document.createElement('div');rij.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute'
+ rij.append(document.createElement('i'),document.createElement('i'));document.body.append(rij)
+ if(!rij.scrollHeight)document.body.className='nogap';rij.remove()
+}
 const $=id=>document.getElementById(id), PI=Math.PI,TAU=PI*2,{sin,cos,abs,min,max,sqrt}=Math, V=(...a)=>new T.Vector3(...a), clamp=(x,a,b)=>max(a,min(x,b))
-const renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,alpha:true,powerPreference:'high-performance'})
+let renderer
+try{renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){
+ document.querySelector('.tools').hidden=true
+ document.querySelector('main').innerHTML='<aside style="grid-column:1/-1;margin:auto"><h1>Geen 3D</h1><p>Dit toestel kan de modellen niet tonen: de browser heeft geen 3D. Werk de browser bij of neem een ander toestel.</p></aside>'
+ throw e
+}
 renderer.setPixelRatio(min(devicePixelRatio,2))
 renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.14
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,150)
 camera.position.z=60
-const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment()
-scene.environment=pm.fromScene(room,.03).texture
-room.dispose();pm.dispose()
+function mirror(){
+ const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment()
+ scene.environment=pm.fromScene(room,.03).texture
+ room.dispose();pm.dispose()
+}
+mirror()
+$('view').addEventListener('webglcontextrestored',()=>{mirror();dirty=true})// de videokaart was even weg: de weerspiegeling in het metaal opnieuw maken en tekenen
 function light(c,x,y,z,k){let l=new T.DirectionalLight(c,k);l.position.set(x,y,z);scene.add(l)}
 scene.add(new T.HemisphereLight(0xfffaff,0xd4e1ff,.56))
 light(0xfffaff,-4,7,5,2.1);light(0xccddff,6,2,1,1.25);light(0xfff6e8,1,4,-4,2.5)
@@ -494,7 +514,7 @@ function arrow(p,x,y,z,r,dir=1,phase=0){
 }
 function dispose(){
  if(root){let geos=new Set();root.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material?.map){o.material.map.dispose();o.material.dispose()}});geos.forEach(g=>g.dispose());scene.remove(root)}
- root=group(scene);parts=[];pins=[];arcs=[];$('labels').replaceChildren()
+ root=group(scene);parts=[];pins=[];arcs=[];$('labels').textContent=''
 }
 function badge(p,x,y,z,w,h,write){
  let c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w)
@@ -546,7 +566,7 @@ function watch(){
  const mins=part('Minutenrad',B,'Het uurwerk drijft dit rad met 12 tanden aan. De lange wijzer zit op dezelfde as. Eén volledige draai duurt een uur.',0,0,-1.7)
  const bridge=part('Tussenwielen',S,'Het grote tussenwiel heeft 36 tanden. Het kleine heeft er 10. Ze zitten vast op dezelfde as en draaien dus even vlug.',0,0,.1)
  const hrs=part('Urenrad',G,'Het kleine tussenwiel drijft het urenrad met 40 tanden aan. De korte wijzer draait één keer per twaalf uur.',0,0,1.95)
- const face=part('Cijferring',D,'De twaalf grote strepen geven de uren aan. De zestig kleine posities verdelen een uur in minuten.',0,0,3.65)
+ const face=part('Cijferring',D,'De twaalf grote strepen geven de uren aan. Alle zestig strepen samen verdelen een uur in minuten.',0,0,3.65)
  const hands=part('Wijzers',B,'De lange blauwe wijzer toont de minuten. De korte gele wijzer toont het uur. Hun assen passen in elkaar.',0,0,5.9)
  for(let s of [-1,1]){
   box(caseP,1.86,1.88,.32,ink,0,s*3.1,-.38,.14)
@@ -946,9 +966,10 @@ document.querySelector('.speed').insertAdjacentHTML('beforeend',icon('down'))
 document.querySelector('.close').innerHTML=icon('close')
 $('nav').innerHTML=models.map(([n,k])=>'<button>'+icon(k)+n+'</button>').join('')
 Array.from($('nav').children).forEach((el,i)=>el.onclick=()=>load(i))
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches// dan begint een model stil, tot je op afspelen drukt
 function load(i,keep=false){
  idx=i;dispose();models[i][2]()
- if(!keep){turn=0;tab=0;spacing=target=0;playing=true;detail=false;viewReset();$('speed').value='1'}
+ if(!keep){turn=0;tab=0;spacing=target=0;playing=!calm;detail=false;viewReset();$('speed').value='1'}
  active=-1;demo=null;dirty=true
  $('number').textContent='Model 0'+(i+1)+' / 05';$('title').textContent=models[i][0];$('desc').textContent=models[i][4]
  $('count').innerHTML=models.map((_,j)=>'<i class="'+(i===j?'active':'')+'"></i>').join('')
@@ -960,11 +981,11 @@ function row(i,txt){
  const p=parts[i];if(!p)return "";return '<div class="setting"><button data-part="'+i+'"><i class="dot" style="--c:'+p.c+'"></i>'+p.name+'</button>'+ (txt.startsWith('<')?txt:'<strong>'+txt+'</strong>')+'</div>'
 }
 function inspect(i){tab=1;active=i;panel();dirty=true
- if(innerWidth<=1000&&document.querySelector('aside').getBoundingClientRect().top>innerHeight-280)document.querySelector('aside').scrollIntoView({behavior:'smooth',block:'nearest'})
+ if(innerWidth<=1000&&document.querySelector('aside').getBoundingClientRect().top>innerHeight-280)document.querySelector('aside').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})
 }
 function panel(){
  toggle($('learn'),!tab);toggle($('parts'),!!tab)
- const ui=$('content'),p=parts[active]
+ const ui=$('content'),p=parts[active],old=document.activeElement,at=ui.contains(old)?Array.from(ui.querySelectorAll('button,select')).indexOf(old):-1
  $('desc').textContent=detail&&idx===1?'Links zie je 12 en 36 tanden. Rechts zie je 10 en 40 tanden. De twee grijze wielen zitten in het horloge op dezelfde as.':models[idx][4]
  if(tab){
   ui.innerHTML=parts.map(({name,c,a},i)=>'<div class="part '+(a.visible?'':'off ')+(active===i?'active':'')+'"><button data-part="'+i+'"><i class="dot" style="--c:'+c+'"></i>'+name+'</button><button class="square vis" title="'+(a.visible?'Verberg ':'Toon ')+name+'">'+icon(a.visible?'eye':'off')+'</button></div>').join('')+
@@ -972,13 +993,13 @@ function panel(){
   ui.querySelectorAll('.vis').forEach((e,i)=>e.onclick=()=>{const next=!parts[i].a.visible;if(detail&&next)viewReset();parts[i].a.userData.enabled=parts[i].a.visible=next;active=i;dirty=true;panel()})
   $('restore').onclick=()=>{if(detail)viewReset();parts.forEach(p=>{p.a.visible=true;p.a.userData.enabled=true});active=-1;panel();dirty=true}
  }else{
- let sel='<div class="speed"><select id="ratio" title="Aantal tanden van het volgwiel">'+[12,16,24,32].map(n=>'<option value="'+n+'" '+(n===ratio?'selected':'')+'>'+n+' tanden</option>').join('')+'</select>'+icon('down')+'</div>'
+ let sel='<div class="speed"><select id="ratio" title="Aantal tanden van het volgwiel" aria-label="Aantal tanden van het volgwiel">'+[12,16,24,32].map(n=>'<option value="'+n+'" '+(n===ratio?'selected':'')+'>'+n+' tanden</option>').join('')+'</select>'+icon('down')+'</div>'
  const f=24/ratio,teeth=gearing[gearIndex],roll=String(36/teeth).replace('.',',')
  const setup='<div class="setting bikeCount"><label for="gearCount">Aantal versnellingen</label><div class="speed"><select id="gearCount" aria-label="Aantal versnellingen">'+setups.map((g,i)=>'<option value="'+g.length+'" '+(g===gearing?'selected':'')+'>'+g.length+'</option>').join('')+'</select>'+icon('down')+'</div></div>'
  const shifter=gearing.length===1?row(4,'18 tanden'):'<div class="shift"><div class="row"><b>Versnelling '+(gearIndex+1)+'</b><span>'+teeth+' tanden achteraan</span></div><div class="shifts" role="group" aria-label="Versnelling">'+gearing.map((n,i)=>'<button data-gear="'+i+'" title="'+n+' tanden" aria-label="Versnelling '+(i+1)+', '+n+' tanden" aria-pressed="'+(i===gearIndex)+'" class="'+(i===gearIndex?'on':'')+'">'+(i+1)+'</button>').join('')+'</div><div class="row"><small>Lichter trappen</small><small>Zwaarder trappen</small></div></div>'
  let [rows,heading,info]=[
  [row(0,'24 tanden')+row(1,sel),'1 draai '+icon('arrow')+' '+String(f).replace('.',',')+(f<=1?' draai':' draaien'),({12:'Het gele wiel heeft half zoveel tanden en draait dus twee keer zo vlug.',16:'Het blauwe wiel verplaatst 24 tanden. Voor het gele wiel is dit anderhalve omwenteling.',24:'Beide wielen hebben evenveel tanden en draaien dus even vlug.',32:'Het gele wiel heeft meer tanden. Het maakt driekwart van een draai per blauwe omwenteling.'})[ratio]],
- [row(1,'12 tanden')+row(3,'40 tanden'),'12 uur voor één ronde','Het eerste paar telt 12 en 36 tanden. Het tweede telt 10 en 40 tanden. De korte wijzer draait dus 3 × 4 = 12 keer trager.'],
+ [row(1,'12 tanden')+row(3,'40 tanden'),'12 uur voor één ronde','Het eerste paar telt 12 en 36 tanden. Het tweede telt 10 en 40 tanden. De korte wijzer draait dus 3 × 4 = 12 keer trager.'],
  [setup+shifter,'1 trapronde '+icon('arrow')+' '+roll+' wielrondes','36 ÷ '+teeth+' = '+roll+'. '+({30:'Je trapt het lichtst. Handig op een helling.',24:'Het achterwiel draait anderhalve keer rond.',18:'Volg de gele reflector. Het achterwiel draait twee keer rond.',15:'Je rijdt verder per trapronde dan met 18 tanden.',12:'Je rijdt het verst per trapronde. Je trapt het zwaarst.'})[teeth]],
  [row(2,'20 tanden')+row(3,'20 tanden'),'Even vlug, andersom','Volg de kloppers. Als de ene een volle draai naar links maakt, draait de andere precies één keer naar rechts.'],
  [row(2,'16 tanden')+row(1,'31 tanden'),'Van draaien naar schuiven','Per omwenteling schuift de poort 16 tandafstanden op. De motor draait om bij het einde van de rit.']
@@ -1004,11 +1025,13 @@ function panel(){
  if(idx===2)shiftBike(1)
  if(idx===1)turn=Math.floor(turn)
  demo=turn+(idx===4?2:1);playing=true
+ if(innerWidth<=1000)$('stage').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})
  }
  controls()
  }
  }
  ui.querySelectorAll('[data-part]').forEach(e=>e.onclick=()=>inspect(+e.dataset.part));controls()
+ if(at>=0)(old.dataset.part?ui.querySelector('.part.active button'):ui.querySelectorAll('button,select')[at])?.focus({preventScroll:true})// wie met toetsen werkt, blijft waar hij was
 }
 function controls(){
  toggle($('detailBtn'),detail);let p=$('play');p.innerHTML=icon(playing?'pause':'play');p.title=playing?'Pauzeren':'Afspelen';p.setAttribute('aria-label',p.title)
@@ -1026,11 +1049,18 @@ $('explode').onclick=()=>{target=target>.49?0:1;viewReset();controls()}
 $('spread').oninput=e=>{if(detail)viewReset();spacing=target=e.target.value/100;controls()}
 $('play').onclick=()=>{playing=!playing;controls()}
 $('reset').onclick=()=>{const was=playing;load(idx);playing=was;controls()}
+if(!$('guide').showModal)Object.assign($('guide'),{className:'los',showModal(){this.open=true;this.setAttribute('open','')},close(){this.open=false;this.removeAttribute('open')}})// iPad voor iPadOS 15.4
 $('help').onclick=()=>$('guide').showModal()
 document.querySelector('.close').onclick=$('ok').onclick=()=>$('guide').close()
 if(!document.fullscreenEnabled)$('full').hidden=true
 $('full').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('guide').open&&!e.target.matches('button,input,select')){e.preventDefault();$('play').click()}})
+let byHand=false// een knop met muis of vinger gekozen: dan blijft de spatiebalk voor de animatie. Met Tab gekozen: dan is hij voor die knop
+document.addEventListener('pointerdown',()=>byHand=true,true)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Tab')byHand=false
+ if(e.code!=='Space'||$('guide').open||(!byHand&&e.target.matches('button,select')))return
+ e.preventDefault();if(byHand)e.target.blur();if(!e.repeat)$('play').click()
+})
 function syncVisibility(){
  parts.forEach(({a},i)=>a.visible=!(detail&&[[],[0,4,5],[0,1],[0,1,4],[0,4]][idx].includes(i))&&a.userData.enabled!==false)
 }
@@ -1048,6 +1078,10 @@ $('minus').onclick=()=>scale(1/1.2)
 const space=$('space'),pointers=new Map()
 space.addEventListener('wheel',e=>{e.preventDefault();scale(Math.exp(-clamp(e.deltaY,-125,125)*.00165))},{passive:false})
 space.oncontextmenu=e=>e.preventDefault()
+space.onkeydown=e=>{
+ const d={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(!d||e.target!==space)return
+ e.preventDefault();rx+=d[0]*.1;ry+=d[1]*.1;dirty=true
+}
 space.onpointerdown=e=>{
  if(e.target!==space)return
  space.setPointerCapture(e.pointerId)
@@ -1072,13 +1106,17 @@ space.onpointerup=e=>{
  ray.setFromCamera({x:(e.clientX-rect.x)*2/W-1,y:1-(e.clientY-rect.y)*2/H},camera)
  for(const hit of ray.intersectObjects(parts.filter(p=>p.a.visible).map(p=>p.a),true)){
  let o=hit.object;while(o&&o.userData.num===undefined)o=o.parent
- if(o&&hit.object.visible){inspect(o.userData.num);break}
+ if(o&&hit.object.visible&&(showArrows||!arcs.includes(hit.object.parent))){inspect(o.userData.num);break}
  }
 }
 
+const fits=q=>matchMedia(q).matches
+let phone,board,above,below// above en below: zoveel plaats nemen de knoppen boven en onder het model in
 new ResizeObserver(()=>{
  W=space.clientWidth;H=space.clientHeight
- renderer.setSize(W,H,false);dirty=true
+ const flat=fits('(min-width:530px) and (max-width:1000px) and (max-height:500px)');phone=flat||fits('(max-width:620px)');board=fits('(min-width:1500px) and (min-height:900px)')
+ above=phone?65:board?102:82;below=flat?78:phone?106:board?171:137
+ renderer.setPixelRatio(min(devicePixelRatio,2));renderer.setSize(W,H,false);dirty=true
 }).observe(space)
 function labels(){
  let boxes=[]
@@ -1088,10 +1126,10 @@ function labels(){
   if(el.hidden)continue
   let w=el.offsetWidth,h=el.offsetHeight
   let left=clamp(x+(detail&&idx===1&&id===3?0:offset[0])*W-w*.5,9,W-w-10)
-  let top=clamp(y-(detail&&idx===1&&id===3?-.245:offset[1])*H-h*.5,W<640?57:82,H-h-(W<640?100:137))
-  if(left+w>W-71&&top<168)left=W-w-79
+  let top=clamp(y-(detail&&idx===1&&id===3?-.245:offset[1])*H-h*.5,above,H-h-below)
+  const edge=board?91:75;if(left+w>W-edge&&top<(board?210:168))left=W-w-edge-4
   for(const [xx,yy,ww,hh] of boxes){
-   if(left+w+5>xx&&left<xx+ww+5&&top+h+6>yy&&top<yy+hh+6)top=yy+hh+7
+   if(left+w+5>xx&&left<xx+ww+5&&top+h+6>yy&&top<yy+hh+6)top=yy+hh+7>H-h-below?yy-h-7:yy+hh+7
   }
   boxes.push([left,top,w,h])
   el.style.left=left+'px';el.style.top=top+'px'
@@ -1102,7 +1140,7 @@ function labels(){
  }
 }
 function draw(){
- const s=spacing,small=W<640
+ const s=spacing
  syncVisibility();let pose=fit(s)
  if(detail)pose=[
  {x:0,y:-.39+(ratio-12)*.031,width:pose.width,height:pose.height*1.088,a:0,b:0},
@@ -1114,8 +1152,8 @@ function draw(){
  root.rotation.set(pose.a+rx,pose.b+ry,0,'YXZ')
  const center=V(pose.x,pose.y,0).applyQuaternion(root.quaternion)
  root.position.copy(center.negate())
- const pixels=min(W*.91/pose.width,(H-(small?143:183))*.958/pose.height)*zoom
- const ww=W/2/pixels,hh=H/2/pixels,off=(small?17:24)/pixels
+ const pixels=min(W*.91/pose.width,(H-above-below+(phone?14:36))*.958/pose.height)*zoom
+ const ww=W/2/pixels,hh=H/2/pixels,off=(below-above)*.44/pixels
  camera.left=-ww-panX/pixels;camera.right=ww-panX/pixels;camera.top=hh-off+panY/pixels;camera.bottom=-hh-off+panY/pixels;camera.updateProjectionMatrix()
  for(const [i,p] of parts.entries()){
  p.a.position.copy(p.delta).multiplyScalar(s)
