@@ -32,7 +32,8 @@
 
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; min-height: 100%; }
+  /* een vinger die over het bord sleept: kleurt geen tekst blauw, bladert niet terug en herlaadt niet */
+  html, body { margin: 0; min-height: 100%; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
   body {
     background: linear-gradient(180deg, var(--nacht) 0%, var(--nacht-2) 72%, #3A4783 100%) fixed;
     background-color: var(--nacht);
@@ -208,6 +209,8 @@
   }
   .btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--mantel-donker); }
   .btn .emoji { font-size: 1.15em; }
+  /* De knop zakt bij het indrukken: zonder deze strook valt een klik op de bovenrand ernaast */
+  .btn:active::before, .icon-btn:active::before, .tile:active::before, .option:active::before, .house-btn:active::before { content: ""; position: absolute; top: -7px; left: 0; right: 0; height: 7px; }
   .btn.gold { background: var(--goud); color: var(--mantel-donker); box-shadow: 0 7px 0 var(--goud-donker); }
   .btn.gold:active { box-shadow: 0 2px 0 var(--goud-donker); }
   .btn.green { background: var(--goed); box-shadow: 0 7px 0 var(--goed-donker); }
@@ -519,6 +522,7 @@
   }
   .under-window { display: flex; justify-content: center; align-items: center; min-height: 100px; margin-top: 12px; }
   .options {
+    scroll-margin: 16px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(12px, 2vw, 24px);
@@ -1823,6 +1827,7 @@
     say(raadPrompt(first), { who: 'sint', caption: $('raad-caption') }).then(() => {
       if (alive(t)) playSound(s.id, { show: win });
     });
+    optBox.scrollIntoView({ block: 'nearest' }); // op een laptop staan de antwoorden anders onder de rand
   }
 
   function replayRaad() {
@@ -2099,6 +2104,9 @@
   }
   document.addEventListener('fullscreenchange', renderFull);
   document.addEventListener('webkitfullscreenchange', renderFull);
+
+  // Lang drukken op een aanraakbord is een rechtsklik: geen menu van de browser over het spel
+  document.addEventListener('contextmenu', e => e.preventDefault());
 
   document.addEventListener('pointerdown', () => audio(), { once: true });
 })();

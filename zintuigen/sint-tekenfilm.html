@@ -35,6 +35,8 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     touch-action: none;
+    -webkit-user-select: none;
+    user-select: none; /* een vinger die over het bord sleept, kleurt geen tekst blauw */
   }
   /* geen inset: Chrome van voor 2021 en iPads voor 14.5 kennen dat niet */
   #scene { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
@@ -90,6 +92,8 @@
   .btn.room:active { box-shadow: 0 2px 0 var(--room-d); }
   .btn.big { min-height: 108px; padding: 0 46px; font-size: clamp(2rem, 4vw, 2.8rem); border-radius: 34px; }
   .btn.hup { animation: hup 1.4s ease-in-out infinite; }
+  /* De knop zakt bij het indrukken: zonder deze strook valt een klik op de bovenrand ernaast */
+  .btn:active::before, .icon-btn:active::before, .tile:active::before { content: ""; position: absolute; top: -7px; left: 0; right: 0; height: 7px; }
   .btn:disabled { opacity: .55; cursor: default; }
   @keyframes hup { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
@@ -283,6 +287,7 @@
     transform: translate(-50%, 0);
     pointer-events: auto;
   }
+  .huis:active { transform: translate(-50%, 5px); } /* anders springt de knop door .btn:active opzij en valt de klik ernaast */
   .huis.gloei { animation: gloei .55s ease-in-out infinite alternate; }
   @keyframes gloei { from { box-shadow: 0 7px 0 var(--room-d), 0 0 0 0 rgba(242, 184, 59, 0); } to { box-shadow: 0 7px 0 var(--room-d), 0 0 0 12px rgba(242, 184, 59, .9); } }
   #carrots {
@@ -361,7 +366,7 @@
     position: absolute;
     right: max(16px, env(safe-area-inset-right, 0px));
     top: calc(104px + env(safe-area-inset-top, 0px));
-    width: min(62vw, 1040px);
+    width: min(62vw, 1040px, calc((100vh - 234px) * 16 / 9)); /* de knoppen onderaan liggen niet over het filmpje */
     border: 10px solid #2A2238;
     border-radius: 28px;
     background: #2A2238;
@@ -454,6 +459,12 @@
     #les { max-height: 68vh; }
     #les p.tekst { font-size: 1.1rem; }
     #les-actie { padding: 0 6px; gap: 6px; font-size: 1.15rem; }
+  }
+  /* Laptop of bord met Windows op 150 %: weinig hoogte, zo blijven de pijlen van de leskaart en de woorden onder de bellen vrij */
+  @media (min-width: 901px) and (min-height: 501px) and (max-height: 700px) {
+    #les { top: calc(100px + env(safe-area-inset-top, 0px)); gap: 8px; padding: 14px 24px; }
+    #les .zegt, #les .proef { min-height: 0; }
+    #raad-dock .btn { padding: 0 14px; }
   }
   /* Gsm die ligt */
   @media (max-height: 500px) {
@@ -907,7 +918,7 @@
 
   // Zonder 3D is er nog de oudere versie met gewone tekeningen
   function geen3D(tekst) {
-    $('laden').innerHTML = `<div><p>${tekst}</p><a class="btn gold" href="wat-hoort-de-sint.html">Speel de versie zonder 3D</a></div>`;
+    $('laden').innerHTML = `<div><p>${tekst}</p><a class="btn gold" href="wat-hoort-de-sint.html" draggable="false">Speel de versie zonder 3D</a></div>`;
   }
   if (!window.THREE) {
     geen3D('De 3D-tekenfilm kan niet laden. Pak de zip volledig uit en open de pagina opnieuw.');
@@ -1855,6 +1866,7 @@
   const ray = new THREE.Raycaster();
   let drag = null;
   renderer.domElement.addEventListener('pointerdown', e => {
+    if (e.button) return; // een rechtsklik meldt op een Chromebook geen loslaten: het beeld bleef dan aan de muis hangen
     resumeAudio();
     drag = { x: e.clientX, y: e.clientY, orbit: cam.orbit, moved: false };
   });
@@ -2724,6 +2736,9 @@
   const syncFull = () => { $('full-icon').setAttribute('d', isFull() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); };
   document.addEventListener('fullscreenchange', syncFull);
   document.addEventListener('webkitfullscreenchange', syncFull);
+
+  // Lang drukken op een aanraakbord is een rechtsklik: geen menu van de browser over het spel
+  document.addEventListener('contextmenu', e => { if (!e.target.closest('a, video')) e.preventDefault(); });
 
   /* ======================= Hoofdlus ======================= */
 
