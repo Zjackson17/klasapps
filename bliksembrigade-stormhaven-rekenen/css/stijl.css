@@ -9,13 +9,14 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 #veld { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #veld:active { cursor: grabbing; }
 button, input, select { font: inherit; color: inherit; }
+input { -webkit-user-select: text; user-select: text; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--p0); outline-offset: 2px; }
 .plaat { background: var(--plaat); border: 1px solid var(--rand); border-radius: 4px; }
 kbd { display: inline-block; min-width: 1.7em; padding: .05em .4em; text-align: center; font: inherit; font-size: .88em; background: #2c3a33; border: 1px solid var(--rand); border-bottom-width: 3px; border-radius: 4px; }
 
 /* ---------- schermen ---------- */
-.scherm { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 1.2rem;
+.scherm { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 1.2rem; -webkit-user-select: none; user-select: none;
   padding: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, 7vw); }
 #s-menu { background: linear-gradient(90deg, #1a100ee0 0, #1a100e99 38%, #1a100e00 72%); }
 .breed, .smal { background: #150e0cd9; }

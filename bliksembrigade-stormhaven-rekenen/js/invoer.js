@@ -14,6 +14,7 @@
       addEventListener('keydown', e => this.toetsIn(e));
       addEventListener('keyup', e => { if (haken.bezig()) this.stopScroll(e); this.los(e.code); });
       document.querySelectorAll('[data-actie]').forEach(k => this.knop(k));
+      addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });   // lang drukken op een aanraakbord; in een naamvak mag je plakken
     }
 
     houdt(actie) { for (const a of this.vast.values()) if (a === actie) return true; return false; }
@@ -46,6 +47,7 @@
     }
 
     toetsIn(e) {
+      if (e.repeat && (e.key === ' ' || e.key === 'Enter')) e.preventDefault();   // een toets die ingedrukt blijft, kiest niets op het volgende scherm
       if (e.code === 'Escape' && !e.repeat) return this.haken.pauze();
       if (!this.haken.bezig() || e.ctrlKey || e.metaKey || e.altKey) return;
       this.stopScroll(e);
@@ -70,7 +72,6 @@
         if (this.vast.get(bron(e)) === 'vuur') this.haken.vuurWeg();
         this.vast.delete(bron(e));
       });
-      k.addEventListener('contextmenu', e => e.preventDefault());
     }
   }
 

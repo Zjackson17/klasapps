@@ -27,7 +27,7 @@
       this.canvas.width = Math.round(this.b * this.dpr);
       this.canvas.height = Math.round(this.h * this.dpr);
       this.basis = klem(Math.min(this.b / 1100, this.h / 580), 0.55, 1.8);
-      this.paneel = this.h > this.b ? 230 : 0;   // rechtop dekt de bediening de onderkant af
+      this.paneel = this.h > this.b ? klem(this.h - 437, 0, 230) : 0;   // rechtop dekt de bediening de onderkant af; op een lage gsm schuift het beeld minder op, anders staat het figuur achter de klok
       this.lucht = T.verloop(this.c, 0, this.h, '#2e1a1a', '#6b3024', '#bb6636', '#eba461', '#f4c98c');
     }
 

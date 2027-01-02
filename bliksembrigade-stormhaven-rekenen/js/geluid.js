@@ -12,7 +12,7 @@
       const d = ruis.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running') ac.resume().catch(() => {});   // 'suspended', of op een iPad 'interrupted' na een oproep of een vergrendeld scherm
   }
 
   function volume(sterkte, duur, na) {

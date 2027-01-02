@@ -53,12 +53,13 @@
   }
 
   // Geeft een functie die telkens een nieuwe som maakt en de laatste acht liefst niet herhaalt.
-  function reeks(keuze, toeval) {
+  // laatste: gedeeld door de spelers, want de som van net ervoor komt nooit terug (maal tot 10 heeft maar 8 sommen)
+  function reeks(keuze, toeval, laatste = {}) {
     const net = [];
     return () => {
       let s, poging = 0;
-      do s = maak(keuze, toeval); while (net.includes(s.q) && poging++ < 60);
-      net.push(s.q);
+      do s = maak(keuze, toeval); while (s.q === laatste.q || net.includes(s.q) && poging++ < 60);
+      net.push(laatste.q = s.q);
       if (net.length > 8) net.shift();
       return s;
     };

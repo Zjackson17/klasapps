@@ -91,7 +91,7 @@
   // ---------- verbinding: PeerJS brengt de toestellen samen, daarna praten ze met elkaar ----------
 
   // Toestel 0 maakt het spel. Alle andere hangen enkel aan toestel 0, dat hun bediening aan de rest doorgeeft.
-  const VERSIE = 4, GEDULD = 15000;
+  const VERSIE = 5, GEDULD = 15000;
   const VOORVOEGSEL = BB.sommen ? 'stormhaven-rekenen-' : 'stormhaven-';   // een code van het ene spel past niet op het andere
   const GEEN_NET = 'Online spelen lukt nu niet. Kijk of dit toestel internet heeft.', WEG = 'De verbinding met de andere computer is weg.';
   const NEE = { vol: 'Dit spel is al vol of al begonnen.', versie: 'De computers hebben niet dezelfde versie. Herlaad de pagina op allemaal.' };
