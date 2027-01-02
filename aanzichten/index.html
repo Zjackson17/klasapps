@@ -28,6 +28,7 @@
   #plattegrond { display: grid; grid-template-columns: repeat(3, 3rem); gap: 3px; justify-content: center; }
   #plattegrond button { height: 3rem; padding: 0; font-size: 1.3rem; font-weight: bold; border-color: #888; }
   .optie { padding: .6rem; }
+  .optie img { pointer-events: none; } /* anders versleept de browser de prent als de muis tijdens het klikken verschuift, en telt het antwoord niet */
   .optie.juist { border-color: #1e8449; background: #d5f5e3; }
   .optie.fout { border-color: #c0392b; background: #fadbd8; }
   #feedback { min-height: 1.5em; font-weight: bold; margin: .8rem 0; }
@@ -244,7 +245,7 @@ function tekenTonen() {
     `<figure>${blok ? ruitjes(a[z], KLEUR[z]) : zijBeeld(F, k)}<figcaption>${NAAM[z][0].toUpperCase() + NAAM[z].slice(1)}</figcaption></figure>`).join('');
   $('plattegrond').hidden = $('tip').hidden = !blok; $('bovenFiguur').hidden = blok;
   if (blok) $('plattegrond').innerHTML = h.map((rij, r) => rij.map((v, c) =>
-    `<button data-r="${r}" data-c="${c}" style="background:${v ? KLEUR.boven : '#fff'}" aria-label="rij ${r + 1}, kolom ${c + 1}: ${v} blokken">${v || ''}</button>`).join('')).join('');
+    `<button data-r="${r}" data-c="${c}" style="background:${v ? KLEUR.boven : '#fff'}" aria-label="rij ${r + 1}, kolom ${c + 1}: ${v} ${v === 1 ? 'blok' : 'blokken'}">${v || ''}</button>`).join('')).join('');
   else $('bovenFiguur').innerHTML = bovenBeeld(F, 0);
 }
 
@@ -322,10 +323,12 @@ function verdraai(dx, dy) {
   }
   tekenIso();
 }
-// Enkel de eerste vinger draait: met twee tegelijk zou de figuur heen en weer springen.
-$('iso').onpointerdown = e => { if (sleep && !e.isPrimary) return; $('iso').setPointerCapture(e.pointerId); sleep = [e.clientX, e.clientY, e.pointerId]; };
+// Enkel de eerste vinger draait: met twee tegelijk zou de figuur heen en weer springen. En enkel de linkermuisknop:
+// op een Chromebook of Mac komt het loslaten van een rechtsklik nooit aan, en dan bleef de figuur aan de muis hangen.
+$('iso').onpointerdown = e => { if (e.button || (sleep && !e.isPrimary)) return; $('iso').setPointerCapture(e.pointerId); sleep = [e.clientX, e.clientY, e.pointerId]; };
 $('iso').onpointermove = e => { if (sleep?.[2] === e.pointerId) { verdraai(e.clientX - sleep[0], e.clientY - sleep[1]); sleep = [e.clientX, e.clientY, e.pointerId]; } };
 $('iso').onpointerup = $('iso').onpointercancel = e => { if (sleep?.[2] === e.pointerId) { sleep = null; stap = 0; } };
+$('iso').oncontextmenu = e => e.preventDefault(); // geen browsermenu over de figuur als je ze even stil vasthoudt
 $('iso').onkeydown = e => {
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d) { e.preventDefault(); verdraai(...d.map(n => n * (isBlok() ? 60 : 15))); }
