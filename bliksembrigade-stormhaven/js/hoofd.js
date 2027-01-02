@@ -22,7 +22,18 @@
 
   // ---------- schermen ----------
 
+  // Wie dubbel tikt, koos met de tweede tik meteen iets op het volgende scherm. Die tweede tik op dezelfde plek telt niet.
+  let gewisseld = 0, tik = { t: -1e9, x: 0, y: 0 };
+  addEventListener('click', e => {
+    if (!e.detail) return;         // een toets, geen vinger of muis
+    const t = performance.now();
+    if (gewisseld >= tik.t && t - tik.t < 500 && Math.hypot(e.clientX - tik.x, e.clientY - tik.y) < 30) { e.preventDefault(); e.stopPropagation(); }
+    else tik = { t, x: e.clientX, y: e.clientY };
+  }, true);
+  addEventListener('keydown', () => { tik.t = -1e9; }, true);   // zat er een toets tussen, dan is het geen dubbele tik
+
   function toon(naam) {
+    gewisseld = performance.now();
     scherm = naam;
     document.querySelectorAll('.scherm').forEach(s => { s.hidden = s.id !== 's-' + naam; });
     $('hud').hidden = !['spel', 'pauze'].includes(naam);
@@ -347,7 +358,7 @@
     const namen = [], figuren = [];
     lijst.forEach(({ naam, figuur }, i) => {
       while (figuren.includes(figuur)) figuur = (figuur + 1) % BB.FIGUREN.length;
-      const n = String(naam || '').trim().slice(0, 12) || BB.FIGUREN[figuur].naam;
+      const n = String(naam || '').trim().slice(0, 12).replace(/[\uD800-\uDBFF]$/, '') || BB.FIGUREN[figuur].naam;   // geen halve emoji
       figuren.push(figuur); namen.push(namen.includes(n) ? `${n} ${i + 1}` : n);
     });
     return { namen, figuren };
@@ -384,7 +395,7 @@
     toon('wacht');
   }
 
-  const toonGasten = namen => { $('wie-mee').replaceChildren(); for (const n of namen) maak('li', '', $('wie-mee'), String(n).slice(0, 16)); };
+  const toonGasten = namen => { $('wie-mee').textContent = ''; for (const n of namen) maak('li', '', $('wie-mee'), String(n).slice(0, 16)); };
 
   // Ieder voor zich: wie er al is, met de naam en het figuur waarmee die straks speelt.
   const aanwezig = () => noem([wieBenIk(), ...[...lobby.gasten.keys()].sort().map(t => lobby.gasten.get(t))]);
