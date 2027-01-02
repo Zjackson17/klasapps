@@ -218,7 +218,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;padding:3px 7px;border-
 .load-more:hover{background:var(--sage)}
 
 /* ---------- detailvenster ---------- */
-.detail-dialog{width:min(700px, 100% - 32px);max-height:90vh;border:0;padding:0;border-radius:20px;color:var(--ink);background:var(--surface);box-shadow:0 30px 90px rgba(22,36,30,.28)}
+.detail-dialog{width:min(700px, 100% - 32px);max-height:90vh;overscroll-behavior:contain;border:0;padding:0;border-radius:20px;color:var(--ink);background:var(--surface);box-shadow:0 30px 90px rgba(22,36,30,.28)}
 .detail-dialog::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
 /* Safari voor 15.4 (oudere iPad) kent dialog niet: zo is het venster daar ook verborgen, en open ligt het over de bladzijde */
 dialog:not([open]){display:none}
@@ -2992,6 +2992,18 @@ function route(){
   requestAnimationFrame(function(){ el.scrollIntoView({ block: 'start' }); });
 }
 function go(id){ if (location.hash === '#' + id) route(); else location.hash = id; }
+/* De tweede klik van een dubbelklik telt hier niet. Anders gaat een hartje meteen weer uit, verdwijnt ook het volgende doel uit je lijst of sluit het venster meteen. */
+var vorigeKlik = { t:0, x:0, y:0 };
+document.addEventListener('click', function(e){
+  var v = vorigeKlik, na = e.timeStamp - v.t;
+  if (e.detail && na < 350 && Math.abs(e.clientX - v.x) + Math.abs(e.clientY - v.y) < 40 && e.target.closest('dialog, [data-save], [data-unsave], .kchip, #aiPrompts')){ e.preventDefault(); e.stopPropagation(); return; }
+  vorigeKlik = { t:e.timeStamp, x:e.clientX, y:e.clientY };
+}, true);
+/* Wie de muis verschuift tijdens het klikken, versleept anders de link en dan telt de klik niet. */
+document.addEventListener('dragstart', function(e){ if (e.target.closest && e.target.closest('a')) e.preventDefault(); });
+/* Een venster sluit als je ernaast klikt, niet als je in het venster tekst aanduidt en ernaast loslaat. */
+var muisNeer = null;
+document.addEventListener('mousedown', function(e){ muisNeer = e.target; }, true);
 window.addEventListener('hashchange', function(){
   if (dlg.open) closeDlg();
   if (termDlg.open) termDlg.close();
@@ -3050,7 +3062,8 @@ function stemOf(t){
   return s;
 }
 function parseQuery(q){
-  var s = ' ' + norm(q).replace(/[^a-z0-9.%' -]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  /* het cijferklavier geeft vaak een komma: 1,3,1 is doel 1.3.1 */
+  var s = ' ' + norm(q).replace(/(\d),(?=\d)/g, '$1.').replace(/[^a-z0-9.%' -]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   var Q = { mm:'', codes:[], groups:[], hl:[], empty:true };
   MMWORD.forEach(function(p){ if (p[0].test(s)){ if (!Q.mm) Q.mm = p[1]; s = s.replace(p[0], ' '); } });
   SYNKEYS.forEach(function(k){
@@ -3319,7 +3332,7 @@ document.addEventListener('click', function(e){
 });
 if (termDlg){
   $('tClose').addEventListener('click', function(){ if (termDlg.close) termDlg.close(); else termDlg.removeAttribute('open'); });
-  termDlg.addEventListener('click', function(e){ if (e.target === termDlg && termDlg.close) termDlg.close(); });
+  termDlg.addEventListener('click', function(e){ if (e.target === termDlg && muisNeer === termDlg && termDlg.close) termDlg.close(); });
 }
 
 /* ---------- detailvenster ---------- */
@@ -3428,7 +3441,7 @@ function openDoel(i){
 }
 function closeDlg(){ if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
 $('dClose').addEventListener('click', closeDlg);
-dlg.addEventListener('click', function(e){ if (e.target === dlg) closeDlg(); });
+dlg.addEventListener('click', function(e){ if (e.target === dlg && muisNeer === dlg) closeDlg(); });
 
 /* ---------- praktijkkaarten ---------- */
 var pkArts = Array.prototype.slice.call(document.querySelectorAll('#pklist .pk'));
@@ -3612,7 +3625,7 @@ var AI = (function(){
     return DF[t];
   }
   function candidates(q){
-    var qn = norm(q), mm = mmSel.value, vak = vakSel.value, soft = mm ? '' : guessMm(qn);
+    var qn = norm(q).replace(/(\d),(?=\d)/g, '$1.'), mm = mmSel.value, vak = vakSel.value, soft = mm ? '' : guessMm(qn);
     var T = qn.split(/[^a-z0-9.]+/).filter(function(t){ return (t.length > 3 && !STOP[t]) || /\d\.\d/.test(t); }).map(stem);
     T.slice().forEach(function(t){ if (!/\d/.test(t) && t.length >= 9){ var pfx = t.slice(0, 6); if (T.indexOf(pfx) < 0) T.push(pfx); } });
     var topic = topicOf(q), topicVak = '', pref = {};
