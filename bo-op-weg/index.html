@@ -1966,7 +1966,9 @@ const SPEL = {
             finish: 170, recht: 40,
             plekken: [{ x1: 50, x2: 590, plek: 'tussen geparkeerde auto’s' }, { x1: 725, x2: 915, plek: 'bij een oprit' }],
             zichtVakken: [{ x1: 50, x2: 590, helder: 70 }],
-            geparkeerdBlok: { y1: 340, y2: 402, pad: 12 }
+            geparkeerdBlok: { y1: 340, y2: 402, pad: 12 },
+            /* wie aan de rand wacht, krijgt geen auto meer van buiten het beeld: die kon de leerling niet zien aankomen */
+            verkeer: { stopZone: { y2: 414 } }
           })
         },
         {
@@ -2048,7 +2050,9 @@ const SPEL = {
             finish: 170, recht: 40, plekStap: 'bestuurder',
             kijklijn: { helder: 60, melding: 'Van hier zie je niets: de auto’s staan in de weg. Stap eerst tot aan de kijklijn.' },
             bestuurder: { zone: 85, plek: 'naast een auto met iemand erin' },
-            geparkeerdBlok: { y1: 340, y2: 402, pad: 12 }
+            geparkeerdBlok: { y1: 340, y2: 402, pad: 12 },
+            /* wie aan de kijklijn wacht, krijgt geen auto meer van buiten het beeld: die kon de leerling niet zien aankomen */
+            verkeer: { stopZone: { y2: 356 } }
           })
         }
       ]
@@ -2282,7 +2286,7 @@ Object.keys(SPEL.extra).forEach(id => { if (SPEL.borden[id]) Object.assign(SPEL.
   --t-basis:22px; --t-vraag:26px; --t-keuze:22px; --t-fb:23px; --t-h2:26px;
   color-scheme: light;
 }
-html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#1D1D1B}
+html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#1D1D1B;overscroll-behavior:none} /* vegen op een aanraakbord bladert anders terug naar de vorige pagina */
 #viewport{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;background:#1D1D1B}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:50% 50%;
   background:var(--ivoor);color:var(--houtskool);font-family:var(--font);font-size:var(--t-basis);line-height:1.35;
@@ -3862,7 +3866,7 @@ const Geluid = {
   init() {
     try {
       if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx && this.ctx.state !== 'running') this.ctx.resume(); /* op een iPad na slaap of een oproep ook ‘interrupted’ */
     } catch (e) { /* geen geluid beschikbaar */ }
   },
   klaar() { return S.geluid && this.ctx && this.ctx.state === 'running'; },
@@ -4970,9 +4974,17 @@ function dichtstePlek(e) {
   });
   return beste;
 }
+/* dubbel tikken: de tweede tik viel al op het volgende scherm en koos daar een antwoord, of was meteen het ja op ‘Zeker?’.
+   Binnen 0,4 seconde op dezelfde plaats telt ze niet; op de fiets mag het wel een ander onderdeel zijn. Toetsen (detail 0) tellen altijd. */
+let vorigeTik = [-1000, 0, 0, null];
+function dubbeleTik(e, plek) {
+  const [t, x, y, p] = vorigeTik, anderDeel = plek && p && plek !== p; vorigeTik = [e.timeStamp, e.clientX, e.clientY, plek];
+  return e.detail > 0 && e.timeStamp - t < 400 && Math.hypot(e.clientX - x, e.clientY - y) < 40 && !anderDeel;
+}
 stage.addEventListener('click', e => {
   Geluid.init();
   const plek = e.target.closest ? e.target.closest('.plek') || dichtstePlek(e) : null;
+  if (dubbeleTik(e, plek)) return;
   if (plek) {
     if (plek.dataset.deel) tikDeel(plek.dataset.deel, plek.dataset.sub);
     else if (plek.dataset.info) toonInfo(plek.dataset.info);
@@ -5048,8 +5060,10 @@ document.addEventListener('keydown', e => {
     if (plek.dataset.deel) tikDeel(plek.dataset.deel, plek.dataset.sub); else if (plek.dataset.info) toonInfo(plek.dataset.info);
     return;
   }
-  if (/^[1-3]$/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
-    const b = $$('.keuze:not(:disabled)', scherm)[+e.key - 1];
+  /* op azerty geven de cijfertoetsen zonder Shift & é ", en met NumLock uit geeft het numerieke klavier pijltjes: dan telt de plaats van de toets */
+  const cijfer = /^[1-3]$/.test(e.key) ? e.key : (/^(?:Digit|Numpad)([1-3])$/.exec(e.code) || [])[1];
+  if (cijfer && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    const b = $$('.keuze:not(:disabled)', scherm)[cijfer - 1];
     if (b) { e.preventDefault(); Geluid.init(); b.click(); }
   }
 });
@@ -6028,6 +6042,8 @@ function zelfPoging() {
   zelfOpScherm(o, Z);
   Z.speelt = true; scherm.scrollTop = 0;
   $('#paneel').innerHTML = zelfKnoppen(Z);
+  /* kleine gsm: ‘Arm uit’ en ‘Twee handen’ vielen onder de rand */
+  if (stage.classList.contains('compact')) $('.kijk-knoppen', scherm).scrollIntoView({ block: 'nearest' });
   zelfLus(Z, tok);
 }
 function vulIn(tekst, w) { return tekst.replace(/\{(\w+)\}/g, (_, k) => (w && w[k] != null ? w[k] : '')); }
@@ -6125,6 +6141,8 @@ document.addEventListener('keyup', e => {
   if (e.key === 'Shift') Z.toetsen.ren = false;
 });
 window.addEventListener('blur', () => { if (Z) { Z.toetsen = {}; Z.wijs = null; Z.drukken = []; } });
+/* ingedrukt houden is hier stappen: op een aanraakbord opent dat anders het menu van de browser. In een naamvak mag het menu wel, om te plakken */
+document.addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 
 toonStart();
 </script>
