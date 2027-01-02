@@ -29,6 +29,12 @@ html {
   font-size: clamp(min(10px, 100vw / 58), min(max(16px, 0.9vw + 4.5px), 100dvh / 44.3, 100vw / 73.5), 24px);
 }
 
+/* Veegt een kind net naast een blokje, dan mag de browser de pagina niet herladen (tablet, gsm) of terugbladeren (bord). */
+html,
+body {
+  overscroll-behavior: none;
+}
+
 * {
   box-sizing: border-box;
 }

@@ -680,6 +680,8 @@ function laatLos(e, geannuleerd) {
 
 el.huis.addEventListener('pointerup', (e) => laatLos(e, false));
 el.huis.addEventListener('pointercancel', (e) => laatLos(e, true));
+// een blokje even stil vasthouden op een aanraakbord opent anders het menu van de browser
+el.huis.addEventListener('contextmenu', (e) => e.preventDefault());
 el.huis.addEventListener('keydown', (e) => {
   const i = staat.blokjes.indexOf(e.target);
   if (i < 0 || (e.key !== 'Enter' && e.key !== ' ')) return;
