@@ -30,7 +30,7 @@ h1{font-size:clamp(32px,5vw,52px);font-weight:700}
 h2{font-size:26px;font-weight:600;margin-bottom:14px}
 h3{font-size:16px;font-weight:600;color:var(--mute);margin:0 0 6px}
 .lead{margin:6px 0 18px;max-width:62ch;font-size:17px}
-#stage{position:relative;background:#ffd23f;border:3px solid #1d1d1b;border-radius:18px;overflow:hidden;aspect-ratio:16/9}
+#stage{position:relative;background:#ffd23f;border:3px solid #1d1d1b;border-radius:18px;overflow:hidden;aspect-ratio:16/9;max-width:calc((100vh - 16px)*16/9)} /* nooit hoger dan het venster */
 #stage canvas{display:block;width:100%;height:100%;object-fit:contain}
 #stage:fullscreen{border:0;border-radius:0}
 #big{position:absolute;top:0;right:0;bottom:0;left:0;margin:auto;width:clamp(84px,14vw,150px);height:clamp(84px,14vw,150px);padding:0;border-radius:50%;border:5px solid #1d1d1b;background:var(--red);color:#fff;font:700 clamp(20px,2.6vw,32px) Fredoka,sans-serif;box-shadow:0 8px 0 #1d1d1b}
@@ -509,7 +509,7 @@ function init(){
  $('r-'+S.rounds).checked=true;$('faster').checked=S.faster;$('own').value=S.own;
  renderBank();refresh();ui();
  $('play').onclick=()=>run?stopByUser():start();
- $('big').onclick=()=>start();
+ $('big').onclick=()=>{start();$('stage').scrollIntoView({block:'nearest'})}; // op een laptop staat de onderste rij prenten anders onder de rand
  $('uit').onclick=()=>{if(run)stopByUser();document.exitFullscreen().catch(()=>{})};
  $('shuffle').onclick=()=>{const oud=plan[0].map(x=>x.w).join();do S.seed=1+Math.floor(Math.random()*1e6);while(makePlan()[0].map(x=>x.w).join()===oud);refresh()};
  $('full').onclick=()=>{const el=$('stage');if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(!el.requestFullscreen){status('Volledig scherm kan hier niet.');return}el.requestFullscreen().catch(()=>status('Volledig scherm kan hier niet. Open de pagina in een eigen venster.'))};
@@ -524,7 +524,7 @@ function init(){
  $('bpm').oninput=()=>{$('bpmv').textContent=$('bpm').value};
  $('bpm').onchange=()=>{S.bpm=+$('bpm').value;refresh()};
  $('faster').onchange=()=>{S.faster=$('faster').checked;refresh()};
- document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON|SELECT|SUMMARY/.test(document.activeElement.tagName)){e.preventDefault();run?stopByUser():start()}});
+ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON|SELECT|SUMMARY/.test(document.activeElement.tagName)){e.preventDefault();if(!e.repeat)run?stopByUser():start()}});
  document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Venster':'Volledig scherm'});
  RM.addEventListener&&RM.addEventListener('change',()=>{if(!run)draw()});
  const fams=['700 80px Fredoka','600 80px Fredoka','700 80px Andika','400 80px Andika'].map(f=>document.fonts.load(f));
