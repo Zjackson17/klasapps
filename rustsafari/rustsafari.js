@@ -126,6 +126,8 @@ class CalmAudio {
   }
   schedule() {
     if (!this.playing) return;
+    // Een iPad legt het geluid stil bij slaap of een oproep. Wek het, en spaar intussen geen klanken op: die zouden daarna samen klinken.
+    if (this.context.state !== 'running') { this.context.resume().catch(() => {}); return; }
     const time = this.context.currentTime + .06;
     const melody = [261.63, 329.63, 392, 329.63, 293.66, 392, 440, 392, 329.63, 261.63, 293.66, 329.63, 392, 329.63, 293.66, 261.63];
     const i = this.step++;
@@ -1144,14 +1146,27 @@ function animate(now) {
 // Dubbeltikken op het bord telt als één tik: anders staat het rustmoment meteen weer op pauze.
 let lastPress=-Infinity;
 $('startButton').addEventListener('click',()=>{const now=performance.now(),again=now-lastPress<500;lastPress=now;if(!again)startOrPause();});
-$('resetButton').addEventListener('click',reset);$('fullscreenButton').addEventListener('click',presentation);$('exitPresentation').addEventListener('click',presentation);$('breathButton').addEventListener('click',startBreathing);$('closeBreath').addEventListener('click',stopBreathing);
-document.addEventListener('pointermove', () => { keyboardNavigation = false; revealControls(); });
+$('resetButton').addEventListener('click',reset);$('fullscreenButton').addEventListener('click',presentation);$('breathButton').addEventListener('click',startBreathing);$('closeBreath').addEventListener('click',stopBreathing);
+// Een dubbele tik op het kruisje mag niets kiezen op de pagina die eronder verschijnt, zoals de link 'Zo werkt het'.
+let exitTap = null;
+$('exitPresentation').addEventListener('click', event => { exitTap = { time: performance.now(), x: event.clientX, y: event.clientY }; presentation(); });
+document.addEventListener('click', event => {
+  if (exitTap && performance.now() - exitTap.time < 500 && Math.hypot(event.clientX - exitTap.x, event.clientY - exitTap.y) < 40) { event.preventDefault(); event.stopPropagation(); }
+}, true);
+let shownBy = null;
+document.addEventListener('pointermove', event => { if ($('safariColumn').classList.contains('controls-idle')) shownBy = event; keyboardNavigation = false; revealControls(); });
 // Een tik terwijl de knoppen verborgen zijn, toont ze enkel: de knop onder de vinger gaat niet meteen mee af.
+// Geeft het bord de vinger als muis door, dan verschijnt die muis net voor de tik op dezelfde plek en staan de knoppen er al even.
 let wakingTap = false;
-document.addEventListener('pointerdown', () => { wakingTap = $('safariColumn').classList.contains('controls-idle'); keyboardNavigation = false; revealControls(); });
-document.addEventListener('keydown', () => { wakingTap = false; keyboardNavigation = true; revealControls(); });
+document.addEventListener('pointerdown', event => { wakingTap = $('safariColumn').classList.contains('controls-idle') || (shownBy !== null && event.timeStamp - shownBy.timeStamp < 300 && Math.hypot(event.clientX - shownBy.clientX, event.clientY - shownBy.clientY) < 10); keyboardNavigation = false; revealControls(); });
+// Enter ingedrukt houden telt als één keer: anders springt bijvoorbeeld het volledig scherm tientallen keren aan en uit.
+document.addEventListener('keydown', event => { if (event.repeat && event.key === 'Enter' && event.target.closest('button')) event.preventDefault(); wakingTap = false; keyboardNavigation = true; revealControls(); });
 $('safariColumn').addEventListener('click', event => { if (wakingTap && !event.target.closest('#breathing')) event.stopPropagation(); }, true);
 $('notice').addEventListener('click', () => notice(''));
+// Lang drukken op een aanraakbord opent anders het menu van de browser boven het landschap.
+document.addEventListener('contextmenu', event => { if (!event.target.closest('a, input')) event.preventDefault(); });
+// Verschuift de muis tijdens het klikken op een link, dan versleepte de browser die link en gebeurde er niets.
+document.addEventListener('dragstart', event => event.preventDefault());
 $('safariColumn').addEventListener('focusin', revealControls);
 $('habitatOptions').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>changeHabitat(button.dataset.habitat)));
 $('rarityFilters').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{rarityFilter=button.dataset.rarity;populateCollection();}));

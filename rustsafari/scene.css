@@ -279,6 +279,17 @@ input[type="range"] { height: 44px; margin: 0; background: linear-gradient(#cdd2
   input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
 }
 
+/* De app tekent het pictogram van de startknop telkens opnieuw: een klik die precies op de lijntjes begon, ging verloren. */
+button use { pointer-events: none; }
+
+/* Chromebook en laptop: het landschap en de startknop passen samen in beeld. */
+@media (min-width: 861px) { body:not(.presenting) .stage { min-height: 280px; max-height: calc(100vh - 90px); } }
+
+/* Vegen over het bord: niet terugbladeren of herladen (dan is het rustmoment weg) en geen tekst blauw kleuren. */
+html, body { overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; }
+input { -webkit-user-select: text; user-select: text; }
+
 /* Lange dierennamen niet midden in een lettergreep afbreken. */
 .collection-item .animal-name { -webkit-hyphens: auto; hyphens: auto; }
 @media (max-width: 480px) { .collection { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
